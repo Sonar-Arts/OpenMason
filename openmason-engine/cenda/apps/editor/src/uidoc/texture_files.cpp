@@ -1,8 +1,8 @@
 #include "uidoc/texture_files.hpp"
 
-#include "core/instant.hpp"
 #include "core/log.hpp"
 #include "core/value.hpp"
+#include "omformat/container.hpp"
 #include "omformat/zip_archive.hpp"
 #include "uidoc/images.hpp"
 
@@ -89,7 +89,7 @@ std::optional<std::string> rewrap_texture(const TextureContainer& c, const std::
     auto content = content_of(c, file);
     if (!content) return std::nullopt;
     set_at(content->fields, c.checksum, author::Bytes(omt).sha256());
-    set_at(content->fields, c.written, instant_now());
+    set_at(content->fields, c.written, cenda::omformat::container::instant_now());
     put_text(content->entries[content->manifest], write_json(content->fields));
     put_text(content->entries[content->texture], omt);
     content->entries[content->texture].precompressed = true;  // it is a ZIP itself

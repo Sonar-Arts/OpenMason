@@ -336,20 +336,6 @@ void validate(const EmbeddedSprite& v) { require(!blank(v.name), "sprite name is
 
 void validate(const Document& v) {
     validate(v.system);
-    validate_files(v);
-    const std::string& name = v.system.name;
-    std::set<std::string> names;
-    for (const Effect& e : v.effects) {
-        validate(e);
-        require(names.insert(e.name).second, name, ": two different effects are named '", e.name, "'");
-    }
-    for (const Emitter& e : v.system.emitters) {
-        require(names.contains(e.effect), name, ": emitter '", e.name, "' plays effect '", e.effect,
-                "', which is not in 'effects'");
-    }
-}
-
-void validate_files(const Document& v) {
     const std::string& name = v.system.name;
     std::set<std::string> sprites;
     for (const EmbeddedSprite& s : v.sprites) {
@@ -371,6 +357,15 @@ void validate_files(const Document& v) {
         check_entry_name(path);
         require(!is_reserved(path), name, ": extra file '", path,
                 "' is in the format's own space (manifest, system, graphs/, textures/, sounds/)");
+    }
+    std::set<std::string> names;
+    for (const Effect& e : v.effects) {
+        validate(e);
+        require(names.insert(e.name).second, name, ": two different effects are named '", e.name, "'");
+    }
+    for (const Emitter& e : v.system.emitters) {
+        require(names.contains(e.effect), name, ": emitter '", e.name, "' plays effect '", e.effect,
+                "', which is not in 'effects'");
     }
 }
 

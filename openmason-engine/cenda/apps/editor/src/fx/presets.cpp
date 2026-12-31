@@ -5,7 +5,6 @@
 #include "mason/particles.h"
 
 #include <algorithm>
-#include <functional>
 #include <memory>
 #include <stdexcept>
 
@@ -49,16 +48,8 @@ omfx::Document Presets::document(const std::string& name) const {
 }
 
 omfx::Document Presets::playing(const omfx::Effect& e) const {
-    omfx::Document out;
-    out.system = omfx::single(e, omfx::default_burst(e));
-    // What it spawns before itself.
-    const std::function<void(const omfx::Effect&)> add = [&](const omfx::Effect& x) {
-        if (std::ranges::find(out.effects, x.name, &omfx::Effect::name) != out.effects.end()) return;
-        for (const omfx::SubEmitter& s : x.sub_emitters) add(require_effect(s.effect));
-        out.effects.push_back(x);
-    };
-    add(e);
-    return out;
+    for (const omfx::SubEmitter& s : e.sub_emitters) require_effect(s.effect);
+    return omfx::playing(e, omfx::default_burst(e), effects);
 }
 
 }  // namespace mason::editor::fx

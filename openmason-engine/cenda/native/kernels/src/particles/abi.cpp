@@ -1,13 +1,10 @@
 // The C ABI of the particle runtime (mason/particles.h).
 
-#include "fx_world.hpp"
-#include "gpu_source.hpp"
+#include "abi_types.hpp"
 #include "presets.hpp"
-#include "renderer.hpp"
 
 #include "../render/gl_util.hpp"
 
-#include "mason/particles.h"
 #include "omformat/omfx_wire.hpp"
 
 #include <algorithm>
@@ -19,99 +16,16 @@
 
 namespace omfx = cenda::omformat::omfx;
 namespace gl = cenda::gl;
-using mason::particles::Batch;
+using namespace mason::particles::abi;
 using mason::particles::Point;
-using mason::particles::Renderer;
 using mason::particles::System;
 using mason::particles::Vec3;
 using mason::particles::World;
 
-struct mfx_bytes {
-    omfx::Bytes data;
-};
-struct mfx_sprites {
-    std::shared_ptr<mason::particles::SpriteLayout> layout;
-};
-struct mfx_world {
-    mfx_world(mfx_system& home_, int32_t max);
-    mfx_system& home;
-    World world;
-    std::vector<mfx_light> lights;
-};
-struct mfx_system {
-    mfx_system(int32_t capacity, uint64_t seed) : system(capacity, seed) {}
-    System system;
-    std::unique_ptr<mfx_world> world;  // goes first
-};
 mfx_world::mfx_world(mfx_system& home_, int32_t max) : home(home_), world(home_.system, max) {}
-// A batch of its own, or a view of a renderer's.
-struct mfx_batch {
-    Batch own;
-    const Batch* shown = &own;
-};
-struct mfx_renderer {
-    mfx_renderer(const char* vertex, const char* fragment) : renderer(vertex, fragment) { batch.shown = &renderer.batch(); }
-    Renderer renderer;
-    mfx_batch batch;
-};
 
 namespace {
 
-thread_local std::string t_error;
-thread_local int32_t t_code = MFX_OK;
-
-int32_t fail(int32_t code, const std::string& why) {
-    t_error = why;
-    t_code = code;
-    return code;
-}
-
-// Nothing thrown crosses the ABI.
-template <class F>
-int32_t contained(F&& body) {
-    try {
-        return body();
-    } catch (const std::invalid_argument& e) {
-        return fail(MFX_ERR_INVALID, e.what());
-    } catch (const cenda::omformat::bounds_error& e) {
-        return fail(MFX_ERR_ARG, e.what());
-    } catch (const cenda::omformat::format_error& e) {
-        return fail(MFX_ERR_FORMAT, e.what());
-    } catch (const std::logic_error& e) {
-        return fail(MFX_ERR_STATE, e.what());
-    } catch (const std::bad_alloc&) {
-        return fail(MFX_ERR_MEMORY, "out of memory");
-    } catch (const std::exception& e) {
-        return fail(MFX_ERR_GL, e.what());
-    }
-}
-
-// Makes an object, or NULL and the reason.
-template <class F>
-auto made(F&& body) -> decltype(body()) {
-    decltype(body()) out = nullptr;
-    contained([&] {
-        out = body();
-        return static_cast<int32_t>(MFX_OK);
-    });
-    return out;
-}
-
-mfx_bytes* bytes_of(omfx::Bytes data) { return new mfx_bytes{std::move(data)}; }
-mfx_bytes* bytes_of(const std::string& text) {
-    omfx::Bytes data(text.size());
-    if (!text.empty()) std::memcpy(data.data(), text.data(), text.size());
-    return bytes_of(std::move(data));
-}
-
-std::span<const std::byte> view(const uint8_t* data, int64_t size) {
-    if (data == nullptr || size < 0) throw cenda::omformat::bounds_error("null bytes");
-    return {reinterpret_cast<const std::byte*>(data), static_cast<size_t>(size)};
-}
-std::string_view text(const char* data, int64_t size) {
-    if (data == nullptr || size < 0) throw cenda::omformat::bounds_error("null text");
-    return {data, static_cast<size_t>(size)};
-}
 template <class T>
 T value(const uint8_t* data, int64_t size) {
     return omfx::decode<T>(view(data, size));
@@ -120,23 +34,9 @@ std::vector<int32_t> ids(const int32_t* values, int32_t count) {
     return values != nullptr && count > 0 ? std::vector<int32_t>(values, values + count) : std::vector<int32_t>{};
 }
 
-// An effect runs when it compiles.
-void compiles(const omfx::Effect& e) {
-    if (e.graph) mason::particles::compile(e);
-}
-
-template <class T>
-void check(const uint8_t* data, int64_t size) {
-    const T v = value<T>(data, size);
-    if constexpr (std::is_same_v<T, omfx::Document>) omfx::validate_files(v); else omfx::validate(v);
-    if constexpr (std::is_same_v<T, omfx::Effect>) compiles(v);
-}
-
 bool has_effect(const mfx_system* s, int32_t id) { return s != nullptr && id >= 0 && id < s->system.effect_count(); }
 
 int32_t no_effect() { return fail(MFX_ERR_ARG, "null system or no such effect"); }
-
-int32_t null_argument() { return fail(MFX_ERR_ARG, "null argument"); }
 
 // Runs `body` on a live instance.
 template <class F>
@@ -159,11 +59,29 @@ int32_t on_emitter(mfx_system* s, int32_t id, F&& body) {
 
 }  // namespace
 
+namespace mason::particles::abi {
+
+namespace {
+thread_local std::string t_error;
+thread_local int32_t t_code = MFX_OK;
+}  // namespace
+
+int32_t fail(int32_t code, const std::string& why) {
+    t_error = why;
+    t_code = code;
+    return code;
+}
+
+const std::string& last_error() { return t_error; }
+int32_t last_code() { return t_code; }
+
+}  // namespace mason::particles::abi
+
 extern "C" {
 
 int32_t mfx_abi_version(void) { return MFX_ABI_VERSION; }
-const char* mfx_last_error(void) { return t_error.c_str(); }
-int32_t mfx_last_code(void) { return t_code; }
+const char* mfx_last_error(void) { return last_error().c_str(); }
+int32_t mfx_last_code(void) { return last_code(); }
 
 const uint8_t* mfx_bytes_data(const mfx_bytes* b) {
     return b != nullptr ? reinterpret_cast<const uint8_t*>(b->data.data()) : nullptr;
@@ -173,97 +91,12 @@ void mfx_bytes_free(mfx_bytes* b) { delete b; }
 
 // ---- documents -----------------------------------------------------------------------------------
 
-int32_t mfx_check(int32_t kind, const uint8_t* wire, int64_t size) {
-    using Check = void (*)(const uint8_t*, int64_t);
-    static constexpr Check kChecks[] = {
-        check<omfx::Range>,   check<omfx::SizeKey>,   check<omfx::ColorKey>, check<omfx::SubEmitter>, check<omfx::Attribute>,
-        check<omfx::Node>,    check<omfx::Module>,    check<omfx::Graph>,    check<omfx::Effect>,     check<omfx::Emitter>,
-        check<omfx::Parameter>, check<omfx::Binding>, check<omfx::EventHandler>, check<omfx::LightKey>, check<omfx::Light>,
-        check<omfx::Cue>,     check<omfx::System>,    check<omfx::EmbeddedSprite>, check<omfx::Document>};
-    static_assert(std::size(kChecks) == MFX_VALUE_DOCUMENT + 1);
-    if (kind < 0 || kind > MFX_VALUE_DOCUMENT) return fail(MFX_ERR_ARG, "no such kind of value");
+int32_t mfx_effect_check(const uint8_t* effect, int64_t size) {
     return contained([&] {
-        kChecks[kind](wire, size);
+        const auto e = value<omfx::Effect>(effect, size);
+        omfx::validate(e);
+        compiles(e);
         return static_cast<int32_t>(MFX_OK);
-    });
-}
-
-mfx_bytes* mfx_document_read(const uint8_t* file, int64_t size) {
-    return made([&] { return bytes_of(omfx::encode(omfx::read(view(file, size), compiles))); });
-}
-
-mfx_bytes* mfx_document_write(const uint8_t* document, int64_t size) {
-    return made([&] { return bytes_of(omfx::write(value<omfx::Document>(document, size))); });
-}
-
-mfx_bytes* mfx_document_json(const uint8_t* document, int64_t size) {
-    return made([&] { return bytes_of(omfx::system_json(value<omfx::Document>(document, size))); });
-}
-
-mfx_bytes* mfx_document_with_json(const uint8_t* document, int64_t size, const char* json, int64_t json_size) {
-    return made([&] {
-        return bytes_of(omfx::encode(omfx::with_system_json(value<omfx::Document>(document, size), text(json, json_size), compiles)));
-    });
-}
-
-mfx_bytes* mfx_effects_read(const char* json, int64_t json_size, const uint8_t* known, int64_t known_size) {
-    return made([&] {
-        std::vector<std::string> names;
-        if (known != nullptr) names = value<std::vector<std::string>>(known, known_size);
-        const auto is_known = [&](const std::string& n) { return std::find(names.begin(), names.end(), n) != names.end(); };
-        return bytes_of(omfx::encode(omfx::read_effects(text(json, json_size), is_known, compiles)));
-    });
-}
-
-mfx_bytes* mfx_effects_write(const uint8_t* effects, int64_t size) {
-    return made([&] { return bytes_of(omfx::write_effects(value<std::vector<omfx::Effect>>(effects, size))); });
-}
-
-mfx_bytes* mfx_effect_write(const uint8_t* effect, int64_t size) {
-    return made([&] { return bytes_of(omfx::write_effect(value<omfx::Effect>(effect, size))); });
-}
-
-mfx_bytes* mfx_graph_read(const char* json, int64_t json_size) {
-    return made([&] { return bytes_of(omfx::encode(omfx::read_graph(text(json, json_size)))); });
-}
-
-mfx_bytes* mfx_graph_write(const uint8_t* graph, int64_t size) {
-    return made([&] { return bytes_of(omfx::write_graph(value<omfx::Graph>(graph, size))); });
-}
-
-mfx_bytes* mfx_migrate(const char* json, int64_t json_size, const char* author, const uint8_t* atlas, int64_t atlas_size,
-                       const uint8_t* images, int64_t images_size, const int32_t* bursts, int32_t burst_count) {
-    return made([&] {
-        omfx::MigrationOptions options;
-        if (author != nullptr) options.author = author;
-        if (atlas != nullptr) options.atlas = value<omfx::Atlas>(atlas, atlas_size);
-        if (images == nullptr) {
-            std::vector<omfx::Effect> effects;
-            for (const omfx::Document& d : omfx::migrate(text(json, json_size), options, compiles).documents) {
-                effects.push_back(d.effects.back());  // what it spawns comes before it
-            }
-            return bytes_of(omfx::encode(effects));
-        }
-        const auto given = value<std::vector<std::pair<std::string, omfx::Image>>>(images, images_size);
-        options.sprites = [&](const std::string& name) {
-            const auto at = std::find_if(given.begin(), given.end(), [&](const auto& g) { return g.first == name; });
-            return at != given.end() ? at->second : omfx::Image{};
-        };
-        int32_t next = 0;
-        if (bursts != nullptr) {
-            options.burst = [&](const omfx::Effect& e) { return next < burst_count ? bursts[next++] : omfx::default_burst(e); };
-        }
-        return bytes_of(omfx::encode(omfx::migrate(text(json, json_size), options, compiles)));
-    });
-}
-
-mfx_bytes* mfx_sprite_decode(const uint8_t* sprite, int64_t size, int32_t* width, int32_t* height) {
-    return made([&]() -> mfx_bytes* {
-        if (width == nullptr || height == nullptr) throw cenda::omformat::bounds_error("null size");
-        const cenda::omformat::RgbaImage image = omfx::decode_sprite(value<omfx::EmbeddedSprite>(sprite, size));
-        *width = image.width;
-        *height = image.height;
-        return bytes_of(std::string(reinterpret_cast<const char*>(image.pixels.data()), image.pixels.size()));
     });
 }
 
@@ -280,7 +113,7 @@ mfx_sprites* mfx_sprites_create(int32_t cell) {
         if (cell < 1 || cell > MFX_MAX_CELL) {
             throw std::invalid_argument("sprite cell size must be in [1, " + std::to_string(MFX_MAX_CELL) + "]: " + std::to_string(cell));
         }
-        return new mfx_sprites{std::make_shared<mason::particles::SpriteLayout>(cell)};
+        return new mfx_sprites{std::make_shared<mason::particles::SpriteLayout>(cell), {}, {}, {}, {}};
     });
 }
 
@@ -481,34 +314,6 @@ const float* mfx_system_attribute(const mfx_system* s, const char* name) {
     return at != names.end() ? s->system.custom[static_cast<size_t>(at - names.begin())].data() : nullptr;
 }
 
-mfx_bytes* mfx_system_program(const mfx_system* s, int32_t effect, int32_t stage, int32_t* instructions, int32_t* registers) {
-    if (!has_effect(s, effect)) {
-        no_effect();
-        return nullptr;
-    }
-    const mason::particles::Programs& all = s->system.effect(effect).programs;
-    const mason::particles::Program* p = stage == 1 ? &all.update : stage == 0 && all.spawn ? &*all.spawn
-                                         : stage == 2 && all.emitter ? &*all.emitter : nullptr;
-    if (p == nullptr) {
-        fail(MFX_ERR_ARG, "the effect has no such program");
-        return nullptr;
-    }
-    if (instructions != nullptr) *instructions = mason::particles::instruction_count(p->lane_code);
-    if (registers != nullptr) *registers = p->lane_registers;
-    return made([&] { return bytes_of(mason::particles::disassemble(*p)); });
-}
-
-mfx_bytes* mfx_system_kernel(const mfx_system* s, int32_t effect, const char* kernel) {
-    if (kernel == nullptr || (effect >= 0 && !has_effect(s, effect))) {
-        null_argument();
-        return nullptr;
-    }
-    return made([&] {
-        return bytes_of(effect < 0 ? mason::particles::merged_source(kernel)
-                                   : mason::particles::kernel_source(s->system.effect(effect), kernel));
-    });
-}
-
 // ---- emitters ------------------------------------------------------------------------------------
 
 int32_t mfx_emitter_create(mfx_system* s, int32_t effect, double x, double y, double z) {
@@ -687,33 +492,15 @@ int32_t mfx_instance_release(mfx_world* w, int32_t slot) {
 int32_t mfx_instance_retarget(mfx_world* w, int32_t slot, int32_t fx) {
     if (w == nullptr || w->world.fx(fx) == nullptr) return fail(MFX_ERR_ARG, "null world or no such FX system");
     bool freed = false;
-    const int32_t result = on_instance(w, slot, [&](auto& i) { freed = w->world.retarget(i, fx); });
+    const int32_t result = on_instance(w, slot, [&](auto& i) {
+        const int32_t old = i.fx;
+        freed = w->world.retarget(i, fx);
+        if (freed) std::erase_if(w->documents, [&](const auto& d) { return d.second == old; });
+    });
     return result != MFX_OK ? result : freed ? 1 : 0;
 }
 
 // ---- drawing -------------------------------------------------------------------------------------
-
-mfx_batch* mfx_batch_create(void) {
-    return made([] { return new mfx_batch(); });
-}
-void mfx_batch_destroy(mfx_batch* b) { delete b; }
-
-int32_t mfx_batch_prepare(mfx_batch* b, mfx_system* s, const mfx_frame* frame) {
-    if (b == nullptr || s == nullptr || frame == nullptr) return null_argument();
-    return contained([&] { return b->own.prepare(s->system, *frame); });
-}
-
-int32_t mfx_batch_pack(const mfx_batch* b, void* records) {
-    if (b == nullptr || (records == nullptr && b->shown->count() > 0)) return null_argument();
-    b->shown->pack(records);
-    return MFX_OK;
-}
-
-int32_t mfx_batch_get(const mfx_batch* b, mfx_batch_info* out) {
-    if (b == nullptr || out == nullptr) return null_argument();
-    *out = {b->shown->scratch_bytes(), b->shown->count(), b->shown->behind(), b->shown->sorted() ? 1 : 0, 0, b->shown->order()};
-    return MFX_OK;
-}
 
 mfx_bytes* mfx_vertex_source(const char* vertex, const char* hooks, int32_t flags) {
     static constexpr const char* kMarker = "//@PARTICLE_LIGHT";
@@ -783,8 +570,6 @@ int32_t mfx_renderer_get(const mfx_renderer* r, mfx_renderer_info* out) {
     *out = r->renderer.info();
     return MFX_OK;
 }
-
-const mfx_batch* mfx_renderer_batch(const mfx_renderer* r) { return r != nullptr ? &r->batch : nullptr; }
 
 int32_t mfx_renderer_volume(mfx_renderer* r, int32_t x, int32_t y, int32_t z, int32_t size_x, int32_t size_y, int32_t size_z,
                             const uint8_t* heights) {

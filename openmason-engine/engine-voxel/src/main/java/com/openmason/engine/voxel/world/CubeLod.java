@@ -1,9 +1,14 @@
 package com.openmason.engine.voxel.world;
 
+import com.openmason.engine.voxel.abi.VoxelWorldAbi;
+import com.openmason.engine.voxel.abi.VoxelWorldAbi.cv_lod_budget;
+import com.openmason.engine.voxel.abi.VoxelWorldAbi.cv_lod_desc;
+import com.openmason.engine.voxel.abi.VoxelWorldAbi.cv_lod_policy;
+import com.openmason.engine.voxel.abi.VoxelWorldAbi.cv_lod_source;
+
 import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
 import java.lang.foreign.ValueLayout;
-import java.lang.invoke.MethodHandle;
 import java.lang.ref.Cleaner;
 import java.nio.file.Path;
 
@@ -11,8 +16,6 @@ import static com.openmason.engine.voxel.world.CendaVoxelWorld.ADDR;
 import static com.openmason.engine.voxel.world.CendaVoxelWorld.I32;
 import static com.openmason.engine.voxel.world.CendaVoxelWorld.I64;
 import static com.openmason.engine.voxel.world.CendaVoxelWorld.failure;
-import static com.openmason.engine.voxel.world.CendaVoxelWorld.require;
-import static com.openmason.engine.voxel.world.CendaVoxelWorld.rethrow;
 
 /**
  * The native octree LOD of a {@link CubeWorld} ({@code cv_lod_*}, OpenMason #122; rules in voxel_world.h "LOD"):
@@ -85,27 +88,26 @@ public final class CubeLod implements AutoCloseable {
 
     private CubeLod(CubeWorld world, CubeStore cubeStore, Path storeDir, Config config) {
         this.world = world;
-        MethodHandle create = require(CendaVoxelWorld.LOD_CREATE, "cv_lod_create");
         try (Arena a = Arena.ofConfined()) {
             MemorySegment desc = a.allocate(CendaVoxelWorld.LOD_DESC_BYTES, 8);
-            desc.set(ADDR, 0, storeDir == null ? MemorySegment.NULL : a.allocateFrom(storeDir.toString()));
-            desc.set(ADDR, 8, cubeStore == null ? MemorySegment.NULL : cubeStore.pointer());
-            desc.set(I64, 16, config.minY());
-            desc.set(I64, 24, config.maxY());
-            desc.set(I64, 32, config.contentVersion());
-            desc.set(I64, 40, config.cacheBytes());
-            desc.set(I32, 48, config.maxLevel());
-            desc.set(I32, 52, config.workerThreads());
-            desc.set(I32, 56, config.resetOnMismatch() ? 1 : 0);
-            desc.set(ValueLayout.JAVA_SHORT, 60, (short) config.fillId());
-            MemorySegment l = (MemorySegment) create.invokeExact(world.pointer(), desc);
+            cv_lod_desc.set_store_dir(desc, storeDir == null ? MemorySegment.NULL : a.allocateFrom(storeDir.toString()));
+            cv_lod_desc.set_cube_store(desc, cubeStore == null ? MemorySegment.NULL : cubeStore.pointer());
+            cv_lod_desc.set_min_y(desc, config.minY());
+            cv_lod_desc.set_max_y(desc, config.maxY());
+            cv_lod_desc.set_content_version(desc, config.contentVersion());
+            cv_lod_desc.set_cache_bytes(desc, config.cacheBytes());
+            cv_lod_desc.set_max_level(desc, config.maxLevel());
+            cv_lod_desc.set_worker_threads(desc, config.workerThreads());
+            cv_lod_desc.set_flags(desc, config.resetOnMismatch() ? 1 : 0);
+            cv_lod_desc.set_fill_id(desc, (char) config.fillId());
+            MemorySegment l = VoxelWorldAbi.cv_lod_create(world.pointer(), desc);
             if (l.equals(MemorySegment.NULL)) {
                 throw new IllegalArgumentException("cv_lod_create failed: " + CendaVoxelWorld.lastError());
             }
             this.lod = l;
         } catch (Throwable t) {
             arena.close();
-            throw rethrow(t);
+            throw t;
         }
         this.eventsOut = arena.allocate(ADDR);
         this.budgetSeg = arena.allocate(CendaVoxelWorld.LOD_BUDGET_BYTES, 8);
@@ -128,7 +130,7 @@ public final class CubeLod implements AutoCloseable {
         @Override
         public void run() {
             try {
-                int ignored = (int) CendaVoxelWorld.LOD_DESTROY.invokeExact(lod);
+                VoxelWorldAbi.cv_lod_destroy(lod);
             } catch (Throwable ignored) {
                 // releasing at exit
             }
@@ -157,13 +159,10 @@ public final class CubeLod implements AutoCloseable {
 
     /** Per-block classes ({@link #CLASS_AIR} ...) for ids {@code [0, classes.length)}; configuration, call first. */
     public void setBlockClasses(byte[] classes) {
-        MethodHandle h = require(CendaVoxelWorld.LOD_BLOCK_CLASSES, "cv_lod_block_classes");
         try (Arena a = Arena.ofConfined()) {
             MemorySegment seg = classes.length == 0 ? MemorySegment.NULL : a.allocateFrom(ValueLayout.JAVA_BYTE, classes);
-            int r = (int) h.invokeExact(pointer(), seg, classes.length);
+            int r = VoxelWorldAbi.cv_lod_block_classes(pointer(), seg, classes.length);
             if (r < 0) throw failure("cv_lod_block_classes", r);
-        } catch (Throwable t) {
-            throw rethrow(t);
         }
     }
 
@@ -184,19 +183,16 @@ public final class CubeLod implements AutoCloseable {
 
     /** Any thread, any time: only levels the new source samples differently are asked for again. */
     public void setSource(Source source) {
-        MethodHandle h = require(CendaVoxelWorld.LOD_SET_SOURCE, "cv_lod_set_source");
         try (Arena a = Arena.ofConfined()) {
             MemorySegment s = a.allocate(CendaVoxelWorld.LOD_SOURCE_BYTES, 8);
-            s.set(ADDR, 0, source.generator());
-            s.set(I64, 8, source.version());
-            s.set(I32, 16, source.carveLevel());
-            s.set(I32, 20, source.treeLevel());
-            s.set(I32, 24, source.threads());
-            s.set(I32, 28, source.keep() ? 1 : 0);
-            int r = (int) h.invokeExact(pointer(), s);
+            cv_lod_source.set_generator(s, source.generator());
+            cv_lod_source.set_version(s, source.version());
+            cv_lod_source.set_carve_level(s, source.carveLevel());
+            cv_lod_source.set_tree_level(s, source.treeLevel());
+            cv_lod_source.set_threads(s, source.threads());
+            cv_lod_source.set_flags(s, source.keep() ? 1 : 0);
+            int r = VoxelWorldAbi.cv_lod_set_source(pointer(), s);
             if (r < 0) throw failure("cv_lod_set_source", r);
-        } catch (Throwable t) {
-            throw rethrow(t);
         }
     }
 
@@ -205,37 +201,24 @@ public final class CubeLod implements AutoCloseable {
     /** OWNER THREAD, right after the stream's tick: its events (installs, changes, readiness) reach the LOD. */
     public void noteEvents(StreamEvents streamEvents) {
         if (streamEvents.count() == 0) return;
-        MethodHandle h = require(CendaVoxelWorld.LOD_NOTE_EVENTS, "cv_lod_note_events");
-        try {
-            int r = (int) h.invokeExact(pointer(), streamEvents.segment(), streamEvents.count());
-            if (r < 0) throw failure("cv_lod_note_events", r);
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        int r = VoxelWorldAbi.cv_lod_note_events(pointer(), streamEvents.segment(), streamEvents.count());
+        if (r < 0) throw failure("cv_lod_note_events", r);
     }
 
     /** Any thread: cubes (cx, cy, cz triples) whose content may have changed (hosts editing without a stream). */
     public void noteCubes(long... xyz) {
         if (xyz.length % 3 != 0) throw new IllegalArgumentException("triples expected");
         if (xyz.length == 0) return;
-        MethodHandle h = require(CendaVoxelWorld.LOD_NOTE_CUBES, "cv_lod_note_cubes");
         try (Arena a = Arena.ofConfined()) {
-            int r = (int) h.invokeExact(pointer(), a.allocateFrom(I64, xyz), (long) (xyz.length / 3));
+            int r = VoxelWorldAbi.cv_lod_note_cubes(pointer(), a.allocateFrom(I64, xyz), (long) (xyz.length / 3));
             if (r < 0) throw failure("cv_lod_note_cubes", r);
-        } catch (Throwable t) {
-            throw rethrow(t);
         }
     }
 
     /** OWNER THREAD: column readiness without a stream (what COLUMN_READY / UNREADY do). */
     public void setColumnReady(long cx, long cz, boolean ready) {
-        MethodHandle h = require(CendaVoxelWorld.LOD_SET_COLUMN_READY, "cv_lod_set_column_ready");
-        try {
-            int r = (int) h.invokeExact(pointer(), cx, cz, ready ? 1 : 0);
-            if (r < 0) throw failure("cv_lod_set_column_ready", r);
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        int r = VoxelWorldAbi.cv_lod_set_column_ready(pointer(), cx, cz, ready ? 1 : 0);
+        if (r < 0) throw failure("cv_lod_set_column_ready", r);
     }
 
     // ---- view + tick -------------------------------------------------------------------------------------------
@@ -243,21 +226,18 @@ public final class CubeLod implements AutoCloseable {
     /** Any thread: viewers as block-position triples (x, y, z ...) and the band policy; empty = draw nothing. */
     public void setView(long[] viewersXyz, LodPolicy policy) {
         if (viewersXyz.length % 3 != 0) throw new IllegalArgumentException("viewer triples expected");
-        MethodHandle h = require(CendaVoxelWorld.LOD_SET_VIEW, "cv_lod_set_view");
         try (Arena a = Arena.ofConfined()) {
             int n = viewersXyz.length / 3;
             MemorySegment v = n == 0 ? MemorySegment.NULL : a.allocateFrom(I64, viewersXyz);
             MemorySegment p = a.allocate(LodPolicy.BYTES, 8);
-            p.set(I32, 0, policy.blocksPerCell());
-            p.set(I32, 4, policy.maxLevel());
-            p.set(I32, 8, policy.radius());
-            p.set(I32, 12, policy.incompleteDepth());
-            p.set(I32, 16, policy.standbyFrom());
-            p.set(I32, 20, policy.incompleteMinLevel());
-            int r = (int) h.invokeExact(pointer(), v, n, p);
+            cv_lod_policy.set_blocks_per_cell(p, policy.blocksPerCell());
+            cv_lod_policy.set_max_level(p, policy.maxLevel());
+            cv_lod_policy.set_radius(p, policy.radius());
+            cv_lod_policy.set_incomplete_depth(p, policy.incompleteDepth());
+            cv_lod_policy.set_standby_from(p, policy.standbyFrom());
+            cv_lod_policy.set_incomplete_min_level(p, policy.incompleteMinLevel());
+            int r = VoxelWorldAbi.cv_lod_set_view(pointer(), v, n, p);
             if (r < 0) throw failure("cv_lod_set_view", r);
-        } catch (Throwable t) {
-            throw rethrow(t);
         }
     }
 
@@ -268,28 +248,18 @@ public final class CubeLod implements AutoCloseable {
      * @param maxMeshBytes mesh bytes handed out for roots not touched by readiness changes; {@code <= 0}: unlimited
      */
     public LodEvents tick(long maxMeshBytes) {
-        MethodHandle h = require(CendaVoxelWorld.LOD_TICK, "cv_lod_tick");
-        budgetSeg.set(I64, 0, maxMeshBytes);
-        try {
-            int n = (int) h.invokeExact(pointer(), budgetSeg, eventsOut);
-            if (n < 0) throw failure("cv_lod_tick", n);
-            events.reset(eventsOut.get(ADDR, 0), n);
-            return events;
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        cv_lod_budget.set_max_mesh_bytes(budgetSeg, maxMeshBytes);
+        int n = VoxelWorldAbi.cv_lod_tick(pointer(), budgetSeg, eventsOut);
+        if (n < 0) throw failure("cv_lod_tick", n);
+        events.reset(eventsOut.get(ADDR, 0), n);
+        return events;
     }
 
     /** OWNER THREAD. The mesh of a SHOW / UPDATE event of the current tick. */
     public LodMesh mesh(int slot) {
-        MethodHandle h = require(CendaVoxelWorld.LOD_MESH_GET, "cv_lod_mesh_get");
-        try {
-            MemorySegment m = (MemorySegment) h.invokeExact(pointer(), slot);
-            if (m.equals(MemorySegment.NULL)) throw new IllegalArgumentException("no LOD mesh in slot " + slot + " this tick");
-            return new LodMesh(m);
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        MemorySegment m = VoxelWorldAbi.cv_lod_mesh_get(pointer(), slot);
+        if (m.equals(MemorySegment.NULL)) throw new IllegalArgumentException("no LOD mesh in slot " + slot + " this tick");
+        return new LodMesh(m);
     }
 
     // ---- tools / tests -----------------------------------------------------------------------------------------
@@ -299,30 +269,24 @@ public final class CubeLod implements AutoCloseable {
      * null). Returns true when the node is complete.
      */
     public boolean readNode(int level, long nx, long ny, long nz, short[] ids, byte[] cells) {
-        MethodHandle h = require(CendaVoxelWorld.LOD_READ_NODE, "cv_lod_read_node");
         try (Arena a = Arena.ofConfined()) {
             MemorySegment idSeg = ids == null ? MemorySegment.NULL : a.allocate(ValueLayout.JAVA_SHORT, CendaVoxelWorld.CUBE_CELLS);
             MemorySegment cellSeg = cells == null ? MemorySegment.NULL : a.allocate(ValueLayout.JAVA_BYTE, CendaVoxelWorld.CUBE_CELLS);
-            int r = (int) h.invokeExact(pointer(), level, nx, ny, nz, idSeg, cellSeg, MemorySegment.NULL);
+            int r = VoxelWorldAbi.cv_lod_read_node(pointer(), level, nx, ny, nz, idSeg, cellSeg, MemorySegment.NULL);
             if (r < 0) throw failure("cv_lod_read_node", r);
             if (ids != null) MemorySegment.copy(idSeg, ValueLayout.JAVA_SHORT, 0, ids, 0, CendaVoxelWorld.CUBE_CELLS);
             if (cells != null) MemorySegment.copy(cellSeg, ValueLayout.JAVA_BYTE, 0, cells, 0, CendaVoxelWorld.CUBE_CELLS);
             return r == 1;
-        } catch (Throwable t) {
-            throw rethrow(t);
         }
     }
 
     /** Any thread, blocking: the node's content digest (builds it when needed). */
     public long nodeDigest(int level, long nx, long ny, long nz) {
-        MethodHandle h = require(CendaVoxelWorld.LOD_READ_NODE, "cv_lod_read_node");
         try (Arena a = Arena.ofConfined()) {
             MemorySegment d = a.allocate(I64);
-            int r = (int) h.invokeExact(pointer(), level, nx, ny, nz, MemorySegment.NULL, MemorySegment.NULL, d);
+            int r = VoxelWorldAbi.cv_lod_read_node(pointer(), level, nx, ny, nz, MemorySegment.NULL, MemorySegment.NULL, d);
             if (r < 0) throw failure("cv_lod_read_node", r);
             return d.get(I64, 0);
-        } catch (Throwable t) {
-            throw rethrow(t);
         }
     }
 
@@ -331,15 +295,10 @@ public final class CubeLod implements AutoCloseable {
      * thread's next {@code buildMesh}.
      */
     public LodMesh buildMesh(int level, long nx, long ny, long nz) {
-        MethodHandle h = require(CendaVoxelWorld.LOD_BUILD_MESH, "cv_lod_build_mesh");
         MemorySegment out = BUILD_OUT.get();
-        try {
-            int r = (int) h.invokeExact(pointer(), level, nx, ny, nz, out);
-            if (r < 0) throw failure("cv_lod_build_mesh", r);
-            return new LodMesh(out);
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        int r = VoxelWorldAbi.cv_lod_build_mesh(pointer(), level, nx, ny, nz, out);
+        if (r < 0) throw failure("cv_lod_build_mesh", r);
+        return new LodMesh(out);
     }
 
     private static final ThreadLocal<MemorySegment> BUILD_OUT =
@@ -347,39 +306,26 @@ public final class CubeLod implements AutoCloseable {
 
     /** Any thread: blocks until no node is dirty and no job is queued or running. */
     public void waitIdle() {
-        MethodHandle h = require(CendaVoxelWorld.LOD_WAIT_IDLE, "cv_lod_wait_idle");
-        try {
-            int r = (int) h.invokeExact(pointer());
-            if (r < 0) throw failure("cv_lod_wait_idle", r);
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        int r = VoxelWorldAbi.cv_lod_wait_idle(pointer());
+        if (r < 0) throw failure("cv_lod_wait_idle", r);
     }
 
     /** Any thread: commits written node records (durable after this). */
     public void flush() {
-        MethodHandle h = require(CendaVoxelWorld.LOD_FLUSH, "cv_lod_flush");
-        try {
-            int r = (int) h.invokeExact(pointer());
-            if (r < 0) throw failure("cv_lod_flush", r);
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        int r = VoxelWorldAbi.cv_lod_flush(pointer());
+        if (r < 0) throw failure("cv_lod_flush", r);
     }
 
     public LodStats stats() {
-        MethodHandle h = require(CendaVoxelWorld.LOD_STATS_GET, "cv_lod_stats_get");
         try (Arena a = Arena.ofConfined()) {
             MemorySegment s = a.allocate(CendaVoxelWorld.LOD_STATS_BYTES, 8);
-            h.invokeExact(pointer(), s);
+            VoxelWorldAbi.cv_lod_stats_get(pointer(), s);
             return LodStats.read(s);
-        } catch (Throwable t) {
-            throw rethrow(t);
         }
     }
 
-    /** True when the library exports the octree LOD. */
+    /** The same as {@link CendaVoxelWorld#isAvailable}. */
     public static boolean isAvailable() {
-        return CendaVoxelWorld.isAvailable() && CendaVoxelWorld.LOD_CREATE != null && CendaVoxelWorld.LOD_STATS_GET != null;
+        return CendaVoxelWorld.isAvailable();
     }
 }

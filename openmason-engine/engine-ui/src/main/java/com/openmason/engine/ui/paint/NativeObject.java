@@ -1,5 +1,7 @@
 package com.openmason.engine.ui.paint;
 
+import com.openmason.engine.ui.abi.PaintAbi;
+
 import java.lang.foreign.MemorySegment;
 import java.lang.ref.Cleaner;
 
@@ -22,7 +24,7 @@ public abstract class NativeObject implements AutoCloseable {
         @Override
         public synchronized void run() {
             if (address != null) {
-                Mp.destroyObject(address);
+                PaintAbi.mp_object_destroy(address);
                 address = null;
             }
         }

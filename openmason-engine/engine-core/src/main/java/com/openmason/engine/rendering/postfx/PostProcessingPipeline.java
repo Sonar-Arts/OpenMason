@@ -1,6 +1,8 @@
 package com.openmason.engine.rendering.postfx;
 
-import com.openmason.engine.cenda.NativeApi;
+import com.openmason.engine.abi.PostAbi;
+import com.openmason.engine.abi.PostAbi.mpo_camera;
+import com.openmason.engine.abi.PostAbi.mpo_frame;
 import com.openmason.engine.rendering.CendaRender;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
@@ -38,13 +40,10 @@ public class PostProcessingPipeline {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(PostProcessingPipeline.class);
 
-    private static final ValueLayout.OfInt I32 = ValueLayout.JAVA_INT;
     private static final ValueLayout.OfFloat F32 = ValueLayout.JAVA_FLOAT;
-    private static final ValueLayout.OfDouble F64 = ValueLayout.JAVA_DOUBLE;
 
     /** {@code mpo_frame}: the TAA camera (projection, view, origin), then view, projection and what is left. */
-    private static final long FRAME_BYTES = 328, CAMERA_VIEW = 64, ORIGIN = 128, VIEW = 152, PROJECTION = 216, REST = 280,
-        TRANSMITTANCE = 308, HAS_CAMERA = 320;
+    private static final long FRAME_BYTES = mpo_frame.BYTES;
 
     private final Arena arena = Arena.ofShared();
     private final MemorySegment frame = arena.allocate(FRAME_BYTES, 8);
@@ -59,10 +58,8 @@ public class PostProcessingPipeline {
         try (Arena call = Arena.ofConfined()) {
             MemorySegment sources = CendaRender.shaders(call, CendaRender.POST_SHADERS,
                 "/shaders/postfx/godrays_occlusion.frag", "/shaders/postfx/godrays_blur.frag");
-            chain = MasonPost.made((MemorySegment) MasonPost.CREATE.invokeExact(width, height, sources));
-            post = CendaRender.Post.of((MemorySegment) MasonPost.STACK.invokeExact(chain));
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
+            chain = MasonPost.made(PostAbi.mpo_create(width, height, sources));
+            post = CendaRender.Post.of(PostAbi.mpo_stack(chain));
         }
         settings = post.settings();
     }
@@ -102,11 +99,7 @@ public class PostProcessingPipeline {
     }
 
     private void ambientCapture(int on) {
-        try {
-            MasonPost.checked((int) MasonPost.AMBIENT_CAPTURE.invokeExact(chain, on));
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        MasonPost.checked(PostAbi.mpo_ambient_capture(chain, on));
     }
 
     /**
@@ -116,11 +109,7 @@ public class PostProcessingPipeline {
      */
     public void applyAmbientOcclusion(Matrix4f projection) {
         projection.getToAddress(matrix.address());
-        try {
-            MasonPost.checked((int) MasonPost.AMBIENT_OCCLUSION.invokeExact(chain, matrix));
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        MasonPost.checked(PostAbi.mpo_ambient_occlusion(chain, matrix));
     }
 
     /**
@@ -128,11 +117,7 @@ public class PostProcessingPipeline {
      * {@code translate(x, y, 0) x projection}.
      */
     public float[] taaJitter(float[] out) {
-        try {
-            MasonPost.checked((int) MasonPost.JITTER.invokeExact(chain, matrix));
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        MasonPost.checked(PostAbi.mpo_jitter(chain, matrix));
         out[0] = matrix.get(F32, 0);
         out[1] = matrix.get(F32, 4);
         return out;
@@ -144,21 +129,17 @@ public class PostProcessingPipeline {
      * space each frame, as a large world does; 0 otherwise). Call each frame before {@link #endFrame}.
      */
     public void setTemporalCamera(Matrix4f projection, Matrix4f view, double originX, double originY, double originZ) {
-        projection.getToAddress(frame.address());
-        view.getToAddress(frame.address() + CAMERA_VIEW);
-        frame.set(F64, ORIGIN, originX);
-        frame.set(F64, ORIGIN + 8, originY);
-        frame.set(F64, ORIGIN + 16, originZ);
-        frame.set(I32, HAS_CAMERA, 1);
+        projection.getToAddress(frame.address() + mpo_camera.projection);
+        view.getToAddress(frame.address() + mpo_camera.view);
+        mpo_camera.set_origin(frame, 0, originX);
+        mpo_camera.set_origin(frame, 1, originY);
+        mpo_camera.set_origin(frame, 2, originZ);
+        mpo_frame.set_has_camera(frame, 1);
     }
 
     /** Drops TAA's history (a cut, a teleport, a new world): the next frame starts fresh. */
     public void resetHistory() {
-        try {
-            MasonPost.RESET_HISTORY.invokeExact(chain);
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        PostAbi.mpo_reset_history(chain);
     }
 
     /** A post-stack texture for debug views ({@code CendaRender.Post.TEXTURE_*}), 0 if none. */
@@ -168,11 +149,7 @@ public class PostProcessingPipeline {
 
     /** Binds the scene framebuffer and clears it. Call before rendering the 3D scene. */
     public void beginFrame() {
-        try {
-            MasonPost.checked((int) MasonPost.BEGIN_FRAME.invokeExact(chain));
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        MasonPost.checked(PostAbi.mpo_begin_frame(chain));
     }
 
     /**
@@ -180,21 +157,28 @@ public class PostProcessingPipeline {
      * tone maps it there, and restores the GL state contract expected by overlay/UI rendering.
      */
     public void endFrame(PostFxFrameParams params) {
-        params.viewMatrix().getToAddress(frame.address() + VIEW);
-        params.projectionMatrix().getToAddress(frame.address() + PROJECTION);
+        params.viewMatrix().getToAddress(frame.address() + mpo_frame.view);
+        params.projectionMatrix().getToAddress(frame.address() + mpo_frame.projection);
         Vector3f sun = params.sunDirection(), color = params.sunColor();
         float[] rest = {sun.x, sun.y, sun.z, color.x, color.y, color.z, params.effectStrength(), 0f, params.exposure(),
             params.nightAdaptation()};
-        MemorySegment.copy(rest, 0, frame, F32, REST, rest.length);
-        frame.set(I32, TRANSMITTANCE, params.skyTransmittanceTexture());
+        mpo_frame.set_sun_direction(frame, 0, rest[0]);
+        mpo_frame.set_sun_direction(frame, 1, rest[1]);
+        mpo_frame.set_sun_direction(frame, 2, rest[2]);
+        mpo_frame.set_sun_color(frame, 0, rest[3]);
+        mpo_frame.set_sun_color(frame, 1, rest[4]);
+        mpo_frame.set_sun_color(frame, 2, rest[5]);
+        mpo_frame.set_god_rays(frame, rest[6]);
+        MemorySegment.copy(rest, 7, frame, F32, mpo_frame.transmittance, 1);
+        mpo_frame.set_exposure(frame, rest[8]);
+        mpo_frame.set_night_adaptation(frame, rest[9]);
+        mpo_frame.set_transmittance(frame, params.skyTransmittanceTexture());
         try {
-            if (MasonPost.checked((int) MasonPost.END_FRAME.invokeExact(chain, frame)) == 1) {
+            if (MasonPost.checked(PostAbi.mpo_end_frame(chain, frame)) == 1) {
                 LOGGER.warn("Depth blit to the default framebuffer rejected by driver; overlays will not see scene depth");
             }
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
         } finally {
-            frame.set(I32, HAS_CAMERA, 0);
+            mpo_frame.set_has_camera(frame, 0);
         }
     }
 
@@ -203,20 +187,12 @@ public class PostProcessingPipeline {
      * (minimized window) — the call is ignored.
      */
     public void resize(int width, int height) {
-        try {
-            MasonPost.checked((int) MasonPost.RESIZE.invokeExact(chain, width, height));
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        MasonPost.checked(PostAbi.mpo_resize(chain, width, height));
     }
 
     public void cleanup() {
         if (chain == null) return;
-        try {
-            MasonPost.DESTROY.invokeExact(chain);
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        PostAbi.mpo_destroy(chain);
         chain = null;
         arena.close();
     }

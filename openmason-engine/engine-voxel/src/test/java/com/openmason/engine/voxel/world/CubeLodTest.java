@@ -1,16 +1,14 @@
 package com.openmason.engine.voxel.world;
 
+import com.openmason.engine.voxel.abi.VoxelWorldAbi;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.lang.foreign.Arena;
-import java.lang.foreign.FunctionDescriptor;
-import java.lang.foreign.Linker;
 import java.lang.foreign.MemorySegment;
 import java.lang.foreign.ValueLayout;
-import java.lang.invoke.MethodHandles;
-import java.lang.invoke.MethodType;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.file.Path;
@@ -40,7 +38,6 @@ class CubeLodTest {
     @BeforeEach
     void setUp() {
         assumeTrue(CendaVoxelWorld.isAvailable(), () -> "Cenda voxel world unavailable: " + CendaVoxelWorld.unavailableReason());
-        assumeTrue(CubeLod.isAvailable(), "this Cenda library has no octree LOD (rebuild it)");
     }
 
     /** 4x4 columns of flat terrain: stone below y 40, grass at 40, a stone block floating in cube (10, 0, 10). */
@@ -128,24 +125,17 @@ class CubeLodTest {
         }
 
         /** A {@code cv_generator} with nothing but {@code lod_surface}. */
-        MemorySegment table(Arena arena) throws ReflectiveOperationException {
-            var type = MethodType.methodType(int.class, MemorySegment.class, long.class, long.class, int.class, int.class, int.class,
-                int.class, MemorySegment.class, MemorySegment.class, int.class);
-            var call = MethodHandles.lookup().findVirtual(FlatLand.class, "surface", type).bindTo(this);
-            var i32 = ValueLayout.JAVA_INT;
-            var i64 = ValueLayout.JAVA_LONG;
-            var ptr = ValueLayout.ADDRESS;
-            MemorySegment t = arena.allocate(72, 8);
-            t.set(i32, 0, CendaVoxelWorld.EXPECTED_ABI);
-            t.set(i32, 4, 1);
-            t.set(ptr, 40, Linker.nativeLinker().upcallStub(call,
-                FunctionDescriptor.of(i32, ptr, i64, i64, i32, i32, i32, i32, ptr, ptr, i32), arena));
+        MemorySegment table(Arena arena) {
+            MemorySegment t = VoxelWorldAbi.cv_generator.allocate(arena);
+            VoxelWorldAbi.cv_generator.set_abi(t, VoxelWorldAbi.CV_ABI_VERSION);
+            VoxelWorldAbi.cv_generator.set_populate_reach(t, 1);
+            VoxelWorldAbi.cv_generator.set_lod_surface(t, VoxelWorldAbi.cv_generator_lod_surface.pointer(this::surface, arena));
             return t;
         }
     }
 
     @Test
-    void unexploredLandComesFromTheSource() throws Exception {
+    void unexploredLandComesFromTheSource() {
         FlatLand land = new FlatLand();
         try (Arena arena = Arena.ofShared(); CubeWorld w = terrain(); CubeLod lod = CubeLod.create(w, null, null, CubeLod.Config.of(3, 1))) {
             lod.setSource(new CubeLod.Source(land.table(arena), 1, 1, 0, 2, false));
@@ -267,7 +257,6 @@ class CubeLodTest {
 
     @Test
     void streamEventsFeedTheLod(@TempDir Path dir) {
-        assumeTrue(CubeStream.isAvailable() && CendaVoxelWorld.TEST_TOY_GENERATOR_CREATE != null);
         MemorySegment gen = CubeStream.createTestGenerator(3);
         try {
             try (CubeWorld w = CubeWorld.createForGenerator(-384, 640, 0, gen);

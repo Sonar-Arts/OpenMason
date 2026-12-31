@@ -1,6 +1,6 @@
 package com.openmason.engine.ui.paint;
 
-import java.lang.foreign.MemorySegment;
+import com.openmason.engine.ui.abi.PaintAbi;
 
 /** A typeface at a size. {@link Looks} draws and measures with it. */
 public final class Font extends NativeObject {
@@ -8,7 +8,7 @@ public final class Font extends NativeObject {
     private final float size;
 
     public Font(Typeface typeface, float size) {
-        super(Mp.object(() -> (MemorySegment) Mp.FONT_CREATE.invokeExact(typeface.address(), size)));
+        super(PaintAbi.mp_font_create(typeface.address(), size));
         this.size = size;
     }
 

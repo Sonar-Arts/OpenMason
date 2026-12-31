@@ -1,10 +1,9 @@
 package com.openmason.engine.ui.rendering;
 
+import com.openmason.engine.ui.abi.PaintAbi;
 import com.openmason.engine.ui.paint.MasonPaint;
 
 import java.lang.foreign.MemorySegment;
-import java.lang.foreign.ValueLayout;
-import java.lang.invoke.MethodHandle;
 
 /**
  * The GL state around work that others must not notice (mason/paint.h, {@code mp_gl_state}): program, vertex
@@ -15,9 +14,6 @@ import java.lang.invoke.MethodHandle;
  */
 public final class GlStateSnapshot {
 
-    private static final MethodHandle KEEP = MasonPaint.function("mp_gl_state_keep", ValueLayout.ADDRESS);
-    private static final MethodHandle RESTORE = MasonPaint.function("mp_gl_state_restore", null, ValueLayout.ADDRESS);
-
     private MemorySegment state;
 
     private GlStateSnapshot(MemorySegment state) {
@@ -25,30 +21,18 @@ public final class GlStateSnapshot {
     }
 
     public static GlStateSnapshot capture() {
-        MemorySegment s = keep();
+        MemorySegment s = PaintAbi.mp_gl_state_keep();
         if (s.equals(MemorySegment.NULL)) { // the first GL work of the library
             MasonPaint.loadGl();
-            s = keep();
+            s = PaintAbi.mp_gl_state_keep();
         }
         return new GlStateSnapshot(s);
-    }
-
-    private static MemorySegment keep() {
-        try {
-            return (MemorySegment) KEEP.invokeExact();
-        } catch (Throwable t) {
-            throw new IllegalStateException(t);
-        }
     }
 
     /** Puts it back, once. */
     public void restore() {
         MemorySegment s = state;
         state = MemorySegment.NULL;
-        try {
-            RESTORE.invokeExact(s);
-        } catch (Throwable t) {
-            throw new IllegalStateException(t);
-        }
+        PaintAbi.mp_gl_state_restore(s);
     }
 }

@@ -239,6 +239,11 @@ int32_t cr_rig_pose(const cr_rig* rig,
                     const float* base_matrix,
                     float* out_skin, float* out_world, float* out_child);
 
+/* The morph weights of the same frame (cr_rig_pose composes joints alone): the channels' defaults, then what the clips key. Writes
+ * up to capacity and returns the rig's channel count (0: it has none), or CR_ERR_ARG. */
+int32_t cr_rig_morph_weights(const cr_rig* rig, const cr_clip* base_clip, float base_time, const cr_layer* overlays,
+                             int32_t overlay_count, float* out, int32_t capacity);
+
 /* Pose the rig from explicit local values (an editor's current transforms) instead of clips:
  * locals = joint_count*9 floats (pos[3], rot_deg[3], scale[3]) or null for the rest pose. Extras,
  * base and outputs as cr_rig_pose. */

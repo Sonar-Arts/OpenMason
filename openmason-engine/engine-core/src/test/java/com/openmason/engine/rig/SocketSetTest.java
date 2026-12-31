@@ -1,28 +1,23 @@
 package com.openmason.engine.rig;
 
+import com.openmason.engine.testing.ModelInCode;
 import com.openmason.engine.character.CharacterDefinition;
 import com.openmason.engine.entity.model.EntityAttachmentPoint;
 import com.openmason.engine.entity.model.EntityGeometry;
 import com.openmason.engine.entity.model.EntityModelLoader;
-import com.openmason.engine.entity.model.EntitySockets;
-import com.openmason.engine.format.omo.OMOReader;
 import com.openmason.engine.rendering.model.draw.ModelPoseSolver;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
-import java.io.ByteArrayInputStream;
 import java.io.IOException;
-import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 import java.util.stream.Stream;
-import java.util.zip.ZipEntry;
-import java.util.zip.ZipInputStream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -65,15 +60,8 @@ class SocketSetTest {
     }
 
     static EntityGeometry geometry(Path sbe) throws IOException {
-        try (InputStream raw = Files.newInputStream(sbe); ZipInputStream in = new ZipInputStream(raw)) {
-            ZipEntry e;
-            while ((e = in.getNextEntry()) != null) {
-                if (e.getName().endsWith(".omo")) {
-                    return EntityModelLoader.buildGeometry(new OMOReader().read(new ByteArrayInputStream(in.readAllBytes())));
-                }
-            }
-        }
-        return null;
+        byte[] omo = ModelInCode.entry(sbe, ".omo");
+        return omo == null ? null : EntityModelLoader.geometry(omo);
     }
 
     // ---- the pre-#459 Java lookup, frozen ----------------------------------------------------------------
@@ -102,13 +90,11 @@ class SocketSetTest {
     }
 
     static int legacyHostJoint(EntityGeometry geometry, EntityAttachmentPoint socket) {
-        RigModel model = geometry.rig();
+        List<RigJoint> joints = geometry.rig().joints();
         if (socket.parentPartId() != null && !socket.parentPartId().isBlank()) {
-            int j = model.jointOf(socket.parentPartId());
-            if (j >= 0) return j;
+            for (int j = 0; j < joints.size(); j++) if (joints.get(j).id().equals(socket.parentPartId())) return j;
         }
         if (socket.parentPartName() != null && !socket.parentPartName().isBlank()) {
-            List<RigJoint> joints = model.joints();
             for (int j = 0; j < joints.size(); j++) {
                 if (socket.parentPartName().equals(joints.get(j).name())) return j;
             }
@@ -150,8 +136,8 @@ class SocketSetTest {
         int sockets = 0;
         for (Fixture f : fixtures()) {
             EntityGeometry g = f.geometry();
-            Rig rig = g.rig().rig();
-            SocketSet set = EntitySockets.of(g);
+            Rig rig = g.rig();
+            SocketSet set = g.sockets();
             JointPalette based = new JointPalette();
             JointPalette model = new JointPalette();
             for (int trial = 0; trial < 12; trial++) {
@@ -185,7 +171,7 @@ class SocketSetTest {
         Path player = SBE_ROOT.resolve("Mobs/SB_Player.sbe");
         assumeTrue(Files.isRegularFile(player), "player fixture missing");
         EntityGeometry g = geometry(player);
-        Rig rig = g.rig().rig();
+        Rig rig = g.rig();
         int hand = rig.find("hand_right") >= 0 ? rig.find("hand_right") : rig.joints().size() - 1;
         try (CharacterDefinition c = CharacterDefinition.create()) {
             c.setSkeleton(rig);
@@ -194,7 +180,7 @@ class SocketSetTest {
                     new CharacterDefinition.Vec3(0f, 0f, 30f), new CharacterDefinition.Vec3(1f, 1f, 1f)));
             c.setSocket(new CharacterDefinition.Socket("grip_r", handId, new CharacterDefinition.Vec3(0f, -0.05f, 0f),
                     new CharacterDefinition.Vec3(0f, 0f, 0f), new CharacterDefinition.Vec3(1f, 1f, 1f)));
-            try (SocketSet set = EntitySockets.build(g, c)) {
+            try (SocketSet set = g.sockets(c)) {
                 int hat = set.find("hatzone");
                 assertTrue(hat >= 0);
                 SocketSet.Info info = set.info(hat);

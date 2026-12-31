@@ -1,6 +1,6 @@
 #version 330 core
 // Open Mason particles: one instance = one quad, corners from gl_VertexID (triangle strip, no vertex buffer).
-// Instance layout: com.openmason.engine.rendering.particles.ParticleVertexFormat.
+// Instance layout: batch.cpp of the engine's native particles.
 
 layout(location = 0) in vec3 a_position;      // render space
 layout(location = 1) in vec4 a_color;         // premultiplied; alpha = coverage * (1 - additive)

@@ -1,5 +1,6 @@
 package com.openmason.engine.ui.data;
 
+import com.openmason.engine.ui.abi.UiDataAbi;
 import com.openmason.engine.ui.runtime.Wire;
 
 import java.lang.foreign.MemorySegment;
@@ -23,11 +24,11 @@ public abstract sealed class DataSource permits DataCell, DataCollection {
     public abstract DataType type();
 
     public DataState state() {
-        return DataState.read(read((in, length, out) -> (long) NativeData.STATE.invokeExact(address, out)));
+        return DataState.read(read((in, length, out) -> UiDataAbi.mud_state(address, out)));
     }
 
     UiValue readItems() {
-        return read((in, length, out) -> (long) NativeData.ITEMS.invokeExact(address, out));
+        return read((in, length, out) -> UiDataAbi.mud_items(address, out));
     }
 
     private UiValue read(NativeData.ValueCall call) {
@@ -41,7 +42,7 @@ public abstract sealed class DataSource permits DataCell, DataCollection {
     /** How many documents watch it, for leak tests and diagnostics. */
     public int subscriberCount() {
         try {
-            return (int) NativeData.down(() -> (int) NativeData.OBSERVERS.invokeExact(address));
+            return (int) NativeData.down(() -> UiDataAbi.mud_observers(address));
         } finally {
             Reference.reachabilityFence(this);
         }
@@ -57,7 +58,7 @@ public abstract sealed class DataSource permits DataCell, DataCollection {
 
     void change(UiValue state) {
         try {
-            NativeData.down(state, (in, length, out) -> (int) NativeData.SET.invokeExact(address, in, length));
+            NativeData.down(state, (in, length, out) -> UiDataAbi.mud_set(address, in, length));
         } finally {
             Reference.reachabilityFence(this);
         }
@@ -65,7 +66,7 @@ public abstract sealed class DataSource permits DataCell, DataCollection {
 
     void postChange(UiValue state) {
         try {
-            NativeData.down(state, (in, length, out) -> (int) NativeData.POST.invokeExact(address, in, length));
+            NativeData.down(state, (in, length, out) -> UiDataAbi.mud_post(address, in, length));
         } finally {
             Reference.reachabilityFence(this);
         }
@@ -74,7 +75,7 @@ public abstract sealed class DataSource permits DataCell, DataCollection {
     boolean edit(UiValue... change) {
         try {
             return NativeData.down(Wire.array(change),
-                (in, length, out) -> (int) NativeData.EDIT.invokeExact(address, in, length)) != 0;
+                (in, length, out) -> UiDataAbi.mud_edit(address, in, length)) != 0;
         } finally {
             Reference.reachabilityFence(this);
         }

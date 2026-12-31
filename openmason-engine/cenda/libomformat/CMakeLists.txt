@@ -26,13 +26,13 @@ if(NOT MSVC)
     target_compile_definitions(cenda_yyjson PUBLIC "yyjson_api=__attribute__((visibility(\"hidden\")))")
 endif()
 
-add_library(cenda_miniz STATIC ${miniz_SOURCE_DIR}/miniz.c)
+add_library(cenda_miniz STATIC ${miniz_SOURCE_DIR}/miniz.c ${CMAKE_CURRENT_SOURCE_DIR}/src/crc32.cpp)
 target_include_directories(cenda_miniz SYSTEM PUBLIC ${miniz_SOURCE_DIR})
 # In-memory archives only; no file times (identical input gives identical archive bytes); no zlib-named
 # symbols (they would clash with a zlib elsewhere in the process).
 target_compile_definitions(cenda_miniz PUBLIC
-        MINIZ_NO_STDIO MINIZ_NO_TIME MINIZ_NO_ZLIB_COMPATIBLE_NAMES)
-set_target_properties(cenda_miniz PROPERTIES C_VISIBILITY_PRESET hidden POSITION_INDEPENDENT_CODE ON)
+        MINIZ_NO_STDIO MINIZ_NO_TIME MINIZ_NO_ZLIB_COMPATIBLE_NAMES USE_EXTERNAL_MZCRC)
+set_target_properties(cenda_miniz PROPERTIES C_VISIBILITY_PRESET hidden CXX_VISIBILITY_PRESET hidden POSITION_INDEPENDENT_CODE ON)
 if(NOT MSVC)
     target_compile_options(cenda_yyjson PRIVATE -w)
     target_compile_options(cenda_miniz PRIVATE -w)
@@ -57,6 +57,7 @@ configure_file(src/builtin_profiles.cpp.in ${CMAKE_CURRENT_BINARY_DIR}/builtin_p
 add_library(omformat STATIC
         src/version.cpp
         src/zip_archive.cpp
+        src/value.cpp
         src/omchar.cpp
         src/omprofile.cpp
         src/omanim.cpp
@@ -71,6 +72,11 @@ add_library(omformat STATIC
         src/omfx/rules.cpp
         src/omfx/json.cpp
         src/omfx/archive.cpp
+        src/omfx/container.cpp
+        src/container/description.cpp
+        src/container/read.cpp
+        src/container/write.cpp
+        src/container/values.cpp
         ${CMAKE_CURRENT_BINARY_DIR}/builtin_profiles.cpp)
 target_include_directories(omformat PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src ${CMAKE_CURRENT_SOURCE_DIR}/../native/common)
 add_library(cenda::omformat ALIAS omformat)

@@ -1,7 +1,7 @@
 package com.openmason.engine.platform.window;
 
-import com.openmason.engine.cenda.NativeApi;
 import com.openmason.engine.platform.MasonPlatform;
+import com.openmason.engine.platform.abi.PlatformAbi;
 import com.openmason.engine.util.EngineProperties;
 
 import java.lang.foreign.Arena;
@@ -13,7 +13,7 @@ import java.lang.foreign.Arena;
  */
 public final class DisplayBackend {
 
-    private static final int POLICY_WAYLAND = 0;
+    private static final int POLICY_WAYLAND = PlatformAbi.MPL_POLICY_WAYLAND;
 
     private DisplayBackend() {
     }
@@ -31,20 +31,14 @@ public final class DisplayBackend {
     private static void initialize(String wanted) {
         MasonPlatform.API.require();
         try (Arena arena = Arena.ofConfined()) {
-            int started = (int) MasonPlatform.START.invokeExact(POLICY_WAYLAND, arena.allocateFrom(wanted), EngineProperties.flag("gl.threaded") ? 1 : 0);
+            int started = PlatformAbi.mpl_start(POLICY_WAYLAND, arena.allocateFrom(wanted), EngineProperties.flag("gl.threaded") ? 1 : 0);
             if (started == 0) throw new IllegalStateException("No window system: " + MasonPlatform.lastError());
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
         }
     }
 
     /** Stops it; windows that are still open close. */
     public static void terminate() {
         if (!MasonPlatform.API.available()) return;
-        try {
-            MasonPlatform.STOP.invokeExact();
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        PlatformAbi.mpl_stop();
     }
 }

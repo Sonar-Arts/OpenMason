@@ -1,13 +1,12 @@
 package com.openmason.engine.voxel.terrain;
 
-import com.openmason.engine.cenda.NativeApi;
+import com.openmason.engine.voxel.abi.TerrainAbi;
+import com.openmason.engine.voxel.abi.TerrainAbi.mtr_nodes_stats;
 import com.openmason.engine.voxel.world.LodMesh;
 import org.joml.Matrix4fc;
 
 import java.lang.foreign.Arena;
-import java.lang.foreign.FunctionDescriptor;
 import java.lang.foreign.MemorySegment;
-import java.lang.invoke.MethodHandle;
 
 import static com.openmason.engine.voxel.terrain.MasonTerrain.*;
 
@@ -17,17 +16,6 @@ import static com.openmason.engine.voxel.terrain.MasonTerrain.*;
  * {@link #drawSolid} (as often as wanted: a depth pass) and {@link #drawFading}. GL thread only.
  */
 public final class TerrainNodes implements AutoCloseable {
-
-    private static final MethodHandle CREATE = API.function("mtr_nodes_create", FunctionDescriptor.of(ADDR, ADDR, F32, F32));
-    private static final MethodHandle DESTROY = API.function("mtr_nodes_destroy", FunctionDescriptor.ofVoid(ADDR));
-    private static final MethodHandle CLEAR = API.function("mtr_nodes_clear", FunctionDescriptor.of(I32, ADDR));
-    private static final MethodHandle SHOW = API.function("mtr_nodes_show", FunctionDescriptor.of(I32, ADDR, ADDR, I32));
-    private static final MethodHandle HIDE = API.function("mtr_nodes_hide", FunctionDescriptor.of(I32, ADDR, I32, I64, I64, I64));
-    private static final MethodHandle VIEW = API.function("mtr_nodes_view", FunctionDescriptor.of(I32, ADDR, ADDR, ADDR, F32, I32));
-    private static final MethodHandle DRAW_SOLID = API.function("mtr_nodes_draw_solid", FunctionDescriptor.of(I32, ADDR, I32));
-    private static final MethodHandle DRAW_FADING = API.function("mtr_nodes_draw_fading",
-        FunctionDescriptor.of(I32, ADDR, I32, I32));
-    private static final MethodHandle STATS = API.function("mtr_nodes_stats_of", FunctionDescriptor.of(I32, ADDR, ADDR));
 
     private static final int LEVELS = 17;
 
@@ -49,88 +37,53 @@ public final class TerrainNodes implements AutoCloseable {
 
     TerrainNodes(MasonTerrain terrain, float fadePerSecond, float holdSeconds) {
         this.terrain = terrain;
-        try {
-            ptr = made((MemorySegment) CREATE.invokeExact(terrain.pointer(), fadePerSecond, holdSeconds));
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        ptr = made(TerrainAbi.mtr_nodes_create(terrain.pointer(), fadePerSecond, holdSeconds));
     }
 
     /** Shows a node or replaces its mesh, which may be released right after. {@code snap}: solid at once. */
     public void show(LodMesh mesh, boolean snap) {
         terrain.requireGl();
-        try {
-            check((int) SHOW.invokeExact(live(), mesh.pointer(), snap ? 1 : 0));
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        check(TerrainAbi.mtr_nodes_show(live(), mesh.pointer(), snap ? 1 : 0));
     }
 
     public void hide(int level, long x, long y, long z) {
-        try {
-            check((int) HIDE.invokeExact(live(), level, x, y, z));
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        check(TerrainAbi.mtr_nodes_hide(live(), level, x, y, z));
     }
 
     public void clear() {
-        try {
-            check((int) CLEAR.invokeExact(live()));
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        check(TerrainAbi.mtr_nodes_clear(live()));
         terrain.track();
     }
 
     /** Moves the fades on by {@code seconds} and picks the nodes in the frustum. Returns how many. */
     public int view(Matrix4fc viewProjection, float seconds, boolean nearestFirst) {
         put(matrix, 0, viewProjection);
-        int seen;
-        try {
-            seen = check((int) VIEW.invokeExact(live(), matrix, terrain.origin(), seconds, nearestFirst ? 1 : 0));
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        int seen = check(TerrainAbi.mtr_nodes_view(live(), matrix, terrain.origin(), seconds, nearestFirst ? 1 : 0));
         terrain.track();
         return seen;
     }
 
     /** The view's nodes that are not fading. Sets no uniform. */
     public void drawSolid(Layer layer) {
-        try {
-            check((int) DRAW_SOLID.invokeExact(live(), layer.ordinal()));
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        check(TerrainAbi.mtr_nodes_draw_solid(live(), layer.ordinal()));
     }
 
     /** The view's fading nodes, their opacity in uniform {@code fadeLocation} of the bound program (1 afterwards). */
     public void drawFading(Layer layer, int fadeLocation) {
-        try {
-            check((int) DRAW_FADING.invokeExact(live(), layer.ordinal(), fadeLocation));
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        check(TerrainAbi.mtr_nodes_draw_fading(live(), layer.ordinal(), fadeLocation));
     }
 
     public Stats stats() {
-        try {
-            check((int) STATS.invokeExact(live(), stats));
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
-        return new Stats(stats.get(I64, 0), stats.get(I64, 8), stats.get(I64, 16), stats.get(I32, 24), stats.get(I32, 28),
-            stats.get(I32, 32), stats.get(I32, 36), stats.asSlice(40, LEVELS * 4L).toArray(I32));
+        check(TerrainAbi.mtr_nodes_stats_of(live(), stats));
+        return new Stats(mtr_nodes_stats.get_bytes(stats), mtr_nodes_stats.get_used_bytes(stats), mtr_nodes_stats.get_uploads(stats), mtr_nodes_stats.get_nodes(stats), mtr_nodes_stats.get_drawn(stats),
+            mtr_nodes_stats.get_culled(stats), mtr_nodes_stats.get_draws(stats), stats.asSlice(40, LEVELS * 4L).toArray(I32));
     }
 
     @Override
     public void close() {
         if (ptr == null) return;
         try {
-            DESTROY.invokeExact(ptr);
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
+            TerrainAbi.mtr_nodes_destroy(ptr);
         } finally {
             ptr = null;
             arena.close();

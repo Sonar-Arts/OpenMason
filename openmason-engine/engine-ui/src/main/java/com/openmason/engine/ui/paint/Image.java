@@ -1,5 +1,7 @@
 package com.openmason.engine.ui.paint;
 
+import com.openmason.engine.ui.abi.PaintAbi;
+
 import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
 
@@ -13,7 +15,7 @@ public final class Image extends NativeObject {
         super(address);
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment size = arena.allocate(Mp.I32, 2);
-            Mp.check(() -> (int) Mp.IMAGE_SIZE.invokeExact(address, size, size.asSlice(4)));
+            Mp.checked(PaintAbi.mp_image_size(address, size, size.asSlice(4)));
             width = size.getAtIndex(Mp.I32, 0);
             height = size.getAtIndex(Mp.I32, 1);
         }
@@ -25,8 +27,8 @@ public final class Image extends NativeObject {
         }
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment data = Mp.copy(arena, pixels);
-            return new Image(Mp.object(() -> (MemorySegment) Mp.IMAGE_FROM_PIXELS.invokeExact(data, width, height,
-                rowBytes, format.ordinal())));
+            return new Image(PaintAbi.mp_image_from_pixels(data, width, height,
+                rowBytes, format.ordinal()));
         }
     }
 
@@ -36,7 +38,7 @@ public final class Image extends NativeObject {
      * @throws IllegalArgumentException when the bytes are not a picture
      */
     public static Image makeDeferredFromEncodedBytes(byte[] bytes) {
-        return new Image(Mp.withBytes(bytes, Mp.IMAGE_FROM_ENCODED));
+        return new Image(Mp.withBytes(bytes, PaintAbi::mp_image_from_encoded));
     }
 
     /**
@@ -45,7 +47,7 @@ public final class Image extends NativeObject {
      * @throws IllegalArgumentException when the bytes are none
      */
     public static Image fromOmt(byte[] omt) {
-        return new Image(Mp.withBytes(omt, Mp.IMAGE_FROM_OMT));
+        return new Image(Mp.withBytes(omt, PaintAbi::mp_image_from_omt));
     }
 
     public int getWidth() {
@@ -57,7 +59,7 @@ public final class Image extends NativeObject {
     }
 
     public Shader makeShader(FilterTileMode tileX, FilterTileMode tileY, SamplingMode sampling) {
-        return new Shader(Mp.object(() -> (MemorySegment) Mp.SHADER_IMAGE.invokeExact(address(), tileX.ordinal(),
-            tileY.ordinal(), sampling.ordinal(), MemorySegment.NULL)));
+        return new Shader(PaintAbi.mp_shader_image(address(), tileX.ordinal(),
+            tileY.ordinal(), sampling.ordinal(), MemorySegment.NULL));
     }
 }

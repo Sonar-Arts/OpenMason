@@ -651,6 +651,53 @@ int32_t cm_clip_apply_morphs(const cm_clip* c, cr_clip* rig_clip) {
     CM_GUARD_END(CM_ERR_ARG)
 }
 
+// --- Playing on a rig ---------------------------------------------------------------------------------
+
+cr_clip* cm_clip_to_rig(const cm_clip* c, int32_t loop) {
+    if (c == nullptr) {
+        fail(CM_ERR_ARG, "cm_clip_to_rig: null clip");
+        return nullptr;
+    }
+    CM_GUARD_BEGIN
+    const oa::Clip& clip = c->clip;
+    std::vector<cr_track_desc> tracks;
+    std::vector<cr_key> keys;
+    std::vector<const char*> ids, names, mask;
+    for (const oa::Track& t : clip.tracks) {
+        tracks.push_back({static_cast<int32_t>(keys.size()), static_cast<int32_t>(t.keys.size())});
+        ids.push_back(t.part_id.c_str());
+        names.push_back(t.part_name.c_str());
+        for (const oa::Key& k : t.keys) keys.push_back(key_to(k));
+    }
+    for (const std::string& part : clip.layer.mask_parts) mask.push_back(part.c_str());
+    // A clip without a layer block fades like one of the format's defaults, should it be played over another.
+    const bool layered = clip.layer.present;
+    const cr_clip_desc desc{clip.duration, loop < 0 ? (clip.loop ? 1 : 0) : (loop != 0 ? 1 : 0),
+                            layered && clip.layer.type == "OVERLAY" ? CR_LAYER_OVERLAY : CR_LAYER_BASE, layered ? clip.layer.priority : 0,
+                            layered ? std::max(0.f, clip.layer.fade_in) : 0.1f, layered ? std::max(0.f, clip.layer.fade_out) : 0.1f};
+    cr_clip* out = cr_clip_create(&desc, tracks.data(), static_cast<int32_t>(tracks.size()), keys.data(), static_cast<int32_t>(keys.size()),
+                                  ids.data(), names.data(), mask.data(), layered ? static_cast<int32_t>(mask.size()) : 0);
+    if (out == nullptr) {
+        fail(CM_ERR_ARG, std::string("cm_clip_to_rig: ") + cr_last_error());
+    } else if (cm_clip_apply_morphs(c, out) != CM_OK) {
+        cr_clip_destroy(out);
+        out = nullptr;
+    }
+    return out;
+    CM_GUARD_END(nullptr)
+}
+
+int32_t cm_clip_unbound(const cm_clip* c, const cr_rig* rig, const char** out, int32_t capacity) {
+    if (c == nullptr || rig == nullptr || capacity < 0) return fail(CM_ERR_ARG, "cm_clip_unbound: bad argument");
+    int32_t n = 0;
+    for (const oa::Track& t : c->clip.tracks) {
+        if (!t.role.empty() || cr_rig_find(rig, t.part_id.c_str()) >= 0 || cr_rig_find(rig, t.part_name.c_str()) >= 0) continue;
+        if (out != nullptr && n < capacity) out[n] = t.part_id.c_str();
+        ++n;
+    }
+    return n;
+}
+
 // --- Markers ------------------------------------------------------------------------------------------
 
 int32_t cm_clip_marker_count(const cm_clip* c) { return c == nullptr ? 0 : static_cast<int32_t>(c->clip.markers.size()); }

@@ -1,5 +1,8 @@
 package com.openmason.engine.character;
 
+import com.openmason.engine.abi.CharacterAbi;
+import com.openmason.engine.abi.CharacterAbi.cc_metrics;
+import com.openmason.engine.abi.CharacterEditAbi;
 import com.openmason.engine.rig.Rig;
 import com.openmason.engine.rig.RigJoint;
 
@@ -129,7 +132,7 @@ public final class CharacterDefinition implements AutoCloseable {
             handle = null;
             if (h != null && !h.equals(MemorySegment.NULL)) {
                 try {
-                    CendaCharacter.DESTROY.invokeExact(h);
+                    CharacterAbi.cc_char_destroy(h);
                 } catch (Throwable ignored) {
                     // best effort at shutdown
                 }
@@ -150,13 +153,9 @@ public final class CharacterDefinition implements AutoCloseable {
     /** An empty definition. */
     public static CharacterDefinition create() {
         CendaCharacter.requireAvailable();
-        try {
-            MemorySegment h = (MemorySegment) CendaCharacter.CREATE.invokeExact();
-            if (h.equals(MemorySegment.NULL)) throw new IllegalStateException("cc_char_create: " + CendaCharacter.lastError());
-            return new CharacterDefinition(h);
-        } catch (Throwable t) {
-            throw CendaCharacter.rethrow(t);
-        }
+        MemorySegment h = CharacterAbi.cc_char_create();
+        if (h.equals(MemorySegment.NULL)) throw new IllegalStateException("cc_char_create: " + CendaCharacter.lastError());
+        return new CharacterDefinition(h);
     }
 
     /** Parses an {@code .omchar} archive. */
@@ -168,7 +167,7 @@ public final class CharacterDefinition implements AutoCloseable {
             MemorySegment data = arena.allocate(bytes.length);
             MemorySegment.copy(bytes, 0, data, ValueLayout.JAVA_BYTE, 0, bytes.length);
             MemorySegment result = arena.allocate(CendaCharacter.I32);
-            MemorySegment h = (MemorySegment) CendaCharacter.READ.invokeExact(data, (long) bytes.length, result);
+            MemorySegment h = CharacterAbi.cc_char_read(data, (long) bytes.length, result);
             if (h.equals(MemorySegment.NULL)) {
                 boolean newer = result.get(CendaCharacter.I32, 0) == CendaCharacter.ERR_VERSION;
                 throw new CharacterFormatException(CendaCharacter.lastError(), newer);
@@ -189,17 +188,15 @@ public final class CharacterDefinition implements AutoCloseable {
     /** Serializes the definition (deterministic: identical definitions give identical bytes). */
     public byte[] write() {
         try {
-            MemorySegment b = (MemorySegment) CendaCharacter.WRITE.invokeExact(handle());
+            MemorySegment b = CharacterAbi.cc_char_write(handle());
             if (b.equals(MemorySegment.NULL)) throw new IllegalStateException("cc_char_write: " + CendaCharacter.lastError());
             try {
-                long size = (long) CendaCharacter.BYTES_SIZE.invokeExact(b);
-                MemorySegment data = (MemorySegment) CendaCharacter.BYTES_DATA.invokeExact(b);
+                long size = CharacterAbi.cc_bytes_size(b);
+                MemorySegment data = CharacterAbi.cc_bytes_data(b);
                 return data.reinterpret(size).toArray(ValueLayout.JAVA_BYTE);
             } finally {
-                CendaCharacter.BYTES_DESTROY.invokeExact(b);
+                CharacterAbi.cc_bytes_destroy(b);
             }
-        } catch (Throwable t) {
-            throw CendaCharacter.rethrow(t);
         } finally {
             Reference.reachabilityFence(this);
         }
@@ -301,18 +298,12 @@ public final class CharacterDefinition implements AutoCloseable {
     }
 
     private String getString(int field) {
-        try {
-            return CendaCharacter.string((MemorySegment) CendaCharacter.GET_STRING.invokeExact(handle(), field));
-        } catch (Throwable t) {
-            throw CendaCharacter.rethrow(t);
-        }
+        return CendaCharacter.string(CharacterAbi.cc_char_get_string(handle(), field));
     }
 
     private void setString(int field, String value) {
         try (Arena arena = Arena.ofConfined()) {
-            check((int) CendaCharacter.SET_STRING.invokeExact(handle(), field, cstr(arena, value)), "set");
-        } catch (Throwable t) {
-            throw CendaCharacter.rethrow(t);
+            check(CharacterAbi.cc_char_set_string(handle(), field, cstr(arena, value)), "set");
         }
     }
 
@@ -322,19 +313,17 @@ public final class CharacterDefinition implements AutoCloseable {
     public List<SkeletonJoint> skeleton() {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment h = handle();
-            int n = (int) CendaCharacter.JOINT_COUNT.invokeExact(h);
+            int n = CharacterAbi.cc_char_joint_count(h);
             List<SkeletonJoint> out = new ArrayList<>(n);
             MemorySegment id = slot(arena), name = slot(arena), parent = slot(arena);
             MemorySegment kind = arena.allocate(CendaCharacter.I32);
             for (int i = 0; i < n; i++) {
-                check((int) CendaCharacter.JOINT_GET.invokeExact(h, i, id, name, parent, kind), "joint");
+                check(CharacterAbi.cc_char_joint_get(h, i, id, name, parent, kind), "joint");
                 String p = read(parent);
                 out.add(new SkeletonJoint(read(id), read(name), p.isEmpty() ? null : p,
                     kind.get(CendaCharacter.I32, 0) == 1 ? RigJoint.Kind.BONE : RigJoint.Kind.PART));
             }
             return List.copyOf(out);
-        } catch (Throwable t) {
-            throw CendaCharacter.rethrow(t);
         }
     }
 
@@ -342,9 +331,7 @@ public final class CharacterDefinition implements AutoCloseable {
     public void setSkeleton(Rig rig) {
         Objects.requireNonNull(rig, "rig");
         try {
-            check((int) CendaCharacter.SET_SKELETON.invokeExact(handle(), rig.nativeHandle()), "setSkeleton");
-        } catch (Throwable t) {
-            throw CendaCharacter.rethrow(t);
+            check(CharacterAbi.cc_char_set_skeleton(handle(), rig.nativeHandle()), "setSkeleton");
         } finally {
             Reference.reachabilityFence(rig);
         }
@@ -355,12 +342,10 @@ public final class CharacterDefinition implements AutoCloseable {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment data = slot(arena);
             MemorySegment size = arena.allocate(CendaCharacter.I64);
-            check((int) CendaCharacter.MODEL_GET.invokeExact(handle(), data, size), "model");
+            check(CharacterAbi.cc_char_model_get(handle(), data, size), "model");
             long n = size.get(CendaCharacter.I64, 0);
             if (n == 0) return Optional.empty();
             return Optional.of(data.get(CendaCharacter.ADDR, 0).reinterpret(n).toArray(ValueLayout.JAVA_BYTE));
-        } catch (Throwable t) {
-            throw CendaCharacter.rethrow(t);
         }
     }
 
@@ -373,9 +358,7 @@ public final class CharacterDefinition implements AutoCloseable {
                 data = arena.allocate(n);
                 MemorySegment.copy(omo, 0, data, ValueLayout.JAVA_BYTE, 0, omo.length);
             }
-            check((int) CendaCharacter.MODEL_SET.invokeExact(handle(), data, n, cstr(arena, entryName)), "setModel");
-        } catch (Throwable t) {
-            throw CendaCharacter.rethrow(t);
+            check(CharacterAbi.cc_char_model_set(handle(), data, n, cstr(arena, entryName)), "setModel");
         }
     }
 
@@ -385,33 +368,29 @@ public final class CharacterDefinition implements AutoCloseable {
      */
     public List<String> entryNames() {
         try (Arena arena = Arena.ofConfined()) {
-            int n = (int) CendaAppearance.ENTRY_COUNT.invokeExact(handle());
+            int n = CharacterAbi.cc_char_entry_count(handle());
             List<String> out = new ArrayList<>(n);
             MemorySegment name = slot(arena);
             for (int i = 0; i < n; i++) {
-                check((int) CendaAppearance.ENTRY_GET.invokeExact(handle(), i, name, MemorySegment.NULL, MemorySegment.NULL),
+                check(CharacterAbi.cc_char_entry_get(handle(), i, name, MemorySegment.NULL, MemorySegment.NULL),
                     "entry");
                 out.add(read(name));
             }
             return out;
-        } catch (Throwable t) {
-            throw CendaCharacter.rethrow(t);
         }
     }
 
     /** An archive entry's bytes, if present. */
     public Optional<byte[]> entry(String name) {
         try (Arena arena = Arena.ofConfined()) {
-            int i = (int) CendaAppearance.ENTRY_FIND.invokeExact(handle(), arena.allocateFrom(name));
+            int i = CharacterAbi.cc_char_entry_find(handle(), arena.allocateFrom(name));
             if (i < 0) return Optional.empty();
             MemorySegment data = slot(arena);
             MemorySegment size = arena.allocate(CendaCharacter.I64);
-            check((int) CendaAppearance.ENTRY_GET.invokeExact(handle(), i, MemorySegment.NULL, data, size), "entry");
+            check(CharacterAbi.cc_char_entry_get(handle(), i, MemorySegment.NULL, data, size), "entry");
             long n = size.get(CendaCharacter.I64, 0);
             if (n == 0) return Optional.of(new byte[0]);
             return Optional.of(data.get(CendaCharacter.ADDR, 0).reinterpret(n).toArray(ValueLayout.JAVA_BYTE));
-        } catch (Throwable t) {
-            throw CendaCharacter.rethrow(t);
         }
     }
 
@@ -424,7 +403,7 @@ public final class CharacterDefinition implements AutoCloseable {
                 data = arena.allocate(Math.max(1, n));
                 MemorySegment.copy(bytes, 0, data, ValueLayout.JAVA_BYTE, 0, bytes.length);
             }
-            int rc = (int) CendaAppearance.ENTRY_SET.invokeExact(handle(), arena.allocateFrom(name), data, n);
+            int rc = CharacterAbi.cc_char_entry_set(handle(), arena.allocateFrom(name), data, n);
             if (rc == -1) throw new IllegalArgumentException("setEntry: " + CendaCharacter.lastError());
             check(rc, "setEntry");
         } catch (RuntimeException e) {
@@ -436,35 +415,18 @@ public final class CharacterDefinition implements AutoCloseable {
 
     // --- Roles -----------------------------------------------------------------------------------
 
-    /**
-     * A weighted bone mask authored by role (OpenMason #156): sets the joint {@code role} maps to in {@code rig}
-     * on {@code mask} ({@link com.openmason.engine.rig.BoneMask#set}; {@code flags} BoneMask.BRANCH, blend depth
-     * as there). Throws when the role is unmapped or its joint is not in the rig.
-     */
-    public void maskRole(com.openmason.engine.rig.Rig rig, com.openmason.engine.rig.BoneMask mask, String role,
-                         float weight, int flags, int blendDepth) {
-        try (Arena arena = Arena.ofConfined()) {
-            check((int) CendaCharacter.MASK_ROLE.invokeExact(handle(), rig.nativeHandle(), mask.nativeHandle(),
-                arena.allocateFrom(role), weight, flags, blendDepth), "maskRole");
-        } catch (RuntimeException e) {
-            throw e;
-        } catch (Throwable t) {
-            throw new IllegalStateException(t);
-        }
-    }
-
     /** Per-thread output of {@link #eyesPoint} (it runs every frame: no allocation after a thread's first call). */
     private static final ThreadLocal<MemorySegment> EYES_SCRATCH =
         ThreadLocal.withInitial(() -> Arena.ofAuto().allocate(12, 4));
 
     /** {@link #viewMask} views (= {@code CC_VIEW_*}, OpenMason #161). */
-    public static final int VIEW_FIRST_PERSON = 0;
-    public static final int VIEW_HEADLESS = 1;
-    public static final int VIEW_BODY_AWARENESS = 2;
+    public static final int VIEW_FIRST_PERSON = CharacterAbi.CC_VIEW_FIRST_PERSON;
+    public static final int VIEW_HEADLESS = CharacterAbi.CC_VIEW_HEADLESS;
+    public static final int VIEW_BODY_AWARENESS = CharacterAbi.CC_VIEW_BODY_AWARENESS;
     /** {@link #eyesPoint} sources (= {@code CC_EYES_*}). */
-    public static final int EYES_SOCKET = 1;
-    public static final int EYES_ROLES = 2;
-    public static final int EYES_HEAD = 3;
+    public static final int EYES_SOCKET = CharacterAbi.CC_EYES_SOCKET;
+    public static final int EYES_ROLES = CharacterAbi.CC_EYES_ROLES;
+    public static final int EYES_HEAD = CharacterAbi.CC_EYES_HEAD;
 
     /**
      * Fills {@code mask} with a first-person visibility view by role ({@code cc_char_view_mask}, OpenMason #161):
@@ -477,7 +439,7 @@ public final class CharacterDefinition implements AutoCloseable {
     public int viewMask(com.openmason.engine.rig.Rig rig, int view, com.openmason.engine.rig.BoneMask mask) {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment missing = arena.allocate(4, 4);
-            int rc = (int) CendaCharacter.VIEW_MASK.invokeExact(handle(), rig.nativeHandle(), view, mask.nativeHandle(),
+            int rc = CharacterAbi.cc_char_view_mask(handle(), rig.nativeHandle(), view, mask.nativeHandle(),
                 missing);
             if (rc == -2) throw new IllegalArgumentException("viewMask: " + CendaCharacter.lastError());
             check(rc, "viewMask");
@@ -504,7 +466,7 @@ public final class CharacterDefinition implements AutoCloseable {
                          org.joml.Vector3f out) {
         try {
             MemorySegment p = EYES_SCRATCH.get();
-            int rc = (int) CendaCharacter.EYES_POINT.invokeExact(handle(), rig.nativeHandle(), body.nativeSkin(),
+            int rc = CharacterAbi.cc_char_eyes_point(handle(), rig.nativeHandle(), body.nativeSkin(),
                 body.nativeWorld(), p);
             if (rc == -2) throw new IllegalArgumentException("eyesPoint: " + CendaCharacter.lastError());
             if (rc < 0) check(rc, "eyesPoint");
@@ -523,16 +485,14 @@ public final class CharacterDefinition implements AutoCloseable {
     public Map<String, String> roles() {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment h = handle();
-            int n = (int) CendaCharacter.ROLE_COUNT.invokeExact(h);
+            int n = CharacterAbi.cc_char_role_count(h);
             Map<String, String> out = new LinkedHashMap<>();
             MemorySegment role = slot(arena), joint = slot(arena);
             for (int i = 0; i < n; i++) {
-                check((int) CendaCharacter.ROLE_GET.invokeExact(h, i, role, joint), "role");
+                check(CharacterAbi.cc_char_role_get(h, i, role, joint), "role");
                 out.put(read(role), read(joint));
             }
             return java.util.Collections.unmodifiableMap(out);
-        } catch (Throwable t) {
-            throw CendaCharacter.rethrow(t);
         }
     }
 
@@ -547,9 +507,7 @@ public final class CharacterDefinition implements AutoCloseable {
 
     private void setRoleRaw(String role, String jointId) {
         try (Arena arena = Arena.ofConfined()) {
-            check((int) CendaCharacter.ROLE_SET.invokeExact(handle(), cstr(arena, role), cstr(arena, jointId)), "setRole");
-        } catch (Throwable t) {
-            throw CendaCharacter.rethrow(t);
+            check(CharacterAbi.cc_char_role_set(handle(), cstr(arena, role), cstr(arena, jointId)), "setRole");
         }
     }
 
@@ -558,16 +516,14 @@ public final class CharacterDefinition implements AutoCloseable {
     public List<JointRotation> referencePose() {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment h = handle();
-            int n = (int) CendaCharacter.POSE_COUNT.invokeExact(h);
+            int n = CharacterAbi.cc_char_pose_count(h);
             List<JointRotation> out = new ArrayList<>(n);
             MemorySegment joint = slot(arena), rot = vec(arena);
             for (int i = 0; i < n; i++) {
-                check((int) CendaCharacter.POSE_GET.invokeExact(h, i, joint, rot), "pose");
+                check(CharacterAbi.cc_char_pose_get(h, i, joint, rot), "pose");
                 out.add(new JointRotation(read(joint), vec(rot)));
             }
             return List.copyOf(out);
-        } catch (Throwable t) {
-            throw CendaCharacter.rethrow(t);
         }
     }
 
@@ -582,25 +538,21 @@ public final class CharacterDefinition implements AutoCloseable {
 
     private void setPoseRaw(String jointId, Vec3 rot) {
         try (Arena arena = Arena.ofConfined()) {
-            check((int) CendaCharacter.POSE_SET.invokeExact(handle(), cstr(arena, jointId), vec(arena, rot)), "setPose");
-        } catch (Throwable t) {
-            throw CendaCharacter.rethrow(t);
+            check(CharacterAbi.cc_char_pose_set(handle(), cstr(arena, jointId), vec(arena, rot)), "setPose");
         }
     }
 
     public List<JointLimit> limits() {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment h = handle();
-            int n = (int) CendaCharacter.LIMIT_COUNT.invokeExact(h);
+            int n = CharacterAbi.cc_char_limit_count(h);
             List<JointLimit> out = new ArrayList<>(n);
             MemorySegment joint = slot(arena), min = vec(arena), max = vec(arena);
             for (int i = 0; i < n; i++) {
-                check((int) CendaCharacter.LIMIT_GET.invokeExact(h, i, joint, min, max), "limit");
+                check(CharacterAbi.cc_char_limit_get(h, i, joint, min, max), "limit");
                 out.add(new JointLimit(read(joint), vec(min), vec(max)));
             }
             return List.copyOf(out);
-        } catch (Throwable t) {
-            throw CendaCharacter.rethrow(t);
         }
     }
 
@@ -616,10 +568,8 @@ public final class CharacterDefinition implements AutoCloseable {
 
     private void setLimitRaw(String jointId, Vec3 min, Vec3 max) {
         try (Arena arena = Arena.ofConfined()) {
-            check((int) CendaCharacter.LIMIT_SET.invokeExact(handle(), cstr(arena, jointId), vec(arena, min),
+            check(CharacterAbi.cc_char_limit_set(handle(), cstr(arena, jointId), vec(arena, min),
                 vec(arena, max)), "setLimit");
-        } catch (Throwable t) {
-            throw CendaCharacter.rethrow(t);
         }
     }
 
@@ -628,16 +578,14 @@ public final class CharacterDefinition implements AutoCloseable {
     public List<IkGoal> ikGoals() {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment h = handle();
-            int n = (int) CendaCharacter.GOAL_COUNT.invokeExact(h);
+            int n = CharacterAbi.cc_char_goal_count(h);
             List<IkGoal> out = new ArrayList<>(n);
             MemorySegment name = slot(arena), joint = slot(arena);
             for (int i = 0; i < n; i++) {
-                check((int) CendaCharacter.GOAL_GET.invokeExact(h, i, name, joint), "goal");
+                check(CharacterAbi.cc_char_goal_get(h, i, name, joint), "goal");
                 out.add(new IkGoal(read(name), read(joint)));
             }
             return List.copyOf(out);
-        } catch (Throwable t) {
-            throw CendaCharacter.rethrow(t);
         }
     }
 
@@ -652,26 +600,22 @@ public final class CharacterDefinition implements AutoCloseable {
 
     private void setGoalRaw(String name, String jointId) {
         try (Arena arena = Arena.ofConfined()) {
-            check((int) CendaCharacter.GOAL_SET.invokeExact(handle(), cstr(arena, name), cstr(arena, jointId)), "setIkGoal");
-        } catch (Throwable t) {
-            throw CendaCharacter.rethrow(t);
+            check(CharacterAbi.cc_char_goal_set(handle(), cstr(arena, name), cstr(arena, jointId)), "setIkGoal");
         }
     }
 
     public List<Chain> chains() {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment h = handle();
-            int n = (int) CendaCharacter.CHAIN_COUNT.invokeExact(h);
+            int n = CharacterAbi.cc_char_chain_count(h);
             List<Chain> out = new ArrayList<>(n);
             MemorySegment name = slot(arena), start = slot(arena), end = slot(arena), goal = slot(arena);
             for (int i = 0; i < n; i++) {
-                check((int) CendaCharacter.CHAIN_GET.invokeExact(h, i, name, start, end, goal), "chain");
+                check(CharacterAbi.cc_char_chain_get(h, i, name, start, end, goal), "chain");
                 String g = read(goal);
                 out.add(new Chain(read(name), read(start), read(end), g.isEmpty() ? null : g));
             }
             return List.copyOf(out);
-        } catch (Throwable t) {
-            throw CendaCharacter.rethrow(t);
         }
     }
 
@@ -688,10 +632,8 @@ public final class CharacterDefinition implements AutoCloseable {
 
     private void setChainRaw(String name, String start, String end, String goal) {
         try (Arena arena = Arena.ofConfined()) {
-            check((int) CendaCharacter.CHAIN_SET.invokeExact(handle(), cstr(arena, name), cstr(arena, start),
+            check(CharacterAbi.cc_char_chain_set(handle(), cstr(arena, name), cstr(arena, start),
                 cstr(arena, end), cstr(arena, goal)), "setChain");
-        } catch (Throwable t) {
-            throw CendaCharacter.rethrow(t);
         }
     }
 
@@ -700,17 +642,15 @@ public final class CharacterDefinition implements AutoCloseable {
     public List<Socket> sockets() {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment h = handle();
-            int n = (int) CendaCharacter.SOCKET_COUNT.invokeExact(h);
+            int n = CharacterAbi.cc_char_socket_count(h);
             List<Socket> out = new ArrayList<>(n);
             MemorySegment name = slot(arena), joint = slot(arena);
             MemorySegment pos = vec(arena), rot = vec(arena), scale = vec(arena);
             for (int i = 0; i < n; i++) {
-                check((int) CendaCharacter.SOCKET_GET.invokeExact(h, i, name, joint, pos, rot, scale), "socket");
+                check(CharacterAbi.cc_char_socket_get(h, i, name, joint, pos, rot, scale), "socket");
                 out.add(new Socket(read(name), read(joint), vec(pos), vec(rot), vec(scale)));
             }
             return List.copyOf(out);
-        } catch (Throwable t) {
-            throw CendaCharacter.rethrow(t);
         }
     }
 
@@ -719,20 +659,16 @@ public final class CharacterDefinition implements AutoCloseable {
         Objects.requireNonNull(socket, "socket");
         Objects.requireNonNull(socket.jointId(), "jointId");
         try (Arena arena = Arena.ofConfined()) {
-            check((int) CendaCharacter.SOCKET_SET.invokeExact(handle(), cstr(arena, socket.name()),
+            check(CharacterAbi.cc_char_socket_set(handle(), cstr(arena, socket.name()),
                 cstr(arena, socket.jointId()), vec(arena, socket.pos()), vec(arena, socket.rotDeg()),
                 vec(arena, socket.scale())), "setSocket");
-        } catch (Throwable t) {
-            throw CendaCharacter.rethrow(t);
         }
     }
 
     public void removeSocket(String name) {
         try (Arena arena = Arena.ofConfined()) {
-            check((int) CendaCharacter.SOCKET_SET.invokeExact(handle(), cstr(arena, name), MemorySegment.NULL,
+            check(CharacterAbi.cc_char_socket_set(handle(), cstr(arena, name), MemorySegment.NULL,
                 MemorySegment.NULL, MemorySegment.NULL, MemorySegment.NULL), "removeSocket");
-        } catch (Throwable t) {
-            throw CendaCharacter.rethrow(t);
         }
     }
 
@@ -741,10 +677,8 @@ public final class CharacterDefinition implements AutoCloseable {
     public Metrics metrics() {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment m = arena.allocate(CendaCharacter.METRICS_BYTES, 4);
-            check((int) CendaCharacter.METRICS_GET.invokeExact(handle(), m), "metrics");
+            check(CharacterAbi.cc_char_metrics_get(handle(), m), "metrics");
             return metrics(m);
-        } catch (Throwable t) {
-            throw CendaCharacter.rethrow(t);
         }
     }
 
@@ -752,17 +686,15 @@ public final class CharacterDefinition implements AutoCloseable {
         Objects.requireNonNull(metrics, "metrics");
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment m = arena.allocate(CendaCharacter.METRICS_BYTES, 4);
-            m.set(CendaCharacter.F32, 0, metrics.height());
-            m.set(CendaCharacter.F32, 4, metrics.eyeHeight());
-            m.set(CendaCharacter.F32, 8, metrics.width());
-            m.set(CendaCharacter.F32, 12, metrics.hipHeight());
+            cc_metrics.set_height(m, metrics.height());
+            cc_metrics.set_eye_height(m, metrics.eyeHeight());
+            cc_metrics.set_width(m, metrics.width());
+            cc_metrics.set_hip_height(m, metrics.hipHeight());
             int bits = 0;
             for (Metric metric : metrics.overridden()) bits |= 1 << metric.ordinal();
-            m.set(CendaCharacter.I32, 16, bits);
-            m.set(CendaCharacter.I32, 20, 0);
-            check((int) CendaCharacter.METRICS_SET.invokeExact(handle(), m), "setMetrics");
-        } catch (Throwable t) {
-            throw CendaCharacter.rethrow(t);
+            cc_metrics.set_overridden(m, bits);
+            cc_metrics.set_reserved(m, 0);
+            check(CharacterAbi.cc_char_metrics_set(handle(), m), "setMetrics");
         }
     }
 
@@ -779,24 +711,22 @@ public final class CharacterDefinition implements AutoCloseable {
         Objects.requireNonNull(boundsMax, "boundsMax");
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment m = arena.allocate(CendaCharacter.METRICS_BYTES, 4);
-            check((int) CendaCharacter.COMPUTE_METRICS.invokeExact(handle(), rig.nativeHandle(), vec(arena, boundsMin),
+            check(CharacterAbi.cc_char_compute_metrics(handle(), rig.nativeHandle(), vec(arena, boundsMin),
                 vec(arena, boundsMax), m), "computeMetrics");
             return metrics(m);
-        } catch (Throwable t) {
-            throw CendaCharacter.rethrow(t);
         } finally {
             Reference.reachabilityFence(rig);
         }
     }
 
     private static Metrics metrics(MemorySegment m) {
-        int bits = m.get(CendaCharacter.I32, 16);
+        int bits = cc_metrics.get_overridden(m);
         Set<Metric> over = EnumSet.noneOf(Metric.class);
         for (Metric metric : Metric.values()) {
             if ((bits & (1 << metric.ordinal())) != 0) over.add(metric);
         }
-        return new Metrics(m.get(CendaCharacter.F32, 0), m.get(CendaCharacter.F32, 4), m.get(CendaCharacter.F32, 8),
-            m.get(CendaCharacter.F32, 12), over);
+        return new Metrics(cc_metrics.get_height(m), cc_metrics.get_eye_height(m), cc_metrics.get_width(m),
+            cc_metrics.get_hip_height(m), over);
     }
 
     // --- Checks ----------------------------------------------------------------------------------
@@ -807,12 +737,9 @@ public final class CharacterDefinition implements AutoCloseable {
      */
     public List<Issue> check(Rig rig) {
         try {
-            // A typed local: a conditional passed straight to invokeExact is typed Object.
             MemorySegment rigHandle = rig == null ? MemorySegment.NULL : rig.nativeHandle();
-            MemorySegment r = (MemorySegment) CendaCharacter.CHECK.invokeExact(handle(), rigHandle);
+            MemorySegment r = CharacterAbi.cc_char_check(handle(), rigHandle);
             return takeReport(r, "cc_char_check");
-        } catch (Throwable t) {
-            throw CendaCharacter.rethrow(t);
         } finally {
             Reference.reachabilityFence(rig);
         }
@@ -833,28 +760,26 @@ public final class CharacterDefinition implements AutoCloseable {
         Objects.requireNonNull(rig, "rig");
         Objects.requireNonNull(profile, "profile");
         try (Arena arena = Arena.ofConfined()) {
-            MemorySegment m = (MemorySegment) CendaCharacter.AUTO_MAP.invokeExact(handle(), rig.nativeHandle(), profile.handle());
+            MemorySegment m = CharacterAbi.cc_char_auto_map(handle(), rig.nativeHandle(), profile.handle());
             if (m.equals(MemorySegment.NULL)) {
                 String why = CendaCharacter.lastError();
                 if (locked()) throw new IllegalStateException(why);
                 throw new IllegalArgumentException("autoMap: " + why);
             }
             try {
-                int n = (int) CendaCharacter.AUTOMAP_COUNT.invokeExact(m);
+                int n = CharacterAbi.cc_automap_count(m);
                 List<RoleMatch> matches = new ArrayList<>(n);
                 MemorySegment role = slot(arena), joint = slot(arena);
                 MemorySegment conf = arena.allocate(CendaCharacter.F32);
                 for (int i = 0; i < n; i++) {
-                    check((int) CendaCharacter.AUTOMAP_GET.invokeExact(m, i, role, joint, conf), "autoMap");
+                    check(CharacterAbi.cc_automap_get(m, i, role, joint, conf), "autoMap");
                     matches.add(new RoleMatch(read(role), read(joint), conf.get(CendaCharacter.F32, 0)));
                 }
-                MemorySegment notes = (MemorySegment) CendaCharacter.AUTOMAP_NOTES.invokeExact(m);
+                MemorySegment notes = CharacterAbi.cc_automap_notes(m);
                 return new AutoMapResult(List.copyOf(matches), issues(notes, arena));
             } finally {
-                CendaCharacter.AUTOMAP_DESTROY.invokeExact(m);
+                CharacterAbi.cc_automap_destroy(m);
             }
-        } catch (Throwable t) {
-            throw CendaCharacter.rethrow(t);
         } finally {
             Reference.reachabilityFence(rig);
             Reference.reachabilityFence(profile);
@@ -869,10 +794,8 @@ public final class CharacterDefinition implements AutoCloseable {
         Objects.requireNonNull(profile, "profile");
         try {
             MemorySegment rigHandle = rig == null ? MemorySegment.NULL : rig.nativeHandle();
-            MemorySegment r = (MemorySegment) CendaCharacter.VALIDATE.invokeExact(handle(), rigHandle, profile.handle());
+            MemorySegment r = CharacterAbi.cc_char_validate(handle(), rigHandle, profile.handle());
             return takeReport(r, "cc_char_validate");
-        } catch (Throwable t) {
-            throw CendaCharacter.rethrow(t);
         } finally {
             Reference.reachabilityFence(rig);
             Reference.reachabilityFence(profile);
@@ -890,11 +813,9 @@ public final class CharacterDefinition implements AutoCloseable {
         Objects.requireNonNull(rig, "rig");
         Objects.requireNonNull(profile, "profile");
         try {
-            int rc = (int) CendaCharacter.FIT_REFERENCE_POSE.invokeExact(handle(), rig.nativeHandle(), profile.handle());
+            int rc = CharacterAbi.cc_char_fit_reference_pose(handle(), rig.nativeHandle(), profile.handle());
             if (rc < 0) check(rc, "fitReferencePose");
             return rc;
-        } catch (Throwable t) {
-            throw CendaCharacter.rethrow(t);
         } finally {
             Reference.reachabilityFence(rig);
             Reference.reachabilityFence(profile);
@@ -903,11 +824,7 @@ public final class CharacterDefinition implements AutoCloseable {
 
     /** True when the role mapping is locked. */
     public boolean locked() {
-        try {
-            return (int) CendaCharacter.LOCKED.invokeExact(handle()) != 0;
-        } catch (Throwable t) {
-            throw CendaCharacter.rethrow(t);
-        }
+        return CharacterAbi.cc_char_locked(handle()) != 0;
     }
 
     /**
@@ -919,10 +836,8 @@ public final class CharacterDefinition implements AutoCloseable {
         Objects.requireNonNull(profile, "profile");
         try {
             MemorySegment rigHandle = rig == null ? MemorySegment.NULL : rig.nativeHandle();
-            int rc = (int) CendaCharacter.LOCK.invokeExact(handle(), rigHandle, profile.handle());
+            int rc = CharacterAbi.cc_char_lock(handle(), rigHandle, profile.handle());
             if (rc != CendaCharacter.OK) throw new IllegalStateException(CendaCharacter.lastError());
-        } catch (Throwable t) {
-            throw CendaCharacter.rethrow(t);
         } finally {
             Reference.reachabilityFence(rig);
             Reference.reachabilityFence(profile);
@@ -930,11 +845,7 @@ public final class CharacterDefinition implements AutoCloseable {
     }
 
     public void unlock() {
-        try {
-            check((int) CendaCharacter.UNLOCK.invokeExact(handle()), "unlock");
-        } catch (Throwable t) {
-            throw CendaCharacter.rethrow(t);
-        }
+        check(CharacterAbi.cc_char_unlock(handle()), "unlock");
     }
 
     // --- Editing (OpenMason #163, cenda/character_edit.h) ------------------------------------------
@@ -947,7 +858,7 @@ public final class CharacterDefinition implements AutoCloseable {
     public record MirrorResult(int count, List<Issue> notes) {
     }
 
-    public static final int MIRROR_ROLES = 1;
+    public static final int MIRROR_ROLES = CharacterEditAbi.CC_MIRROR_ROLES;
     public static final int MIRROR_LIMITS = 1 << 1;
     public static final int MIRROR_SOCKETS = 1 << 2;
 
@@ -961,11 +872,9 @@ public final class CharacterDefinition implements AutoCloseable {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(CendaCharacter.I32, Math.max(1, n));
             MemorySegment rigHandle = rig == null ? MemorySegment.NULL : rig.nativeHandle();
-            int rc = (int) CendaCharacter.ROLE_STATES.invokeExact(handle(), rigHandle, profile.handle(), out, n);
+            int rc = CharacterEditAbi.cc_char_role_states(handle(), rigHandle, profile.handle(), out, n);
             if (rc < 0) check(rc, "roleStates");
             return out.asSlice(0, n * 4L).toArray(ValueLayout.JAVA_INT);
-        } catch (Throwable t) {
-            throw CendaCharacter.rethrow(t);
         } finally {
             Reference.reachabilityFence(rig);
             Reference.reachabilityFence(profile);
@@ -983,11 +892,9 @@ public final class CharacterDefinition implements AutoCloseable {
         Objects.requireNonNull(rig, "rig");
         Objects.requireNonNull(profile, "profile");
         try (Arena arena = Arena.ofConfined()) {
-            int rc = (int) CendaCharacter.FIT_NAMED.invokeExact(handle(), rig.nativeHandle(), profile.handle(), cstr(arena, pose));
+            int rc = CharacterEditAbi.cc_char_fit_reference_pose_named(handle(), rig.nativeHandle(), profile.handle(), cstr(arena, pose));
             if (rc < 0) check(rc, "fitReferencePose");
             return rc;
-        } catch (Throwable t) {
-            throw CendaCharacter.rethrow(t);
         } finally {
             Reference.reachabilityFence(rig);
             Reference.reachabilityFence(profile);
@@ -1000,10 +907,8 @@ public final class CharacterDefinition implements AutoCloseable {
         int n = rig.joints().size();
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(CendaCharacter.F32, Math.max(1, n * 9L));
-            check((int) CendaCharacter.REFERENCE_LOCALS.invokeExact(handle(), rig.nativeHandle(), out), "referenceLocals");
+            check(CharacterEditAbi.cc_char_reference_locals(handle(), rig.nativeHandle(), out), "referenceLocals");
             return out.asSlice(0, n * 36L).toArray(ValueLayout.JAVA_FLOAT);
-        } catch (Throwable t) {
-            throw CendaCharacter.rethrow(t);
         } finally {
             Reference.reachabilityFence(rig);
         }
@@ -1022,7 +927,7 @@ public final class CharacterDefinition implements AutoCloseable {
         int side = fromSide == CharacterProfile.Side.LEFT ? 1 : fromSide == CharacterProfile.Side.RIGHT ? 2 : 0;
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment count = arena.allocate(CendaCharacter.I32);
-            MemorySegment r = (MemorySegment) CendaCharacter.MIRROR.invokeExact(handle(), rig.nativeHandle(), profile.handle(),
+            MemorySegment r = CharacterEditAbi.cc_char_mirror(handle(), rig.nativeHandle(), profile.handle(),
                 side, what, count);
             if (r.equals(MemorySegment.NULL)) {
                 String why = CendaCharacter.lastError();
@@ -1030,8 +935,6 @@ public final class CharacterDefinition implements AutoCloseable {
                 throw new IllegalArgumentException("mirror: " + why);
             }
             return new MirrorResult(count.get(CendaCharacter.I32, 0), takeReport(r, "cc_char_mirror"));
-        } catch (Throwable t) {
-            throw CendaCharacter.rethrow(t);
         } finally {
             Reference.reachabilityFence(rig);
             Reference.reachabilityFence(profile);
@@ -1041,17 +944,13 @@ public final class CharacterDefinition implements AutoCloseable {
     /** The standard sockets ({@code grip_r}, {@code grip_l}, {@code head}, {@code eyes}, {@code back}). */
     public static List<StandardSocket> standardSockets() {
         CendaCharacter.requireAvailable();
-        try {
-            int n = (int) CendaCharacter.STD_SOCKET_COUNT.invokeExact();
-            List<StandardSocket> out = new ArrayList<>(n);
-            for (int i = 0; i < n; i++) {
-                out.add(new StandardSocket(CendaCharacter.string((MemorySegment) CendaCharacter.STD_SOCKET_NAME.invokeExact(i)),
-                    CendaCharacter.string((MemorySegment) CendaCharacter.STD_SOCKET_ROLE.invokeExact(i))));
-            }
-            return List.copyOf(out);
-        } catch (Throwable t) {
-            throw CendaCharacter.rethrow(t);
+        int n = CharacterEditAbi.cc_char_standard_socket_count();
+        List<StandardSocket> out = new ArrayList<>(n);
+        for (int i = 0; i < n; i++) {
+            out.add(new StandardSocket(CendaCharacter.string(CharacterEditAbi.cc_char_standard_socket_name(i)),
+                CendaCharacter.string(CharacterEditAbi.cc_char_standard_socket_role(i))));
         }
+        return List.copyOf(out);
     }
 
     /**
@@ -1063,32 +962,30 @@ public final class CharacterDefinition implements AutoCloseable {
     public void placeStandardSocket(Rig rig, String name) {
         Objects.requireNonNull(rig, "rig");
         try (Arena arena = Arena.ofConfined()) {
-            check((int) CendaCharacter.PLACE_STD_SOCKET.invokeExact(handle(), rig.nativeHandle(), cstr(arena, name)),
+            check(CharacterEditAbi.cc_char_place_standard_socket(handle(), rig.nativeHandle(), cstr(arena, name)),
                 "placeStandardSocket");
-        } catch (Throwable t) {
-            throw CendaCharacter.rethrow(t);
         } finally {
             Reference.reachabilityFence(rig);
         }
     }
 
     /** Reads a report this call owns and destroys it. */
-    private static List<Issue> takeReport(MemorySegment report, String what) throws Throwable {
+    private static List<Issue> takeReport(MemorySegment report, String what) {
         if (report.equals(MemorySegment.NULL)) throw new IllegalStateException(what + ": " + CendaCharacter.lastError());
         try (Arena arena = Arena.ofConfined()) {
             return issues(report, arena);
         } finally {
-            CendaCharacter.REPORT_DESTROY.invokeExact(report);
+            CharacterAbi.cc_report_destroy(report);
         }
     }
 
-    private static List<Issue> issues(MemorySegment report, Arena arena) throws Throwable {
-        int n = (int) CendaCharacter.REPORT_COUNT.invokeExact(report);
+    private static List<Issue> issues(MemorySegment report, Arena arena) {
+        int n = CharacterAbi.cc_report_count(report);
         List<Issue> out = new ArrayList<>(n);
         MemorySegment sev = arena.allocate(CendaCharacter.I32), code = arena.allocate(CendaCharacter.I32);
         MemorySegment subject = slot(arena), message = slot(arena);
         for (int i = 0; i < n; i++) {
-            check((int) CendaCharacter.REPORT_GET.invokeExact(report, i, sev, code, subject, message), "report");
+            check(CharacterAbi.cc_report_get(report, i, sev, code, subject, message), "report");
             int s = sev.get(CendaCharacter.I32, 0);
             Severity severity = s >= 2 ? Severity.ERROR : s == 1 ? Severity.WARNING : Severity.INFO;
             out.add(new Issue(severity, IssueCode.of(code.get(CendaCharacter.I32, 0)), read(subject), read(message)));

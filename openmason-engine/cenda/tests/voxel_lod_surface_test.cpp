@@ -717,6 +717,59 @@ void test_retry() {
     cv_world_destroy(w);
 }
 
+// What one source refused is not held against the next: its grids are work at once, and nobody calls that settled.
+void test_source_after_failures() {
+    cv_world* w = make_world();
+    FakeLand bad, good;
+    bad.fail = true;
+    good.hold = true;
+    cv_lod* lod = make_lod(w, "");
+    cv_lod_source src = source_of(bad);
+    CHECK(cv_lod_set_source(lod, &src) == CV_OK);
+    look(lod, 16, 16, 40, 0);
+    Seen s;
+    CHECK(tick_until(lod, s, [&] { return stats_of(lod).grids_failing > 0; }));
+    settle(lod, s);
+    CHECK(stats_of(lod).grids_failing > 0);
+    src = source_of(good, 0, 2);
+    CHECK(cv_lod_set_source(lod, &src) == CV_OK);
+    CHECK(good.wait_inside(1));
+    apply(lod, s);
+    CHECK(stats_of(lod).grids_failing == 0 && stats_of(lod).jobs_queued > 0);
+    good.let_go();
+    settle(lod, s);
+    CHECK(s.fallback.empty() && s.covers(16, 16, 40));
+    cv_lod_destroy(lod);
+    cv_world_destroy(w);
+}
+
+// A cover prepared for one view and handed over in the tick that takes up the next: nothing stays behind out of reach.
+void test_view_overtakes_cover() {
+    cv_world* w = make_world();
+    FakeLand land;
+    cv_lod* lod = make_lod(w, "");
+    const cv_lod_source src = source_of(land);
+    CHECK(cv_lod_set_source(lod, &src) == CV_OK);
+    Seen s;
+    for (int turn = 0; turn < 40; ++turn) {   // whether the planner or the tick is first is chance
+        look(lod, 0, 0, 400);
+        CHECK(cv_lod_wait_idle(lod) == CV_OK);
+        apply(lod, s);
+        look(lod, 150, 0, 400);
+        CHECK(cv_lod_wait_idle(lod) == CV_OK);   // its covers are ready, no tick has taken them
+        look(lod, 3000, 0, 400);
+        apply(lod, s);
+    }
+    settle(lod, s);
+    CHECK(s.fallback.empty() && s.covers(3000, 0, 400));
+    for (const auto& [level, x, z] : s.feet()) CHECK(((x + 1) << (5 + level)) > 3000 - 400 - 256);   // root footprints are 256 wide
+    look(lod, 0, 0, 400);
+    settle(lod, s);
+    CHECK(s.fallback.empty() && s.covers(0, 0, 400));
+    cv_lod_destroy(lod);
+    cv_world_destroy(w);
+}
+
 void test_source_changes() {
     cv_world* w = make_world();
     FakeLand land;
@@ -926,6 +979,8 @@ int main() {
     const T tests[] = {
         {"replay", test_replay},           {"shapes", test_shapes},          {"records", test_grid_records},
         {"new_land", test_new_land},       {"blocked", test_blocked_calls},  {"retry", test_retry},
+        {"after_failures", test_source_after_failures},
+        {"overtaken", test_view_overtakes_cover},
         {"changes", test_source_changes},  {"kept", test_kept_grids},        {"remembered", test_remembered_columns},
         {"late", test_cubes_saved_late},   {"storm", test_storm},
     };

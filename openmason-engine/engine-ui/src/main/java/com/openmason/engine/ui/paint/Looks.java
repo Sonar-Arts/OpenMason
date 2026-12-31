@@ -1,5 +1,7 @@
 package com.openmason.engine.ui.paint;
 
+import com.openmason.engine.ui.abi.PaintAbi;
+
 import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
 import java.lang.ref.Reference;
@@ -60,17 +62,17 @@ public final class Looks {
         colors.setAtIndex(Mp.I32, 4, dropShadow);
         colors.setAtIndex(Mp.I32, 5, noiseDark);
         colors.setAtIndex(Mp.I32, 6, noiseLight);
-        Mp.run(() -> { Mp.DRAW_STONE.invokeExact(canvas.surfaceAddress(), box, radius, colors); });
+        PaintAbi.mp_draw_stone(canvas.surfaceAddress(), box, radius, colors);
     }
 
     public static void hudFrame(Canvas canvas, float x, float y, float w, float h, int accent, float alpha) {
         MemorySegment box = Scratch.get().four(0, x, y, w, h);
-        Mp.run(() -> { Mp.DRAW_HUD_FRAME.invokeExact(canvas.surfaceAddress(), box, accent, alpha); });
+        PaintAbi.mp_draw_hud_frame(canvas.surfaceAddress(), box, accent, alpha);
     }
 
     public static void hudVeil(Canvas canvas, float x, float y, float w, float h, float amount) {
         MemorySegment box = Scratch.get().four(0, x, y, w, h);
-        Mp.run(() -> { Mp.DRAW_HUD_VEIL.invokeExact(canvas.surfaceAddress(), box, amount); });
+        PaintAbi.mp_draw_hud_veil(canvas.surfaceAddress(), box, amount);
     }
 
     // ── symbols and text ────────────────────────────────────────────────────
@@ -78,7 +80,7 @@ public final class Looks {
     /** @param symbol {@code MP_CHEVRON_UP} .. */
     public static void symbol(Canvas canvas, int symbol, float x, float y, float w, float h, int color) {
         MemorySegment box = Scratch.get().four(0, x, y, w, h);
-        Mp.run(() -> { Mp.DRAW_SYMBOL.invokeExact(canvas.surfaceAddress(), symbol, box, color); });
+        PaintAbi.mp_draw_symbol(canvas.surfaceAddress(), symbol, box, color);
     }
 
     /**
@@ -92,8 +94,8 @@ public final class Looks {
                              int shadow, float outline) {
         Scratch s = Scratch.get();
         int length = s.text(text);
-        Mp.run(() -> { Mp.DRAW_LABEL.invokeExact(canvas.surfaceAddress(), s.text, length, x, baseline, font.address(), color, align,
-            effect.ordinal(), shadow, outline); });
+        PaintAbi.mp_draw_label(canvas.surfaceAddress(), s.text, length, x, baseline, font.address(), color, align,
+            effect.ordinal(), shadow, outline);
         Reference.reachabilityFence(font);
     }
 
@@ -101,7 +103,7 @@ public final class Looks {
     public static float labelWidth(Font font, String text) {
         Scratch s = Scratch.get();
         int length = s.text(text);
-        float width = Mp.number(() -> (float) Mp.LABEL_WIDTH.invokeExact(font.address(), s.text, length));
+        float width = PaintAbi.mp_label_width(font.address(), s.text, length);
         Reference.reachabilityFence(font);
         return width;
     }
@@ -113,7 +115,7 @@ public final class Looks {
         int length = s.text(text);
         int behind = s.text(length, trailing);
         MemorySegment b = badge.write(s.floats);
-        Mp.run(() -> { Mp.DRAW_BADGE.invokeExact(canvas.surfaceAddress(), NativeObject.addressOf(font), b, s.text, length, behind); });
+        PaintAbi.mp_draw_badge(canvas.surfaceAddress(), NativeObject.addressOf(font), b, s.text, length, behind);
         Reference.reachabilityFence(font);
     }
 
@@ -123,7 +125,7 @@ public final class Looks {
         int length = s.text(text);
         int behind = s.text(length, trailing);
         MemorySegment b = badge.write(s.floats);
-        float width = Mp.number(() -> (float) Mp.BADGE_WIDTH.invokeExact(NativeObject.addressOf(font), b, s.text, length, behind));
+        float width = PaintAbi.mp_badge_width(NativeObject.addressOf(font), b, s.text, length, behind);
         Reference.reachabilityFence(font);
         return width;
     }
@@ -133,8 +135,8 @@ public final class Looks {
         Scratch s = Scratch.get();
         MemorySegment box = s.four(0, x, y, w, h);
         int length = s.text(text);
-        Mp.run(() -> { Mp.DRAW_BUTTON.invokeExact(canvas.surfaceAddress(), NativeObject.addressOf(font), box, scale, state.ordinal(),
-            s.text, length); });
+        PaintAbi.mp_draw_button(canvas.surfaceAddress(), NativeObject.addressOf(font), box, scale, state.ordinal(),
+            s.text, length);
         Reference.reachabilityFence(font);
     }
 
@@ -144,7 +146,7 @@ public final class Looks {
         MemorySegment box = s.four(0, x, y, w, h);
         int left = s.text(label);
         int right = s.text(left, value);
-        Mp.run(() -> { Mp.DRAW_STAT_ROW.invokeExact(canvas.surfaceAddress(), NativeObject.addressOf(font), box, scale, s.text, left, right); });
+        PaintAbi.mp_draw_stat_row(canvas.surfaceAddress(), NativeObject.addressOf(font), box, scale, s.text, left, right);
         Reference.reachabilityFence(font);
     }
 
@@ -157,7 +159,7 @@ public final class Looks {
             MemorySegment c = arena.allocateFrom(Mp.I32, colors);
             MemorySegment p = arena.allocateFrom(Mp.F32, peaks);
             MemorySegment r = arena.allocateFrom(Mp.F32, innerRadii);
-            Mp.run(() -> { Mp.DRAW_VIGNETTES.invokeExact(canvas.surfaceAddress(), w, h, c, p, r, n); });
+            PaintAbi.mp_draw_vignettes(canvas.surfaceAddress(), w, h, c, p, r, n);
         }
     }
 
@@ -165,18 +167,18 @@ public final class Looks {
     public static float[] capVignettes(float... peaks) {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment p = arena.allocateFrom(Mp.F32, peaks);
-            Mp.run(() -> { Mp.CAP_VIGNETTES.invokeExact(p, peaks.length); });
+            PaintAbi.mp_cap_vignettes(p, peaks.length);
             return p.toArray(Mp.F32);
         }
     }
 
     /** Bars at the top and bottom, {@code amount} (0..1) of {@code fraction} of the height each. */
     public static void letterbox(Canvas canvas, float w, float h, float amount, float fraction, int color) {
-        Mp.run(() -> { Mp.DRAW_LETTERBOX.invokeExact(canvas.surfaceAddress(), w, h, amount, fraction, color); });
+        PaintAbi.mp_draw_letterbox(canvas.surfaceAddress(), w, h, amount, fraction, color);
     }
 
     /** Of one bar, in whole pixels. */
     public static float letterboxHeight(float h, float amount, float fraction) {
-        return Mp.number(() -> (float) Mp.LETTERBOX_HEIGHT.invokeExact(h, amount, fraction));
+        return PaintAbi.mp_letterbox_height(h, amount, fraction);
     }
 }

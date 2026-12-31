@@ -1,5 +1,7 @@
 package com.openmason.engine.nav;
 
+import com.openmason.engine.abi.NavAbi.cn_ground_agent_desc;
+
 /**
  * Everything that tunes a {@link GroundAgent} ({@code cn_ground_agent_desc}). The engine has no
  * numbers of its own: the host passes its profile, its search limits and every radius and back-off
@@ -37,14 +39,19 @@ public record GroundAgentDesc(
         float jumpApproach) {
 
     void write(java.lang.foreign.MemorySegment s) {
-        CendaNav.writeGroundProfile(s, 0, profile);
-        CendaNav.writeLimits(s, 48, limits);
-        s.set(CendaNav.I32, 64, snapDown);
-        s.set(CendaNav.I32, 68, snapUp);
-        float[] f = {repathInterval, noPathRetry, saturatedRetry, goalDrift, waypointRadius, waypointVerticalSlack,
-            stuckSpeed, stuckSeconds, jumpRiseMargin, jumpApproach};
-        for (int i = 0; i < f.length; i++) {
-            s.set(CendaNav.F32, 72 + 4L * i, f[i]);
-        }
+        CendaNav.writeGroundProfile(s, cn_ground_agent_desc.profile, profile);
+        CendaNav.writeLimits(s, cn_ground_agent_desc.limits, limits);
+        cn_ground_agent_desc.set_snap_down(s, snapDown);
+        cn_ground_agent_desc.set_snap_up(s, snapUp);
+        cn_ground_agent_desc.set_repath_interval(s, repathInterval);
+        cn_ground_agent_desc.set_no_path_retry(s, noPathRetry);
+        cn_ground_agent_desc.set_saturated_retry(s, saturatedRetry);
+        cn_ground_agent_desc.set_goal_drift(s, goalDrift);
+        cn_ground_agent_desc.set_waypoint_radius(s, waypointRadius);
+        cn_ground_agent_desc.set_waypoint_vertical_slack(s, waypointVerticalSlack);
+        cn_ground_agent_desc.set_stuck_speed(s, stuckSpeed);
+        cn_ground_agent_desc.set_stuck_seconds(s, stuckSeconds);
+        cn_ground_agent_desc.set_jump_rise_margin(s, jumpRiseMargin);
+        cn_ground_agent_desc.set_jump_approach(s, jumpApproach);
     }
 }

@@ -1,5 +1,6 @@
 package com.openmason.engine.nav;
 
+import com.openmason.engine.abi.NavAbi;
 import com.openmason.engine.physics.PhysicsWorld;
 
 import java.lang.foreign.Arena;
@@ -8,7 +9,6 @@ import java.lang.ref.Cleaner;
 
 import static com.openmason.engine.nav.CendaNav.F64;
 import static com.openmason.engine.nav.CendaNav.I32;
-import static com.openmason.engine.nav.CendaNav.rethrow;
 
 /**
  * One walker's navigation (native {@code cn_ground_agent}, OpenMason #116): tell it where to go and
@@ -79,13 +79,11 @@ public final class GroundAgent implements AutoCloseable {
             MemorySegment d = a.allocate(CendaNav.GROUND_AGENT_DESC_BYTES, 8);
             desc.write(d);
             MemorySegment o = CendaNav.origin(a, originX, originY, originZ);
-            MemorySegment ag = (MemorySegment) CendaNav.GROUND_CREATE.invokeExact(d, o, x, y, z);
+            MemorySegment ag = NavAbi.cn_ground_agent_create(d, o, x, y, z);
             if (ag.equals(MemorySegment.NULL)) {
                 throw new IllegalArgumentException("cn_ground_agent_create: " + CendaNav.lastError());
             }
             return new GroundAgent(desc, ag);
-        } catch (Throwable t) {
-            throw rethrow(t);
         }
     }
 
@@ -93,7 +91,7 @@ public final class GroundAgent implements AutoCloseable {
         @Override
         public void run() {
             try {
-                CendaNav.GROUND_DESTROY.invokeExact(agent);
+                NavAbi.cn_ground_agent_destroy(agent);
             } catch (Throwable ignored) {
                 // the process is releasing the agent
             }
@@ -126,12 +124,8 @@ public final class GroundAgent implements AutoCloseable {
      * later position is in the new frame.
      */
     public void setOrigin(long ox, long oy, long oz) {
-        try {
-            int rc = (int) CendaNav.GROUND_SET_ORIGIN.invokeExact(a(), ox, oy, oz);
-            check(rc, "cn_ground_agent_set_origin");
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        int rc = NavAbi.cn_ground_agent_set_origin(a(), ox, oy, oz);
+        check(rc, "cn_ground_agent_set_origin");
         // The route's numbers changed (same version natively): fetch it again.
         path = fetchPath();
     }
@@ -143,35 +137,23 @@ public final class GroundAgent implements AutoCloseable {
      * @param speed      multiplier on the body's speed while walking this route
      */
     public void moveTo(double x, double y, double z, float goalRadius, float speed) {
-        try {
-            int rc = (int) CendaNav.GROUND_MOVE_TO.invokeExact(a(), x, y, z, goalRadius, speed, viewOut);
-            check(rc, "cn_ground_agent_move_to");
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        int rc = NavAbi.cn_ground_agent_move_to(a(), x, y, z, goalRadius, speed, viewOut);
+        check(rc, "cn_ground_agent_move_to");
         published();
     }
 
     /** Abandons the destination and the route; {@code out} gets a stop. {@code world} may be null. */
     public void stop(NavWorld world, AgentApply out) {
-        try {
-            int rc = (int) CendaNav.GROUND_STOP.invokeExact(a(), NavWorld.handleOrNull(world), apply, viewOut);
-            check(rc, "cn_ground_agent_stop");
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        int rc = NavAbi.cn_ground_agent_stop(a(), NavWorld.handleOrNull(world), apply, viewOut);
+        check(rc, "cn_ground_agent_stop");
         out.read(apply);
         published();
     }
 
     /** Drops the route but keeps the destination, searching again at once. */
     public void replan(NavWorld world) {
-        try {
-            int rc = (int) CendaNav.GROUND_REPLAN.invokeExact(a(), NavWorld.handleOrNull(world), viewOut);
-            check(rc, "cn_ground_agent_replan");
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        int rc = NavAbi.cn_ground_agent_replan(a(), NavWorld.handleOrNull(world), viewOut);
+        check(rc, "cn_ground_agent_replan");
         published();
     }
 
@@ -188,13 +170,9 @@ public final class GroundAgent implements AutoCloseable {
         MemorySegment s = body;
         CendaNav.writeBody(s, b);
         MemorySegment phys = physics == null || physics.isClosed() ? MemorySegment.NULL : physics.nativeHandle();
-        try {
-            int rc = (int) CendaNav.GROUND_TICK.invokeExact(a(), steering.handle(), NavWorld.handleOrNull(world), phys,
-                s, deltaTime, apply, viewOut);
-            check(rc, "cn_ground_agent_tick");
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        int rc = NavAbi.cn_ground_agent_tick(a(), steering.handle(), NavWorld.handleOrNull(world), phys,
+            s, deltaTime, apply, viewOut);
+        check(rc, "cn_ground_agent_tick");
         out.read(apply);
         published();
     }
@@ -216,21 +194,17 @@ public final class GroundAgent implements AutoCloseable {
     }
 
     private NavPath fetchPath() {
-        try {
-            int n = (int) CendaNav.GROUND_PATH.invokeExact(agent, MemorySegment.NULL, 0, completeOut);
-            if (n == 0) {
-                return NavPath.EMPTY;
-            }
-            if (points.byteSize() < (long) n * 24L) {
-                points = arena.allocate(F64, (long) n * 3L);
-            }
-            n = (int) CendaNav.GROUND_PATH.invokeExact(agent, points, n, completeOut);
-            double[] xyz = new double[n * 3];
-            MemorySegment.copy(points, F64, 0, xyz, 0, xyz.length);
-            return new NavPath(xyz, completeOut.get(I32, 0) != 0);
-        } catch (Throwable t) {
-            throw rethrow(t);
+        int n = NavAbi.cn_ground_agent_path(agent, MemorySegment.NULL, 0, completeOut);
+        if (n == 0) {
+            return NavPath.EMPTY;
         }
+        if (points.byteSize() < (long) n * 24L) {
+            points = arena.allocate(F64, (long) n * 3L);
+        }
+        n = NavAbi.cn_ground_agent_path(agent, points, n, completeOut);
+        double[] xyz = new double[n * 3];
+        MemorySegment.copy(points, F64, 0, xyz, 0, xyz.length);
+        return new NavPath(xyz, completeOut.get(I32, 0) != 0);
     }
 
     @Override

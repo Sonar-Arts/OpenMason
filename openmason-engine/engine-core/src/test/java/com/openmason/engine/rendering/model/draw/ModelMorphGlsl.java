@@ -10,14 +10,14 @@ import com.openmason.engine.rendering.shaders.ShaderResourceLoader;
  * corner normal itself.
  * <ul>
  *   <li>{@code aMorphRange} ({@link #RANGE_LOCATION}, {@code uvec2}, an INTEGER attribute): the vertex's
- *       {@code (offset, count)} into the records ({@code RigMorphs.Packed#ranges}); a mesh without morphs leaves the
+ *       {@code (offset, count)} into the records ; a mesh without morphs leaves the
  *       attribute disabled (the generic value's count is 0).</li>
  *   <li>{@code u_morphDeltas} ({@link #DELTAS_UNIT}): {@code GL_RGBA32F} buffer texture, per record
  *       {@code (dx, dy, dz, float(target))}.</li>
  *   <li>{@code u_morphNormalDeltas} ({@link #NORMALS_UNIT}): {@code GL_RGBA32F} buffer texture, per record
  *       {@code (nx, ny, nz, 0)}; read only while {@code u_morphNormals}.</li>
  *   <li>{@code u_morphWeights} ({@link #WEIGHTS_UNIT}): {@code GL_R32F} buffer texture of one CLAMPED weight per
- *       target - the only per-frame upload ({@code ModelGpuMesh.uploadMorphWeights}).</li>
+ *       target - the only per-frame upload ({@link HostPass}).</li>
  * </ul>
  * With {@code u_morphed} false (or a vertex without records) both functions return their input unchanged: models
  * without shape keys draw exactly as before. Positions accumulate {@code d += w * delta} in record order, then

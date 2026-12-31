@@ -1,7 +1,10 @@
 package com.openmason.engine.atmosphere;
 
+import com.openmason.engine.abi.AtmosphereAbi.matm_fog_ground;
+import com.openmason.engine.abi.AtmosphereAbi.matm_fog_layer;
+import com.openmason.engine.abi.AtmosphereAbi.matm_fog_settings;
+
 import java.lang.foreign.MemorySegment;
-import java.lang.foreign.ValueLayout;
 
 /**
  * The fog's look: the Java mirror of {@code matm_fog_settings} ({@code mason/atmosphere.h}, where every field is
@@ -11,7 +14,7 @@ import java.lang.foreign.ValueLayout;
 public final class FogSettings {
 
     /** {@code sizeof(matm_fog_settings)}. */
-    public static final long BYTES = 72;
+    public static final long BYTES = matm_fog_settings.BYTES;
     /** {@code MATM_FOG_LAYERS}. */
     public static final int LAYERS = 2;
 
@@ -40,43 +43,43 @@ public final class FogSettings {
         public float haze;
     }
 
-    private static final ValueLayout.OfFloat F32 = ValueLayout.JAVA_FLOAT;
-
     /** Writes the struct into {@code out} (at least {@link #BYTES}). */
     public void writeTo(MemorySegment out) {
         for (int i = 0; i < LAYERS; i++) {
-            long at = 20L * i;
-            out.set(F32, at, layers[i].density);
-            out.set(F32, at + 4, layers[i].baseHeight);
-            out.set(F32, at + 8, layers[i].falloffAbove);
-            out.set(F32, at + 12, layers[i].falloffBelow);
-            out.set(F32, at + 16, layers[i].maxOpacity);
+            long at = matm_fog_settings.layers + i * matm_fog_layer.BYTES;
+            matm_fog_layer.set_density(out, at, layers[i].density);
+            matm_fog_layer.set_base_height(out, at, layers[i].baseHeight);
+            matm_fog_layer.set_falloff_above(out, at, layers[i].falloffAbove);
+            matm_fog_layer.set_falloff_below(out, at, layers[i].falloffBelow);
+            matm_fog_layer.set_max_opacity(out, at, layers[i].maxOpacity);
         }
-        for (int i = 0; i < 3; i++) out.set(F32, 40 + i * 4L, hazeTint[i]);
-        out.set(F32, 52, startDistance);
-        out.set(F32, 56, ground.density);
-        out.set(F32, 60, ground.depth);
-        out.set(F32, 64, ground.below);
-        out.set(F32, 68, ground.haze);
+        for (int i = 0; i < 3; i++) matm_fog_settings.set_haze_tint(out, i, hazeTint[i]);
+        matm_fog_settings.set_start_distance(out, startDistance);
+        long groundAt = matm_fog_settings.ground;
+        matm_fog_ground.set_density(out, groundAt, ground.density);
+        matm_fog_ground.set_depth(out, groundAt, ground.depth);
+        matm_fog_ground.set_below(out, groundAt, ground.below);
+        matm_fog_ground.set_haze(out, groundAt, ground.haze);
     }
 
     /** Reads the struct from {@code in}. */
     public static FogSettings readFrom(MemorySegment in) {
         FogSettings s = new FogSettings();
         for (int i = 0; i < LAYERS; i++) {
-            long at = 20L * i;
-            s.layers[i].density = in.get(F32, at);
-            s.layers[i].baseHeight = in.get(F32, at + 4);
-            s.layers[i].falloffAbove = in.get(F32, at + 8);
-            s.layers[i].falloffBelow = in.get(F32, at + 12);
-            s.layers[i].maxOpacity = in.get(F32, at + 16);
+            long at = matm_fog_settings.layers + i * matm_fog_layer.BYTES;
+            s.layers[i].density = matm_fog_layer.get_density(in, at);
+            s.layers[i].baseHeight = matm_fog_layer.get_base_height(in, at);
+            s.layers[i].falloffAbove = matm_fog_layer.get_falloff_above(in, at);
+            s.layers[i].falloffBelow = matm_fog_layer.get_falloff_below(in, at);
+            s.layers[i].maxOpacity = matm_fog_layer.get_max_opacity(in, at);
         }
-        for (int i = 0; i < 3; i++) s.hazeTint[i] = in.get(F32, 40 + i * 4L);
-        s.startDistance = in.get(F32, 52);
-        s.ground.density = in.get(F32, 56);
-        s.ground.depth = in.get(F32, 60);
-        s.ground.below = in.get(F32, 64);
-        s.ground.haze = in.get(F32, 68);
+        for (int i = 0; i < 3; i++) s.hazeTint[i] = matm_fog_settings.get_haze_tint(in, i);
+        s.startDistance = matm_fog_settings.get_start_distance(in);
+        long groundAt = matm_fog_settings.ground;
+        s.ground.density = matm_fog_ground.get_density(in, groundAt);
+        s.ground.depth = matm_fog_ground.get_depth(in, groundAt);
+        s.ground.below = matm_fog_ground.get_below(in, groundAt);
+        s.ground.haze = matm_fog_ground.get_haze(in, groundAt);
         return s;
     }
 }

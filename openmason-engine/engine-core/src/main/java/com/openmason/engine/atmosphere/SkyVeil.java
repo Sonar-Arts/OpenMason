@@ -1,5 +1,7 @@
 package com.openmason.engine.atmosphere;
 
+import com.openmason.engine.abi.AtmosphereAbi.matm_sky_veil;
+
 import java.lang.foreign.MemorySegment;
 import java.lang.foreign.ValueLayout;
 
@@ -18,11 +20,16 @@ public record SkyVeil(float overcast, float greying, float[] grey, float[] lumin
                       float seaHorizon) {
 
     /** {@code sizeof(matm_sky_veil)}. */
-    static final long BYTES = 40;
+    static final long BYTES = matm_sky_veil.BYTES;
 
     void writeTo(MemorySegment out) {
-        float[] f = {overcast, greying, grey[0], grey[1], grey[2], luminance[0], luminance[1], luminance[2], aureole,
-            seaHorizon};
-        for (int i = 0; i < f.length; i++) out.set(ValueLayout.JAVA_FLOAT, i * 4L, f[i]);
+        matm_sky_veil.set_overcast(out, overcast);
+        matm_sky_veil.set_greying(out, greying);
+        for (int i = 0; i < 3; i++) {
+            matm_sky_veil.set_grey(out, i, grey[i]);
+            matm_sky_veil.set_luminance(out, i, luminance[i]);
+        }
+        matm_sky_veil.set_aureole(out, aureole);
+        matm_sky_veil.set_sea_horizon(out, seaHorizon);
     }
 }

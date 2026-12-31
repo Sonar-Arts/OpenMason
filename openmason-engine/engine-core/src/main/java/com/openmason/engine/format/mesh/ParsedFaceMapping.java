@@ -20,10 +20,4 @@ public record ParsedFaceMapping(
         int uvRotationDegrees,
         boolean autoResize
 ) {
-    /** Backward-compatible constructor: defaults {@code autoResize} to true. */
-    public ParsedFaceMapping(int faceId, int materialId,
-                             float u0, float v0, float u1, float v1,
-                             int uvRotationDegrees) {
-        this(faceId, materialId, u0, v0, u1, v1, uvRotationDegrees, true);
-    }
 }

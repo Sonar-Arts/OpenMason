@@ -1,5 +1,7 @@
 package com.openmason.engine.voxel.world;
 
+import com.openmason.engine.voxel.abi.VoxelWorldAbi.cv_gpu_mesh;
+
 import java.lang.foreign.MemorySegment;
 import java.lang.foreign.ValueLayout;
 
@@ -40,54 +42,54 @@ public final class StreamMesh {
     }
 
     public long cx() {
-        return m.get(I64, 0);
+        return cv_gpu_mesh.get_cx(m);
     }
 
     public long cy() {
-        return m.get(I64, 8);
+        return cv_gpu_mesh.get_cy(m);
     }
 
     public long cz() {
-        return m.get(I64, 16);
+        return cv_gpu_mesh.get_cz(m);
     }
 
     /** Quads of one layer ({@link #OPAQUE}, {@link #CUTOUT}, {@link #TRANSLUCENT}). */
     public int quadCount(int layer) {
         checkLayer(layer);
-        return m.get(I32, 48 + layer * 4L);
+        return cv_gpu_mesh.get_quad_count(m, layer);
     }
 
     /** The QUAD16 records of one layer ({@code quadCount * 16} bytes; empty when none). */
     public MemorySegment quads(int layer) {
         checkLayer(layer);
-        return records(m.get(ADDR, 24 + layer * 8L), quadCount(layer), QUAD16_BYTES);
+        return records(cv_gpu_mesh.get_quad16(m, layer), quadCount(layer), QUAD16_BYTES);
     }
 
     public int waterCount() {
-        return m.get(I32, 72);
+        return cv_gpu_mesh.get_water_count(m);
     }
 
     /** WATERQUAD16 records ({@code waterCount * 16} bytes). */
     public MemorySegment water() {
-        return records(m.get(ADDR, 64), waterCount(), WATERQUAD16_BYTES);
+        return records(cv_gpu_mesh.get_water(m), waterCount(), WATERQUAD16_BYTES);
     }
 
     public int stampVertexCount() {
-        return m.get(I32, 88);
+        return cv_gpu_mesh.get_stamp_vertex_count(m);
     }
 
     /** COMPACT20 stamp vertices ({@code stampVertexCount * 20} bytes). */
     public MemorySegment stampVertices() {
-        return records(m.get(ADDR, 80), stampVertexCount(), COMPACT20_BYTES);
+        return records(cv_gpu_mesh.get_stamp_vertices(m), stampVertexCount(), COMPACT20_BYTES);
     }
 
     public int stampIndexCount() {
-        return m.get(I32, 104);
+        return cv_gpu_mesh.get_stamp_index_count(m);
     }
 
     /** u32 stamp indices ({@code stampIndexCount * 4} bytes). */
     public MemorySegment stampIndices() {
-        return records(m.get(ADDR, 96), stampIndexCount(), 4);
+        return records(cv_gpu_mesh.get_stamp_indices(m), stampIndexCount(), 4);
     }
 
     /** Region-local bounds of the geometry, axis 0..2. */
@@ -129,7 +131,7 @@ public final class StreamMesh {
 
     /** The cube revision the mesh was built from. */
     public long revision() {
-        return m.get(I64, 136);
+        return cv_gpu_mesh.get_revision(m);
     }
 
     /** Total bytes of all record segments. */

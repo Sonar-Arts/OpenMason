@@ -1,6 +1,7 @@
 package com.openmason.engine.rendering.particles;
 
 import com.openmason.engine.testing.GlWindow;
+import com.openmason.engine.abi.ParticlesAbi;
 import com.openmason.engine.diagnostics.GpuMemoryTracker;
 import org.joml.Matrix4f;
 import org.joml.Vector4f;
@@ -91,17 +92,17 @@ class ParticleRenderGlTest {
     // Helpers
     // ------------------------------------------------------------------------------------------------
 
-    private static ParticleEffect.Builder still(String name) {
-        return ParticleEffect.builder(name).lifetime(10, 10).speed(0, 0).spread(0).rate(0).fade(0, 0)
+    private static TestFx.Effect still(String name) {
+        return TestFx.effect(name).lifetime(10, 10).speed(0, 0).spread(0).rate(0).fade(0, 0)
                 .size(1, 1).color(0xFFFFFFFF);
     }
 
-    private static ParticleEffect.Builder square(String name, int rgba, float size) {
-        return still(name).sprite(ParticleEffect.Sprite.SQUARE).color(rgba).size(size, size);
+    private static TestFx.Effect square(String name, int rgba, float size) {
+        return still(name).square().color(rgba).size(size, size);
     }
 
     private static ParticleEffect square(String name, int rgba) {
-        return still(name).sprite(ParticleEffect.Sprite.SQUARE).color(rgba).build();
+        return still(name).square().color(rgba).build();
     }
 
     private void clear(float r, float g, float b) {
@@ -190,7 +191,7 @@ class ParticleRenderGlTest {
     void particlesSitWhereTheyAreInTheWorld() {
         ParticleSystem s = new ParticleSystem(4);
         // x = +1 at z = -2 projects to NDC 0.5 → pixel 48.
-        s.burst(still("right").sprite(ParticleEffect.Sprite.SQUARE).size(0.25f, 0.25f).build(), 1, -1, -2, 1);
+        s.burst(still("right").square().size(0.25f, 0.25f).build(), 1, -1, -2, 1);
         clear(0, 0, 0);
         draw(s);
         assertTrue(lit(pixel(48, 16)), "projected to (48, 16)");
@@ -208,7 +209,7 @@ class ParticleRenderGlTest {
         assertTrue(lit(pixel(39, 39)), "unrotated: corner covered");
 
         s.clearParticles();
-        s.burst(still("diamond").sprite(ParticleEffect.Sprite.SQUARE).rotation(45, 45).build(), 0, 0, -2, 1);
+        s.burst(still("diamond").square().rotation(45, 45).build(), 0, 0, -2, 1);
         clear(0, 0, 0);
         draw(s);
         assertTrue(lit(pixel(42, C)), "45°: the diamond's tip reaches past the old edge");
@@ -221,8 +222,8 @@ class ParticleRenderGlTest {
 
     @Test
     void translucentParticlesCompositeBackToFrontWhateverTheSpawnOrder() {
-        ParticleEffect nearRed = still("red").sprite(ParticleEffect.Sprite.SQUARE).color(0xFF000080).build();
-        ParticleEffect farBlue = still("blue").sprite(ParticleEffect.Sprite.SQUARE).size(2, 2).color(0x0000FF80).build();
+        ParticleEffect nearRed = still("red").square().color(0xFF000080).build();
+        ParticleEffect farBlue = still("blue").square().size(2, 2).color(0x0000FF80).build();
         for (boolean redFirst : new boolean[]{true, false}) {
             ParticleSystem s = new ParticleSystem(4);
             if (redFirst) {
@@ -242,7 +243,7 @@ class ParticleRenderGlTest {
     @Test
     void additiveParticlesAccumulateLightAndNeverDarken() {
         ParticleSystem s = new ParticleSystem(4);
-        ParticleEffect glow = still("glow").sprite(ParticleEffect.Sprite.SQUARE).color(0x505050FF).additive(1).build();
+        ParticleEffect glow = still("glow").square().color(0x505050FF).additive(1).build();
         s.burst(glow, 0, 0, -2, 2);
         clear(0.25f, 0.25f, 0.25f);
         draw(s);
@@ -253,7 +254,7 @@ class ParticleRenderGlTest {
     @Test
     void halfAdditiveSitsBetweenGlowAndCover() {
         ParticleSystem s = new ParticleSystem(4);
-        s.burst(still("half").sprite(ParticleEffect.Sprite.SQUARE).color(0xFF0000FF).additive(0.5f).build(), 0, 0, -2, 1);
+        s.burst(still("half").square().color(0xFF0000FF).additive(0.5f).build(), 0, 0, -2, 1);
         clear(0, 0, 1);
         draw(s);
         // Premultiplied (1, 0, 0, 0.5) over blue: blue keeps half its light, red adds fully.
@@ -264,7 +265,7 @@ class ParticleRenderGlTest {
     void particlesAreDepthTestedButNeverWriteDepth() {
         float wall = windowDepthOf(-3f);
         ParticleSystem s = new ParticleSystem(4);
-        ParticleEffect sq = still("d").sprite(ParticleEffect.Sprite.SQUARE).size(0.25f, 0.25f).build();
+        ParticleEffect sq = still("d").square().size(0.25f, 0.25f).build();
         s.burst(sq, -1, 0, -2, 1);   // in front of the "wall" → visible at pixel 16
         s.burst(sq, 1.0, 0, -4, 1);  // behind it → hidden at pixel 40
         glClearColor(0, 0, 0, 1);
@@ -284,11 +285,11 @@ class ParticleRenderGlTest {
     void textureFramesSampleTheirOwnLayerUprightFromTheImageTop() {
         String[] names = {"red", "green", "blue", "white"};
         int[] colors = {0xFF0000FF, 0x00FF00FF, 0x0000FFFF, 0xFFFFFFFF};
-        Map<String, ParticleImage> images = new LinkedHashMap<>();
+        Map<String, TestFx.Picture> images = new LinkedHashMap<>();
         for (int i = 0; i < 4; i++) {
-            images.put(names[i], new ParticleImage(1, 1, new int[]{colors[i]}));
+            images.put(names[i], new TestFx.Picture(1, 1, new int[]{colors[i]}));
         }
-        images.put("upright", new ParticleImage(1, 2, new int[]{0xFF0000FF, 0x00FF00FF})); // red over green
+        images.put("upright", new TestFx.Picture(1, 2, new int[]{0xFF0000FF, 0x00FF00FF})); // red over green
         frame.sprites = sprites(16, images);
         int[][] expected = {{255, 0, 0}, {0, 255, 0}, {0, 0, 255}, {255, 255, 255}};
         for (int f = 0; f < 4; f++) {
@@ -309,7 +310,7 @@ class ParticleRenderGlTest {
 
     @Test
     void textureTransparencyCutsTheSpriteShape() {
-        frame.sprites = sprites(16, Map.of("cut", new ParticleImage(2, 1, new int[]{0xFFFFFFFF, 0xFFFFFF00})));
+        frame.sprites = sprites(16, Map.of("cut", new TestFx.Picture(2, 1, new int[]{0xFFFFFFFF, 0xFFFFFF00})));
         ParticleSystem s = new ParticleSystem(4);
         s.burst(still("cut").texture("cut").color(0x00FF00FF).build(), 0, 0, -2, 1);
         clear(0, 0, 0);
@@ -320,17 +321,18 @@ class ParticleRenderGlTest {
 
     @Test
     void flipbooksAnimateOverLifeAndStillSpritesPickAFrame() {
-        Map<String, ParticleImage> images = new LinkedHashMap<>();
-        images.put("f0", new ParticleImage(1, 1, new int[]{0xFF0000FF}));
-        images.put("f1", new ParticleImage(1, 1, new int[]{0x00FF00FF}));
-        images.put("f2", new ParticleImage(1, 1, new int[]{0x0000FFFF}));
+        Map<String, TestFx.Picture> images = new LinkedHashMap<>();
+        images.put("f0", new TestFx.Picture(1, 1, new int[]{0xFF0000FF}));
+        images.put("f1", new TestFx.Picture(1, 1, new int[]{0x00FF00FF}));
+        images.put("f2", new TestFx.Picture(1, 1, new int[]{0x0000FFFF}));
         frame.sprites = sprites(8, images);
         ParticleSystem s = new ParticleSystem(4);
         s.burst(still("flip").lifetime(3, 3).textures(List.of("f0", "f1", "f2"), true).build(), 0, 0, -2, 1);
         float[] ages = {0.2f, 1.2f, 2.8f};
         int[][] expected = {{255, 0, 0}, {0, 255, 0}, {0, 0, 255}};
+        float age = 0f;
         for (int i = 0; i < ages.length; i++) {
-            s.setAge(0, ages[i]);
+            for (; age < ages[i] - 0.05f; age += 0.1f) s.update(0.1f);
             clear(0, 0, 0);
             draw(s);
             assertRgb(pixel(C, C), expected[i][0], expected[i][1], expected[i][2], 1, "frame at age " + ages[i]);
@@ -338,7 +340,7 @@ class ParticleRenderGlTest {
         // Flipbook frames are plain layers: listing them in another order plays them in that order.
         s.clearParticles();
         s.burst(still("back").lifetime(3, 3).textures(List.of("f2", "f0"), true).build(), 0, 0, -2, 1);
-        s.setAge(0, 0.2f);
+        s.update(0.2f);
         clear(0, 0, 0);
         draw(s);
         assertRgb(pixel(C, C), 0, 0, 255, 1, "first listed frame first");
@@ -355,12 +357,12 @@ class ParticleRenderGlTest {
             redEdge[i] = (i % cell) < cell / 2 ? 0xFF0000FF : 0x00000000;
             blue[i] = 0x0000FFFF;
         }
-        Map<String, ParticleImage> images = new LinkedHashMap<>();
-        images.put("blue_a", new ParticleImage(cell, cell, blue));
-        images.put("red", new ParticleImage(cell, cell, redEdge));
-        images.put("blue_b", new ParticleImage(cell, cell, blue));
+        Map<String, TestFx.Picture> images = new LinkedHashMap<>();
+        images.put("blue_a", new TestFx.Picture(cell, cell, blue));
+        images.put("red", new TestFx.Picture(cell, cell, redEdge));
+        images.put("blue_b", new TestFx.Picture(cell, cell, blue));
         ParticleTextureArray array = sprites(cell, images);
-        assertEquals(7, array.mipLevels(), "64 → 1 is seven levels");
+        assertEquals(ParticleTextureArray.bytesFor(cell, 3), array.gpuBytes(), "down to one texel");
         frame.sprites = array;
 
         float[] sizes = {1f, 0.25f, 0.1f};   // ~16, 4 and 1.6 px: mip levels ~2, ~4 and ~5
@@ -384,7 +386,7 @@ class ParticleRenderGlTest {
 
     @Test
     void missingTexturesShowTheCheckerNotWhite() {
-        frame.sprites = sprites(8, Map.of("present", new ParticleImage(1, 1, new int[]{0x00FF00FF})));
+        frame.sprites = sprites(8, Map.of("present", new TestFx.Picture(1, 1, new int[]{0x00FF00FF})));
         ParticleSystem s = new ParticleSystem(4);
         s.burst(still("lost").texture("absent").build(), 0, 0, -2, 1);
         clear(0, 0, 0);
@@ -405,10 +407,10 @@ class ParticleRenderGlTest {
     void spriteArraysAreAccountedAndReleased() {
         GpuMemoryTracker tracker = GpuMemoryTracker.getInstance();
         long before = tracker.getBytes(GpuMemoryTracker.Category.PARTICLES);
-        Map<String, ParticleImage> images = new LinkedHashMap<>();
-        images.put("a", new ParticleImage(1, 1, new int[]{0xFFFFFFFF}));
-        images.put("b", new ParticleImage(1, 1, new int[]{0xFFFFFFFF}));
-        ParticleTextureArray array = ParticleTextureArray.upload(ParticleSpriteLayout.packNames(images.keySet(), images::get, 32));
+        Map<String, TestFx.Picture> images = new LinkedHashMap<>();
+        images.put("a", new TestFx.Picture(1, 1, new int[]{0xFFFFFFFF}));
+        images.put("b", new TestFx.Picture(1, 1, new int[]{0xFFFFFFFF}));
+        ParticleTextureArray array = TestFx.sprites(32, images);
         assertNotEquals(0, array.texture());
         assertEquals(ParticleTextureArray.bytesFor(32, 2), array.gpuBytes());
         assertEquals(before + array.gpuBytes(), tracker.getBytes(GpuMemoryTracker.Category.PARTICLES));
@@ -417,7 +419,7 @@ class ParticleRenderGlTest {
         assertEquals(before, tracker.getBytes(GpuMemoryTracker.Category.PARTICLES), "released on close");
         array.close(); // idempotent
 
-        ParticleTextureArray empty = ParticleTextureArray.upload(ParticleSpriteLayout.empty());
+        ParticleTextureArray empty = TestFx.sprites(32, Map.of());
         assertEquals(0, empty.texture(), "no layers, no texture");
         assertEquals(0, empty.gpuBytes());
         empty.close();
@@ -427,7 +429,7 @@ class ParticleRenderGlTest {
     void ambientDarkensLitParticlesButNotEmissiveOnes() {
         frame.ambient = 0.5f;
         ParticleSystem s = new ParticleSystem(4);
-        ParticleEffect.Builder base = still("lit").sprite(ParticleEffect.Sprite.SQUARE).size(0.5f, 0.5f);
+        TestFx.Effect base = still("lit").square().size(0.5f, 0.5f);
         s.burst(base.build(), -1, 0, -2, 1);                               // pixel 16
         s.burst(base.name("emissive").emissive(true).build(), 1, 0, -2, 1); // pixel 48
         clear(0, 0, 0);
@@ -443,7 +445,7 @@ class ParticleRenderGlTest {
         float fog = (float) (1 - Math.exp(-Math.sqrt(5))); // centres at (±1, 0, -2): distance √5
         int keep = Math.round(255 * (1 - fog));
         ParticleSystem s = new ParticleSystem(4);
-        ParticleEffect.Builder base = still("fogged").sprite(ParticleEffect.Sprite.SQUARE).size(0.5f, 0.5f);
+        TestFx.Effect base = still("fogged").square().size(0.5f, 0.5f);
         s.burst(base.build(), -1, 0, -2, 1);
         s.burst(base.name("glow").additive(1).build(), 1, 0, -2, 1);
         clear(0, 0, 0);
@@ -461,7 +463,7 @@ class ParticleRenderGlTest {
         GpuMemoryTracker tracker = GpuMemoryTracker.getInstance();
         long before = tracker.getBytes(GpuMemoryTracker.Category.PARTICLES);
         ParticleSystem s = new ParticleSystem(1000);
-        ParticleEffect dot = still("dot").sprite(ParticleEffect.Sprite.SQUARE).size(0.2f, 0.2f).build();
+        ParticleEffect dot = still("dot").square().size(0.2f, 0.2f).build();
         for (int f = 0; f < 3 * ParticleRenderer.SEGMENTS + 2; f++) {
             s.clearParticles();
             float x = -1.2f + 0.2f * f;
@@ -474,7 +476,7 @@ class ParticleRenderGlTest {
         }
         // Sized to what is visible (one particle → the minimum segment), not the 1000-particle budget.
         long expected = (long) ParticleRenderer.SEGMENTS * ParticleRenderer.MIN_SEGMENT_INSTANCES
-                * ParticleVertexFormat.STRIDE;
+                * ParticlesAbi.MFX_RECORD_SIZE;
         assertEquals(expected, renderer.gpuBytes());
         assertEquals(before + expected, tracker.getBytes(GpuMemoryTracker.Category.PARTICLES));
         renderer.close();
@@ -486,14 +488,14 @@ class ParticleRenderGlTest {
     void sixtyFiveThousandMixedParticlesDrawInOneCall() {
         int n = 65_536;
         ParticleSystem s = new ParticleSystem(n);
-        frame.sprites = sprites(8, Map.of("white", new ParticleImage(1, 1, new int[]{0xFFFFFFFF})));
-        ParticleEffect[] mix = {
-                still("soft").size(0.02f, 0.02f).build(),
-                still("sq").sprite(ParticleEffect.Sprite.SQUARE).size(0.02f, 0.02f).color(0xFF000080).build(),
-                still("add").size(0.02f, 0.02f).additive(1).emissive(true).build(),
-                still("textured").texture("white").size(0.02f, 0.02f).build()};
+        frame.sprites = sprites(8, Map.of("white", new TestFx.Picture(1, 1, new int[]{0xFFFFFFFF})));
+        TestFx.Effect[] mix = {
+                still("soft").size(0.02f, 0.02f),
+                still("sq").square().size(0.02f, 0.02f).color(0xFF000080),
+                still("add").size(0.02f, 0.02f).additive(1).emissive(true),
+                still("textured").texture("white").size(0.02f, 0.02f)};
         for (int i = 0; i < 4; i++) {
-            s.burst(mix[i].toBuilder().box(1.5f, 1.5f, 0.5f).priority(ParticleEffect.Priority.CRITICAL).build(),
+            s.burst(mix[i].box(1.5f, 1.5f, 0.5f).critical().build(),
                     0, 0, -4, n / 4);
         }
         assertEquals(n, s.liveCount());
@@ -501,8 +503,7 @@ class ParticleRenderGlTest {
         clear(0, 0, 0);
         assertEquals(n, draw(s));
         assertEquals(1, renderer.lastDrawCalls(), "every effect, sprite and blend style in one draw");
-        assertEquals((long) n * ParticleVertexFormat.STRIDE, renderer.uploadedBytesTotal() - uploaded);
-        assertTrue(renderer.builder().sortedLastBuild());
+        assertEquals((long) n * ParticlesAbi.MFX_RECORD_SIZE, renderer.uploadedBytesTotal() - uploaded);
     }
 
     @Test
@@ -576,9 +577,9 @@ class ParticleRenderGlTest {
 
     @Test
     void ringFollowsTheVisibleCountGrowingAndShrinkingBack() {
-        ParticleEffect dot = still("ring").sprite(ParticleEffect.Sprite.SQUARE).size(0.01f, 0.01f)
-                .box(1, 1, 0).priority(ParticleEffect.Priority.CRITICAL).build();
-        long minimum = (long) ParticleRenderer.SEGMENTS * ParticleRenderer.MIN_SEGMENT_INSTANCES * ParticleVertexFormat.STRIDE;
+        ParticleEffect dot = still("ring").square().size(0.01f, 0.01f)
+                .box(1, 1, 0).critical().build();
+        long minimum = (long) ParticleRenderer.SEGMENTS * ParticleRenderer.MIN_SEGMENT_INSTANCES * ParticlesAbi.MFX_RECORD_SIZE;
         ParticleSystem s = new ParticleSystem(200_000);
         s.burst(dot, 0, 0, -4, 10);
         clear(0, 0, 0);
@@ -588,7 +589,7 @@ class ParticleRenderGlTest {
         s.burst(dot, 0, 0, -4, 5000);
         draw(s);
         assertEquals(8192, renderer.segmentInstances(), "grew to the next power of two");
-        assertEquals((long) ParticleRenderer.SEGMENTS * 8192 * ParticleVertexFormat.STRIDE, renderer.gpuBytes());
+        assertEquals((long) ParticleRenderer.SEGMENTS * 8192 * ParticlesAbi.MFX_RECORD_SIZE, renderer.gpuBytes());
 
         s.clearParticles();
         s.burst(dot, 0, 0, -4, 10);
@@ -612,7 +613,7 @@ class ParticleRenderGlTest {
     void velocityStretchedParticlesStreakBackAlongTheirMotion() {
         ParticleSystem s = new ParticleSystem(4);
         // Moving +X at 5 b/s with stretch 0.2: a 1-block trail behind it (x from -1 to 0 at z = -2).
-        s.burst(still("streak").sprite(ParticleEffect.Sprite.SQUARE).size(0.1f, 0.1f)
+        s.burst(still("streak").square().size(0.1f, 0.1f)
                 .speed(5, 5).direction(1, 0, 0).stretched(0.2f).build(), 0, 0, -2, 1);
         clear(0, 0, 0);
         draw(s);
@@ -623,11 +624,11 @@ class ParticleRenderGlTest {
 
     @Test
     void axisLockedQuadsStayUprightAndFlatQuadsLieDown() {
-        ParticleEffect upright = still("upright").sprite(ParticleEffect.Sprite.SQUARE)
-                .orientation(ParticleEffect.Orientation.AXIS_Y).build();
-        ParticleEffect flat = still("flat").sprite(ParticleEffect.Sprite.SQUARE)
-                .orientation(ParticleEffect.Orientation.FLAT).build();
-        ParticleEffect facing = still("facing").sprite(ParticleEffect.Sprite.SQUARE).build();
+        ParticleEffect upright = still("upright").square()
+                .orientation("axis_y").build();
+        ParticleEffect flat = still("flat").square()
+                .orientation("flat").build();
+        ParticleEffect facing = still("facing").square().build();
 
         // Looking along -Z: flat quads are edge-on, upright and camera-facing quads are full squares.
         assertEquals(256, coverage(upright, false), 8);
@@ -683,7 +684,7 @@ class ParticleRenderGlTest {
         assertEquals(GL_FRAMEBUFFER_COMPLETE, glCheckFramebufferStatus(GL_FRAMEBUFFER));
 
         ParticleSystem s = new ParticleSystem(4);
-        ParticleEffect.Builder base = still("soft").sprite(ParticleEffect.Sprite.SQUARE).size(0.5f, 0.5f);
+        TestFx.Effect base = still("soft").square().size(0.5f, 0.5f);
         s.burst(base.softness(1f).build(), -1, 0, -2, 1);   // pixel 16
         s.burst(base.name("hard").softness(0f).build(), 1, 0, -2, 1); // pixel 48
         for (float[] c : new float[][]{{-2.2f, 51}, {-2.5f, 128}, {-50f, 255}}) {
@@ -722,7 +723,7 @@ class ParticleRenderGlTest {
                 """));
         frame.uniforms = shader -> shader.setVec3("u_hostLight", new org.joml.Vector3f(1f, 0.5f, 0f));
         ParticleSystem s = new ParticleSystem(4);
-        ParticleEffect.Builder base = still("lit").sprite(ParticleEffect.Sprite.SQUARE).size(0.5f, 0.5f);
+        TestFx.Effect base = still("lit").square().size(0.5f, 0.5f);
         s.burst(base.build(), -1, 0, -2, 1);
         s.burst(base.name("half").build(), 1, 0.6, -2, 1);
         s.burst(base.name("glow").emissive(true).build(), 1, -0.6, -2, 1);
@@ -769,7 +770,7 @@ class ParticleRenderGlTest {
                 vec4 particleColor(vec4 color, vec3 renderPos) { return color.bgra; }
                 """, true, true));
         ParticleSystem s = new ParticleSystem(4);
-        s.burst(still("both").sprite(ParticleEffect.Sprite.SQUARE).build(), 0, 0, -2, 1);
+        s.burst(still("both").square().build(), 0, 0, -2, 1);
         clear(0, 0, 0);
         draw(s);
         // White lit to (1, 0.5, 0), then the colour hook swaps red and blue.
@@ -779,7 +780,7 @@ class ParticleRenderGlTest {
     @Test
     void splitDrawsParticlesBehindAndInFrontOfAWaterSurfaceFromOneUpload() {
         ParticleSystem s = new ParticleSystem(8);
-        ParticleEffect.Builder base = still("w").sprite(ParticleEffect.Sprite.SQUARE).size(0.5f, 0.5f);
+        TestFx.Effect base = still("w").square().size(0.5f, 0.5f);
         s.burst(base.color(0xFF0000FF).build(), -1, -0.6, -2, 1);          // under water, left
         s.burst(base.name("above").color(0x00FF00FF).build(), 1, 0.6, -2, 1); // above, right
         frame.splitAtHeight(0f); // camera at y = 0: on the surface, counts as above
@@ -797,15 +798,14 @@ class ParticleRenderGlTest {
         glDisable(GL_SCISSOR_TEST);
         assertTrue(lit(pixel(48, 41)), "above-water particle in the front pass");
         assertEquals(2, renderer.lastDrawCalls());
-        assertEquals(2L * ParticleVertexFormat.STRIDE, renderer.uploadedBytesTotal() - uploaded, "uploaded once");
+        assertEquals(2L * ParticlesAbi.MFX_RECORD_SIZE, renderer.uploadedBytesTotal() - uploaded, "uploaded once");
         frame.noSplit();
     }
 
     /** RGBA8 texture from {@code 0xRRGGBBAA} texels, first row = image top; nearest filtering. */
     /** Packs and uploads {@code images} at {@code cell}; closed after the test. */
-    private ParticleTextureArray sprites(int cell, Map<String, ParticleImage> images) {
-        ParticleTextureArray array = ParticleTextureArray.upload(
-                ParticleSpriteLayout.packNames(images.keySet(), images::get, cell));
+    private ParticleTextureArray sprites(int cell, Map<String, TestFx.Picture> images) {
+        ParticleTextureArray array = TestFx.sprites(cell, images);
         arrays.add(array);
         return array;
     }

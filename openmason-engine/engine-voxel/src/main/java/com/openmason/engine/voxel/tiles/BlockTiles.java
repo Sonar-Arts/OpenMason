@@ -3,13 +3,12 @@ package com.openmason.engine.voxel.tiles;
 import com.openmason.engine.cenda.NativeApi;
 import com.openmason.engine.diagnostics.GpuMemoryTracker;
 import com.openmason.engine.rendering.CendaRender;
+import com.openmason.engine.voxel.abi.TileArrayAbi;
+import com.openmason.engine.voxel.abi.TileArrayAbi.mta_info;
 
-import java.lang.foreign.AddressLayout;
 import java.lang.foreign.Arena;
-import java.lang.foreign.FunctionDescriptor;
 import java.lang.foreign.MemorySegment;
 import java.lang.foreign.ValueLayout;
-import java.lang.invoke.MethodHandle;
 
 /**
  * The texture array block faces are drawn from, and which layer each face has (native: {@code mason/tile_array.h},
@@ -29,9 +28,6 @@ import java.lang.invoke.MethodHandle;
  */
 public final class BlockTiles implements AutoCloseable {
 
-    /** Must equal {@code MTA_ABI_VERSION} in tile_array.h (build-kernels.sh greps this spelling). */
-    static final int EXPECTED_ABI = 1;
-
     /** What {@link #image(byte[])} returns for bytes it cannot read, and "no layer" in {@link #faces}. */
     public static final int NONE = -1;
 
@@ -41,30 +37,11 @@ public final class BlockTiles implements AutoCloseable {
     private static final ValueLayout.OfInt I32 = ValueLayout.JAVA_INT;
     private static final ValueLayout.OfLong I64 = ValueLayout.JAVA_LONG;
     private static final ValueLayout.OfByte I8 = ValueLayout.JAVA_BYTE;
-    private static final AddressLayout ADDR = ValueLayout.ADDRESS;
 
-    private static final int ERR_ARG = -1, ERR_IMAGE = -2;
-    private static final int UNIQUE = 1, NO_TEXTURE = 1;
+    private static final int ERR_ARG = TileArrayAbi.MTA_ERR_ARG, ERR_IMAGE = TileArrayAbi.MTA_ERR_IMAGE;
+    private static final int UNIQUE = TileArrayAbi.MTA_UNIQUE, NO_TEXTURE = TileArrayAbi.MTA_NO_TEXTURE;
 
-    private static final NativeApi API = NativeApi.open("Mason tile array", "mta_abi_version", EXPECTED_ABI);
-    private static final MethodHandle LAST_ERROR = API.function("mta_last_error", FunctionDescriptor.of(ADDR));
-    private static final MethodHandle CREATE = API.function("mta_create", FunctionDescriptor.of(ADDR, I32));
-    private static final MethodHandle DESTROY = API.function("mta_destroy", FunctionDescriptor.ofVoid(ADDR));
-    private static final MethodHandle BEGIN = API.function("mta_begin", FunctionDescriptor.of(I32, ADDR));
-    private static final MethodHandle IMAGE = API.function("mta_image", FunctionDescriptor.of(I32, ADDR, ADDR, I64));
-    private static final MethodHandle IMAGE_RGBA =
-        API.function("mta_image_rgba", FunctionDescriptor.of(I32, ADDR, ADDR, I32, I32));
-    private static final MethodHandle LAYER = API.function("mta_layer", FunctionDescriptor.of(I32, ADDR, I32, I32));
-    private static final MethodHandle FACES = API.function("mta_faces", FunctionDescriptor.of(I32, ADDR, I32, ADDR, ADDR));
-    private static final MethodHandle AUTHORED =
-        API.function("mta_authored", FunctionDescriptor.of(I32, ADDR, I32, ADDR, ADDR, ADDR, I32));
-    private static final MethodHandle COMMIT = API.function("mta_commit", FunctionDescriptor.of(I32, ADDR, I32));
-    private static final MethodHandle LAYER_OF =
-        API.function("mta_layer_of", FunctionDescriptor.of(I32, ADDR, I32, ADDR, I32));
-    private static final MethodHandle LAYER_OF_AUTHORED =
-        API.function("mta_layer_of_authored", FunctionDescriptor.of(I32, ADDR, I32, ADDR, I32, I32));
-    private static final MethodHandle GET = API.function("mta_get", FunctionDescriptor.of(I32, ADDR, ADDR));
-    private static final MethodHandle PIXELS = API.function("mta_pixels", FunctionDescriptor.of(I32, ADDR, I32, ADDR));
+    private static final NativeApi API = TileArrayAbi.API;
 
     private final int tileSize;
     private MemorySegment tiles;
@@ -81,11 +58,7 @@ public final class BlockTiles implements AutoCloseable {
     public BlockTiles(int tileSize) {
         API.require();
         this.tileSize = tileSize;
-        try {
-            tiles = (MemorySegment) CREATE.invokeExact(tileSize);
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        tiles = TileArrayAbi.mta_create(tileSize);
         if (tiles.equals(MemorySegment.NULL)) throw new IllegalArgumentException(lastError());
     }
 
@@ -93,20 +66,14 @@ public final class BlockTiles implements AutoCloseable {
 
     /** Starts a fill, dropping one that was not committed. */
     public void begin() {
-        try {
-            check((int) BEGIN.invokeExact(live()));
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        check(TileArrayAbi.mta_begin(live()));
     }
 
     /** A PNG or JPEG image's number in this fill, or {@link #NONE} when it cannot be read. */
     public int image(byte[] encoded) {
         try (Arena arena = Arena.ofConfined()) {
-            int image = (int) IMAGE.invokeExact(live(), arena.allocateFrom(I8, encoded), (long) encoded.length);
+            int image = TileArrayAbi.mta_image(live(), arena.allocateFrom(I8, encoded), (long) encoded.length);
             return image == ERR_IMAGE ? NONE : check(image);
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
         }
     }
 
@@ -121,9 +88,7 @@ public final class BlockTiles implements AutoCloseable {
                 rgba.set(I8, 4L * i + 2, (byte) argb[i]);
                 rgba.set(I8, 4L * i + 3, (byte) (argb[i] >> 24));
             }
-            return check((int) IMAGE_RGBA.invokeExact(live(), rgba, width, height));
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
+            return check(TileArrayAbi.mta_image_rgba(live(), rgba, width, height));
         }
     }
 
@@ -138,11 +103,7 @@ public final class BlockTiles implements AutoCloseable {
     }
 
     private int layer(int image, int flags) {
-        try {
-            return check((int) LAYER.invokeExact(live(), image, flags));
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        return check(TileArrayAbi.mta_layer(live(), image, flags));
     }
 
     /**
@@ -153,9 +114,7 @@ public final class BlockTiles implements AutoCloseable {
     public void faces(int block, String state, int[] layers) {
         if (layers.length != 6) throw new IllegalArgumentException("a block has six sides");
         try (Arena arena = Arena.ofConfined()) {
-            check((int) FACES.invokeExact(live(), block, text(arena, state), arena.allocateFrom(I32, layers)));
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
+            check(TileArrayAbi.mta_faces(live(), block, text(arena, state), arena.allocateFrom(I32, layers)));
         }
     }
 
@@ -163,10 +122,8 @@ public final class BlockTiles implements AutoCloseable {
     public void authoredFaces(int block, String state, int[] faces, int[] layers) {
         if (faces.length != layers.length) throw new IllegalArgumentException("a layer for every face");
         try (Arena arena = Arena.ofConfined()) {
-            check((int) AUTHORED.invokeExact(live(), block, text(arena, state), arena.allocateFrom(I32, faces),
+            check(TileArrayAbi.mta_authored(live(), block, text(arena, state), arena.allocateFrom(I32, faces),
                 arena.allocateFrom(I32, layers), faces.length));
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
         }
     }
 
@@ -187,15 +144,13 @@ public final class BlockTiles implements AutoCloseable {
 
     private boolean commit(int flags) {
         try (Arena arena = Arena.ofConfined()) {
-            boolean moved = check((int) COMMIT.invokeExact(live(), flags)) == 1;
+            boolean moved = check(TileArrayAbi.mta_commit(live(), flags)) == 1;
             MemorySegment info = arena.allocate(16, 8);
-            check((int) GET.invokeExact(live(), info));
-            texture = info.get(I32, 0);
-            layerCount = info.get(I32, 4);
-            track(info.get(I64, 8));
+            check(TileArrayAbi.mta_get(live(), info));
+            texture = mta_info.get_texture(info);
+            layerCount = mta_info.get_layer_count(info);
+            track(mta_info.get_gpu_bytes(info));
             return moved;
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
         }
     }
 
@@ -203,22 +158,16 @@ public final class BlockTiles implements AutoCloseable {
 
     /** The layer of a block's side: the state's if it has one, else the block's, else {@link #MISSING_LAYER}. */
     public int layerOf(int block, String state, int face) {
-        try {
-            if (state == null) return (int) LAYER_OF.invokeExact(live(), block, MemorySegment.NULL, face);
-            try (Arena arena = Arena.ofConfined()) {
-                return (int) LAYER_OF.invokeExact(live(), block, arena.allocateFrom(state), face);
-            }
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
+        if (state == null) return TileArrayAbi.mta_layer_of(live(), block, MemorySegment.NULL, face);
+        try (Arena arena = Arena.ofConfined()) {
+            return TileArrayAbi.mta_layer_of(live(), block, arena.allocateFrom(state), face);
         }
     }
 
     /** The layer of an authored face id; one the model gave none has the layer of {@code face}, the side it looks to. */
     public int layerOfAuthored(int block, String state, int authored, int face) {
         try (Arena arena = Arena.ofConfined()) {
-            return (int) LAYER_OF_AUTHORED.invokeExact(live(), block, text(arena, state), authored, face);
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
+            return TileArrayAbi.mta_layer_of_authored(live(), block, text(arena, state), authored, face);
         }
     }
 
@@ -240,21 +189,15 @@ public final class BlockTiles implements AutoCloseable {
     public byte[] pixels(int layer) {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(4L * tileSize * tileSize);
-            check((int) PIXELS.invokeExact(live(), layer, out));
+            check(TileArrayAbi.mta_pixels(live(), layer, out));
             return out.toArray(I8);
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
         }
     }
 
     @Override
     public void close() {
         if (tiles == null) return;
-        try {
-            DESTROY.invokeExact(tiles);
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        TileArrayAbi.mta_destroy(tiles);
         tiles = null;
         texture = 0;
         layerCount = 0;
@@ -289,10 +232,6 @@ public final class BlockTiles implements AutoCloseable {
     }
 
     private static String lastError() {
-        try {
-            return NativeApi.text((MemorySegment) LAST_ERROR.invokeExact());
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        return NativeApi.text(TileArrayAbi.mta_last_error());
     }
 }

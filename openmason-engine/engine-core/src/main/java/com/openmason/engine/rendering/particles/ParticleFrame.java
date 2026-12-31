@@ -1,16 +1,14 @@
 package com.openmason.engine.rendering.particles;
 
+import com.openmason.engine.abi.ParticlesAbi.mfx_frame;
 import com.openmason.engine.rendering.shaders.ShaderProgram;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fc;
 import org.joml.Vector3f;
 
 import java.lang.foreign.MemorySegment;
+import java.lang.foreign.ValueLayout;
 import java.util.function.Consumer;
-
-import static com.openmason.engine.rendering.particles.wire.ParticleApi.F32;
-import static com.openmason.engine.rendering.particles.wire.ParticleApi.F64;
-import static com.openmason.engine.rendering.particles.wire.ParticleApi.I32;
 
 /**
  * Per-frame camera and look inputs for building and drawing particles. Mutable and meant to be reused: the
@@ -38,9 +36,8 @@ public final class ParticleFrame {
     public float maxDistance = Float.POSITIVE_INFINITY;
 
     /**
-     * The sprite textures for {@link ParticleEffect.Sprite#TEXTURE} effects (null = none: textured particles draw
-     * the missing-texture checker). Setting it is all a host does: the renderer binds the array and the batch
-     * builder resolves the system's texture names to its layers.
+     * The pictures of textured effects (null = none: they draw the missing-texture checker). Setting it is all a host does:
+     * the renderer binds the array and finds the layer of each texture in it.
      */
     public ParticleTextureArray sprites;
 
@@ -96,35 +93,33 @@ public final class ParticleFrame {
         return this;
     }
 
-    /** {@code mfx_frame}: what the native batch and renderer read. */
-    static final int BYTES = 224;
-
+    /** {@code mfx_frame}: what the native renderer reads. */
     void write(MemorySegment to) {
-        to.set(F64, 0, originX);
-        to.set(F64, 8, originY);
-        to.set(F64, 16, originZ);
-        write(to, 24, view);
-        write(to, 88, projection);
+        mfx_frame.set_origin(to, 0, originX);
+        mfx_frame.set_origin(to, 1, originY);
+        mfx_frame.set_origin(to, 2, originZ);
+        write(to, mfx_frame.view, view);
+        write(to, mfx_frame.projection, projection);
         for (int a = 0; a < 3; a++) {
-            to.set(F32, 152 + a * 4L, cameraPosition.get(a));
-            to.set(F32, 168 + a * 4L, fogColor.get(a));
+            mfx_frame.set_camera(to, a, cameraPosition.get(a));
+            mfx_frame.set_fog_color(to, a, fogColor.get(a));
         }
-        to.set(F32, 164, ambient);
-        to.set(F32, 180, fogDensity);
-        to.set(F32, 184, maxDistance);
-        to.set(F32, 188, splitA);
-        to.set(F32, 192, splitB);
-        to.set(F32, 196, splitC);
-        to.set(F32, 200, splitD);
-        to.set(I32, 204, split ? 1 : 0);
-        to.set(I32, 208, depthTexture);
-        to.set(I32, 212, sprites == null ? 0 : sprites.texture());
+        mfx_frame.set_ambient(to, ambient);
+        mfx_frame.set_fog_density(to, fogDensity);
+        mfx_frame.set_max_distance(to, maxDistance);
+        mfx_frame.set_split(to, 0, splitA);
+        mfx_frame.set_split(to, 1, splitB);
+        mfx_frame.set_split(to, 2, splitC);
+        mfx_frame.set_split(to, 3, splitD);
+        mfx_frame.set_splits(to, split ? 1 : 0);
+        mfx_frame.set_depth(to, depthTexture);
+        mfx_frame.set_sprites(to, sprites == null ? 0 : sprites.texture());
     }
 
     private static void write(MemorySegment to, long at, Matrix4f m) {
         for (int c = 0; c < 4; c++) {
             for (int r = 0; r < 4; r++) {
-                to.set(F32, at + (c * 4 + r) * 4L, m.get(c, r));
+                to.set(ValueLayout.JAVA_FLOAT, at + (c * 4 + r) * 4L, m.get(c, r));
             }
         }
     }

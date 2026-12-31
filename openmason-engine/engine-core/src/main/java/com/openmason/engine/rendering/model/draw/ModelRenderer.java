@@ -1,6 +1,9 @@
 package com.openmason.engine.rendering.model.draw;
 
-import com.openmason.engine.cenda.NativeApi;
+import com.openmason.engine.abi.ModelDrawAbi;
+import com.openmason.engine.abi.ModelDrawAbi.mmd_draw;
+import com.openmason.engine.abi.ModelDrawAbi.mmd_material;
+import com.openmason.engine.abi.ModelDrawAbi.mmd_view;
 import com.openmason.engine.rendering.debug.DebugDraw;
 import com.openmason.engine.rendering.debug.DebugStyle;
 import com.openmason.engine.rendering.lighting.MasonLights;
@@ -19,7 +22,6 @@ import org.slf4j.LoggerFactory;
 
 import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
-import java.lang.invoke.MethodHandle;
 import java.util.Objects;
 import java.util.function.Consumer;
 
@@ -44,14 +46,11 @@ public final class ModelRenderer {
 
     private static final Logger logger = LoggerFactory.getLogger(ModelRenderer.class);
 
-    private static final MethodHandle CREATE = maker("mmd_pass_create", ADDR);
-    private static final MethodHandle DESTROY = destroyer("mmd_pass_destroy");
-    private static final MethodHandle PROGRAM = status("mmd_pass_program", ADDR);
-    private static final MethodHandle LIT = status("mmd_draw_lit", ADDR, ADDR, ADDR);
-    private static final MethodHandle FLAT = status("mmd_draw_flat", ADDR, ADDR, ADDR, ADDR, I32);
+    /** The texture unit the joints are read from, for passes that bind it themselves. */
+    public static final int JOINTS_UNIT = ModelDrawAbi.MMD_UNIT_JOINTS;
 
-    private static final int TRANSLUCENT = 1, TRANSITION = 2;
-    private static final int MATERIAL_BYTES = 80;
+    private static final int TRANSLUCENT = ModelDrawAbi.MMD_TRANSLUCENT, TRANSITION = ModelDrawAbi.MMD_TRANSITION;
+    private static final int MATERIAL_BYTES = (int) mmd_material.BYTES;
 
     /**
      * What a lit draw may add to a pose.
@@ -106,12 +105,12 @@ public final class ModelRenderer {
             desc.setAtIndex(ADDR, 1, once.allocateFrom(ModelShaderSource.litFragment(extension)));
             desc.setAtIndex(ADDR, 2, once.allocateFrom(ModelShaderSource.FLAT_VERTEX));
             desc.setAtIndex(ADDR, 3, once.allocateFrom(ModelShaderSource.FLAT_FRAGMENT));
-            MemorySegment made = (MemorySegment) CREATE.invokeExact(desc);
+            MemorySegment made = ModelDrawAbi.mmd_pass_create(desc);
             if (made.equals(MemorySegment.NULL)) {
                 logger.error("Failed to create the model shaders: {}", lastError());
             } else {
                 pass = made;
-                litShader = ShaderProgram.adopt((int) PROGRAM.invokeExact(made));
+                litShader = ShaderProgram.adopt(ModelDrawAbi.mmd_pass_program(made));
                 int before = GL11.glGetInteger(GL20.GL_CURRENT_PROGRAM);
                 litShader.bind();
                 MasonLights.Block.shared().attach(litShader.getProgramId());
@@ -119,8 +118,6 @@ public final class ModelRenderer {
                 shadowsOff = true;
                 GL20.glUseProgram(before);
             }
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
         }
         initialized = true;
     }
@@ -172,18 +169,17 @@ public final class ModelRenderer {
                         Extras extras) {
         if (!drawable(mesh, plan) || palette.count() == 0) return;
         ModelAppearance appearance = extras.appearance;
-        if (mesh == captureMesh) capture.set(mesh, plan, appearance, palette, textures);
         plan = plan.forAppearance(appearance);
         light.setAtIndex(F32, 0, lighting.skyLight());
         light.setAtIndex(F32, 1, lighting.selfGlow());
         describe(mesh, plan, palette.nativeSkin(), palette.count(), 1, extras.base, appearance);
-        draw.set(ADDR, 56, light);
+        mmd_draw.set_light(draw, light);
         if (extras.looks != null) {
             if (extras.looks.length < plan.partCount() * 4) throw new IllegalArgumentException("a look needs 4 numbers a part");
-            draw.set(ADDR, 88, append(extras.looks, plan.partCount() * 4));
+            mmd_draw.set_looks(draw, append(extras.looks, plan.partCount() * 4));
         }
-        draw.set(I32, 96, (extras.translucent ? TRANSLUCENT : 0) | (extras.transition >= 0 ? TRANSITION : 0));
-        draw.set(F32, 100, extras.transition);
+        mmd_draw.set_flags(draw, (extras.translucent ? TRANSLUCENT : 0) | (extras.transition >= 0 ? TRANSITION : 0));
+        mmd_draw.set_transition(draw, extras.transition);
         lit(plan, textures, appearance, view, projection, lighting, stateHook);
     }
 
@@ -203,8 +199,8 @@ public final class ModelRenderer {
             throw new IllegalArgumentException(count + " instances need as many poses and lights");
         }
         describe(mesh, plan, joints, jointsEach, count, null, null);
-        draw.set(ADDR, 56, append(light, count * 2));
-        draw.set(I32, 96, 0);
+        mmd_draw.set_light(draw, append(light, count * 2));
+        mmd_draw.set_flags(draw, 0);
         lit(plan, textures, null, view, projection, lighting, stateHook);
     }
 
@@ -213,9 +209,9 @@ public final class ModelRenderer {
         materials(plan, textures, appearance, lighting.baseColor());
         camera(view, projection);
         put(this.view, 128, lighting.cameraPos());
-        this.view.set(F32, 140, lighting.ambient());
+        mmd_view.set_ambient(this.view, lighting.ambient());
         put(this.view, 144, lighting.keyDirection());
-        this.view.set(I32, 156, lighting.fog() ? 1 : 0);
+        mmd_view.set_fog(this.view, lighting.fog() ? 1 : 0);
         if (stateHook != null || !shadowsOff) {
             int before = GL11.glGetInteger(GL20.GL_CURRENT_PROGRAM);
             litShader.bind();
@@ -227,11 +223,7 @@ public final class ModelRenderer {
             shadowsOff = stateHook == null;
             GL20.glUseProgram(before);
         }
-        try {
-            check((int) LIT.invokeExact(pass, this.view, draw));
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        check(ModelDrawAbi.mmd_draw_lit(pass, this.view, draw));
     }
 
     /** The table of what the plan's materials look like ({@code mmd_material}). */
@@ -243,23 +235,23 @@ public final class ModelRenderer {
             int texture = textures.textureFor(id);
             if (texture < 0) continue;
             long at = (long) MATERIAL_BYTES * count++;
-            table.set(I32, at, id);
-            table.set(I32, at + 4, texture);
+            mmd_material.set_id(table, at, id);
+            mmd_material.set_texture(table, at, texture);
             if (texture > 0) {
                 float[] rgba = textures.baseColorFor(id);
                 for (int c = 0; c < 4; c++) table.set(F32, at + 8 + c * 4L, rgba == null || rgba.length < 4 ? 1f : rgba[c]);
             } else {
                 put(table, at + 8, baseColor);
-                table.set(F32, at + 20, 1f);
+                mmd_material.set_color(table, at, 3, 1f);
             }
             ModelAppearance.Dye dye = appearance == null ? null : appearance.dye(id);
-            table.set(I32, at + 24, dye == null ? 0 : dye.maskTexture() > 0 ? 2 : 1);
+            mmd_material.set_dye(table, at, dye == null ? 0 : dye.maskTexture() > 0 ? 2 : 1);
             if (dye == null) continue;
-            table.set(I32, at + 28, dye.maskTexture());
+            mmd_material.set_dye_mask(table, at, dye.maskTexture());
             MemorySegment.copy(dye.tints(), 0, table, F32, at + 32, 12);
         }
-        draw.set(I32, 36, count);
-        draw.set(ADDR, 40, table);
+        mmd_draw.set_material_count(draw, count);
+        mmd_draw.set_materials(draw, table);
     }
 
     // ---- flat ----
@@ -304,11 +296,7 @@ public final class ModelRenderer {
         describe(mesh, plan, palette.nativeSkin(), palette.count(), 1, base, appearance);
         camera(view, projection);
         for (int c = 0; c < 4; c++) color.setAtIndex(F32, c, rgba.get(c));
-        try {
-            check((int) FLAT.invokeExact(pass, this.view, draw, color, 0));
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        check(ModelDrawAbi.mmd_draw_flat(pass, this.view, draw, color, 0));
     }
 
     // ---- the native draw ----
@@ -319,30 +307,30 @@ public final class ModelRenderer {
     private void describe(ModelGpuMesh mesh, ModelDrawPlan plan, MemorySegment joints, int jointsEach, int instances,
                           Matrix4fc base, ModelAppearance appearance) {
         long[] visible = appearance == null ? null : appearance.visibleParts();
-        float[] weights = appearance == null || mesh.morphs() == null ? null : appearance.morphWeights();
+        float[] weights = appearance == null || !mesh.hasMorphs() ? null : appearance.morphWeights();
         listed = 0;
         reserve(8L * (visible == null ? 0 : visible.length) + 4L * (weights == null ? 0 : weights.length)
             + 8L * instances + 16L * plan.partCount() + (long) MATERIAL_BYTES * plan.materials().length + 64);
         draw.fill((byte) 0);
-        draw.set(ADDR, 0, mesh.pointer());
-        draw.set(ADDR, 8, plan.pointer());
-        draw.set(I32, 16, plan.mask());
-        draw.set(I32, 20, instances);
-        draw.set(ADDR, 24, joints);
-        draw.set(I32, 32, jointsEach);
+        mmd_draw.set_mesh(draw, mesh.pointer());
+        mmd_draw.set_plan(draw, plan.pointer());
+        mmd_draw.set_mask(draw, plan.mask());
+        mmd_draw.set_instances(draw, instances);
+        mmd_draw.set_joints(draw, joints);
+        mmd_draw.set_joint_count(draw, jointsEach);
         if (base != null) {
             put(this.base, 0, base);
-            draw.set(ADDR, 48, this.base);
+            mmd_draw.set_model(draw, this.base);
         }
         if (visible != null) {
             MemorySegment bits = append(8L * visible.length);
             MemorySegment.copy(visible, 0, bits, I64, 0, visible.length);
-            draw.set(ADDR, 64, bits);
-            draw.set(I32, 72, visible.length);
+            mmd_draw.set_parts(draw, bits);
+            mmd_draw.set_part_words(draw, visible.length);
         }
         if (weights != null) {
-            draw.set(I32, 76, weights.length);
-            draw.set(ADDR, 80, append(weights, weights.length));
+            mmd_draw.set_weight_count(draw, weights.length);
+            mmd_draw.set_weights(draw, append(weights, weights.length));
         }
     }
 
@@ -383,92 +371,9 @@ public final class ModelRenderer {
         litShader = null;
         if (pass == null) return;
         try {
-            DESTROY.invokeExact(pass);
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
+            ModelDrawAbi.mmd_pass_destroy(pass);
         } finally {
             pass = null;
         }
-    }
-
-    // ---- Draw capture (OpenMason #175 F4) -----------------------------------------------------------------------
-
-    private ModelGpuMesh captureMesh;
-    private final DrawCapture capture = new DrawCapture();
-
-    /**
-     * Remembers what the lit pass draws of {@code mesh} (null stops capturing): an ID / picking pass replays it
-     * ({@link #capturedDraw}) so a pick sees exactly what is on screen - hidden parts and vertex groups, the skin
-     * palette, shape keys (the camera is the replaying pass's own). Costs one reference compare per draw of any other
-     * mesh.
-     */
-    public void captureDrawsOf(ModelGpuMesh mesh) {
-        if (mesh != captureMesh) {
-            captureMesh = mesh;
-            capture.clear();
-        }
-    }
-
-    /** The last lit draw of the {@link #captureDrawsOf captured} mesh, or null before its first draw. */
-    public DrawCapture capturedDraw() {
-        return capture.mesh != null && capture.mesh == captureMesh ? capture : null;
-    }
-
-    /**
-     * What one lit draw drew. The objects are the draw's own (the plan, the part matrices, the caller's palette that
-     * its next draw refills): replay it before the next draw of the mesh. {@link #serial} counts captures.
-     */
-    public static final class DrawCapture {
-        private ModelGpuMesh mesh;
-        private ModelDrawPlan plan;
-        private ModelDrawPlan basePlan;
-        private PartMatrices parts;
-        private MaterialTextures textures;
-        private JointPalette skinPalette;
-        private float[] morphWeights;
-        private long serial;
-
-        void set(ModelGpuMesh mesh, ModelDrawPlan plan, ModelAppearance appearance, JointPalette palette,
-                 MaterialTextures textures) {
-            this.mesh = mesh;
-            this.basePlan = plan;
-            this.plan = plan.forAppearance(appearance);
-            this.skinPalette = mesh.hasSkin() ? palette : null;
-            this.parts = consumer -> {
-                Matrix4f m = new Matrix4f();
-                for (int i = 0; i < plan.partCount(); i++) {
-                    if (appearance != null && !appearance.partVisible(i)) continue;
-                    consumer.accept(i, mesh.hasSkin() ? m.identity() : palette.skinMatrix(i, m));
-                }
-            };
-            this.textures = textures;
-            this.morphWeights = appearance != null ? appearance.morphWeights() : null;
-            serial++;
-        }
-
-        void clear() {
-            mesh = null;
-            plan = null;
-            basePlan = null;
-            parts = null;
-            textures = null;
-            skinPalette = null;
-            morphWeights = null;
-        }
-
-        public ModelGpuMesh mesh() { return mesh; }
-        /** The plan as drawn (cut down to the appearance's visible vertex groups). */
-        public ModelDrawPlan plan() { return plan; }
-        /** The plan the draw was given, before the appearance's vertex-group mask (an editor's edit cage). */
-        public ModelDrawPlan basePlan() { return basePlan; }
-        /** The parts the draw issued, with their {@code model} matrices (hidden parts left out). */
-        public PartMatrices parts() { return parts; }
-        /** The lit pass's textures: a batch whose texture is negative was not drawn. */
-        public MaterialTextures textures() { return textures; }
-        /** The skin palette the mesh was GPU-skinned with, or null (rigid parts). */
-        public JointPalette skinPalette() { return skinPalette; }
-        /** The shape-key weights (null = the mesh's defaults). */
-        public float[] morphWeights() { return morphWeights; }
-        public long serial() { return serial; }
     }
 }

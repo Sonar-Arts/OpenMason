@@ -1,16 +1,15 @@
 package com.openmason.engine.vram;
 
+import com.openmason.engine.abi.VramAbi;
+import com.openmason.engine.abi.VramAbi.mvr_arena;
 import com.openmason.engine.cenda.NativeApi;
 import com.openmason.engine.diagnostics.GpuMemoryTracker;
 import com.openmason.engine.rendering.CendaRender;
 import org.lwjgl.opengl.GL;
 
-import java.lang.foreign.AddressLayout;
 import java.lang.foreign.Arena;
-import java.lang.foreign.FunctionDescriptor;
 import java.lang.foreign.MemorySegment;
 import java.lang.foreign.ValueLayout;
-import java.lang.invoke.MethodHandle;
 
 /**
  * How much GPU memory the engine's mesh arenas take and what share of the card they may use: the FFM binding of the
@@ -20,9 +19,6 @@ import java.lang.invoke.MethodHandle;
  * minimum is assumed. Budgets only account ({@link #pressure}); nothing is refused for being over one.
  */
 public final class VramPolicy {
-
-    /** Must equal {@code MVR_ABI_VERSION} in vram.h (build-kernels.sh greps this spelling). */
-    static final int EXPECTED_ABI = 2;
 
     /** What an arena holds, in the native order ({@code MVR_*}). */
     public enum Pool {
@@ -45,19 +41,8 @@ public final class VramPolicy {
     private static final ValueLayout.OfInt I32 = ValueLayout.JAVA_INT;
     private static final ValueLayout.OfLong I64 = ValueLayout.JAVA_LONG;
     private static final ValueLayout.OfDouble F64 = ValueLayout.JAVA_DOUBLE;
-    private static final AddressLayout ADDR = ValueLayout.ADDRESS;
 
-    private static final NativeApi API = NativeApi.open("Mason VRAM policy", "mvr_abi_version", EXPECTED_ABI);
-    private static final MethodHandle POOL_ARENA = API.function("mvr_pool_arena", FunctionDescriptor.of(I32, I32, ADDR));
-    private static final MethodHandle PLAIN_ARENA = API.function("mvr_plain_arena", FunctionDescriptor.of(I32, ADDR));
-    private static final MethodHandle BUDGET_FOR = API.function("mvr_budget_for", FunctionDescriptor.of(I32, I64, ADDR));
-    private static final MethodHandle DETECT = API.function("mvr_detect", FunctionDescriptor.of(I64));
-    private static final MethodHandle GROWN = API.function("mvr_grown",
-        FunctionDescriptor.of(I64, I64, I64, F64, F64, I32));
-    private static final MethodHandle GROWN_IN_PLACE = API.function("mvr_grown_in_place",
-        FunctionDescriptor.of(I64, I64, I64, I64, F64, I32));
-    private static final MethodHandle TRIMMED = API.function("mvr_trimmed",
-        FunctionDescriptor.of(I64, I64, I64, I64, F64, F64, I32));
+    private static final NativeApi API = VramAbi.API;
 
     private static volatile Budget budget;
 
@@ -69,13 +54,9 @@ public final class VramPolicy {
         API.require();
         GL.getCapabilities(); // throws without a context
         CendaRender.requireGl();
-        try {
-            long bytes = (long) DETECT.invokeExact();
-            budget = budgetFor(bytes);
-            return bytes;
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        long bytes = VramAbi.mvr_detect();
+        budget = budgetFor(bytes);
+        return bytes;
     }
 
     /** The budgets in force. */
@@ -91,12 +72,10 @@ public final class VramPolicy {
         try (Arena arena = Arena.ofConfined()) {
             int pools = Pool.values().length;
             MemorySegment out = arena.allocate(I64, 2 + pools);
-            check((int) BUDGET_FOR.invokeExact(dedicatedBytes, out));
+            check(VramAbi.mvr_budget_for(dedicatedBytes, out));
             long[] each = new long[pools];
             for (int i = 0; i < pools; i++) each[i] = out.getAtIndex(I64, 2 + i);
             return new Budget(out.getAtIndex(I64, 0), out.getAtIndex(I64, 1), each);
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
         }
     }
 
@@ -114,10 +93,8 @@ public final class VramPolicy {
         API.require();
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(48, 8);
-            check((int) POOL_ARENA.invokeExact(pool.ordinal(), out));
+            check(VramAbi.mvr_pool_arena(pool.ordinal(), out));
             return policy(out);
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
         }
     }
 
@@ -126,43 +103,29 @@ public final class VramPolicy {
         API.require();
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(48, 8);
-            check((int) PLAIN_ARENA.invokeExact(out));
+            check(VramAbi.mvr_plain_arena(out));
             return policy(out);
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
         }
     }
 
     /** Capacity for an arena that must hold {@code needed} elements in all. */
     public static long grown(long needed, long capacity, double factor, double reserve, int align) {
-        try {
-            return (long) GROWN.invokeExact(needed, capacity, factor, reserve, align);
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        return VramAbi.mvr_grown(needed, capacity, factor, reserve, align);
     }
 
     /** {@link #grown} for an arena that grows in place: the added tail alone holds the {@code length} asked for. */
     public static long grownInPlace(long grown, long capacity, long length, double reserve, int align) {
-        try {
-            return (long) GROWN_IN_PLACE.invokeExact(grown, capacity, length, reserve, align);
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        return VramAbi.mvr_grown_in_place(grown, capacity, length, reserve, align);
     }
 
     /** Capacity to shrink to, or -1 to leave the arena alone. */
     public static long trimmed(long used, long capacity, long initial, double trim, double reserve, int align) {
-        try {
-            return (long) TRIMMED.invokeExact(used, capacity, initial, trim, reserve, align);
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        return VramAbi.mvr_trimmed(used, capacity, initial, trim, reserve, align);
     }
 
     private static VramArenaPolicy policy(MemorySegment s) {
-        return new VramArenaPolicy(s.get(I64, 0), s.get(I64, 8), s.get(F64, 16), s.get(F64, 24), s.get(I32, 40),
-            s.get(F64, 32), s.get(I32, 44) != 0);
+        return new VramArenaPolicy(mvr_arena.get_vertex_bytes(s), mvr_arena.get_index_bytes(s), mvr_arena.get_growth(s), mvr_arena.get_reserve(s), mvr_arena.get_align(s),
+            mvr_arena.get_trim(s), mvr_arena.get_sparse(s) != 0);
     }
 
     private static void check(int result) {

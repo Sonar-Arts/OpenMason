@@ -1,5 +1,13 @@
 package com.openmason.engine.animgraph;
 
+import com.openmason.engine.abi.AnimGraphAbi;
+import com.openmason.engine.abi.AnimGraphAbi.cg_montage_status;
+import com.openmason.engine.abi.AnimGraphAbi.cg_node_debug;
+import com.openmason.engine.abi.AnimGraphAbi.cg_notify;
+import com.openmason.engine.abi.AnimGraphEditAbi;
+import com.openmason.engine.abi.RigAbi;
+import com.openmason.engine.abi.RigAbi.cr_joint_extra;
+import com.openmason.engine.abi.RigAbi.cr_root_motion;
 import com.openmason.engine.anim.AnimClipDocument;
 import com.openmason.engine.character.CharacterDefinition;
 import com.openmason.engine.rig.JointPalette;
@@ -7,11 +15,7 @@ import com.openmason.engine.rig.Rig;
 import org.joml.Matrix4f;
 
 import java.lang.foreign.Arena;
-import java.lang.foreign.Linker;
 import java.lang.foreign.MemorySegment;
-import java.lang.invoke.MethodHandle;
-import java.lang.invoke.MethodHandles;
-import java.lang.invoke.MethodType;
 import java.lang.ref.Cleaner;
 import java.util.ArrayList;
 import java.util.List;
@@ -56,20 +60,8 @@ public final class AnimGraphInstance implements AutoCloseable {
     }
 
     /** One upcall stub for every instance: the ground query of the evaluate in progress is a per-thread frame. */
-    private static final MemorySegment GROUND_STUB;
+    private static final MemorySegment GROUND_STUB = RigAbi.cr_ground_fn.pointer(AnimGraphInstance::groundUpcall, Arena.global());
     private static final ThreadLocal<GroundFrame> GROUND = new ThreadLocal<>();
-
-    static {
-        MemorySegment stub = null;
-        try {
-            MethodHandle target = MethodHandles.lookup().findStatic(AnimGraphInstance.class, "groundUpcall",
-                MethodType.methodType(int.class, long.class, long.class, int.class, long.class));
-            stub = Linker.nativeLinker().upcallStub(target, CendaAnimGraph.GROUND_FN, Arena.global());
-        } catch (ReflectiveOperationException | RuntimeException e) {
-            stub = null;
-        }
-        GROUND_STUB = stub;
-    }
 
     private static final class GroundFrame {
         GroundQuery query;
@@ -125,7 +117,7 @@ public final class AnimGraphInstance implements AutoCloseable {
             handle = null;
             if (h != null && !h.equals(MemorySegment.NULL)) {
                 try {
-                    CendaAnimGraph.INSTANCE_DESTROY.invokeExact(h);
+                    AnimGraphAbi.cg_instance_destroy(h);
                 } catch (Throwable ignored) {
                     // best effort
                 }
@@ -155,7 +147,7 @@ public final class AnimGraphInstance implements AutoCloseable {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment unresolved = arena.allocate(CendaAnimGraph.I32);
             MemorySegment c = character == null ? MemorySegment.NULL : character.nativeHandle();
-            MemorySegment h = (MemorySegment) CendaAnimGraph.INSTANCE_CREATE.invokeExact(graph.handle(), rig.nativeHandle(), c,
+            MemorySegment h = AnimGraphAbi.cg_instance_create(graph.handle(), rig.nativeHandle(), c,
                 unresolved);
             if (h.equals(MemorySegment.NULL)) throw new IllegalArgumentException("cg_instance_create: " + CendaAnimGraph.lastError());
             return new AnimGraphInstance(graph, rig, character, h, unresolved.get(CendaAnimGraph.I32, 0));
@@ -192,7 +184,7 @@ public final class AnimGraphInstance implements AutoCloseable {
     /** Back to the start: parameter defaults, entry states, no montages. Bindings stay. */
     public void reset() {
         try {
-            CendaAnimGraph.check((int) CendaAnimGraph.INSTANCE_RESET.invokeExact(handle()), "reset");
+            CendaAnimGraph.check(AnimGraphAbi.cg_instance_reset(handle()), "reset");
         } catch (RuntimeException e) {
             throw e;
         } catch (Throwable t) {
@@ -207,7 +199,7 @@ public final class AnimGraphInstance implements AutoCloseable {
     public int bindSlot(int slot, AnimClipDocument clip) {
         try {
             MemorySegment c = clip == null ? MemorySegment.NULL : clip.nativeHandle();
-            CendaAnimGraph.check((int) CendaAnimGraph.BIND_SLOT.invokeExact(handle(), slot, c, scratch), "bindSlot");
+            CendaAnimGraph.check(AnimGraphAbi.cg_instance_bind_slot(handle(), slot, c, scratch), "bindSlot");
             java.lang.ref.Reference.reachabilityFence(clip);
             return scratch.get(CendaAnimGraph.I32, 0);
         } catch (RuntimeException e) {
@@ -230,7 +222,7 @@ public final class AnimGraphInstance implements AutoCloseable {
      */
     public int bindSlotRetargeted(int slot, AnimClipDocument clip, com.openmason.engine.character.Retargeter retargeter) {
         try {
-            CendaAnimGraph.check((int) CendaAnimGraph.BIND_SLOT_RETARGET.invokeExact(handle(), slot, clip.nativeHandle(),
+            CendaAnimGraph.check(AnimGraphAbi.cg_instance_bind_slot_retarget(handle(), slot, clip.nativeHandle(),
                 retargeter.nativeHandle(), scratch), "bindSlotRetargeted");
             java.lang.ref.Reference.reachabilityFence(clip);
             if (!retained.contains(retargeter)) retained.add(retargeter);
@@ -251,7 +243,7 @@ public final class AnimGraphInstance implements AutoCloseable {
     /** Registers a montage clip (its sections are point notifies named {@code section:<name>}); returns its id. */
     public int addMontage(AnimClipDocument clip) {
         try {
-            int id = (int) CendaAnimGraph.ADD_MONTAGE.invokeExact(handle(), clip.nativeHandle());
+            int id = AnimGraphAbi.cg_instance_add_montage(handle(), clip.nativeHandle());
             CendaAnimGraph.check(id, "addMontage");
             java.lang.ref.Reference.reachabilityFence(clip);
             return id;
@@ -264,7 +256,7 @@ public final class AnimGraphInstance implements AutoCloseable {
 
     public void setFloat(int param, float value) {
         try {
-            CendaAnimGraph.check((int) CendaAnimGraph.SET_FLOAT.invokeExact(handle(), param, value), "setFloat");
+            CendaAnimGraph.check(AnimGraphAbi.cg_instance_set_float(handle(), param, value), "setFloat");
         } catch (RuntimeException e) {
             throw e;
         } catch (Throwable t) {
@@ -274,7 +266,7 @@ public final class AnimGraphInstance implements AutoCloseable {
 
     public void setInt(int param, int value) {
         try {
-            CendaAnimGraph.check((int) CendaAnimGraph.SET_INT.invokeExact(handle(), param, value), "setInt");
+            CendaAnimGraph.check(AnimGraphAbi.cg_instance_set_int(handle(), param, value), "setInt");
         } catch (RuntimeException e) {
             throw e;
         } catch (Throwable t) {
@@ -284,7 +276,7 @@ public final class AnimGraphInstance implements AutoCloseable {
 
     public void setBool(int param, boolean value) {
         try {
-            CendaAnimGraph.check((int) CendaAnimGraph.SET_BOOL.invokeExact(handle(), param, value ? 1 : 0), "setBool");
+            CendaAnimGraph.check(AnimGraphAbi.cg_instance_set_bool(handle(), param, value ? 1 : 0), "setBool");
         } catch (RuntimeException e) {
             throw e;
         } catch (Throwable t) {
@@ -295,7 +287,7 @@ public final class AnimGraphInstance implements AutoCloseable {
     /** Sets a trigger; it stays set until a transition consumes it. */
     public void fireTrigger(int param) {
         try {
-            CendaAnimGraph.check((int) CendaAnimGraph.FIRE_TRIGGER.invokeExact(handle(), param), "fireTrigger");
+            CendaAnimGraph.check(AnimGraphAbi.cg_instance_fire_trigger(handle(), param), "fireTrigger");
         } catch (RuntimeException e) {
             throw e;
         } catch (Throwable t) {
@@ -305,7 +297,7 @@ public final class AnimGraphInstance implements AutoCloseable {
 
     public void resetTrigger(int param) {
         try {
-            CendaAnimGraph.check((int) CendaAnimGraph.RESET_TRIGGER.invokeExact(handle(), param), "resetTrigger");
+            CendaAnimGraph.check(AnimGraphAbi.cg_instance_reset_trigger(handle(), param), "resetTrigger");
         } catch (RuntimeException e) {
             throw e;
         } catch (Throwable t) {
@@ -315,7 +307,7 @@ public final class AnimGraphInstance implements AutoCloseable {
 
     public void setVec2(int param, float x, float y) {
         try {
-            CendaAnimGraph.check((int) CendaAnimGraph.SET_VEC2.invokeExact(handle(), param, x, y), "setVec2");
+            CendaAnimGraph.check(AnimGraphAbi.cg_instance_set_vec2(handle(), param, x, y), "setVec2");
         } catch (RuntimeException e) {
             throw e;
         } catch (Throwable t) {
@@ -326,7 +318,7 @@ public final class AnimGraphInstance implements AutoCloseable {
     /** A parameter's value (x; a vec2's y in {@code out[1]}). */
     public float[] param(int param, float[] out) {
         try {
-            CendaAnimGraph.check((int) CendaAnimGraph.GET_PARAM.invokeExact(handle(), param, scratch), "param");
+            CendaAnimGraph.check(AnimGraphAbi.cg_instance_get_param(handle(), param, scratch), "param");
         } catch (RuntimeException e) {
             throw e;
         } catch (Throwable t) {
@@ -351,7 +343,7 @@ public final class AnimGraphInstance implements AutoCloseable {
         targetRot.set(CendaAnimGraph.F32, 8, qz);
         targetRot.set(CendaAnimGraph.F32, 12, qw);
         try {
-            CendaAnimGraph.check((int) CendaAnimGraph.SET_TARGET.invokeExact(handle(), target, kind, targetPos, targetRot),
+            CendaAnimGraph.check(AnimGraphAbi.cg_instance_set_target(handle(), target, kind, targetPos, targetRot),
                 "setTarget");
         } catch (RuntimeException e) {
             throw e;
@@ -371,7 +363,7 @@ public final class AnimGraphInstance implements AutoCloseable {
 
     public void setRootMotion(int mode) {
         try {
-            CendaAnimGraph.check((int) CendaAnimGraph.SET_ROOT_MOTION.invokeExact(handle(), mode), "setRootMotion");
+            CendaAnimGraph.check(AnimGraphAbi.cg_instance_set_root_motion(handle(), mode), "setRootMotion");
         } catch (RuntimeException e) {
             throw e;
         } catch (Throwable t) {
@@ -385,7 +377,7 @@ public final class AnimGraphInstance implements AutoCloseable {
      */
     public void travel(int machineNode, int stateIndex) {
         try {
-            CendaAnimGraph.check((int) CendaAnimGraph.TRAVEL.invokeExact(handle(), machineNode, stateIndex), "travel");
+            CendaAnimGraph.check(AnimGraphAbi.cg_instance_travel(handle(), machineNode, stateIndex), "travel");
         } catch (RuntimeException e) {
             throw e;
         } catch (Throwable t) {
@@ -396,7 +388,7 @@ public final class AnimGraphInstance implements AutoCloseable {
     /** The machine's current state index (the target of a running transition). */
     public int state(int machineNode) {
         try {
-            CendaAnimGraph.check((int) CendaAnimGraph.STATE.invokeExact(handle(), machineNode, scratch,
+            CendaAnimGraph.check(AnimGraphAbi.cg_instance_state(handle(), machineNode, scratch,
                 scratch.asSlice(4), scratch.asSlice(8)), "state");
         } catch (RuntimeException e) {
             throw e;
@@ -416,7 +408,7 @@ public final class AnimGraphInstance implements AutoCloseable {
     public void playMontage(int slot, int montage, float rate, float blendIn, float blendOut, String section) {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment s = section == null ? MemorySegment.NULL : arena.allocateFrom(section);
-            CendaAnimGraph.check((int) CendaAnimGraph.MONTAGE_PLAY.invokeExact(handle(), slot, montage, rate, blendIn,
+            CendaAnimGraph.check(AnimGraphAbi.cg_instance_montage_play(handle(), slot, montage, rate, blendIn,
                 blendOut, s), "playMontage");
         } catch (RuntimeException e) {
             throw e;
@@ -427,7 +419,7 @@ public final class AnimGraphInstance implements AutoCloseable {
 
     public void stopMontage(int slot, float blendOut) {
         try {
-            CendaAnimGraph.check((int) CendaAnimGraph.MONTAGE_STOP.invokeExact(handle(), slot, blendOut), "stopMontage");
+            CendaAnimGraph.check(AnimGraphAbi.cg_instance_montage_stop(handle(), slot, blendOut), "stopMontage");
         } catch (RuntimeException e) {
             throw e;
         } catch (Throwable t) {
@@ -437,7 +429,7 @@ public final class AnimGraphInstance implements AutoCloseable {
 
     public void jumpMontage(int slot, String section) {
         try (Arena arena = Arena.ofConfined()) {
-            CendaAnimGraph.check((int) CendaAnimGraph.MONTAGE_JUMP.invokeExact(handle(), slot, arena.allocateFrom(section)),
+            CendaAnimGraph.check(AnimGraphAbi.cg_instance_montage_jump(handle(), slot, arena.allocateFrom(section)),
                 "jumpMontage");
         } catch (RuntimeException e) {
             throw e;
@@ -450,7 +442,7 @@ public final class AnimGraphInstance implements AutoCloseable {
     public void setMontageNext(int slot, String section, String next) {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment n = next == null ? MemorySegment.NULL : arena.allocateFrom(next);
-            CendaAnimGraph.check((int) CendaAnimGraph.MONTAGE_SET_NEXT.invokeExact(handle(), slot,
+            CendaAnimGraph.check(AnimGraphAbi.cg_instance_montage_set_next(handle(), slot,
                 arena.allocateFrom(section), n), "setMontageNext");
         } catch (RuntimeException e) {
             throw e;
@@ -461,14 +453,14 @@ public final class AnimGraphInstance implements AutoCloseable {
 
     public MontageStatus montageStatus(int slot) {
         try {
-            CendaAnimGraph.check((int) CendaAnimGraph.MONTAGE_STATUS.invokeExact(handle(), slot, scratch), "montageStatus");
+            CendaAnimGraph.check(AnimGraphAbi.cg_instance_montage_status(handle(), slot, scratch), "montageStatus");
         } catch (RuntimeException e) {
             throw e;
         } catch (Throwable t) {
             throw CendaAnimGraph.rethrow(t);
         }
-        return new MontageStatus(scratch.get(CendaAnimGraph.I32, 0), scratch.get(CendaAnimGraph.I32, 4),
-            scratch.get(CendaAnimGraph.F32, 8), scratch.get(CendaAnimGraph.F32, 12), scratch.get(CendaAnimGraph.I32, 16) != 0);
+        return new MontageStatus(cg_montage_status.get_montage(scratch), cg_montage_status.get_section(scratch),
+            cg_montage_status.get_time(scratch), cg_montage_status.get_weight(scratch), cg_montage_status.get_blending_out(scratch) != 0);
     }
 
     /** Forget the extras added since the last frame. */
@@ -488,12 +480,12 @@ public final class AnimGraphInstance implements AutoCloseable {
             extraCapacity = cap;
         }
         long o = CendaAnimGraph.EXTRA_BYTES * extraCount++;
-        extras.set(CendaAnimGraph.I32, o, joint);
-        extras.set(CendaAnimGraph.F32, o + 4, preYawDeg);
-        extras.set(CendaAnimGraph.F32, o + 8, prePitchDeg);
-        extras.set(CendaAnimGraph.F32, o + 12, addX);
-        extras.set(CendaAnimGraph.F32, o + 16, addY);
-        extras.set(CendaAnimGraph.F32, o + 20, addZ);
+        cr_joint_extra.set_joint(extras, o, joint);
+        cr_joint_extra.set_pre_yaw_deg(extras, o, preYawDeg);
+        cr_joint_extra.set_pre_pitch_deg(extras, o, prePitchDeg);
+        cr_joint_extra.set_add_rot_deg(extras, o, 0, addX);
+        cr_joint_extra.set_add_rot_deg(extras, o, 1, addY);
+        cr_joint_extra.set_add_rot_deg(extras, o, 2, addZ);
         return this;
     }
 
@@ -520,7 +512,7 @@ public final class AnimGraphInstance implements AutoCloseable {
         }
         int rc;
         try {
-            rc = (int) CendaAnimGraph.EVALUATE.invokeExact(h, dt, extraSeg, extraCount, baseSeg, out.nativeSkin(),
+            rc = AnimGraphAbi.cg_instance_evaluate(h, dt, extraSeg, extraCount, baseSeg, out.nativeSkin(),
                 out.nativeWorld(), MemorySegment.NULL);
         } catch (RuntimeException e) {
             throw e;
@@ -556,12 +548,8 @@ public final class AnimGraphInstance implements AutoCloseable {
         }
         MemorySegment extraSeg = extraCount == 0 ? MemorySegment.NULL : extras;
         int rc;
-        try {
-            rc = (int) CendaAnimGraph.COMPOSE_VIEW.invokeExact(handle(), view, extraSeg, extraCount, baseSeg,
-                out.nativeSkin(), out.nativeWorld(), MemorySegment.NULL);
-        } catch (Throwable t) {
-            throw CendaAnimGraph.rethrow(t);
-        }
+        rc = AnimGraphAbi.cg_instance_compose_view(handle(), view, extraSeg, extraCount, baseSeg,
+            out.nativeSkin(), out.nativeWorld(), MemorySegment.NULL);
         CendaAnimGraph.check(rc, "composeView");
         out.nativeWritten(n);
         return out;
@@ -576,7 +564,7 @@ public final class AnimGraphInstance implements AutoCloseable {
         if (query != null && GROUND_STUB == null) throw new IllegalStateException("ground upcall stub unavailable");
         MemorySegment fn = query == null ? MemorySegment.NULL : GROUND_STUB;
         try {
-            CendaAnimGraph.check((int) CendaAnimGraph.SET_GROUND.invokeExact(handle(), fn, MemorySegment.NULL), "setGround");
+            CendaAnimGraph.check(AnimGraphAbi.cg_instance_set_ground(handle(), fn, MemorySegment.NULL), "setGround");
         } catch (RuntimeException e) {
             throw e;
         } catch (Throwable t) {
@@ -591,11 +579,7 @@ public final class AnimGraphInstance implements AutoCloseable {
      * modifier lacks or a modifier left out. Allocation-free.
      */
     public float modifierValue(int modifier, int key) {
-        try {
-            return (float) CendaAnimGraph.MODIFIER_VALUE.invokeExact(handle(), modifier, key);
-        } catch (Throwable t) {
-            throw CendaAnimGraph.rethrow(t);
-        }
+        return AnimGraphAbi.cg_instance_modifier_value(handle(), modifier, key);
     }
 
     // Native code calls this inside an evaluate. Must never throw: an exception escaping an upcall terminates the
@@ -632,7 +616,7 @@ public final class AnimGraphInstance implements AutoCloseable {
         int n = rig.jointCount();
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment seg = arena.allocate(36L * n, 4);
-            CendaAnimGraph.check((int) CendaAnimGraph.LOCAL_POSE.invokeExact(handle(), seg), "localPose");
+            CendaAnimGraph.check(AnimGraphAbi.cg_instance_local_pose(handle(), seg), "localPose");
             MemorySegment.copy(seg, CendaAnimGraph.F32, 0, out, 0, n * 9);
             return out;
         } catch (RuntimeException e) {
@@ -643,11 +627,7 @@ public final class AnimGraphInstance implements AutoCloseable {
     }
 
     public int notifyCount() {
-        try {
-            return (int) CendaAnimGraph.NOTIFY_COUNT.invokeExact(handle());
-        } catch (Throwable t) {
-            throw CendaAnimGraph.rethrow(t);
-        }
+        return AnimGraphAbi.cg_instance_notify_count(handle());
     }
 
     public Notify notifyAt(int index) {
@@ -655,11 +635,11 @@ public final class AnimGraphInstance implements AutoCloseable {
             MemorySegment rec = arena.allocate(CendaAnimGraph.NOTIFY_BYTES, 4);
             MemorySegment name = arena.allocate(CendaAnimGraph.ADDR);
             MemorySegment payload = arena.allocate(CendaAnimGraph.ADDR);
-            CendaAnimGraph.check((int) CendaAnimGraph.NOTIFY_GET.invokeExact(handle(), index, rec, name, payload), "notify");
+            CendaAnimGraph.check(AnimGraphAbi.cg_instance_notify_get(handle(), index, rec, name, payload), "notify");
             String p = CendaAnimGraph.string(payload.get(CendaAnimGraph.ADDR, 0));
             return new Notify(CendaAnimGraph.string(name.get(CendaAnimGraph.ADDR, 0)), p == null || p.isEmpty() ? null : p,
-                rec.get(CendaAnimGraph.I32, 0), rec.get(CendaAnimGraph.I32, 4), rec.get(CendaAnimGraph.I32, 8),
-                rec.get(CendaAnimGraph.I32, 12), rec.get(CendaAnimGraph.F32, 16), rec.get(CendaAnimGraph.F32, 20));
+                cg_notify.get_source(rec), cg_notify.get_montage(rec), cg_notify.get_notify(rec),
+                cg_notify.get_phase(rec), cg_notify.get_time(rec), cg_notify.get_weight(rec));
         } catch (RuntimeException e) {
             throw e;
         } catch (Throwable t) {
@@ -677,35 +657,28 @@ public final class AnimGraphInstance implements AutoCloseable {
 
     /** Curve names of the bound clips, in first-bound order (indices for {@link #curve}). */
     public List<String> curveNames() {
-        try {
-            int n = (int) CendaAnimGraph.CURVE_COUNT.invokeExact(handle());
-            List<String> out = new ArrayList<>(n);
-            for (int i = 0; i < n; i++) out.add(CendaAnimGraph.string((MemorySegment) CendaAnimGraph.CURVE_NAME.invokeExact(handle(), i)));
-            return out;
-        } catch (Throwable t) {
-            throw CendaAnimGraph.rethrow(t);
-        }
+        int n = AnimGraphAbi.cg_instance_curve_count(handle());
+        List<String> out = new ArrayList<>(n);
+        for (int i = 0; i < n; i++) out.add(CendaAnimGraph.string(AnimGraphAbi.cg_instance_curve_name(handle(), i)));
+        return out;
     }
 
     /** The last frame's value of curve {@code index}. */
     public float curve(int index) {
-        try {
-            return (float) CendaAnimGraph.CURVE_VALUE.invokeExact(handle(), index);
-        } catch (Throwable t) {
-            throw CendaAnimGraph.rethrow(t);
-        }
+        return AnimGraphAbi.cg_instance_curve_value(handle(), index);
     }
 
     /** The last frame's root motion: {@code out[0..2]} translation (root start frame), {@code out[3]} yaw degrees. */
     public float[] rootMotion(float[] out) {
         try {
-            CendaAnimGraph.check((int) CendaAnimGraph.ROOT_MOTION.invokeExact(handle(), scratch), "rootMotion");
+            CendaAnimGraph.check(AnimGraphAbi.cg_instance_root_motion(handle(), scratch), "rootMotion");
         } catch (RuntimeException e) {
             throw e;
         } catch (Throwable t) {
             throw CendaAnimGraph.rethrow(t);
         }
-        MemorySegment.copy(scratch, CendaAnimGraph.F32, 0, out, 0, 4);
+        for (int i = 0; i < 3; i++) out[i] = cr_root_motion.get_translation(scratch, i);
+        out[3] = cr_root_motion.get_yaw_deg(scratch);
         return out;
     }
 
@@ -717,10 +690,10 @@ public final class AnimGraphInstance implements AutoCloseable {
      */
     public float[] debugWeights(int node) {
         try (Arena arena = Arena.ofConfined()) {
-            int n = (int) CendaAnimGraph.DEBUG_WEIGHTS.invokeExact(handle(), node, MemorySegment.NULL, 0);
+            int n = AnimGraphEditAbi.cg_instance_debug_weights(handle(), node, MemorySegment.NULL, 0);
             if (n < 0) throw new IllegalArgumentException("debugWeights: " + CendaAnimGraph.lastError());
             MemorySegment out = arena.allocate(CendaAnimGraph.F32, Math.max(1, n));
-            int got = (int) CendaAnimGraph.DEBUG_WEIGHTS.invokeExact(handle(), node, out, n);
+            int got = AnimGraphEditAbi.cg_instance_debug_weights(handle(), node, out, n);
             return out.asSlice(0, 4L * Math.min(n, got)).toArray(CendaAnimGraph.F32);
         } catch (RuntimeException e) {
             throw e;
@@ -736,15 +709,15 @@ public final class AnimGraphInstance implements AutoCloseable {
      * The last evaluate's MORPH WEIGHTS (OpenMason #171) of a view ({@link #VIEW_BODY} / {@link #VIEW_FIRST_PERSON}):
      * one per rig morph channel (= the mesh's targets), clip morph tracks blended through the graph and its
      * {@code morphs} drives applied. Writes min(channels, out.length) floats; returns the channel count (0 for a rig
-     * without channels: nothing written). Allocation-free after the first call; upload the result through
-     * {@code RigMorphs.clampWeights} / {@code ModelGpuMesh.uploadMorphWeights}.
+     * without channels: nothing written). Allocation-free after the first call. A
+     * {@code ModelAppearance} takes the result; a draw clamps it to each target's range.
      */
     public int morphWeights(int view, float[] out) {
         int n = rig.morphCount();
         if (n == 0 || out == null) return n;
         if (morphBuffer == null) morphBuffer = Arena.ofAuto().allocate(4L * n, 4);
         try {
-            int got = (int) CendaAnimGraph.MORPH_WEIGHTS.invokeExact(handle(), view, morphBuffer, n);
+            int got = AnimGraphAbi.cg_instance_morph_weights(handle(), view, morphBuffer, n);
             if (got < 0) throw new IllegalArgumentException("morphWeights: " + CendaAnimGraph.lastError());
         } catch (RuntimeException e) {
             throw e;
@@ -770,17 +743,17 @@ public final class AnimGraphInstance implements AutoCloseable {
             nodeDebugBuffer = Arena.ofAuto().allocate(CendaAnimGraph.DEBUG_BYTES * Math.max(1, n), 4);
         }
         try {
-            CendaAnimGraph.check((int) CendaAnimGraph.DEBUG.invokeExact(handle(), nodeDebugBuffer), "debug");
+            CendaAnimGraph.check(AnimGraphAbi.cg_instance_debug(handle(), nodeDebugBuffer), "debug");
         } catch (RuntimeException e) {
             throw e;
         } catch (Throwable t) {
             throw CendaAnimGraph.rethrow(t);
         }
         long o = CendaAnimGraph.DEBUG_BYTES * node;
-        out[0] = nodeDebugBuffer.get(CendaAnimGraph.F32, o);
-        out[1] = nodeDebugBuffer.get(CendaAnimGraph.F32, o + 4);
-        out[2] = nodeDebugBuffer.get(CendaAnimGraph.F32, o + 8);
-        return (nodeDebugBuffer.get(CendaAnimGraph.I32, o + 16) & 1) != 0;
+        out[0] = cg_node_debug.get_influence(nodeDebugBuffer, o);
+        out[1] = cg_node_debug.get_time(nodeDebugBuffer, o);
+        out[2] = cg_node_debug.get_progress(nodeDebugBuffer, o);
+        return (cg_node_debug.get_flags(nodeDebugBuffer, o) & 1) != 0;
     }
 
     /** One record per graph node. */
@@ -788,13 +761,13 @@ public final class AnimGraphInstance implements AutoCloseable {
         int n = graph.nodes().size();
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment seg = arena.allocate(CendaAnimGraph.DEBUG_BYTES * Math.max(1, n), 4);
-            CendaAnimGraph.check((int) CendaAnimGraph.DEBUG.invokeExact(handle(), seg), "debug");
+            CendaAnimGraph.check(AnimGraphAbi.cg_instance_debug(handle(), seg), "debug");
             List<NodeDebug> out = new ArrayList<>(n);
             for (int i = 0; i < n; i++) {
                 long o = CendaAnimGraph.DEBUG_BYTES * i;
-                int flags = seg.get(CendaAnimGraph.I32, o + 16);
-                out.add(new NodeDebug(seg.get(CendaAnimGraph.F32, o), seg.get(CendaAnimGraph.F32, o + 4),
-                    seg.get(CendaAnimGraph.F32, o + 8), seg.get(CendaAnimGraph.I32, o + 12), (flags & 1) != 0, (flags & 2) != 0));
+                int flags = cg_node_debug.get_flags(seg, o);
+                out.add(new NodeDebug(cg_node_debug.get_influence(seg, o), cg_node_debug.get_time(seg, o),
+                    cg_node_debug.get_progress(seg, o), cg_node_debug.get_state(seg, o), (flags & 1) != 0, (flags & 2) != 0));
             }
             return out;
         } catch (RuntimeException e) {

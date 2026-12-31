@@ -1,12 +1,11 @@
 package com.openmason.engine.rendering.model.draw;
 
-import com.openmason.engine.cenda.NativeApi;
+import com.openmason.engine.abi.ModelDrawAbi;
 import com.openmason.engine.rig.JointPalette;
 import com.openmason.engine.rig.Rig;
 
 import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
-import java.lang.invoke.MethodHandle;
 import java.lang.ref.Cleaner;
 import java.util.Arrays;
 
@@ -18,11 +17,6 @@ import static com.openmason.engine.rendering.model.draw.ModelDraw.*;
  * the host's part of that name, else its root part. Made once a (model, host) pair; needs no GL.
  */
 public final class PaletteRemap {
-
-    private static final MethodHandle CREATE = maker("mmd_remap_create", ADDR, ADDR);
-    private static final MethodHandle DESTROY = destroyer("mmd_remap_destroy");
-    private static final MethodHandle JOINTS = status("mmd_remap_joints", ADDR, ADDR);
-    private static final MethodHandle APPLY = status("mmd_remap_apply", ADDR, ADDR, I32, ADDR);
 
     private static final Cleaner CLEANER = Cleaner.create();
 
@@ -37,24 +31,18 @@ public final class PaletteRemap {
 
     private PaletteRemap(Rig model, Rig host) {
         try (Arena arena = Arena.ofConfined()) {
-            MemorySegment made = made((MemorySegment) CREATE.invokeExact(model.nativeHandle(), host.nativeHandle()));
+            MemorySegment made = made(ModelDrawAbi.mmd_remap_create(model.nativeHandle(), host.nativeHandle()));
             ptr = made;
             CLEANER.register(this, () -> destroy(made));
-            int n = check((int) JOINTS.invokeExact(made, MemorySegment.NULL));
+            int n = check(ModelDrawAbi.mmd_remap_joints(made, MemorySegment.NULL));
             MemorySegment out = arena.allocate(I32, Math.max(1, n));
-            check((int) JOINTS.invokeExact(made, out));
+            check(ModelDrawAbi.mmd_remap_joints(made, out));
             joints = Arrays.copyOf(out.toArray(I32), n);
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
         }
     }
 
     private static void destroy(MemorySegment ptr) {
-        try {
-            DESTROY.invokeExact(ptr);
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        ModelDrawAbi.mmd_remap_destroy(ptr);
     }
 
     /** The host's joint of each of the model's. */
@@ -69,11 +57,7 @@ public final class PaletteRemap {
     public boolean apply(JointPalette host, JointPalette out) {
         for (int j : joints) if (j >= host.count()) return false;
         out.ensureCapacity(joints.length);
-        try {
-            check((int) APPLY.invokeExact(ptr, host.nativeSkin(), host.count(), out.nativeSkin()));
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        check(ModelDrawAbi.mmd_remap_apply(ptr, host.nativeSkin(), host.count(), out.nativeSkin()));
         out.nativeWritten(joints.length);
         return true;
     }

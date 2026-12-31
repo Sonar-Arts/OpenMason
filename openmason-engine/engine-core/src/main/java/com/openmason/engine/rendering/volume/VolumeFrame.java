@@ -1,5 +1,7 @@
 package com.openmason.engine.rendering.volume;
 
+import com.openmason.engine.abi.RenderAbi.cx_volume_frame;
+
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
@@ -13,7 +15,7 @@ import java.lang.foreign.ValueLayout;
 public final class VolumeFrame {
 
     /** {@code sizeof(cx_volume_frame)}. */
-    public static final long BYTES = 256;
+    public static final long BYTES = cx_volume_frame.BYTES;
     /** {@code CX_VOLUME_MAX_LIGHTS}. */
     public static final int MAX_LIGHTS = 2;
 
@@ -50,36 +52,39 @@ public final class VolumeFrame {
     /** Two more for the light volume's cascades. */
     public final int[] units3d = new int[2];
 
-    private static final ValueLayout.OfLong I64 = ValueLayout.JAVA_LONG;
-    private static final ValueLayout.OfInt I32 = ValueLayout.JAVA_INT;
     private static final ValueLayout.OfFloat F32 = ValueLayout.JAVA_FLOAT;
     private final float[] matrix = new float[16];
 
     /** Writes the struct into {@code out} (at least {@link #BYTES}, 8-byte aligned). */
     public void writeTo(MemorySegment out) {
-        out.set(I64, 0, originX);
-        out.set(I64, 8, originY);
-        out.set(I64, 16, originZ);
-        long at = 24;
-        at = put(out, at, projection);
-        at = put(out, at, view);
-        at = put(out, at, camera);
-        out.set(F32, at, slabBottom);
-        out.set(F32, at + 4, slabTop);
-        out.set(F32, at + 8, fadeStart);
-        out.set(F32, at + 12, fadeEnd);
-        out.set(F32, at + 16, lodMedium);
-        out.set(F32, at + 20, lodLow);
-        out.set(I32, at + 24, lightCount);
+        cx_volume_frame.set_origin(out, 0, originX);
+        cx_volume_frame.set_origin(out, 1, originY);
+        cx_volume_frame.set_origin(out, 2, originZ);
+        long at = put(out, cx_volume_frame.projection, projection);
+        at = put(out, cx_volume_frame.view, view);
+        at = put(out, cx_volume_frame.camera, camera);
+        cx_volume_frame.set_slab_bottom(out, slabBottom);
+        cx_volume_frame.set_slab_top(out, slabTop);
+        cx_volume_frame.set_fade_start(out, fadeStart);
+        cx_volume_frame.set_fade_end(out, fadeEnd);
+        cx_volume_frame.set_lod_medium(out, lodMedium);
+        cx_volume_frame.set_lod_low(out, lodLow);
+        cx_volume_frame.set_light_count(out, lightCount);
         at += 28;
-        for (int i = 0; i < MAX_LIGHTS; i++) at = put(out, at, lightDirection[i]);
-        out.set(I32, at, variant);
-        out.set(I32, at + 4, flags);
+        for (int i = 0; i < MAX_LIGHTS; i++) {
+            int base = i * 3;
+            cx_volume_frame.set_light_direction(out, base, lightDirection[i].x);
+            cx_volume_frame.set_light_direction(out, base + 1, lightDirection[i].y);
+            cx_volume_frame.set_light_direction(out, base + 2, lightDirection[i].z);
+        }
+        at = cx_volume_frame.variant;
+        cx_volume_frame.set_variant(out, variant);
+        cx_volume_frame.set_flags(out, flags);
         at += 8;
-        for (int i = 0; i < 5; i++) out.set(I32, at + i * 4L, units2d[i]);
+        for (int i = 0; i < 5; i++) cx_volume_frame.set_units_2d(out, i, units2d[i]);
         at += 20;
-        for (int i = 0; i < 2; i++) out.set(I32, at + i * 4L, units3d[i]);
-        out.set(I32, at + 8, 0);   // reserved
+        for (int i = 0; i < 2; i++) cx_volume_frame.set_units_3d(out, i, units3d[i]);
+        cx_volume_frame.set_reserved(out, 0);   // reserved
         at += 12;
         if (at != BYTES) throw new IllegalStateException("cx_volume_frame layout drifted: " + at);
     }

@@ -34,12 +34,13 @@
 
 #include "cenda/model_mask.h"
 #include "cenda/rig.h"
+#include "mason/model_load.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-#define MMD_ABI_VERSION 2
+#define MMD_ABI_VERSION 3
 
 enum { MMD_OK = 0, MMD_ERR_ARG = -1, MMD_ERR_STATE = -2, MMD_ERR_GL = -3, MMD_ERR_MEMORY = -4 };
 
@@ -84,6 +85,12 @@ int32_t mmd_mesh_morphs(mmd_mesh* mesh, const cr_morphs* morphs);
  * or flat draw does this itself; it is for a pass of the host's own. */
 int32_t mmd_mesh_weights(mmd_mesh* mesh, const float* weights, int32_t count);
 
+/* What those are for `weights` (NULL: the defaults), without sending them. Writes up to `capacity`, returns how many keys the
+ * mesh has. */
+int32_t mmd_mesh_weights_of(const mmd_mesh* mesh, const float* weights, int32_t count, float* out, int32_t capacity);
+/* All of a loaded model at once. It must live as long as the mesh: the shape keys are read from it. */
+int32_t mmd_mesh_model(mmd_mesh* mesh, const mml_model* model);
+
 enum { MMD_MESH_SKIN = 1, MMD_MESH_NORMALS = 2, MMD_MESH_MORPHS = 4, MMD_MESH_MORPH_NORMALS = 8, MMD_MESH_RINGS = 16 };
 
 /* For passes of the host's own (picking) and the shadow pass. Names are 0 where the mesh has no such data. */
@@ -115,6 +122,8 @@ typedef struct mmd_face {
  * `mask` (may be NULL) is over the index buffer the plan draws, and must live as long as the plan. */
 mmd_plan* mmd_plan_create(const mmd_face* faces, int32_t face_count, int32_t part_count, int32_t index_count,
                           const co_mask_plan* mask);
+/* What a loaded model draws, its vertex groups with it. It must live as long as the plan. */
+mmd_plan* mmd_plan_model(const mml_model* model);
 /* One part of triangles that each name a material: grouped by it, in order of first appearance. order_out[slot] = the
  * triangle that belongs at triangle `slot` of the index buffer to upload. */
 mmd_plan* mmd_plan_sorted(const int32_t* materials, int32_t triangle_count, const co_mask_plan* mask, int32_t* order_out);

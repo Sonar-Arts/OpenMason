@@ -1,16 +1,16 @@
 package com.openmason.engine.rendering.particles;
 
+import com.openmason.engine.abi.ParticlesAbi;
+import com.openmason.engine.abi.ParticlesAbi.mfx_frame;
+import com.openmason.engine.abi.ParticlesAbi.mfx_renderer_info;
+import com.openmason.engine.cenda.NativeApi;
 import com.openmason.engine.diagnostics.GpuMemoryTracker;
 import com.openmason.engine.rendering.CendaRender;
-import com.openmason.engine.rendering.particles.wire.ParticleApi;
 import com.openmason.engine.rendering.shaders.ShaderProgram;
 import com.openmason.engine.rendering.shaders.ShaderResourceLoader;
 
 import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
-
-import static com.openmason.engine.rendering.particles.wire.ParticleApi.I32;
-import static com.openmason.engine.rendering.particles.wire.ParticleApi.I64;
 
 /**
  * Draws a {@link ParticleSystem} ({@code mfx_renderer}): one upload per frame and <b>one instanced draw call</b> for
@@ -51,17 +51,11 @@ public final class ParticleRenderer implements AutoCloseable {
     /** Frames of low use before the ring shrinks. */
     public static final int SHRINK_WINDOW_FRAMES = 600;
 
-    private static final int ALL = 0, BEHIND = 1, FRONT = 2;
-    // mfx_renderer_info
-    private static final int UPLOADED = 0, FENCE_WAITS = 8, RING_BYTES = 16, GPU_BYTES = 24, SEGMENT = 32, REALLOCATIONS = 36,
-            DRAWN = 40, DRAW_CALLS = 44, GPU = 60;
-
     private final Arena arena = Arena.ofShared();
-    private final MemorySegment nativeFrame = arena.allocate(ParticleFrame.BYTES, 8);
-    private final MemorySegment info = arena.allocate(72, 8);
+    private final MemorySegment nativeFrame = mfx_frame.allocate(arena);
+    private final MemorySegment info = mfx_renderer_info.allocate(arena);
     private final MemorySegment handle;
     private final ShaderProgram shader;
-    private final ParticleBatchBuilder builder;
     private ParticleGpuBackend gpu;
     /** The native renderer looks into the last prepared system. */
     private ParticleSystem system;
@@ -83,22 +77,17 @@ public final class ParticleRenderer implements AutoCloseable {
         CendaRender.requireGl();
         try (Arena once = Arena.ofConfined()) {
             MemorySegment v = once.allocateFrom(vertex), f = once.allocateFrom(fragment);
-            handle = ParticleApi.made((MemorySegment) ParticleApi.RENDERER_CREATE.invokeExact(v, f));
-            shader = ShaderProgram.adopt((int) ParticleApi.RENDERER_PROGRAM.invokeExact(handle));
-            builder = new ParticleBatchBuilder((MemorySegment) ParticleApi.RENDERER_BATCH.invokeExact(handle), this);
+            handle = ParticleApi.made(ParticlesAbi.mfx_renderer_create(v, f));
+            shader = ShaderProgram.adopt(ParticlesAbi.mfx_renderer_program(handle));
         } catch (Throwable t) {
             arena.close();
-            throw ParticleApi.rethrow(t);
+            throw NativeApi.rethrow(t);
         }
     }
 
     /** Whether draws restore the GL state they touched (default true). */
     public void setRestoreState(boolean restore) {
-        try {
-            ParticleApi.check((int) ParticleApi.RENDERER_RESTORES.invokeExact(open(), restore ? 1 : 0));
-        } catch (Throwable t) {
-            throw ParticleApi.rethrow(t);
-        }
+        ParticleApi.check(ParticlesAbi.mfx_renderer_restores(open(), restore ? 1 : 0));
     }
 
     /** Prepares and draws everything: {@link #prepare} then {@link #drawAll()}. Returns particles drawn. */
@@ -114,61 +103,55 @@ public final class ParticleRenderer implements AutoCloseable {
     public int prepare(ParticleSystem system, ParticleFrame frame) {
         this.frame = frame;
         if (frame.sprites != null) {
-            system.setSprites(frame.sprites.layout()); // no-op unless the host swapped arrays
+            system.setSprites(frame.sprites); // no-op unless the host swapped arrays
         }
         frame.write(nativeFrame);
         try {
-            return ParticleApi.check((int) ParticleApi.RENDERER_PREPARE.invokeExact(open(), system.handle, nativeFrame));
-        } catch (Throwable t) {
-            throw ParticleApi.rethrow(t);
+            return ParticleApi.check(ParticlesAbi.mfx_renderer_prepare(open(), system.handle, nativeFrame));
         } finally {
             this.system = system;
-            track(gpuBytes() + info.get(I64, GPU_BYTES));
+            track(gpuBytes() + mfx_renderer_info.get_gpu_bytes(info));
         }
     }
 
     /** Draws every prepared particle. */
     public int drawAll() {
-        return draw(ALL);
+        return draw(ParticlesAbi.MFX_DRAW_ALL);
     }
 
     /** Draws the prepared particles across the split plane from the camera (all of them without a split). */
     public int drawBehind() {
-        return draw(BEHIND);
+        return draw(ParticlesAbi.MFX_DRAW_BEHIND);
     }
 
     /** Draws the prepared particles on the camera's side of the split plane (none without a split). */
     public int drawFront() {
-        return draw(FRONT);
+        return draw(ParticlesAbi.MFX_DRAW_FRONT);
     }
 
     private int draw(int part) {
-        try {
-            int depth = frame == null ? 0 : frame.depthTexture;
-            if (ParticleApi.check((int) ParticleApi.RENDERER_BEGIN.invokeExact(open(), part, depth)) == 0) {
-                return 0;
-            }
-            try {
-                if (frame.uniforms != null) {
-                    frame.uniforms.accept(shader);
-                }
-            } catch (Throwable failed) {
-                int drawn = (int) ParticleApi.RENDERER_END.invokeExact(handle); // puts the GL state back
-                throw failed;
-            }
-            return ParticleApi.check((int) ParticleApi.RENDERER_END.invokeExact(handle));
-        } catch (Throwable t) {
-            throw ParticleApi.rethrow(t);
+        int depth = frame == null ? 0 : frame.depthTexture;
+        if (ParticleApi.check(ParticlesAbi.mfx_renderer_begin(open(), part, depth)) == 0) {
+            return 0;
         }
+        try {
+            if (frame.uniforms != null) {
+                frame.uniforms.accept(shader);
+            }
+        } catch (Throwable failed) {
+            int drawn = ParticlesAbi.mfx_renderer_end(handle); // puts the GL state back
+            throw failed;
+        }
+        return ParticleApi.check(ParticlesAbi.mfx_renderer_end(handle));
     }
 
     /**
-     * The GPU backend simulating the prepared system's {@link ParticleEffect.Simulation#GPU} effects (OM #100), created on
+     * The GPU backend simulating the prepared system's GPU effects (OM #100), created on
      * the first {@link #prepare} of a GPU-enabled system; null otherwise. Host collision data
      * ({@link ParticleGpuBackend#setHeightField}) goes here.
      */
     public ParticleGpuBackend gpu() {
-        if (closed || info().get(I32, GPU) == 0) {
+        if (closed || mfx_renderer_info.get_gpu(info()) == 0) {
             return null;
         }
         if (gpu == null || gpu.system() != system) {
@@ -180,30 +163,24 @@ public final class ParticleRenderer implements AutoCloseable {
     // ---- stats ----
 
     MemorySegment info() {
-        try {
-            ParticleApi.check((int) ParticleApi.RENDERER_GET.invokeExact(open(), info));
-            return info;
-        } catch (Throwable t) {
-            throw ParticleApi.rethrow(t);
-        }
+        ParticleApi.check(ParticlesAbi.mfx_renderer_get(open(), info));
+        return info;
     }
 
     /** Particles drawn since the last {@link #prepare} (all draw calls). */
-    public int lastDrawn() { return info().get(I32, DRAWN); }
+    public int lastDrawn() { return mfx_renderer_info.get_drawn(info()); }
     /** Draw calls issued since the last {@link #prepare}. */
-    public int lastDrawCalls() { return info().get(I32, DRAW_CALLS); }
+    public int lastDrawCalls() { return mfx_renderer_info.get_draw_calls(info()); }
     /** Bytes written into the instance buffer since creation. */
-    public long uploadedBytesTotal() { return info().get(I64, UPLOADED); }
+    public long uploadedBytesTotal() { return mfx_renderer_info.get_uploaded_bytes(info()); }
     /** Frames that had to block on a ring-segment fence (GPU more than two frames behind). */
-    public long fenceWaits() { return info().get(I64, FENCE_WAITS); }
+    public long fenceWaits() { return mfx_renderer_info.get_fence_waits(info()); }
     /** GPU bytes held by the instance ring. */
-    public long gpuBytes() { return closed ? 0 : info().get(I64, RING_BYTES); }
+    public long gpuBytes() { return closed ? 0 : mfx_renderer_info.get_ring_bytes(info()); }
     /** Instances one ring segment holds. */
-    public int segmentInstances() { return info().get(I32, SEGMENT); }
+    public int segmentInstances() { return mfx_renderer_info.get_segment_instances(info()); }
     /** Times the ring was (re)allocated (growth or shrink). */
-    public int reallocations() { return info().get(I32, REALLOCATIONS); }
-    /** The batch of the last frame (debug views). */
-    public ParticleBatchBuilder builder() { return builder; }
+    public int reallocations() { return mfx_renderer_info.get_reallocations(info()); }
 
     MemorySegment open() {
         if (closed) {
@@ -229,9 +206,7 @@ public final class ParticleRenderer implements AutoCloseable {
         }
         closed = true;
         try {
-            ParticleApi.RENDERER_DESTROY.invokeExact(handle);
-        } catch (Throwable t) {
-            throw ParticleApi.rethrow(t);
+            ParticlesAbi.mfx_renderer_destroy(handle);
         } finally {
             track(0);
             system = null;

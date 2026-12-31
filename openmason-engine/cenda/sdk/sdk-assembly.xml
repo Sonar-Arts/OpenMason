@@ -11,6 +11,8 @@
        native/kernels/include/cenda/infer.h           the inference engine C ABI (ci_*: models, compute API) that
                                                       game libraries call through dlopen (Stonebreak's
                                                       libstonebreak_terrain); types only, no CUDA toolkit
+       native/*/include/**/*.h                        every other public C header, and
+       bindgen/Bindgen.java                     what makes Java bindings from headers: the engine's or a game's own (#222)
        cenda-sdk.properties                     version + ABI numbers this SDK matches -->
 <assembly xmlns="http://maven.apache.org/ASSEMBLY/2.2.0"
           xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
@@ -37,6 +39,30 @@
                 <include>noise_nodes.hpp</include>
                 <include>voxel_world.h</include>
                 <include>infer.h</include>
+            </includes>
+            <lineEnding>keep</lineEnding>
+        </fileSet>
+        <fileSet>
+            <directory>${project.basedir}/native</directory>
+            <outputDirectory>native</outputDirectory>
+            <includes>
+                <include>kernels/include/**/*.h</include>
+                <include>paint/include/**/*.h</include>
+                <include>ui/include/**/*.h</include>
+                <include>ui_author/include/**/*.h</include>
+                <include>platform/include/**/*.h</include>
+            </includes>
+            <excludes>
+                <exclude>kernels/include/cenda/voxel_world.h</exclude>
+                <exclude>kernels/include/cenda/infer.h</exclude>
+            </excludes>
+            <lineEnding>keep</lineEnding>
+        </fileSet>
+        <fileSet>
+            <directory>${project.basedir}/../bindgen</directory>
+            <outputDirectory>bindgen</outputDirectory>
+            <includes>
+                <include>Bindgen.java</include>
             </includes>
             <lineEnding>keep</lineEnding>
         </fileSet>

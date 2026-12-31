@@ -4,9 +4,7 @@
 #include "agent/asset_fields.hpp"
 #include "agent/json_text.hpp"
 #include "asset/container.hpp"
-#include "asset/container_layout.hpp"
 #include "asset/form_values.hpp"
-#include "asset/manifest_values.hpp"
 #include "core/log.hpp"
 
 #include <algorithm>
@@ -113,7 +111,7 @@ void take_words(const AssetContainer& c, AssetState& s, const Value& patch) {
         else if (word == "$description") s.description = asset::text_of(*v);
         else if (word == "$type" && !v->is_null()) s.type = type_named(c, asset::text_of(*v));
         else if (word == "$sounds") s.sounds = patched_sounds(c, s, *v), s.odd_sounds.clear();
-        else if (word == "$fx") s.fx = asset::read_fx_bindings(*v), s.odd_fx.clear();
+        else if (word == "$fx") s.fx = asset::known_fx_bindings(*v), s.odd_fx.clear();
         else if (word == "$defaultState" && !s.states.empty()) {
             const std::string name = field_text(patch, key, s.states[static_cast<std::size_t>(s.default_state)].name);
             const auto at = std::ranges::find(s.states, name, &asset::State::name);

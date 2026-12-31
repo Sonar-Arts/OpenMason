@@ -13,7 +13,6 @@ cenda	openmason-engine/engine-core	com/openmason/engine/cenda/**/*Test
 formats	openmason-engine/engine-core	com/openmason/engine/format/**/*Test
 networking	openmason-engine/engine-core	com/openmason/engine/net/**/*Test
 networking	openmason-engine/engine-voxel	com/openmason/engine/net/**/*Test,com/openmason/engine/voxel/net/**/*Test
-mesh-editing	openmason-engine/engine-core	com/openmason/engine/rendering/model/*Test
 model-draw	openmason-engine/engine-core	com/openmason/engine/rendering/model/draw/**/*Test
 debug-draw	openmason-engine/engine-core	com/openmason/engine/rendering/debug/**/*Test
 rig	openmason-engine/engine-core	com/openmason/engine/rig/**/*Test
@@ -31,6 +30,7 @@ shaders	openmason-engine/engine-core	com/openmason/engine/rendering/shaders/**/*
 shadow	openmason-engine/engine-core	com/openmason/engine/rendering/shadow/**/*Test
 sky	openmason-engine/engine-core	com/openmason/engine/rendering/sky/**/*Test
 atmosphere	openmason-engine/engine-core	com/openmason/engine/atmosphere/**/*Test
+bindings	openmason-engine/engine-core	com/openmason/engine/abi/**/*Test
 lighting-native	openmason-engine/engine-core	com/openmason/engine/rendering/lighting/**/*Test
 frame-graph	openmason-engine/engine-core	com/openmason/engine/rendering/frame/**/*Test
 asset-registry	openmason-engine/engine-core	com/openmason/engine/assets/**/*Test

@@ -1,12 +1,13 @@
 package com.openmason.engine.nav;
 
+import com.openmason.engine.abi.NavAbi;
+
 import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
 import java.lang.ref.Cleaner;
 
 import static com.openmason.engine.nav.CendaNav.F64;
 import static com.openmason.engine.nav.CendaNav.I32;
-import static com.openmason.engine.nav.CendaNav.rethrow;
 
 /**
  * One flyer's navigation (native {@code cn_air_agent}, OpenMason #116): routes to a horizon along the
@@ -62,13 +63,11 @@ public final class AirAgent implements AutoCloseable {
             MemorySegment d = a.allocate(CendaNav.AIR_AGENT_DESC_BYTES, 8);
             desc.write(d);
             MemorySegment o = CendaNav.origin(a, originX, originY, originZ);
-            MemorySegment ag = (MemorySegment) CendaNav.AIR_CREATE.invokeExact(d, o, x, y, z);
+            MemorySegment ag = NavAbi.cn_air_agent_create(d, o, x, y, z);
             if (ag.equals(MemorySegment.NULL)) {
                 throw new IllegalArgumentException("cn_air_agent_create: " + CendaNav.lastError());
             }
             return new AirAgent(ag);
-        } catch (Throwable t) {
-            throw rethrow(t);
         }
     }
 
@@ -76,7 +75,7 @@ public final class AirAgent implements AutoCloseable {
         @Override
         public void run() {
             try {
-                CendaNav.AIR_DESTROY.invokeExact(agent);
+                NavAbi.cn_air_agent_destroy(agent);
             } catch (Throwable ignored) {
                 // the process is releasing the agent
             }
@@ -101,52 +100,32 @@ public final class AirAgent implements AutoCloseable {
 
     /** The altitude routes prefer: they hold it and leave it only where terrain forces them to. */
     public void setCruiseAltitude(double altitude) {
-        try {
-            CendaNav.AIR_SET_CRUISE.invokeExact(a(), altitude);
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        NavAbi.cn_air_agent_set_cruise(a(), altitude);
     }
 
     /** Sets the far destination. Cheap to repeat every tick; re-planning is throttled. */
     public void moveTo(double x, double y, double z) {
-        try {
-            check((int) CendaNav.AIR_MOVE_TO.invokeExact(a(), x, y, z, viewOut), "cn_air_agent_move_to");
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        check(NavAbi.cn_air_agent_move_to(a(), x, y, z, viewOut), "cn_air_agent_move_to");
         published();
     }
 
     /** Abandons the destination and the route. {@code world} may be null. */
     public void stop(NavWorld world) {
-        try {
-            check((int) CendaNav.AIR_STOP.invokeExact(a(), NavWorld.handleOrNull(world), viewOut), "cn_air_agent_stop");
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        check(NavAbi.cn_air_agent_stop(a(), NavWorld.handleOrNull(world), viewOut), "cn_air_agent_stop");
         published();
     }
 
     /** Drops the route but keeps the destination, searching again at once. */
     public void replan(NavWorld world) {
-        try {
-            check((int) CendaNav.AIR_REPLAN.invokeExact(a(), NavWorld.handleOrNull(world), viewOut),
-                "cn_air_agent_replan");
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        check(NavAbi.cn_air_agent_replan(a(), NavWorld.handleOrNull(world), viewOut),
+            "cn_air_agent_replan");
         published();
     }
 
     /** One tick at the flyer's position. {@code world} may be null (no service: the agent backs off). */
     public void tick(NavWorld world, double x, double y, double z, float deltaTime) {
-        try {
-            check((int) CendaNav.AIR_TICK.invokeExact(a(), NavWorld.handleOrNull(world), x, y, z, deltaTime, viewOut),
-                "cn_air_agent_tick");
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        check(NavAbi.cn_air_agent_tick(a(), NavWorld.handleOrNull(world), x, y, z, deltaTime, viewOut),
+            "cn_air_agent_tick");
         published();
     }
 
@@ -155,11 +134,7 @@ public final class AirAgent implements AutoCloseable {
      * horizon along the bearing while there is no route.
      */
     public double[] steerTarget(double x, double y, double z, double[] out) {
-        try {
-            check((int) CendaNav.AIR_STEER_TARGET.invokeExact(a(), x, y, z, target), "cn_air_agent_steer_target");
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        check(NavAbi.cn_air_agent_steer_target(a(), x, y, z, target), "cn_air_agent_steer_target");
         out[0] = target.get(F64, 0);
         out[1] = target.get(F64, 8);
         out[2] = target.get(F64, 16);
@@ -171,11 +146,7 @@ public final class AirAgent implements AutoCloseable {
      * old - new.
      */
     public void setOrigin(long ox, long oy, long oz) {
-        try {
-            check((int) CendaNav.AIR_SET_ORIGIN.invokeExact(a(), ox, oy, oz), "cn_air_agent_set_origin");
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        check(NavAbi.cn_air_agent_set_origin(a(), ox, oy, oz), "cn_air_agent_set_origin");
         path = fetchPath();
     }
 
@@ -195,21 +166,17 @@ public final class AirAgent implements AutoCloseable {
     }
 
     private NavPath fetchPath() {
-        try {
-            int n = (int) CendaNav.AIR_PATH.invokeExact(agent, MemorySegment.NULL, 0, completeOut);
-            if (n == 0) {
-                return NavPath.EMPTY;
-            }
-            if (points.byteSize() < (long) n * 24L) {
-                points = arena.allocate(F64, (long) n * 3L);
-            }
-            n = (int) CendaNav.AIR_PATH.invokeExact(agent, points, n, completeOut);
-            double[] xyz = new double[n * 3];
-            MemorySegment.copy(points, F64, 0, xyz, 0, xyz.length);
-            return new NavPath(xyz, completeOut.get(I32, 0) != 0);
-        } catch (Throwable t) {
-            throw rethrow(t);
+        int n = NavAbi.cn_air_agent_path(agent, MemorySegment.NULL, 0, completeOut);
+        if (n == 0) {
+            return NavPath.EMPTY;
         }
+        if (points.byteSize() < (long) n * 24L) {
+            points = arena.allocate(F64, (long) n * 3L);
+        }
+        n = NavAbi.cn_air_agent_path(agent, points, n, completeOut);
+        double[] xyz = new double[n * 3];
+        MemorySegment.copy(points, F64, 0, xyz, 0, xyz.length);
+        return new NavPath(xyz, completeOut.get(I32, 0) != 0);
     }
 
     @Override

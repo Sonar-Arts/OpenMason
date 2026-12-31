@@ -86,6 +86,7 @@ struct Selector {
 
     NodeState& state(const NodeKey& k) {
         NodeState& s = L->states[k];
+        if (s.want == 0) s.want = ++L->p_serial;
         s.touched = L->epoch;
         return s;
     }
@@ -285,7 +286,7 @@ void p_mark_root(cv_lod* L, const NodeKey& k) {
 void p_mark_stale(cv_lod* L, const NodeKey& k) {
     auto it = L->states.find(k);
     if (it == L->states.end()) return;
-    ++it->second.want;
+    it->second.want = ++L->p_serial;
     p_mark_root(L, k);
 }
 
@@ -496,7 +497,7 @@ void planner_main(cv_lod* L) {
             all_dirty = true;
         }
         if (overflow) {
-            for (auto& [k, st] : L->states) ++st.want;
+            for (auto& [k, st] : L->states) st.want = ++L->p_serial;
             all_dirty = true;
         }
         for (const NodeKey& k : changes) {

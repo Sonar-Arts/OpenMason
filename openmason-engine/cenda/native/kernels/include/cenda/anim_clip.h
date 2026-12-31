@@ -23,7 +23,7 @@
 extern "C" {
 #endif
 
-#define CM_ABI_VERSION 1
+#define CM_ABI_VERSION 2
 
 typedef struct cm_clip cm_clip;
 
@@ -171,6 +171,16 @@ float cm_clip_morph_sample(const cm_clip* c, int32_t index, float time);
 /* Gives a rig clip (rig.h, not yet bound) the document's morph tracks (cr_clip_set_morph_tracks). CM_OK when the
  * document has none. What the animation graph, authoring and retargeting do with every clip they build. */
 int32_t cm_clip_apply_morphs(const cm_clip* c, cr_clip* rig_clip);
+
+/* --- Playing on a rig -------------------------------------------------------------------------------- */
+
+/* The clip as cr_rig_pose plays it, the caller's: the document's layer, every track (a role track under the part id
+ * "role:<role>", which is no joint's: cm_clip_bind_roles first) and the morph tracks. loop 0 / 1, or -1 for the document's
+ * own. NULL when the rig refuses it. */
+cr_clip* cm_clip_to_rig(const cm_clip* c, int32_t loop);
+/* The part ids of the tracks no joint of the rig takes, by id or name; role tracks do not count. Writes up to capacity (the
+ * strings are the clip's), returns how many there are. */
+int32_t cm_clip_unbound(const cm_clip* c, const cr_rig* rig, const char** out, int32_t capacity);
 
 /* --- Sync markers ------------------------------------------------------------------------------------ */
 

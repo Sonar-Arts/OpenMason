@@ -1,23 +1,21 @@
 package com.openmason.engine.format.omo;
 
-import com.openmason.engine.cenda.CendaKernels;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import com.openmason.engine.abi.ModelAbi;
+import com.openmason.engine.abi.SpriteMeshAbi;
+import com.openmason.engine.abi.SpriteMeshAbi.co_sprite_mesh_info;
+import com.openmason.engine.abi.SpriteMeshAbi.co_sprite_mesh_params;
+import com.openmason.engine.abi.SpriteMeshAbi.co_sprite_transition;
+import com.openmason.engine.cenda.NativeApi;
 
 import java.lang.foreign.AddressLayout;
 import java.lang.foreign.Arena;
-import java.lang.foreign.FunctionDescriptor;
-import java.lang.foreign.Linker;
 import java.lang.foreign.MemorySegment;
-import java.lang.foreign.SymbolLookup;
 import java.lang.foreign.ValueLayout;
-import java.lang.invoke.MethodHandle;
-import java.nio.file.Path;
 
 /**
  * FFM symbols of the native sprite mesher ({@code co_sprite_mesh_*} in {@code libcenda_kernels}; contract in
  * {@code cenda/native/kernels/include/cenda/sprite_mesh.h}): sprite pixels to a closed, textured, extruded mesh. Part
- * of the {@code co_*} ABI, so it needs {@link CendaOmo}'s handshake.
+ * of the {@code co_*} ABI, so it needs that one's handshake.
  * {@link com.openmason.engine.rendering.sprite.SpriteMesher} is the API.
  *
  * <p>No Java fallback: when the library, the handshake or one of the symbols is missing, {@link #isAvailable()} is
@@ -25,15 +23,12 @@ import java.nio.file.Path;
  */
 public final class CendaSpriteMesh {
 
-    private static final Logger LOGGER = LoggerFactory.getLogger(CendaSpriteMesh.class);
-
     private static final ValueLayout.OfInt I32 = ValueLayout.JAVA_INT;
-    private static final ValueLayout.OfLong I64 = ValueLayout.JAVA_LONG;
     private static final ValueLayout.OfFloat F32 = ValueLayout.JAVA_FLOAT;
     private static final AddressLayout ADDR = ValueLayout.ADDRESS;
 
     /** {@code CO_SPRITE_MESH_NO_MERGE}: one quad per pixel face. */
-    public static final int NO_MERGE = 1;
+    public static final int NO_MERGE = SpriteMeshAbi.CO_SPRITE_MESH_NO_MERGE;
 
     // co_sprite_mesh_array ids.
     public static final int A_POSITIONS = 0;
@@ -46,61 +41,13 @@ public final class CendaSpriteMesh {
     public static final int A_PICTURE = 7;
 
     // Struct sizes (sprite_mesh.h; static_asserts in sprite_mesh.cpp).
-    private static final long PARAMS_BYTES = 32;
-    private static final long INFO_BYTES = 72;
+    private static final long PARAMS_BYTES = co_sprite_mesh_params.BYTES;
+    private static final long INFO_BYTES = co_sprite_mesh_info.BYTES;
     private static final long TRANSITION_BYTES = 48;
 
-    private static final String FAILURE;
-    private static final MethodHandle BUILD;
-    private static final MethodHandle BUILD_TRANSITION;
-    private static final MethodHandle DESTROY;
-    private static final MethodHandle INFO_GET;
-    private static final MethodHandle ARRAY;
-    private static final MethodHandle CENTRE;
-    private static final MethodHandle WRITE;
-
-    static {
-        String failure = null;
-        MethodHandle build = null, transition = null, destroy = null, info = null, array = null, centre = null, write = null;
-        if (!CendaOmo.isAvailable()) {
-            failure = CendaOmo.unavailableReason();
-        } else {
-            try {
-                Path lib = CendaKernels.libraryPath().orElseThrow();
-                SymbolLookup lookup = SymbolLookup.libraryLookup(lib, Arena.global());
-                build = handle(lookup, "co_sprite_mesh_build", FunctionDescriptor.of(ADDR, ADDR, I32, I32, ADDR));
-                transition = handle(lookup, "co_sprite_mesh_build_transition", FunctionDescriptor.of(ADDR, ADDR, ADDR));
-                destroy = handle(lookup, "co_sprite_mesh_destroy", FunctionDescriptor.ofVoid(ADDR));
-                info = handle(lookup, "co_sprite_mesh_info_get", FunctionDescriptor.of(I32, ADDR, ADDR));
-                array = handle(lookup, "co_sprite_mesh_array", FunctionDescriptor.of(I64, ADDR, I32, ADDR));
-                centre = handle(lookup, "co_sprite_mesh_centre", FunctionDescriptor.of(I32, ADDR, I32, I32, F32, F32));
-                write = handle(lookup, "co_sprite_mesh_write", FunctionDescriptor.of(ADDR, ADDR, ADDR, ADDR, ADDR, I64));
-            } catch (Throwable t) {
-                failure = "Cenda sprite mesher failed to load (rebuild with openmason-engine/cenda/build-kernels.sh): "
-                    + t.getMessage();
-                build = transition = destroy = info = array = centre = write = null;
-            }
-        }
-        if (failure != null) {
-            LOGGER.error("Sprite mesher unavailable: {}", failure);
-        }
-        FAILURE = failure;
-        BUILD = build;
-        BUILD_TRANSITION = transition;
-        DESTROY = destroy;
-        INFO_GET = info;
-        ARRAY = array;
-        CENTRE = centre;
-        WRITE = write;
-    }
+    private static final String FAILURE = ModelAbi.API.failure();
 
     private CendaSpriteMesh() {
-    }
-
-    private static MethodHandle handle(SymbolLookup lookup, String name, FunctionDescriptor fd) {
-        return lookup.find(name)
-            .map(symbol -> Linker.nativeLinker().downcallHandle(symbol, fd))
-            .orElseThrow(() -> new IllegalStateException("library has no symbol " + name));
     }
 
     /** True when the native sprite mesher is usable. */
@@ -123,16 +70,16 @@ public final class CendaSpriteMesh {
      */
     public record Layout(float pixelSize, float depth, float right, float up, float centerZ, int alphaThreshold, int flags) {
 
-        private MemorySegment params(Arena arena, int width, int height) throws Throwable {
+        private MemorySegment params(Arena arena, int width, int height) {
             MemorySegment p = arena.allocate(PARAMS_BYTES, 8);
-            p.set(F32, 0, pixelSize);
-            p.set(F32, 4, pixelSize);
-            p.set(F32, 8, depth);
-            p.set(F32, 20, centerZ);
-            p.set(I32, 24, alphaThreshold);
-            p.set(I32, 28, flags);
-            int rc = (int) CENTRE.invokeExact(p, width, height, right, up);
-            if (rc != 0) throw new IllegalStateException(CendaOmo.lastError());
+            co_sprite_mesh_params.set_pixel_size_x(p, pixelSize);
+            co_sprite_mesh_params.set_pixel_size_y(p, pixelSize);
+            co_sprite_mesh_params.set_depth(p, depth);
+            co_sprite_mesh_params.set_center_z(p, centerZ);
+            co_sprite_mesh_params.set_alpha_threshold(p, alphaThreshold);
+            co_sprite_mesh_params.set_flags(p, flags);
+            int rc = SpriteMeshAbi.co_sprite_mesh_centre(p, width, height, right, up);
+            if (rc != 0) throw new IllegalStateException(lastError());
             return p;
         }
     }
@@ -154,9 +101,7 @@ public final class CendaSpriteMesh {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment px = argb == null || pixels == 0 ? MemorySegment.NULL
                 : arena.allocateFrom(I32, argb);
-            return made((MemorySegment) BUILD.invokeExact(px, width, height, layout.params(arena, width, height)));
-        } catch (Throwable t) {
-            throw rethrow(t);
+            return made(SpriteMeshAbi.co_sprite_mesh_build(px, width, height, layout.params(arena, width, height)));
         }
     }
 
@@ -176,31 +121,25 @@ public final class CendaSpriteMesh {
         }
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment t = arena.allocate(TRANSITION_BYTES, 8);
-            t.set(ADDR, 0, arena.allocateFrom(I32, from));
-            t.set(ADDR, 8, arena.allocateFrom(I32, to));
-            t.set(I32, 16, fromWidth);
-            t.set(I32, 20, fromHeight);
-            t.set(I32, 24, toWidth);
-            t.set(I32, 28, toHeight);
-            t.set(ADDR, 32, arena.allocateFrom(F32, starts));
-            t.set(F32, 40, length);
-            return made((MemorySegment) BUILD_TRANSITION.invokeExact(t, layout.params(arena, width, height)));
-        } catch (Throwable t) {
-            throw rethrow(t);
+            co_sprite_transition.set_from(t, arena.allocateFrom(I32, from));
+            co_sprite_transition.set_to(t, arena.allocateFrom(I32, to));
+            co_sprite_transition.set_from_width(t, fromWidth);
+            co_sprite_transition.set_from_height(t, fromHeight);
+            co_sprite_transition.set_to_width(t, toWidth);
+            co_sprite_transition.set_to_height(t, toHeight);
+            co_sprite_transition.set_starts(t, arena.allocateFrom(F32, starts));
+            co_sprite_transition.set_length(t, length);
+            return made(SpriteMeshAbi.co_sprite_mesh_build_transition(t, layout.params(arena, width, height)));
         }
     }
 
     private static MemorySegment made(MemorySegment mesh) {
-        if (mesh.equals(MemorySegment.NULL)) throw new IllegalArgumentException(CendaOmo.lastError());
+        if (mesh.equals(MemorySegment.NULL)) throw new IllegalArgumentException(lastError());
         return mesh;
     }
 
     public static void destroy(MemorySegment mesh) {
-        try {
-            DESTROY.invokeExact(mesh);
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        SpriteMeshAbi.co_sprite_mesh_destroy(mesh);
     }
 
     /** {@code co_sprite_mesh_info}'s numbers. */
@@ -210,12 +149,10 @@ public final class CendaSpriteMesh {
     public static Info info(MemorySegment mesh) {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment info = arena.allocate(INFO_BYTES, 8);
-            int rc = (int) INFO_GET.invokeExact(mesh, info);
-            if (rc != 0) throw new IllegalStateException("co_sprite_mesh_info_get: " + CendaOmo.lastError());
-            return new Info(info.get(I32, 0), info.get(I32, 4), info.get(I32, 8), info.asSlice(24, 24).toArray(I32),
+            int rc = SpriteMeshAbi.co_sprite_mesh_info_get(mesh, info);
+            if (rc != 0) throw new IllegalStateException("co_sprite_mesh_info_get: " + lastError());
+            return new Info(co_sprite_mesh_info.get_width(info), co_sprite_mesh_info.get_height(info), co_sprite_mesh_info.get_opaque_pixels(info), info.asSlice(24, 24).toArray(I32),
                 info.asSlice(48, 12).toArray(F32), info.asSlice(60, 12).toArray(F32));
-        } catch (Throwable t) {
-            throw rethrow(t);
         }
     }
 
@@ -223,17 +160,15 @@ public final class CendaSpriteMesh {
     public static byte[] write(MemorySegment mesh, String name, String renderLayer, byte[] png) {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment as = name == null ? MemorySegment.NULL : arena.allocateFrom(name);
-            MemorySegment bytes = (MemorySegment) WRITE.invokeExact(mesh, as, arena.allocateFrom(renderLayer),
+            MemorySegment bytes = SpriteMeshAbi.co_sprite_mesh_write(mesh, as, arena.allocateFrom(renderLayer),
                 arena.allocateFrom(ValueLayout.JAVA_BYTE, png), (long) png.length);
-            if (bytes.equals(MemorySegment.NULL)) throw new IllegalArgumentException(CendaOmo.lastError());
+            if (bytes.equals(MemorySegment.NULL)) throw new IllegalArgumentException(lastError());
             try {
-                long size = (long) CendaOmo.BYTES_SIZE.invokeExact(bytes);
-                return ((MemorySegment) CendaOmo.BYTES_DATA.invokeExact(bytes)).reinterpret(size).toArray(ValueLayout.JAVA_BYTE);
+                long size = ModelAbi.co_bytes_size(bytes);
+                return (ModelAbi.co_bytes_data(bytes)).reinterpret(size).toArray(ValueLayout.JAVA_BYTE);
             } finally {
-                CendaOmo.BYTES_DESTROY.invokeExact(bytes);
+                ModelAbi.co_bytes_destroy(bytes);
             }
-        } catch (Throwable t) {
-            throw rethrow(t);
         }
     }
 
@@ -248,11 +183,9 @@ public final class CendaSpriteMesh {
     private static MemorySegment array(MemorySegment mesh, int which) {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment ptr = arena.allocate(ADDR);
-            long n = (long) ARRAY.invokeExact(mesh, which, ptr);
-            if (n < 0) throw new IllegalStateException("co_sprite_mesh_array(" + which + "): " + CendaOmo.lastError());
+            long n = SpriteMeshAbi.co_sprite_mesh_array(mesh, which, ptr);
+            if (n < 0) throw new IllegalStateException("co_sprite_mesh_array(" + which + "): " + lastError());
             return ptr.get(ADDR, 0).reinterpret(4 * n);
-        } catch (Throwable t) {
-            throw rethrow(t);
         }
     }
 
@@ -260,7 +193,7 @@ public final class CendaSpriteMesh {
         if (FAILURE != null) throw new IllegalStateException("Cenda sprite mesher unavailable: " + FAILURE);
     }
 
-    private static RuntimeException rethrow(Throwable t) {
-        return com.openmason.engine.cenda.NativeApi.rethrow(t);
+    private static String lastError() {
+        return NativeApi.text(ModelAbi.co_last_error());
     }
 }

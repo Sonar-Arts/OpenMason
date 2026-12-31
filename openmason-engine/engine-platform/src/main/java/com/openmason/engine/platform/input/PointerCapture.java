@@ -1,7 +1,7 @@
 package com.openmason.engine.platform.input;
 
-import com.openmason.engine.cenda.NativeApi;
-import com.openmason.engine.platform.MasonPlatform;
+import com.openmason.engine.platform.abi.PlatformAbi;
+import com.openmason.engine.platform.abi.PlatformAbi.mpl_look;
 import com.openmason.engine.platform.window.Window;
 
 import java.lang.foreign.Arena;
@@ -18,7 +18,7 @@ public final class PointerCapture {
         void look(float dx, float dy);
     }
 
-    private static final long LOOK_BYTES = 12;
+    private static final long LOOK_BYTES = mpl_look.BYTES;
 
     private final Window window;
     private final float sensitivity;
@@ -41,32 +41,19 @@ public final class PointerCapture {
     public void setCaptured(boolean capture) {
         if (capture == captured || !window.isOpen()) return;
         captured = capture;
-        try {
-            MasonPlatform.CAPTURE.invokeExact(window.address(), capture ? 1 : 0);
-            MasonPlatform.LOOK_SKIP.invokeExact(look);
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        PlatformAbi.mpl_capture(window.address(), capture ? 1 : 0);
+        PlatformAbi.mpl_look_skip(look);
     }
 
     /** Lets go of the cursor but still counts as captured: the window lost the focus. */
     public void temporaryRelease() {
         if (!window.isOpen()) return;
-        try {
-            MasonPlatform.CAPTURE_PAUSE.invokeExact(window.address());
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        PlatformAbi.mpl_capture_pause(window.address());
     }
 
     /** Takes a cursor event; {@code sink} hears of it while captured and {@code lookEnabled}. */
     public void onCursor(double x, double y, boolean lookEnabled, Sink sink) {
-        int moved;
-        try {
-            moved = (int) MasonPlatform.LOOK_MOVE.invokeExact(look, x, y, captured && lookEnabled ? 1 : 0, sensitivity, dx, dy);
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        int moved = PlatformAbi.mpl_look_move(look, x, y, captured && lookEnabled ? 1 : 0, sensitivity, dx, dy);
         if (moved != 0) sink.look(dx.get(F32, 0), dy.get(F32, 0));
     }
 }

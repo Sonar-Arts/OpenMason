@@ -130,7 +130,7 @@ jobs:
       - name: Java handshakes + bindings
         run: >
           mvn -B -q -ntp -pl openmason-engine/engine-core,openmason-engine/engine-ui -am test
-          -Dtest='CendaKernelsTest,SoundSystemTest,InputBindingTest,FixedStepTest,WindowBindingTest,UiNativeHealthTest,UiDocumentBindingTest,HostDataBindingTest,UiMonitorAndGateBindingTest,UiThemeBindingTest,MPainterRasterTest,MTextureTest'
+          -Dtest='BindingsTest,CendaKernelsTest,SoundSystemTest,InputBindingTest,FixedStepTest,WindowBindingTest,UiNativeHealthTest,UiDocumentBindingTest,HostDataBindingTest,UiMonitorAndGateBindingTest,UiThemeBindingTest,MPainterRasterTest,MTextureTest'
           -Dsurefire.failIfNoSpecifiedTests=false -DexcludedGroups=slow,data
 
       - name: Restore the test-impact records

@@ -1,16 +1,18 @@
 package com.openmason.engine.voxel.terrain;
 
-import com.openmason.engine.cenda.NativeApi;
 import com.openmason.engine.rendering.lighting.MasonLights;
+import com.openmason.engine.voxel.abi.TerrainAbi;
+import com.openmason.engine.voxel.abi.TerrainAbi.mtr_cubes_desc;
+import com.openmason.engine.voxel.abi.TerrainAbi.mtr_cubes_stats;
+import com.openmason.engine.voxel.abi.TerrainAbi.mtr_view;
+import com.openmason.engine.voxel.abi.TerrainAbi.mtr_visible;
 import com.openmason.engine.voxel.world.CubeWorld;
 import com.openmason.engine.voxel.world.StreamMesh;
 import org.joml.Matrix4fc;
 import org.joml.Vector3fc;
 
 import java.lang.foreign.Arena;
-import java.lang.foreign.FunctionDescriptor;
 import java.lang.foreign.MemorySegment;
-import java.lang.invoke.MethodHandle;
 
 import static com.openmason.engine.voxel.terrain.MasonTerrain.*;
 
@@ -28,28 +30,8 @@ import static com.openmason.engine.voxel.terrain.MasonTerrain.*;
  */
 public final class TerrainCubes implements AutoCloseable {
 
-    private static final MethodHandle CREATE = API.function("mtr_cubes_create", FunctionDescriptor.of(ADDR, ADDR, ADDR));
-    private static final MethodHandle DESTROY = API.function("mtr_cubes_destroy", FunctionDescriptor.ofVoid(ADDR));
-    private static final MethodHandle ACCEPT = API.function("mtr_cubes_accept", FunctionDescriptor.of(I32, ADDR, ADDR, I32));
-    private static final MethodHandle DROP = API.function("mtr_cubes_drop", FunctionDescriptor.of(I32, ADDR, I64, I64, I64));
-    private static final MethodHandle CLEAR = API.function("mtr_cubes_clear", FunctionDescriptor.of(I32, ADDR));
-    private static final MethodHandle SET_READY = API.function("mtr_cubes_set_ready",
-        FunctionDescriptor.of(I32, ADDR, I64, I64, I32));
-    private static final MethodHandle READY = API.function("mtr_cubes_ready", FunctionDescriptor.of(I32, ADDR, I64, I64));
-    private static final MethodHandle SET_HANDOVER = API.function("mtr_cubes_set_handover", FunctionDescriptor.of(I32, ADDR, I32));
-    private static final MethodHandle BEGIN_FRAME = API.function("mtr_cubes_begin_frame", FunctionDescriptor.of(I32, ADDR));
-    private static final MethodHandle VIEW = API.function("mtr_cubes_view", FunctionDescriptor.of(I32, ADDR, ADDR, ADDR, ADDR));
-    private static final MethodHandle DRAW_CAMERA = API.function("mtr_cubes_draw_camera", FunctionDescriptor.of(I32, ADDR, I32));
-    private static final MethodHandle DRAW_LAYER = API.function("mtr_cubes_draw_layer", FunctionDescriptor.of(I32, ADDR, I32));
-    private static final MethodHandle DRAW_LIGHT = API.function("mtr_cubes_draw_light", FunctionDescriptor.of(I32, ADDR, ADDR, ADDR));
-    private static final MethodHandle PLAN_SHADOWS = API.function("mtr_cubes_plan_shadows",
-        FunctionDescriptor.of(I32, ADDR, ADDR, ADDR, ADDR, I32, ADDR, I32));
-    private static final MethodHandle DRAW_SHADOW = API.function("mtr_cubes_draw_shadow",
-        FunctionDescriptor.of(I32, ADDR, ADDR, I32, I32));
-    private static final MethodHandle DRAW_PROXIES = API.function("mtr_cubes_draw_proxies", FunctionDescriptor.of(I32, ADDR, ADDR));
-    private static final MethodHandle STATS = API.function("mtr_cubes_stats_of", FunctionDescriptor.of(I32, ADDR, ADDR));
-
-    private static final int GPU_CULL = 1, OCCLUSION = 2, WALK = 4;
+    private static final int GPU_CULL = TerrainAbi.MTR_GPU_CULL, OCCLUSION = TerrainAbi.MTR_OCCLUSION,
+        WALK = TerrainAbi.MTR_WALK;
 
     /** What a mesh holds, in the native order ({@code MTR_LAYER_*}). */
     public enum Layer {
@@ -107,39 +89,39 @@ public final class TerrainCubes implements AutoCloseable {
 
         /** False: no walk ran, the frustum alone decided. */
         public boolean walked() {
-            return visible.get(I32, 16) != 0;
+            return mtr_visible.get_walked(visible) != 0;
         }
 
         /** Visible cubes with a mesh that may draw. */
         public int cubes() {
-            return visible.get(I32, 20);
+            return mtr_visible.get_cubes(visible);
         }
 
         /** Visible cubes that are not loaded. */
         public long missingTotal() {
-            return visible.get(I64, 0);
+            return mtr_visible.get_missing_total(visible);
         }
 
         /** .. of which stand-ins may cover. */
         public int missing() {
-            return visible.get(I32, 24);
+            return mtr_visible.get_missing(visible);
         }
 
         public int translucent() {
-            return visible.get(I32, 28);
+            return mtr_visible.get_translucent(visible);
         }
 
         public int water() {
-            return visible.get(I32, 32);
+            return mtr_visible.get_water(visible);
         }
 
         /** In cubes. */
         public int walkRadius() {
-            return visible.get(I32, 36);
+            return mtr_visible.get_walk_radius(visible);
         }
 
         public long walkNanos() {
-            return visible.get(I64, 8);
+            return mtr_visible.get_walk_nanos(visible);
         }
     }
 
@@ -158,15 +140,13 @@ public final class TerrainCubes implements AutoCloseable {
         this.terrain = terrain;
         try (Arena scratch = Arena.ofConfined()) {
             MemorySegment desc = scratch.allocate(32, 8);
-            desc.set(I64, 0, s.minCubeY);
-            desc.set(I64, 8, s.maxCubeY);
-            desc.set(F32, 16, s.meshReach);
-            desc.set(F32, 20, s.waterReach);
-            desc.set(I32, 24, (s.gpuCull ? GPU_CULL : 0) | (s.occlusion ? OCCLUSION : 0) | (s.walk ? WALK : 0));
-            desc.set(I32, 28, s.maxProxies);
-            ptr = made((MemorySegment) CREATE.invokeExact(terrain.pointer(), desc));
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
+            mtr_cubes_desc.set_min_cube_y(desc, s.minCubeY);
+            mtr_cubes_desc.set_max_cube_y(desc, s.maxCubeY);
+            mtr_cubes_desc.set_mesh_reach(desc, s.meshReach);
+            mtr_cubes_desc.set_water_reach(desc, s.waterReach);
+            mtr_cubes_desc.set_flags(desc, (s.gpuCull ? GPU_CULL : 0) | (s.occlusion ? OCCLUSION : 0) | (s.walk ? WALK : 0));
+            mtr_cubes_desc.set_max_proxies(desc, s.maxProxies);
+            ptr = made(TerrainAbi.mtr_cubes_create(terrain.pointer(), desc));
         }
     }
 
@@ -181,66 +161,38 @@ public final class TerrainCubes implements AutoCloseable {
      */
     public boolean accept(StreamMesh mesh, boolean ready) {
         terrain.requireGl();
-        try {
-            return check((int) ACCEPT.invokeExact(live(), mesh.pointer(), ready ? 1 : 0)) == 1;
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        return check(TerrainAbi.mtr_cubes_accept(live(), mesh.pointer(), ready ? 1 : 0)) == 1;
     }
 
     public void drop(long cx, long cy, long cz) {
-        try {
-            check((int) DROP.invokeExact(live(), cx, cy, cz));
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        check(TerrainAbi.mtr_cubes_drop(live(), cx, cy, cz));
     }
 
     /** Drops every mesh and every column's readiness (another world). */
     public void clear() {
-        try {
-            check((int) CLEAR.invokeExact(live()));
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        check(TerrainAbi.mtr_cubes_clear(live()));
         terrain.track();
     }
 
     /** Whether all cubes of a column are there, so that it can take over from far terrain. */
     public void setReady(long cx, long cz, boolean ready) {
-        try {
-            check((int) SET_READY.invokeExact(live(), cx, cz, ready ? 1 : 0));
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        check(TerrainAbi.mtr_cubes_set_ready(live(), cx, cz, ready ? 1 : 0));
     }
 
     public boolean isReady(long cx, long cz) {
-        try {
-            return (int) READY.invokeExact(live(), cx, cz) != 0;
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        return TerrainAbi.mtr_cubes_ready(live(), cx, cz) != 0;
     }
 
     /** While on, cubes of columns that are not ready stay hidden: far terrain draws there. */
     public void setHandover(boolean on) {
-        try {
-            check((int) SET_HANDOVER.invokeExact(live(), on ? 1 : 0));
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        check(TerrainAbi.mtr_cubes_set_handover(live(), on ? 1 : 0));
     }
 
     // ---- a frame ----
 
     /** Closes the last frame's counters and trims memory. Before the frame's first draw. */
     public void beginFrame() {
-        try {
-            check((int) BEGIN_FRAME.invokeExact(live()));
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        check(TerrainAbi.mtr_cubes_begin_frame(live()));
         terrain.track();
     }
 
@@ -254,16 +206,12 @@ public final class TerrainCubes implements AutoCloseable {
     public Visible view(CubeWorld world, Matrix4fc viewProjection, double cameraX, double cameraY, double cameraZ, int radius) {
         put(view, 0, viewProjection);
         MemorySegment.copy(terrain.origin(), 0, view, 64, 24);
-        view.set(F64, 88, cameraX);
-        view.set(F64, 96, cameraY);
-        view.set(F64, 104, cameraZ);
-        view.set(I32, 112, radius);
+        mtr_view.set_camera(view, 0, cameraX);
+        mtr_view.set_camera(view, 1, cameraY);
+        mtr_view.set_camera(view, 2, cameraZ);
+        mtr_view.set_radius(view, radius);
         MemorySegment voxels = world == null ? MemorySegment.NULL : world.pointer();
-        try {
-            check((int) VIEW.invokeExact(live(), voxels, view, visible));
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        check(TerrainAbi.mtr_cubes_view(live(), voxels, view, visible));
         return found;
     }
 
@@ -282,11 +230,7 @@ public final class TerrainCubes implements AutoCloseable {
      * {@code gl_Position}) and discard the same fragments; it stays the caller's.
      */
     public void drawCamera(int depthProgram) {
-        try {
-            check((int) DRAW_CAMERA.invokeExact(live(), depthProgram));
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        check(TerrainAbi.mtr_cubes_draw_camera(live(), depthProgram));
     }
 
     /** The view's water, farthest cubes first. */
@@ -300,11 +244,7 @@ public final class TerrainCubes implements AutoCloseable {
     }
 
     private void draw(Layer layer) {
-        try {
-            check((int) DRAW_LAYER.invokeExact(live(), layer.ordinal()));
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        check(TerrainAbi.mtr_cubes_draw_layer(live(), layer.ordinal()));
     }
 
     /**
@@ -315,21 +255,13 @@ public final class TerrainCubes implements AutoCloseable {
         color.setAtIndex(F32, 0, rgb.x());
         color.setAtIndex(F32, 1, rgb.y());
         color.setAtIndex(F32, 2, rgb.z());
-        try {
-            return check((int) DRAW_PROXIES.invokeExact(live(), color));
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        return check(TerrainAbi.mtr_cubes_draw_proxies(live(), color));
     }
 
     /** Solid terrain in a light's frustum, whatever the camera sees. */
     public void drawLight(Matrix4fc viewProjection) {
         put(matrix, 0, viewProjection);
-        try {
-            check((int) DRAW_LIGHT.invokeExact(live(), matrix, terrain.origin()));
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        check(TerrainAbi.mtr_cubes_draw_light(live(), matrix, terrain.origin()));
     }
 
     /**
@@ -342,34 +274,22 @@ public final class TerrainCubes implements AutoCloseable {
                 + " lights)");
         }
         MemorySegment.copy(renderPositions, 0, positions, F32, 0, count * 3);
-        try {
-            check((int) PLAN_SHADOWS.invokeExact(live(), shadows.pointer(), terrain.origin(), positions, count,
-                MemorySegment.NULL, 0));
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        check(TerrainAbi.mtr_cubes_plan_shadows(live(), shadows.pointer(), terrain.origin(), positions, count,
+            MemorySegment.NULL, 0));
     }
 
     /** Draws the terrain a planned face sees. */
     public void drawShadow(MasonLights.PointShadows shadows, int light, int face) {
-        try {
-            check((int) DRAW_SHADOW.invokeExact(live(), shadows.pointer(), light, face));
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        check(TerrainAbi.mtr_cubes_draw_shadow(live(), shadows.pointer(), light, face));
     }
 
     public Stats stats() {
-        try {
-            check((int) STATS.invokeExact(live(), stats));
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
-        return new Stats(stats.get(I64, 0), stats.get(I64, 8), stats.get(I64, 16), stats.asSlice(24, 32).toArray(I64),
-            stats.asSlice(56, 16).toArray(I32), stats.asSlice(72, 16).toArray(I32), stats.get(I32, 88), stats.get(I32, 92),
-            stats.get(I32, 96), stats.get(I32, 100), stats.get(I32, 104), stats.get(I32, 108), stats.get(I32, 112),
-            stats.get(I32, 116), stats.get(I32, 120) != 0, stats.get(I32, 124) != 0, stats.get(I32, 128), stats.get(I32, 132),
-            stats.get(I64, 144), stats.get(I32, 152), stats.get(I32, 156), stats.get(I32, 160), stats.get(I32, 164));
+        check(TerrainAbi.mtr_cubes_stats_of(live(), stats));
+        return new Stats(mtr_cubes_stats.get_uploads(stats), mtr_cubes_stats.get_drops(stats), mtr_cubes_stats.get_failures(stats), stats.asSlice(24, 32).toArray(I64),
+            stats.asSlice(56, 16).toArray(I32), stats.asSlice(72, 16).toArray(I32), mtr_cubes_stats.get_cubes(stats), mtr_cubes_stats.get_gpu_cull(stats),
+            mtr_cubes_stats.get_draws(stats), mtr_cubes_stats.get_commands(stats), mtr_cubes_stats.get_gpu_draws(stats), mtr_cubes_stats.get_gpu_commands(stats), mtr_cubes_stats.get_regions_skipped(stats),
+            mtr_cubes_stats.get_hidden(stats), mtr_cubes_stats.get_occlusion(stats) != 0, mtr_cubes_stats.get_occlusion_skipped(stats) != 0, mtr_cubes_stats.get_early_commands(stats), mtr_cubes_stats.get_late_commands(stats),
+            mtr_cubes_stats.get_gpu_frame(stats), mtr_cubes_stats.get_early_drawn(stats), mtr_cubes_stats.get_tested(stats), mtr_cubes_stats.get_occluded(stats), mtr_cubes_stats.get_late_drawn(stats));
     }
 
     /** Why the last thing that failed did: the GPU culler, the walk. */
@@ -381,9 +301,7 @@ public final class TerrainCubes implements AutoCloseable {
     public void close() {
         if (ptr == null) return;
         try {
-            DESTROY.invokeExact(ptr);
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
+            TerrainAbi.mtr_cubes_destroy(ptr);
         } finally {
             ptr = null;
             arena.close();

@@ -1,5 +1,7 @@
 package com.openmason.engine.character;
 
+import com.openmason.engine.abi.AppearanceAbi;
+
 import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
 import java.lang.foreign.ValueLayout;
@@ -59,7 +61,7 @@ public final class Look implements AutoCloseable {
             handle = null;
             if (h != null && !h.equals(MemorySegment.NULL)) {
                 try {
-                    CendaAppearance.LOOK_DESTROY.invokeExact(h);
+                    AppearanceAbi.cc_look_destroy(h);
                 } catch (Throwable ignored) {
                     // best effort
                 }
@@ -79,11 +81,7 @@ public final class Look implements AutoCloseable {
     /** An empty record. */
     public static Look create() {
         CendaCharacter.requireAvailable();
-        try {
-            return new Look((MemorySegment) CendaAppearance.LOOK_CREATE.invokeExact());
-        } catch (Throwable t) {
-            throw CendaCharacter.rethrow(t);
-        }
+        return new Look(AppearanceAbi.cc_look_create());
     }
 
     /** Reads either encoding (JSON or binary). */
@@ -92,7 +90,7 @@ public final class Look implements AutoCloseable {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment data = arena.allocateFrom(ValueLayout.JAVA_BYTE, bytes);
             MemorySegment rc = arena.allocate(4, 4);
-            MemorySegment h = (MemorySegment) CendaAppearance.LOOK_READ.invokeExact(data, (long) bytes.length, rc);
+            MemorySegment h = AppearanceAbi.cc_look_read(data, (long) bytes.length, rc);
             if (h.equals(MemorySegment.NULL)) {
                 int code = rc.get(ValueLayout.JAVA_INT, 0);
                 throw new LookFormatException(CendaCharacter.lastError(), code == -4);
@@ -112,69 +110,45 @@ public final class Look implements AutoCloseable {
     }
 
     public Look copy() {
-        try {
-            return new Look((MemorySegment) CendaAppearance.LOOK_CLONE.invokeExact(handle()));
-        } catch (Throwable t) {
-            throw CendaCharacter.rethrow(t);
-        }
+        return new Look(AppearanceAbi.cc_look_clone(handle()));
     }
 
     /** The JSON encoding (saves, tools). */
     public byte[] writeJson() {
-        try {
-            byte[] b = CendaAppearance.take((MemorySegment) CendaAppearance.LOOK_WRITE_JSON.invokeExact(handle()));
-            if (b == null) throw new IllegalStateException("cc_look_write_json: " + CendaCharacter.lastError());
-            return b;
-        } catch (Throwable t) {
-            throw CendaCharacter.rethrow(t);
-        }
+        byte[] b = CendaAppearance.take(AppearanceAbi.cc_look_write_json(handle()));
+        if (b == null) throw new IllegalStateException("cc_look_write_json: " + CendaCharacter.lastError());
+        return b;
     }
 
     /** The binary encoding (network). */
     public byte[] writeBinary() {
-        try {
-            byte[] b = CendaAppearance.take((MemorySegment) CendaAppearance.LOOK_WRITE_BINARY.invokeExact(handle()));
-            if (b == null) throw new IllegalStateException("cc_look_write_binary: " + CendaCharacter.lastError());
-            return b;
-        } catch (Throwable t) {
-            throw CendaCharacter.rethrow(t);
-        }
+        byte[] b = CendaAppearance.take(AppearanceAbi.cc_look_write_binary(handle()));
+        if (b == null) throw new IllegalStateException("cc_look_write_binary: " + CendaCharacter.lastError());
+        return b;
     }
 
     /** The character's object id the record is for ("" = any). */
     public String character() {
-        try {
-            return CendaCharacter.string((MemorySegment) CendaAppearance.LOOK_CHARACTER.invokeExact(handle()));
-        } catch (Throwable t) {
-            throw CendaCharacter.rethrow(t);
-        }
+        return CendaCharacter.string(AppearanceAbi.cc_look_character(handle()));
     }
 
     public Look setCharacter(String objectId) {
         try (Arena arena = Arena.ofConfined()) {
-            CendaAppearance.check((int) CendaAppearance.LOOK_SET_CHARACTER.invokeExact(handle(),
+            CendaAppearance.check(AppearanceAbi.cc_look_set_character(handle(),
                 arena.allocateFrom(objectId == null ? "" : objectId)), "setCharacter");
             return this;
-        } catch (Throwable t) {
-            throw CendaCharacter.rethrow(t);
         }
     }
 
     public int count() {
-        try {
-            return (int) CendaAppearance.LOOK_COUNT.invokeExact(handle());
-        } catch (Throwable t) {
-            throw CendaCharacter.rethrow(t);
-        }
+        return AppearanceAbi.cc_look_count(handle());
     }
 
     /** The slot named {@code name}, or null. */
     public Slot get(String name) {
         try (Arena arena = Arena.ofConfined()) {
-            int i = (int) CendaAppearance.LOOK_FIND.invokeExact(handle(), arena.allocateFrom(name));
+            int i = AppearanceAbi.cc_look_find(handle(), arena.allocateFrom(name));
             return i < 0 ? null : slot(i);
-        } catch (Throwable t) {
-            throw CendaCharacter.rethrow(t);
         }
     }
 
@@ -191,105 +165,79 @@ public final class Look implements AutoCloseable {
             MemorySegment name = arena.allocate(ValueLayout.ADDRESS), type = arena.allocate(4, 4),
                 color = arena.allocate(12, 4), flag = arena.allocate(4, 4), number = arena.allocate(4, 4),
                 text = arena.allocate(ValueLayout.ADDRESS);
-            CendaAppearance.check((int) CendaAppearance.LOOK_GET.invokeExact(handle(), index, name, type, color, flag,
+            CendaAppearance.check(AppearanceAbi.cc_look_get(handle(), index, name, type, color, flag,
                 number, text), "slot");
             return new Slot(CendaCharacter.string(name.get(ValueLayout.ADDRESS, 0)), type.get(ValueLayout.JAVA_INT, 0),
                 color.toArray(ValueLayout.JAVA_FLOAT), flag.get(ValueLayout.JAVA_INT, 0) != 0,
                 number.get(ValueLayout.JAVA_FLOAT, 0), CendaCharacter.string(text.get(ValueLayout.ADDRESS, 0)));
-        } catch (Throwable t) {
-            throw CendaCharacter.rethrow(t);
         }
     }
 
     /** A colour (0..1 per channel; stored with 8 bits each). */
     public Look setColor(String name, float r, float g, float b) {
         try (Arena arena = Arena.ofConfined()) {
-            CendaAppearance.check((int) CendaAppearance.LOOK_SET_COLOR.invokeExact(handle(), arena.allocateFrom(name),
+            CendaAppearance.check(AppearanceAbi.cc_look_set_color(handle(), arena.allocateFrom(name),
                 arena.allocateFrom(ValueLayout.JAVA_FLOAT, r, g, b)), "setColor");
             return this;
-        } catch (Throwable t) {
-            throw CendaCharacter.rethrow(t);
         }
     }
 
     public Look setBool(String name, boolean value) {
         try (Arena arena = Arena.ofConfined()) {
-            CendaAppearance.check((int) CendaAppearance.LOOK_SET_BOOL.invokeExact(handle(), arena.allocateFrom(name),
+            CendaAppearance.check(AppearanceAbi.cc_look_set_bool(handle(), arena.allocateFrom(name),
                 value ? 1 : 0), "setBool");
             return this;
-        } catch (Throwable t) {
-            throw CendaCharacter.rethrow(t);
         }
     }
 
     /** A string (a body name, an item id; "" = empty). "#rrggbb" is refused: that is a colour. */
     public Look setString(String name, String value) {
         try (Arena arena = Arena.ofConfined()) {
-            CendaAppearance.check((int) CendaAppearance.LOOK_SET_STRING.invokeExact(handle(), arena.allocateFrom(name),
+            CendaAppearance.check(AppearanceAbi.cc_look_set_string(handle(), arena.allocateFrom(name),
                 arena.allocateFrom(value)), "setString");
             return this;
-        } catch (Throwable t) {
-            throw CendaCharacter.rethrow(t);
         }
     }
 
     public Look setNumber(String name, float value) {
         try (Arena arena = Arena.ofConfined()) {
-            CendaAppearance.check((int) CendaAppearance.LOOK_SET_NUMBER.invokeExact(handle(), arena.allocateFrom(name),
+            CendaAppearance.check(AppearanceAbi.cc_look_set_number(handle(), arena.allocateFrom(name),
                 value), "setNumber");
             return this;
-        } catch (Throwable t) {
-            throw CendaCharacter.rethrow(t);
         }
     }
 
     /** A JSON object or array, kept verbatim (minified). */
     public Look setJson(String name, String json) {
         try (Arena arena = Arena.ofConfined()) {
-            CendaAppearance.check((int) CendaAppearance.LOOK_SET_JSON.invokeExact(handle(), arena.allocateFrom(name),
+            CendaAppearance.check(AppearanceAbi.cc_look_set_json(handle(), arena.allocateFrom(name),
                 arena.allocateFrom(json)), "setJson");
             return this;
-        } catch (Throwable t) {
-            throw CendaCharacter.rethrow(t);
         }
     }
 
     public Look remove(String name) {
         try (Arena arena = Arena.ofConfined()) {
-            CendaAppearance.check((int) CendaAppearance.LOOK_REMOVE.invokeExact(handle(), arena.allocateFrom(name)),
+            CendaAppearance.check(AppearanceAbi.cc_look_remove(handle(), arena.allocateFrom(name)),
                 "remove");
             return this;
-        } catch (Throwable t) {
-            throw CendaCharacter.rethrow(t);
         }
     }
 
     /** Same character and slots with the same values (order ignored). */
     public boolean sameAs(Look other) {
-        try {
-            return (int) CendaAppearance.LOOK_EQUAL.invokeExact(handle(), other.handle()) == 1;
-        } catch (Throwable t) {
-            throw CendaCharacter.rethrow(t);
-        }
+        return AppearanceAbi.cc_look_equal(handle(), other.handle()) == 1;
     }
 
     /** A patch turning this record into {@code to} (changed slots, removals, the character if it changed). */
     public Look diff(Look to) {
-        try {
-            return new Look((MemorySegment) CendaAppearance.LOOK_DIFF.invokeExact(handle(), to.handle()));
-        } catch (Throwable t) {
-            throw CendaCharacter.rethrow(t);
-        }
+        return new Look(AppearanceAbi.cc_look_diff(handle(), to.handle()));
     }
 
     /** Applies a patch (or overwrites with any record's slots). */
     public Look apply(Look patch) {
-        try {
-            CendaAppearance.check((int) CendaAppearance.LOOK_APPLY.invokeExact(handle(), patch.handle()), "apply");
-            return this;
-        } catch (Throwable t) {
-            throw CendaCharacter.rethrow(t);
-        }
+        CendaAppearance.check(AppearanceAbi.cc_look_apply(handle(), patch.handle()), "apply");
+        return this;
     }
 
     @Override

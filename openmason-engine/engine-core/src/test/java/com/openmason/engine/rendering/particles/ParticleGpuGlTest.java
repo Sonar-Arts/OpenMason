@@ -90,13 +90,33 @@ class ParticleGpuGlTest {
 
     // ------------------------------------------------------------------------------------------------
 
-    private static ParticleEffect.Builder square(String name, int rgba) {
-        return ParticleEffect.builder(name).lifetime(10, 10).speed(0, 0).spread(0).rate(0).fade(0, 0).size(1, 1)
-                .sprite(ParticleEffect.Sprite.SQUARE).color(rgba);
+    private static TestFx.Effect square(String name, int rgba) {
+        return TestFx.effect(name).lifetime(10, 10).speed(0, 0).spread(0).rate(0).fade(0, 0).size(1, 1)
+                .square().color(rgba);
     }
 
-    private static ParticleEffect gpu(ParticleEffect e) {
-        return e.toBuilder().simulation(ParticleEffect.Simulation.GPU).build();
+    private static ParticleEffect gpu(TestFx.Effect e) {
+        return e.copy().gpu().build();
+    }
+
+    /** Curl noise pushes the particles around: a module of an effect's own, before {@code forces}. */
+    private static final String SWIRL = """
+            {"format": "openmason.fxgraph", "version": 1, "attributes": [], "stages": [{"stage": "particle_update", "modules": [
+              {"name": "lifetime", "builtin": "lifetime"},
+              {"name": "curl noise velocity", "nodes": [
+                {"id": "p", "op": "read", "attribute": "position"}, {"id": "age", "op": "read", "attribute": "age"},
+                {"id": "freq", "op": "const", "values": [0.7]}, {"id": "drift", "op": "const", "values": [0, 0.3, 0]},
+                {"id": "scroll", "op": "mul", "in": ["drift", "age"]}, {"id": "ps", "op": "mul", "in": ["p", "freq"]},
+                {"id": "sample", "op": "add", "in": ["ps", "scroll"]}, {"id": "curl", "op": "curl", "in": ["sample"]},
+                {"id": "k", "op": "const", "values": [6]}, {"id": "dt", "op": "dt"}, {"id": "kdt", "op": "mul", "in": ["k", "dt"]},
+                {"id": "dv", "op": "mul", "in": ["curl", "kdt"]}, {"id": "v", "op": "read", "attribute": "velocity"},
+                {"id": "v2", "op": "add", "in": ["v", "dv"]}, {"id": "out", "op": "write", "in": ["v2"], "attribute": "velocity"}]},
+              {"name": "forces", "builtin": "forces"}, {"name": "move", "builtin": "move"},
+              {"name": "spin", "builtin": "spin"}, {"name": "trail", "builtin": "trail"}]}]}""";
+
+    /** {@code effect} on the GPU, {@code count} of it at once. */
+    private static FxSystem burst(TestFx.Effect effect, int count) {
+        return TestFx.playing(effect.name(), effect.gpu(), count);
     }
 
     private static ParticleSystem gpuSystem() {
@@ -150,14 +170,14 @@ class ParticleGpuGlTest {
 
     @Test
     void aDeterministicParticleDrawsExactlyWhereTheCpuOneDoes() {
-        ParticleEffect cpuFx = square("still", 0xFF8040FF).build();
+        TestFx.Effect still = square("still", 0xFF8040FF);
         ParticleSystem cpu = new ParticleSystem(64);
-        cpu.burst(cpuFx, 0.3, -0.2, -2, 1);
+        cpu.burst(still.build(), 0.3, -0.2, -2, 1);
         frame(cpu);
         int[] expected = image();
 
         ParticleSystem s = gpuSystem();
-        s.burst(gpu(cpuFx), 0.3, -0.2, -2, 1);
+        s.burst(gpu(still), 0.3, -0.2, -2, 1);
         frame(s);
         int[] actual = image();
         assertNotNull(renderer.gpu());
@@ -173,11 +193,10 @@ class ParticleGpuGlTest {
 
     @Test
     void particlesMoveLikeTheCpuOnesAndDieOnTime() {
-        ParticleEffect fall = square("fall", 0xFFFFFFFF).lifetime(0.5f, 0.5f).gravity(0, -6f, 0).size(0.2f, 0.2f)
-                .build();
+        TestFx.Effect fall = square("fall", 0xFFFFFFFF).lifetime(0.5f, 0.5f).gravity(0, -6f, 0).size(0.2f, 0.2f);
         ParticleSystem cpu = new ParticleSystem(64);
         ParticleSystem s = gpuSystem();
-        cpu.burst(fall, 0, 1, -3, 1);
+        cpu.burst(fall.build(), 0, 1, -3, 1);
         s.burst(gpu(fall), 0, 1, -3, 1);
         for (int f = 0; f < 20; f++) {
             frame(cpu);
@@ -196,7 +215,7 @@ class ParticleGpuGlTest {
     void fxInstancesFinishWhenTheirGpuParticlesAreCertainlyGone() {
         ParticleSystem s = gpuSystem();
         FxWorld fx = new FxWorld(s);
-        FxSystem burst = FxSystem.of(gpu(square("puff", 0xFFFFFFFF).lifetime(0.3f, 0.3f).build()), 20);
+        FxSystem burst = burst(square("puff", 0xFFFFFFFF).lifetime(0.3f, 0.3f), 20);
         FxInstance inst = fx.play(burst, 0, 0, -3);
         for (int f = 0; f < 3; f++) {
             fx.update(DT);
@@ -222,7 +241,7 @@ class ParticleGpuGlTest {
         // Two alpha particles of one effect (one pool), the far one spawned last: unsorted, it would cover the near
         // one. (Sorting is per pool: different GPU effects are not sorted against each other.)
         ParticleSystem one = gpuSystem();
-        ParticleEffect half = gpu(square("half", 0xFFFFFF80).build());
+        ParticleEffect half = gpu(square("half", 0xFFFFFF80));
         one.burst(half, 0, 0, -2, 1);
         one.burst(half, 0.6, 0, -4, 1);
         frame(one);
@@ -235,7 +254,7 @@ class ParticleGpuGlTest {
     @Test
     void theSplitPlaneSeparatesBehindAndFront() {
         ParticleSystem s = gpuSystem();
-        ParticleEffect e = gpu(square("water", 0xFFFFFFFF).size(0.4f, 0.4f).build());
+        ParticleEffect e = gpu(square("water", 0xFFFFFFFF).size(0.4f, 0.4f));
         s.burst(e, 0, 0.6, -3, 1);  // above the "water" at y = 0 (camera side: camera at y 0.1 is above)
         s.burst(e, 0, -0.6, -3, 1); // below it
         frame.camera(new Matrix4f().translate(0, -0.1f, 0), projection, 0, 0.1f, 0).splitAtHeight(0f);
@@ -259,7 +278,7 @@ class ParticleGpuGlTest {
     void collidingParticlesLandOnTheHeightField() {
         ParticleSystem s = gpuSystem();
         ParticleEffect rock = gpu(square("rock", 0xFFFFFFFF).size(0.2f, 0.2f).gravity(0, -20f, 0)
-                .collides(0f, 0.5f).build());
+                .collides(0f, 0.5f));
         frame(s); // creates the backend
         float[] ground = new float[16 * 16];
         java.util.Arrays.fill(ground, -1f);
@@ -284,9 +303,7 @@ class ParticleGpuGlTest {
                 events.add(name + "@" + Math.round(y * 10) / 10.0);
             }
         });
-        ParticleEffect pop = gpu(square("pop", 0xFFFFFFFF).lifetime(0.1f, 0.1f).build());
-        FxSystem sys = FxSystem.builder("pops").emitter(FxEmitter.builder("e", pop).burst(5).duration(0).build())
-                .on(FxEventHandler.forward(FxEventHandler.Trigger.DEATH, "e", "popped")).build();
+        FxSystem sys = TestFx.telling("pops", square("pop", 0xFFFFFFFF).lifetime(0.1f, 0.1f).gpu(), 5, "popped");
         fx.fire(sys, 0, 2, -3);
         for (int f = 0; f < 30; f++) {
             fx.update(DT);
@@ -300,36 +317,13 @@ class ParticleGpuGlTest {
     }
 
     @Test
-    void aHotSwappedGpuEffectRebuildsItsPool() {
-        ParticleSystem s = gpuSystem();
-        ParticleEffect red = gpu(square("swap", 0xFF0000FF).build());
-        s.burst(red, 0, 0, -2, 1);
-        frame(s);
-        assertTrue(r(at(image(), C, C)) > 200, "red before the swap");
-        long bytes = renderer.gpu().gpuBytes();
-        ParticleEffect blue = gpu(square("swap", 0x0000FFFF).build());
-        assertTrue(s.replace(red, blue));
-        frame(s); // no new burst: the particle in flight carries on in the new pool, under the new parameters
-        int px = at(image(), C, C);
-        assertTrue(b(px) > 200 && r(px) < 20, "the new pool draws the new parameters: rgb(" + r(px) + "," + g(px)
-                + "," + b(px) + ")");
-        assertEquals(bytes, renderer.gpu().gpuBytes(), "the new pool adopted the old one's buffers, nothing leaked");
-    }
-
-    @Test
     void customGraphModulesLookTheSameOnBothBackends() {
-        com.openmason.engine.rendering.particles.graph.FxGraph swirl = com.openmason.engine.rendering.particles.graph
-                .FxGraph.of(java.util.List.of(), com.openmason.engine.rendering.particles.graph.FxGraph.withModule(
-                        com.openmason.engine.rendering.particles.graph.FxStageKind.PARTICLE_UPDATE,
-                        com.openmason.engine.rendering.particles.graph.FxModules.curlNoiseVelocity(6f, 0.7f, 0.3f),
-                        "forces"));
-        ParticleEffect curl = ParticleEffect.builder("curl").rate(400).lifetime(2f, 2f).speed(0f, 0.2f).sphere(1.2f)
-                .size(0.15f, 0.15f).sprite(ParticleEffect.Sprite.SQUARE).colors(0xFFFFFFFF, 0xFFFFFFFF).fade(0, 0)
-                .graph(swirl).build();
+        TestFx.Effect curl = TestFx.effect("curl").rate(400).lifetime(2f, 2f).speed(0f, 0.2f).sphere(1.2f)
+                .size(0.15f, 0.15f).square().colors(0xFFFFFFFF, 0xFFFFFFFF).fade(0, 0).graph(SWIRL);
         frame.camera(new Matrix4f().lookAt(0, 0, 4f, 0, 0, 0, 0, 1, 0), projection, 0, 0, 4f);
         try {
             int[] a = run(new ParticleSystem(1 << 16), curl);
-            int[] b = run(gpuSystem(), gpu(curl));
+            int[] b = run(gpuSystem(), curl.copy().gpu());
             try {
                 Files.createDirectories(Path.of("target/particle-gpu"));
                 save(Path.of("target/particle-gpu/curl-cpu.png"), a);
@@ -363,8 +357,8 @@ class ParticleGpuGlTest {
     void differentEffectsAndCpuParticlesAreSortedTogether() {
         // GPU effects in different pools: a red square behind a half-transparent green one, spawned front first.
         ParticleSystem s = gpuSystem();
-        s.burst(gpu(square("green", 0x00FF0080).build()), 0, 0, -2, 1);
-        s.burst(gpu(square("red", 0xFF0000FF).build()), 0, 0, -3, 1);
+        s.burst(gpu(square("green", 0x00FF0080)), 0, 0, -2, 1);
+        s.burst(gpu(square("red", 0xFF0000FF)), 0, 0, -3, 1);
         frame(s);
         int px = at(image(), C, C);
         assertTrue(g(px) > 100 && r(px) > 60, "green blended over red across pools: rgb(" + r(px) + "," + g(px)
@@ -372,8 +366,8 @@ class ParticleGpuGlTest {
         // A CPU particle behind a translucent GPU one, and a translucent CPU one in front of an opaque GPU one.
         ParticleSystem mixed = gpuSystem();
         mixed.burst(square("cpu-red", 0xFF0000FF).build(), -0.6, 0, -3, 1);
-        mixed.burst(gpu(square("gpu-green", 0x00FF0080).build()), -0.6, 0, -2, 1);
-        mixed.burst(gpu(square("gpu-blue", 0x0000FFFF).build()), 0.6, 0, -3, 1);
+        mixed.burst(gpu(square("gpu-green", 0x00FF0080)), -0.6, 0, -2, 1);
+        mixed.burst(gpu(square("gpu-blue", 0x0000FFFF)), 0.6, 0, -3, 1);
         mixed.burst(square("cpu-white", 0xFFFFFF80).build(), 0.6, 0, -2, 1);
         frame(mixed);
         int[] img = image();
@@ -386,9 +380,9 @@ class ParticleGpuGlTest {
 
     @Test
     void subEmittersSpawnTheirChildrenOnTheGpu() {
-        ParticleEffect child = square("child", 0x00FF00FF).size(0.3f, 0.3f).build();
+        TestFx.Effect child = square("child", 0x00FF00FF).size(0.3f, 0.3f);
         ParticleEffect parent = gpu(square("parent", 0xFF0000FF).size(0.3f, 0.3f).lifetime(0.1f, 0.1f)
-                .subEmitter(ParticleEffect.SubEmitter.on(ParticleEffect.Trigger.DEATH, child, 1)).build());
+                .spawns("death", child, 1, 0f));
         ParticleSystem s = gpuSystem();
         s.burst(parent, 0, 0, -2, 1);
         frame(s);
@@ -404,9 +398,9 @@ class ParticleGpuGlTest {
         assertEquals(2, renderer.gpu().poolCount(), "the CPU-authored child was promoted to the GPU");
 
         // TRAIL: a moving parent leaves children behind it.
-        ParticleEffect dot = square("dot", 0xFFFFFFFF).size(0.1f, 0.1f).lifetime(1f, 1f).build();
+        TestFx.Effect dot = square("dot", 0xFFFFFFFF).size(0.1f, 0.1f).lifetime(1f, 1f);
         ParticleEffect comet = gpu(square("comet", 0xFF0000FF).size(0.1f, 0.1f).speed(3f, 3f).direction(1, 0, 0)
-                .subEmitter(ParticleEffect.SubEmitter.trail(dot, 60)).build());
+                .spawns("trail", dot, 1, 60f));
         ParticleSystem t = gpuSystem();
         t.burst(comet, -1.5, 0, -3, 1);
         for (int f = 0; f < 40; f++) {
@@ -426,14 +420,14 @@ class ParticleGpuGlTest {
                 return y == -2 ? 0.5f : 0f;
             }
         };
-        ParticleEffect thrown = square("thrown", 0xFFFFFFFF).size(0.2f, 0.2f).speed(6f, 6f).direction(1, 0, 0)
-                .gravity(0, -20f, 0).collides(0f, 0.2f).build();
+        TestFx.Effect thrown = square("thrown", 0xFFFFFFFF).size(0.2f, 0.2f).speed(6f, 6f).direction(1, 0, 0)
+                .gravity(0, -20f, 0).collides(0f, 0.2f);
         ParticleSystem cpu = new ParticleSystem(64);
         cpu.setCollider(world);
         ParticleSystem s = gpuSystem();
         frame(s);
         renderer.gpu().setCollisionVolume(-8, -8, -8, 16, 16, 16, world);
-        cpu.burst(thrown, 0, 0, -3, 1);
+        cpu.burst(thrown.build(), 0, 0, -3, 1);
         s.burst(gpu(thrown), 0, 0, -3, 1);
         for (int f = 0; f < 60; f++) {
             cpu.update(DT);
@@ -454,7 +448,7 @@ class ParticleGpuGlTest {
         ParticleSystem s = gpuSystem();
         FxWorld fx = new FxWorld(s);
         // 0.2 s particles: the ledger alone retires at 0.2 + the 0.25 s readback margin; the GPU count says sooner.
-        FxInstance inst = fx.play(FxSystem.of(gpu(square("quick", 0xFFFFFFFF).lifetime(0.2f, 0.2f).build()), 5), 0, 0, -3);
+        FxInstance inst = fx.play(burst(square("quick", 0xFFFFFFFF).lifetime(0.2f, 0.2f), 5), 0, 0, -3);
         int frames = 0;
         do {
             fx.update(DT);
@@ -480,9 +474,8 @@ class ParticleGpuGlTest {
                 events[0]++;
             }
         });
-        ParticleEffect pop = gpu(square("pops", 0xFFFFFFFF).lifetime(0.05f, 0.05f).maxLive(8192).build());
-        FxSystem sys = FxSystem.builder("many").emitter(FxEmitter.builder("e", pop).burst(3000).duration(0).build())
-                .on(FxEventHandler.forward(FxEventHandler.Trigger.DEATH, "e", "popped")).build();
+        FxSystem sys = TestFx.telling("many", square("pops", 0xFFFFFFFF).lifetime(0.05f, 0.05f).maxLive(8192).gpu(), 3000, "popped");
+        ParticleEffect pop = sys.effect("pops");
         for (int round = 0; round < 2; round++) {
             events[0] = 0;
             fx.fire(sys, 0, 0, -3);
@@ -513,7 +506,7 @@ class ParticleGpuGlTest {
     @Test
     void theClearRequestEmptiesThePools() {
         ParticleSystem s = gpuSystem();
-        s.burst(gpu(square("x", 0xFFFFFFFF).build()), 0, 0, -2, 10);
+        s.burst(gpu(square("x", 0xFFFFFFFF)), 0, 0, -2, 10);
         frame(s);
         assertTrue(litPixels(image()) > 0);
         s.clearParticles();
@@ -532,14 +525,13 @@ class ParticleGpuGlTest {
         Files.createDirectories(dir);
         frame.camera(new Matrix4f().lookAt(0, 1.5f, 5f, 0, 1f, 0, 0, 1, 0), projection, 0, 1.5f, 5f);
         List<String> report = new ArrayList<>();
-        for (ParticleEffect p : ParticleLibrary.Presets.ALL) {
-            if (!p.subEmitters().isEmpty()) {
-                continue;
-            }
-            ParticleEffect cpuFx = p.toBuilder().rate(Math.max(p.rate(), 0f)).build();
+        for (String name : List.of("smoke", "fire", "flame", "embers", "sparks", "debris", "dust", "ripple", "rain-splash", "splash",
+                "snow", "magic", "firework-trail", "firework-burst")) {  // those without sub-emitters
+            TestFx.Effect p = TestFx.of(FxSystem.presetEffect(name));
+            TestFx.Effect cpuFx = p.copy();
             int[] cpuImg = run(new ParticleSystem(1 << 16), cpuFx);
             ParticleSystem s = gpuSystem();
-            int[] gpuImg = run(s, gpu(cpuFx));
+            int[] gpuImg = run(s, cpuFx.copy().gpu());
             save(dir.resolve(p.name() + "-cpu.png"), cpuImg);
             save(dir.resolve(p.name() + "-gpu.png"), gpuImg);
             int a = litPixels(cpuImg), b = litPixels(gpuImg);
@@ -559,8 +551,9 @@ class ParticleGpuGlTest {
     }
 
     /** One second of {@code e}: emitted continuously at the origin if it has a rate, else bursts every 0.25 s. */
-    private int[] run(ParticleSystem s, ParticleEffect e) {
-        ParticleEmitter em = e.rate() > 0 ? s.createEmitter(e, 0, 0.5, 0) : null;
+    private int[] run(ParticleSystem s, TestFx.Effect of) {
+        ParticleEffect e = of.build();
+        ParticleEmitter em = of.rate() > 0 ? s.createEmitter(e, 0, 0.5, 0) : null;
         for (int f = 0; f < 60; f++) {
             if (em == null && f % 15 == 0) {
                 s.burst(e, 0, 1, 0, 40);

@@ -1,0 +1,158 @@
+== picture.sbo
+texts|1.13|game:thing|Thing|item|default|2cea274d0bedc39ec4ab6ba9e59ec889e3ed6fb56a1cf088a64d9b383378dc97|me|-|2026-01-01T00:00:00Z
+about texture 7:16db4f89 mesh -
+== model.sbo
+texts|1.13|game:thing|Thing|block|default|9372c470eeadd5ecd9c3c74c2b3cb633f8e2f2fad799250a0f70d652b6b825e4|me|-|2026-01-01T00:00:00Z
+about model 5:d79572d9 mesh -
+== mesh.sbo
+texts|1.13|game:thing|Thing|item|default|2cea274d0bedc39ec4ab6ba9e59ec889e3ed6fb56a1cf088a64d9b383378dc97|me|-|2026-01-01T00:00:00Z
+about texture 7:16db4f89 mesh 4:e16f3a56
+state empty* 7:16db4f89 mesh 4:e16f3a56
+state water 3:e11d8d00 mesh 8:8b60a13b
+state milk 5:42cfcda4 mesh -
+== clips.sbo
+texts|1.13|game:thing|Thing|block|default|9372c470eeadd5ecd9c3c74c2b3cb633f8e2f2fad799250a0f70d652b6b825e4|me|-|2026-01-01T00:00:00Z
+about model 5:d79572d9 mesh -
+state Closed* 5:d79572d9 mesh - clip=shut|0.35|24.0|false|a,b,3|4:1b2a7260
+state Open 4:a47083a4 mesh - clip=-|0.0|30.0|true||5:e116b75a
+state Still 5:5647a3be mesh -
+== clip_usual_name.sbo
+texts|1.13|game:thing|Thing|block|default|9372c470eeadd5ecd9c3c74c2b3cb633f8e2f2fad799250a0f70d652b6b825e4|me|-|2026-01-01T00:00:00Z
+about model 5:d79572d9 mesh -
+state a* 5:d79572d9 mesh - clip=-|1.5|30.0|false||1:06b9df6f
+== sounds.sbo
+texts|1.13|game:thing|Thing|item|default|2cea274d0bedc39ec4ab6ba9e59ec889e3ed6fb56a1cf088a64d9b383378dc97|me|-|2026-01-01T00:00:00Z
+about texture 7:16db4f89 mesh -
+sound step|-|-|/sounds/a.wav|0.7|0.1|0.3|true|-
+sound step|-|-|/sounds/a.wav|1.0|1.5|1.5|true|-
+sound hit|sounds/hit_0.ogg|1ae3d35454b6ddf204329a7ba8bcbbaf1b1efd8ab1b3df346fc83b0146caaf17|-|0.25|0.9|0.9|false|4:d1d6f351
+sound own event|-|-|/b.wav|1.0|0.9|1.1|true|-
+sound 3|-|-|/c.wav|1.0|0.9|1.1|false|-
+== fx.sbo
+texts|1.13|game:thing|Thing|item|default|2cea274d0bedc39ec4ab6ba9e59ec889e3ed6fb56a1cf088a64d9b383378dc97|me|-|2026-01-01T00:00:00Z
+about texture 7:16db4f89 mesh -
+fx break|debris|0.0|0.5|0.0|true
+fx ambient|game:campfire|0.0|0.0|0.0|false|intensity=[0.6]|wind=[1.0, 0.0, 0.1]|tint=[1.0, 0.5, 0.25, 1.0]|one=[2.0]
+fx hit|last|0.0|0.0|0.0|false
+== no_sounds_left.sbo
+texts|1.13|game:thing|Thing|item|default|2cea274d0bedc39ec4ab6ba9e59ec889e3ed6fb56a1cf088a64d9b383378dc97|me|-|2026-01-01T00:00:00Z
+about texture 7:16db4f89 mesh -
+== extensions.sbo
+texts|1.13|game:a|Äpfel "rot"|Item|p|2cea274d0bedc39ec4ab6ba9e59ec889e3ed6fb56a1cf088a64d9b383378dc97|me|-|-
+about texture 7:16db4f89 mesh -
+extension stonebreak:gameplay {"gameProperties":{"numericId":1007,"hardness":0.1,"solid":false,"category":"FOOD"},"dictionaries":["#x:y"," "]}
+extension other:thing {"z":[1.5,1000.0,-0.0,12345678901,true,null],"a":"\n"}
+field mine {"deep":{"er":[]}}
+== older_fields.sbo
+texts|1.13|game:thing|Thing|item|default|2cea274d0bedc39ec4ab6ba9e59ec889e3ed6fb56a1cf088a64d9b383378dc97|me|-|2026-01-01T00:00:00Z
+about texture 7:16db4f89 mesh -
+field gameProperties {"numericId":7,"renderLayer":"translucent","transparent":true,"hardness":2}
+field drops {"default":[{"objectId":"game:b","min":1}]}
+field tool {"toolClass":"axe","tier":2,"materials":["wood"]}
+field mine 1
+== older_and_newer.sbo
+texts|1.13|game:thing|Thing|item|default|2cea274d0bedc39ec4ab6ba9e59ec889e3ed6fb56a1cf088a64d9b383378dc97|me|-|2026-01-01T00:00:00Z
+about texture 7:16db4f89 mesh -
+extension stonebreak:gameplay {"weapon":{"group":"a","damageType":"b","dice":"1d4","swingSeconds":0.5}}
+field tool {"toolClass":"axe","tier":2}
+== empty_extension.sbo
+texts|1.13|game:thing|Thing|item|default|2cea274d0bedc39ec4ab6ba9e59ec889e3ed6fb56a1cf088a64d9b383378dc97|me|-|2026-01-01T00:00:00Z
+about texture 7:16db4f89 mesh -
+extension stonebreak:gameplay null
+field tool {"toolClass":"axe","tier":2}
+== wrong_checksum.sbo
+texts|1.13|game:thing|Thing|item|default|abc|me|-|2026-01-01T00:00:00Z
+about texture 7:16db4f89 mesh -
+== upper_checksum.sbo
+texts|1.13|game:thing|Thing|item|default|2CEA274D0BEDC39EC4AB6BA9E59EC889E3ED6FB56A1CF088A64D9B383378DC97|me|-|2026-01-01T00:00:00Z
+about texture 7:16db4f89 mesh -
+== numbers_as_texts.sbo
+texts|1.5|game:thing|12|item|default|2cea274d0bedc39ec4ab6ba9e59ec889e3ed6fb56a1cf088a64d9b383378dc97|true|-|2026-01-01T00:00:00Z
+about texture 7:16db4f89 mesh -
+== refused_no_manifest.sbo
+refused Missing manifest.json in SBO file: refused_no_manifest.sbo
+== refused_no_content.sbo
+refused Missing default asset entry in SBO: refused_no_content.sbo
+== refused_both.sbo
+refused SBO must embed exactly one of omoFile or textureFile (got omo=model.omo, texture=texture.omt)
+== refused_neither.sbo
+refused SBO must embed exactly one of omoFile or textureFile (got omo=null, texture=null)
+== refused_blank.sbo
+refused SBO must embed exactly one of omoFile or textureFile (got omo=null, texture=null)
+== refused_no_default.sbo
+refused defaultStateName required when states present
+== refused_unknown_default.sbo
+refused defaultStateName 'b' is not in states[]
+== refused_twice.sbo
+refused duplicate state name: a
+== refused_state_without_entry.sbo
+refused State 'b' missing entry y
+== refused_state_of_another_kind.sbo
+refused state 'a' kind (model=true) does not match SBO payload kind (model=false)
+== refused_no_clip.sbo
+refused State 'a' missing clip entry y
+== refused_no_mesh.sbo
+refused Manifest declares meshFile but mesh.omo is missing: refused_no_mesh.sbo
+== refused_no_sample.sbo
+refused Sound 'hit' missing entry sounds/a.wav in SBO: refused_no_sample.sbo
+== refused_no_id.sbo
+refused Cannot invoke "com.fasterxml.jackson.databind.JsonNode.asText()" because the return value of "com.fasterxml.jackson.databind.JsonNode.get(String)" is null
+== refused_broken_json.sbo
+refused Unexpected end-of-input within/between Object entries
+== cow.sbe
+texts|1.7|game:cow|Cow|mob|default|9372c470eeadd5ecd9c3c74c2b3cb633f8e2f2fad799250a0f70d652b6b825e4|me|Moo.|2026-01-01T00:00:00Z
+about model 5:d79572d9 mesh -
+state idle - mesh - clip=Idle|2.0|30.0|true|leg|4:dc24b515
+state grazing 4:52611a53 mesh -
+state bare - mesh -
+variant angus 5:8985ba28
+variant plain -
+character 5:d55a6d2b
+sound hurt|sounds/hurt_0.wav|47dfae9288abf3d5d2252abfb0bd6ac9662637d646e6df9d5d274bc336e27abc|-|1.0|0.9|1.1|true|3:80268ac0
+fx death|poof|0.0|0.0|0.0|false
+field herd {"size":4}
+== small.sbe
+texts|1.7|game:cow|Cow|mob|default|9372c470eeadd5ecd9c3c74c2b3cb633f8e2f2fad799250a0f70d652b6b825e4|me|-|-
+about model 5:d79572d9 mesh -
+== other_name.sbe
+texts|1.7|game:cow|Cow|mob|default|9372c470eeadd5ecd9c3c74c2b3cb633f8e2f2fad799250a0f70d652b6b825e4|me|Moo.|2026-01-01T00:00:00Z
+about model 5:d79572d9 mesh -
+== refused_checksum.sbe
+refused Checksum mismatch for model.omo: expected abc got 9372c470eeadd5ecd9c3c74c2b3cb633f8e2f2fad799250a0f70d652b6b825e4
+== refused_no_model.sbe
+refused Manifest references missing OMO entry: model.omo
+== refused_no_clip.sbe
+refused Missing animation clip entry: x
+== refused_clip_checksum.sbe
+refused Checksum mismatch for x: expected 0 got a1fce4363854ff888cff4b8e7875d600c2682390412a8cf79b37d0b11148b0fa
+== refused_clip_without_file.sbe
+refused Animation reference missing file/checksum
+== refused_no_override.sbe
+refused Missing model override entry: x
+== refused_no_variant.sbe
+refused Missing variant model entry: x
+== refused_no_name.sbe
+refused State entry missing 'name'
+== refused_no_sample.sbe
+refused Missing sound entry: x
+== refused_sample_checksum.sbe
+refused Checksum mismatch for x: expected 0 got a1fce4363854ff888cff4b8e7875d600c2682390412a8cf79b37d0b11148b0fa
+== refused_no_character.sbe
+refused Missing character entry: x
+== refused_character_checksum.sbe
+refused Checksum mismatch for x: expected 0 got a1fce4363854ff888cff4b8e7875d600c2682390412a8cf79b37d0b11148b0fa
+== refused_no_manifest.sbe
+refused Missing manifest.json in SBE archive
+== picture.sbt
+texts|1.0|game:tex|Tex|ui|default|2cea274d0bedc39ec4ab6ba9e59ec889e3ed6fb56a1cf088a64d9b383378dc97|me|A picture.|2026-01-01T00:00:00Z
+about texture 7:16db4f89 mesh -
+== without_author.sbt
+texts|1.0|game:tex|Tex|ui|default|2cea274d0bedc39ec4ab6ba9e59ec889e3ed6fb56a1cf088a64d9b383378dc97|-|A picture.|2026-01-01T00:00:00Z
+about texture 7:16db4f89 mesh -
+== wrong_checksum.sbt
+texts|1.0|game:tex|Tex|ui|default|0|me|A picture.|2026-01-01T00:00:00Z
+about texture 7:16db4f89 mesh -
+== refused_no_manifest.sbt
+refused SBT archive is missing manifest.json
+== refused_no_picture.sbt
+refused SBT archive is missing texture.omt

@@ -11,9 +11,11 @@
 #include <cstddef>
 #include <cstring>
 #include <exception>
+#include <limits>
 #include <map>
 #include <memory>
 #include <numeric>
+#include <optional>
 #include <span>
 #include <stdexcept>
 #include <string>
@@ -47,6 +49,12 @@ struct Material {
     bool has_color = false;
 };
 
+struct Socket {
+    std::string id, name;
+    std::optional<std::string> joint_id, joint_name;
+    std::array<float, 3> pos{}, rot_deg{}, scale{};
+};
+
 // By vertex: [offsets[r], offsets[r + 1]) of joints and weights belong to vertices[r].
 struct Weights {
     std::vector<std::int32_t> vertices, offsets{0}, joints;
@@ -70,6 +78,7 @@ struct mml_model {
     std::vector<cr_joint_desc> joints;
     std::vector<std::string> strings;            // each joint's id, then each one's name
     std::vector<const char*> ids, names;  // into them
+    std::vector<Socket> sockets;
     Weights weights;
     std::map<std::int32_t, Material> materials;
 
@@ -155,6 +164,7 @@ public:
         make_morphs();
         make_rig();
         make_groups();
+        make_sockets();
         measure();
         return std::move(model_);
     }
@@ -485,6 +495,16 @@ private:
         m_.indices.assign(reordered, reordered + n);
     }
 
+    void make_sockets() {
+        const auto said = [](const char* s) { return s ? std::optional<std::string>(s) : std::nullopt; };
+        for (const co_attachment& a : records<co_attachment>(doc_, co_doc_attachments_get)) {
+            Socket& out = m_.sockets.emplace_back(Socket{text(a.id), text(a.name), said(a.parent_part_id), said(a.parent_part_name)});
+            std::ranges::copy(a.pos, out.pos.begin());
+            std::ranges::copy(a.rot, out.rot_deg.begin());
+            std::ranges::copy(a.scale, out.scale.begin());
+        }
+    }
+
     void measure() {
         m_.low.fill(1e30f);
         m_.high.fill(-1e30f);
@@ -509,6 +529,65 @@ private:
 
 thread_local std::string t_error;
 
+const char* or_null(const std::optional<std::string>& s) { return s ? s->c_str() : nullptr; }
+
+bool blank(std::string_view s) { return s.find_first_not_of(" \t\r\n") == std::string_view::npos; }
+
+// What `body` returns; `failed`, and why, when it throws.
+template <typename T, typename Body>
+T contained(T failed, Body body) {
+    try {
+        return body();
+    } catch (const std::exception& e) {
+        t_error = e.what();
+    } catch (...) {
+        t_error = "unknown error";
+    }
+    return failed;
+}
+
+cr_sockets* sockets_of(const mml_model& m) {
+    Handle<cr_sockets, cr_sockets_destroy> set(cr_sockets_create(m.rig.get()));
+    if (!set) fail("sockets", cr_last_error());
+    std::vector<std::string> seen;  // also those that were left out: a later one does not take their place
+    for (const Socket& s : m.sockets) {
+        std::string name = s.name;
+        for (char& c : name) c = c >= 'A' && c <= 'Z' ? static_cast<char>(c + ('a' - 'A')) : c;
+        if (blank(name) || std::ranges::contains(seen, name)) continue;
+        seen.push_back(std::move(name));
+        const std::int32_t index = cr_sockets_add_ref(set.get(), s.name.c_str(), or_null(s.joint_id), or_null(s.joint_name),
+                                                      s.pos.data(), s.rot_deg.data(), s.scale.data(), CR_SOCKET_OMO);
+        if (index < 0 && index != CR_ERR_RANGE) fail("sockets", cr_last_error());
+    }
+    return set.release();
+}
+
+// The rest positions moved by a pose, into `out`.
+void pose_vertices(const mml_model* model, const float* joints, std::int32_t joint_count, float* out) {
+    if (!model || !joints || !out) throw std::runtime_error("no model, pose or room for the result");
+    const mml_model& m = *model;
+    if (static_cast<std::size_t>(joint_count) != m.joints.size()) throw std::runtime_error("the pose is of another rig");
+    const Weights& w = m.weights;
+    Handle<cr_skin, cr_skin_destroy> skin;
+    if (!w.vertices.empty()) {
+        skin.reset(cr_skin_create(m.vertex_count()));
+        if (!skin || cr_skin_import(skin.get(), static_cast<std::int32_t>(w.vertices.size()), w.vertices.data(), w.offsets.data(),
+                                    w.joints.data(), w.weights.data()) != CR_OK) {
+            fail("skin", cr_last_error());
+        }
+    }
+    if (cr_skin_deform(skin.get(), m.parts.data(), m.positions.data(), m.vertex_count(), joints, joint_count, out) != CR_OK) {
+        fail("skin", cr_last_error());
+    }
+}
+
+void grow(float low[3], float high[3], const float* point) {
+    for (std::size_t c = 0; c < 3; ++c) {
+        low[c] = std::min(low[c], point[c]);
+        high[c] = std::max(high[c], point[c]);
+    }
+}
+
 }  // namespace
 
 extern "C" {
@@ -517,14 +596,16 @@ int32_t mml_abi_version(void) { return MML_ABI_VERSION; }
 const char* mml_last_error(void) { return t_error.c_str(); }
 
 mml_model* mml_load(const co_doc* doc, uint32_t flags) {
-    try {
+    return contained<mml_model*>(nullptr, [&] {
         if (!doc) throw std::runtime_error("no document");
         return Loader(doc, (flags & MML_BARE) != 0).load().release();
-    } catch (const std::exception& e) {
-        t_error = e.what();
-    } catch (...) {
-        t_error = "unknown error";
-    }
+    });
+}
+
+mml_model* mml_read(const uint8_t* omo, int64_t size, uint32_t flags) {
+    const Handle<co_doc, co_doc_destroy> doc(co_doc_read(omo, size, nullptr));
+    if (doc) return mml_load(doc.get(), flags);
+    t_error = co_last_error();
     return nullptr;
 }
 
@@ -566,6 +647,52 @@ int32_t mml_material_get(const mml_model* m, int32_t index, mml_material* out) {
     return 0;
 }
 
+int32_t mml_socket_count(const mml_model* m) { return m ? static_cast<int32_t>(m->sockets.size()) : 0; }
+
+int32_t mml_socket_get(const mml_model* m, int32_t index, mml_socket* out) {
+    if (!m || !out || index < 0 || static_cast<std::size_t>(index) >= m->sockets.size()) return -1;
+    const Socket& s = m->sockets[static_cast<std::size_t>(index)];
+    *out = {s.id.c_str(), s.name.c_str(), or_null(s.joint_id), or_null(s.joint_name), {}, {}, {}};
+    std::ranges::copy(s.pos, out->pos);
+    std::ranges::copy(s.rot_deg, out->rot_deg);
+    std::ranges::copy(s.scale, out->scale);
+    return 0;
+}
+
+cr_sockets* mml_sockets(const mml_model* m) {
+    return contained<cr_sockets*>(nullptr, [&] {
+        if (!m || !m->rig) throw std::runtime_error("no model, or its rig was taken");
+        return sockets_of(*m);
+    });
+}
+
+int32_t mml_posed_vertices(const mml_model* m, const float* joints, int32_t joint_count, float* out) {
+    return contained<int32_t>(-1, [&] {
+        pose_vertices(m, joints, joint_count, out);
+        return 0;
+    });
+}
+
+int32_t mml_posed_box(const mml_model* m, const float* joints, int32_t joint_count, float low[3], float high[3]) {
+    return contained<int32_t>(-1, [&] {
+        if (!low || !high) throw std::runtime_error("no room for the box");
+        std::vector<float> points(m ? m->positions.size() : 0);
+        pose_vertices(m, joints, joint_count, points.data());
+        std::fill_n(low, 3, std::numeric_limits<float>::infinity());
+        std::fill_n(high, 3, -std::numeric_limits<float>::infinity());
+        for (const mml_face& f : m->faces) {
+            for (std::int32_t i = f.first; i < f.first + f.count; ++i) {
+                grow(low, high, points.data() + static_cast<std::size_t>(m->indices[static_cast<std::size_t>(i)]) * 3);
+            }
+        }
+        if (low[0] > high[0]) throw std::runtime_error("nothing of the model is drawn");
+        return 0;
+    });
+}
+
+const cr_rig* mml_rig(const mml_model* m) { return m ? m->rig.get() : nullptr; }
+const cr_morphs* mml_morphs(const mml_model* m) { return m ? m->morphs.get() : nullptr; }
+const co_mask_plan* mml_groups(const mml_model* m) { return m ? m->groups.get() : nullptr; }
 cr_rig* mml_take_rig(mml_model* m) { return m ? m->rig.release() : nullptr; }
 cr_morphs* mml_take_morphs(mml_model* m) { return m ? m->morphs.release() : nullptr; }
 co_mask_plan* mml_take_groups(mml_model* m) { return m ? m->groups.release() : nullptr; }

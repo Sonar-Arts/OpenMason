@@ -114,6 +114,9 @@ resources, while `target` is the active game (without one: any game). The FX fou
 Then come the manifest fields of the `.omfx` that are not the format's, and its `extensions`, word for word. When a container is read, the fields without
 a `$` must say what they say here, and the checksum must be right.
 
+The engine reads and writes these files itself (`omformat/omfx_container.hpp`), for the game too: it gives `mfx_document_open` (Java: `FxSystem.read`) the
+same description as JSON, `{"extension", "namespace", "manifest"}`. Keep the two alike with a test, as Stonebreak does.
+
 What a game wants to know about an FX besides goes into those extensions: an asset section with `"fileType": "omfx"` and the pointer
 `/extensions/<key>` is a tab in the "Export FX" window.
 
@@ -192,6 +195,10 @@ the model when they want to. `chooseLoop`: whether a clip repeats is decided her
 | `idList` | "entities": a button beside the id lists the ids the game has, under this name |
 | `tabs` | `{states, variants, sounds, fx, character}`: the order of the editor's own tabs among the sections. One that is not named is not there; "Metadata" has 0 |
 | `menu`, `textureMenu` | `{export, editor}`: the order in "Tools" and in the Texture Editor's; not named = no entry |
+
+The engine reads and writes these files itself (`omformat/container.hpp`), and a running game reads them the same way: `mct_open` (`mason/container.h`; Java: `AssetFormat.of(json)`, then
+`read`) takes a description as JSON, with the fields `name`, `manifest`, `model`, `texture`, `mesh`, `character`, `sounds`, `fields`, `states`, `variants`, `gather`, `types` and `needModel`; the others are the
+editor's and may be there. Keep the two alike with a test, as Stonebreak does. A game may ask that everything a manifest names is there and has the checksum it says; the editor opens a file all the same.
 
 **Sections** are tabs beside the editor's own, or with `"place": "metadata"` parts of "Metadata". What is edited is written to the last of the pointers. `in` says in which windows a section is: "editor", "export".
 

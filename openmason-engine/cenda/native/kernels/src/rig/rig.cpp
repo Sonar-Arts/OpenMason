@@ -734,6 +734,20 @@ int32_t cr_rig_pose(const cr_rig* rig, const cr_clip* base_clip, float base_time
     return compose_pose(rig, poses.v, extras, extra_count, base_matrix, out_skin, out_world, out_child, "cr_rig_pose");
 }
 
+int32_t cr_rig_morph_weights(const cr_rig* rig, const cr_clip* base_clip, float base_time, const cr_layer* overlays,
+                             int32_t overlay_count, float* out, int32_t capacity) {
+    if (rig == nullptr || overlay_count < 0 || (overlay_count > 0 && overlays == nullptr) || (out == nullptr && capacity > 0)) {
+        set_error("cr_rig_morph_weights: bad arguments");
+        return CR_ERR_ARG;
+    }
+    const auto channels = static_cast<int32_t>(rig->morph_defaults.size());
+    if (channels == 0) return 0;
+    thread_local PoseBuf poses;
+    local_poses(*rig, base_clip, base_time, overlays, overlay_count, poses);
+    if (capacity > 0) std::copy_n(poses.mw.begin(), std::min(channels, capacity), out);
+    return channels;
+}
+
 int32_t cr_rig_pose_locals(const cr_rig* rig, const float* locals, const cr_joint_extra* extras, int32_t extra_count,
                            const float* base_matrix, float* out_skin, float* out_world, float* out_child) {
     if (rig == nullptr || extra_count < 0 || (extra_count > 0 && extras == nullptr)) {

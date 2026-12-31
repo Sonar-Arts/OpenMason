@@ -1,5 +1,8 @@
 package com.openmason.engine.rendering.sky;
 
+import com.openmason.engine.abi.SkyAbi;
+import com.openmason.engine.abi.SkyAbi.msk_frame;
+import com.openmason.engine.abi.SkyAbi.msk_sources;
 import com.openmason.engine.cenda.NativeApi;
 import com.openmason.engine.rendering.CendaRender;
 import com.openmason.engine.rendering.RenderOrigin;
@@ -10,12 +13,9 @@ import org.joml.Vector3f;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
-import java.lang.foreign.AddressLayout;
 import java.lang.foreign.Arena;
-import java.lang.foreign.FunctionDescriptor;
 import java.lang.foreign.MemorySegment;
 import java.lang.foreign.ValueLayout;
-import java.lang.invoke.MethodHandle;
 
 /**
  * Draws the sky dome with its sun, moon and stars: the FFM binding of {@code mason/sky.h} ({@code msk_*}). What the sky
@@ -23,27 +23,12 @@ import java.lang.invoke.MethodHandle;
  */
 public class SkyRenderer {
 
-    /** Must equal {@code MSK_ABI_VERSION} in sky.h (build-kernels.sh greps this spelling). */
-    static final int EXPECTED_ABI = 1;
+    private static final NativeApi API = SkyAbi.API;
 
-    private static final ValueLayout.OfInt I32 = ValueLayout.JAVA_INT;
-    private static final ValueLayout.OfFloat F32 = ValueLayout.JAVA_FLOAT;
-    private static final AddressLayout ADDR = ValueLayout.ADDRESS;
-
-    private static final NativeApi API = NativeApi.open("Mason sky", "msk_abi_version", EXPECTED_ABI);
-    private static final MethodHandle LAST_ERROR = API.function("msk_last_error", FunctionDescriptor.of(ADDR));
-    private static final MethodHandle CREATE = API.function("msk_create", FunctionDescriptor.of(ADDR, ADDR));
-    private static final MethodHandle DESTROY = API.function("msk_destroy", FunctionDescriptor.ofVoid(ADDR));
-    private static final MethodHandle DRAW = API.function("msk_draw", FunctionDescriptor.of(I32, ADDR, ADDR));
-
-    /** In the order of {@code msk_sources}. */
-    private static final String[] SHADERS = {"/shaders/sky/sky.vert", "/shaders/sky/sky.frag",
-        "/shaders/postfx/fullscreen.vert", "/shaders/sky/atmosphere/transmittance_lut.frag",
-        "/shaders/sky/atmosphere/multiscatter_lut.frag", "/shaders/sky/atmosphere/skyview_lut.frag"};
     private static final String MOON = "/textures/sky/moon.png";
 
     /** {@code msk_frame}: the celestial state, the sky state, two matrices, then what is left. */
-    private static final long FRAME_BYTES = 496, SKY = 80, PROJECTION = 336, VIEW = 400, REST = 464;
+    private static final long FRAME_BYTES = msk_frame.BYTES;
 
     private final Arena arena = Arena.ofShared();
     private final MemorySegment frame = arena.allocate(FRAME_BYTES, 8);
@@ -56,17 +41,22 @@ public class SkyRenderer {
         CendaRender.requireGl();
         try (Arena call = Arena.ofConfined()) {
             byte[] moon = moon();
-            MemorySegment sources = call.allocate(64, 8);
-            for (int i = 0; i < SHADERS.length; i++) {
-                sources.set(ADDR, i * 8L, call.allocateFrom(ShaderResourceLoader.load(SHADERS[i])));
-            }
-            sources.set(ADDR, 48, call.allocateFrom(ValueLayout.JAVA_BYTE, moon));
-            sources.set(ValueLayout.JAVA_LONG, 56, moon.length);
-            sky = (MemorySegment) CREATE.invokeExact(sources);
+            MemorySegment sources = msk_sources.allocate(call);
+            msk_sources.set_vertex(sources, shader(call, "/shaders/sky/sky.vert"));
+            msk_sources.set_fragment(sources, shader(call, "/shaders/sky/sky.frag"));
+            msk_sources.set_fullscreen_vertex(sources, shader(call, "/shaders/postfx/fullscreen.vert"));
+            msk_sources.set_transmittance(sources, shader(call, "/shaders/sky/atmosphere/transmittance_lut.frag"));
+            msk_sources.set_multi_scatter(sources, shader(call, "/shaders/sky/atmosphere/multiscatter_lut.frag"));
+            msk_sources.set_sky_view(sources, shader(call, "/shaders/sky/atmosphere/skyview_lut.frag"));
+            msk_sources.set_moon(sources, call.allocateFrom(ValueLayout.JAVA_BYTE, moon));
+            msk_sources.set_moon_size(sources, moon.length);
+            sky = SkyAbi.msk_create(sources);
             if (sky.equals(MemorySegment.NULL)) throw new IllegalStateException("The sky: " + lastError());
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
         }
+    }
+
+    private static MemorySegment shader(Arena call, String path) {
+        return call.allocateFrom(ShaderResourceLoader.load(path));
     }
 
     private static byte[] moon() {
@@ -78,8 +68,8 @@ public class SkyRenderer {
         }
     }
 
-    private static String lastError() throws Throwable {
-        return NativeApi.text((MemorySegment) LAST_ERROR.invokeExact());
+    private static String lastError() {
+        return NativeApi.text(SkyAbi.msk_last_error());
     }
 
     /**
@@ -99,28 +89,25 @@ public class SkyRenderer {
      */
     public void renderSky(Matrix4f projectionMatrix, Matrix4f viewMatrix, Vector3f cameraPosition, SkyParams params) {
         params.celestial().writeTo(frame);
-        params.sky().writeTo(frame.asSlice(SKY));
-        projectionMatrix.getToAddress(frame.address() + PROJECTION);
-        viewMatrix.getToAddress(frame.address() + VIEW);
+        params.sky().writeTo(frame.asSlice(msk_frame.sky));
+        projectionMatrix.getToAddress(frame.address() + msk_frame.projection);
+        viewMatrix.getToAddress(frame.address() + msk_frame.view);
         RenderOrigin.toRender(cameraPosition, eye);
         float[] rest = {eye.x, eye.y, eye.z, params.time(), params.viewAltitude(), params.aureole()};
-        MemorySegment.copy(rest, 0, frame, F32, REST, rest.length);
-        frame.set(I32, REST + 24, toneMapper);
-        try {
-            if ((int) DRAW.invokeExact(sky, frame) != 0) throw new IllegalStateException("The sky: " + lastError());
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        msk_frame.set_eye(frame, 0, rest[0]);
+        msk_frame.set_eye(frame, 1, rest[1]);
+        msk_frame.set_eye(frame, 2, rest[2]);
+        msk_frame.set_time(frame, rest[3]);
+        msk_frame.set_view_altitude(frame, rest[4]);
+        msk_frame.set_aureole(frame, rest[5]);
+        msk_frame.set_tone_mapper(frame, toneMapper);
+        if (SkyAbi.msk_draw(sky, frame) != 0) throw new IllegalStateException("The sky: " + lastError());
     }
 
     /** Deletes the GL objects. */
     public void cleanup() {
         if (sky == null) return;
-        try {
-            DESTROY.invokeExact(sky);
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        SkyAbi.msk_destroy(sky);
         sky = null;
         arena.close();
     }

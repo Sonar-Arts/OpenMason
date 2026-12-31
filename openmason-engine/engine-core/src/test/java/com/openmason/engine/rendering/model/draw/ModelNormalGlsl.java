@@ -36,7 +36,7 @@ public final class ModelNormalGlsl {
     public static final short FLAT = Short.MIN_VALUE;
 
     /**
-     * Texture units of the skinned normal rings (OpenMason #180, {@link ModelGpuMesh#bindSkinInfluences} binds them):
+     * Texture units of the skinned normal rings (OpenMason #180, {@link HostPass} binds them):
      * the per-vertex ring ranges, the ring data, the rest positions and the per-vertex skin ranges - above the morph
      * units (33-35). Vertex-stage samplers in a lit model shader: palette, influences, 3 morph, these 4 = 9 (GL 3.3
      * guarantees 16).

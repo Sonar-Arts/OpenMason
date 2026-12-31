@@ -1,5 +1,6 @@
 package com.openmason.engine.animgraph;
 
+import com.openmason.engine.testing.ModelInCode;
 import com.openmason.engine.anim.AnimClipDocument;
 import com.openmason.engine.anim.AnimClipDocument.Header;
 import com.openmason.engine.anim.AnimClipDocument.RootAxis;
@@ -8,18 +9,13 @@ import com.openmason.engine.anim.AnimClipDocument.SyncMarker;
 import com.openmason.engine.anim.AnimClipDocument.Track;
 import com.openmason.engine.character.CharacterDefinition;
 import com.openmason.engine.character.CharacterProfile;
-import com.openmason.engine.format.oma.ParsedKeyframe;
-import com.openmason.engine.format.omo.OMOFormat;
-import com.openmason.engine.format.omo.OMOReader;
 import com.openmason.engine.rig.JointPalette;
 import com.openmason.engine.rig.Rig;
-import com.openmason.engine.rig.RigModel;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.lang.management.ManagementFactory;
 import java.nio.file.Files;
@@ -30,8 +26,6 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.zip.ZipEntry;
-import java.util.zip.ZipInputStream;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -61,26 +55,11 @@ class AnimGraphTest {
     // ---- fixtures ---------------------------------------------------------------------------------------
 
     static Rig rigOf(String sbe) throws IOException {
-        byte[] omo = null;
-        try (ZipInputStream in = new ZipInputStream(Files.newInputStream(MOBS.resolve(sbe)))) {
-            ZipEntry e;
-            while ((e = in.getNextEntry()) != null) {
-                if (e.getName().equals("model.omo")) omo = in.readAllBytes();
-            }
-        }
-        assertTrue(omo != null, sbe + " has no model.omo");
-        OMOReader.ReadResult read = new OMOReader().read(new ByteArrayInputStream(omo));
-        List<RigModel.PartSpec> parts = new ArrayList<>();
-        for (OMOFormat.PartEntry p : read.parts()) {
-            parts.add(new RigModel.PartSpec(p.id(), p.name(), p.parentId(), p.vertexCount() > 0,
-                new Vector3f(p.originX(), p.originY(), p.originZ()), new Vector3f(p.posX(), p.posY(), p.posZ()),
-                new Vector3f(p.rotX(), p.rotY(), p.rotZ()), new Vector3f(p.scaleX(), p.scaleY(), p.scaleZ())));
-        }
-        return RigModel.build(parts, read.bones(), null, null, null).rig();
+        return ModelInCode.model(MOBS.resolve(sbe)).rig();
     }
 
-    private static ParsedKeyframe key(float t, float rx) {
-        return new ParsedKeyframe(t, new Vector3f(), new Vector3f(rx, 0, 0), new Vector3f(1), "LINEAR");
+    private static AnimClipDocument.Key key(float t, float rx) {
+        return new AnimClipDocument.Key(t, new Vector3f(), new Vector3f(rx, 0, 0), new Vector3f(1));
     }
 
     /** A role-addressed clip: each role swings about X through the given angles, evenly spaced over the clip. */
@@ -90,7 +69,7 @@ class AnimGraphTest {
         c.setHeader(new Header(30f, duration, loop, false, 0f, 0f, 0));
         for (Map.Entry<String, float[]> e : swings.entrySet()) {
             float[] a = e.getValue();
-            List<ParsedKeyframe> keys = new ArrayList<>();
+            List<AnimClipDocument.Key> keys = new ArrayList<>();
             for (int i = 0; i < a.length; i++) keys.add(key(a.length == 1 ? 0f : duration * i / (a.length - 1), a[i]));
             c.setTrack(Track.forRole(e.getKey(), true, keys));
         }
@@ -250,8 +229,8 @@ class AnimGraphTest {
         AnimClipDocument walk = clips.get("walk");
         walk.setRootMotion(new RootMotion("role:hips", EnumSet.of(RootAxis.X, RootAxis.Z, RootAxis.YAW)));
         walk.setTrack(Track.forRole("hips", true, List.of(
-            new ParsedKeyframe(0f, new Vector3f(), new Vector3f(), new Vector3f(1), "LINEAR"),
-            new ParsedKeyframe(1f, new Vector3f(0, 0, 1.4f), new Vector3f(), new Vector3f(1), "LINEAR"))));
+            new AnimClipDocument.Key(0f, new Vector3f(), new Vector3f(), new Vector3f(1)),
+            new AnimClipDocument.Key(1f, new Vector3f(0, 0, 1.4f), new Vector3f(), new Vector3f(1)))));
         walk.addNotify(new AnimClipDocument.Notify("footstep", 0.25f, 0f, "{\"foot\": \"left\"}"));
         walk.setCurve(new AnimClipDocument.Curve("lean", List.of(AnimClipDocument.CurveKey.linear(0f, 0f),
             AnimClipDocument.CurveKey.linear(1f, 1f))));

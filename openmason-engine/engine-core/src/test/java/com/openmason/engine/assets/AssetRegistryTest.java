@@ -330,6 +330,6 @@ class AssetRegistryTest {
             assertTrue(java.util.regex.Pattern.compile("\\b" + c.getKey() + "\\s*=?\\s*\\(?" + c.getValue() + "\\b")
                 .matcher(text).find(), c.getKey() + " is not " + c.getValue());
         }
-        assertTrue(text.contains("#define MAS_ABI_VERSION " + AssetRegistry.EXPECTED_ABI));
+        assertTrue(text.contains("#define MAS_ABI_VERSION " + com.openmason.engine.abi.AssetsAbi.MAS_ABI_VERSION));
     }
 }

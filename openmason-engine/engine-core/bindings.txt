@@ -1,0 +1,42 @@
+# What Bindgen makes of the engine library's headers (openmason-engine/bindgen/Bindgen.java, OpenMason #222).
+package com.openmason.engine.abi
+include ../cenda/native/kernels/include
+
+header cenda/kernels.h cenda/anim_clip.h cenda/anim_author.h cenda/anim_graph.h cenda/anim_graph_edit.h
+header cenda/character.h cenda/character_edit.h cenda/appearance.h cenda/retarget.h cenda/rig.h cenda/socket.h
+header cenda/behavior.h cenda/entity.h cenda/nav.h cenda/physics.h
+header cenda/model.h cenda/model_mask.h cenda/sprite_mesh.h cenda/render.h cenda/video.h
+header mason/assets.h mason/atmosphere.h mason/compute.h mason/container.h mason/debug_draw.h mason/fixed_step.h mason/frame.h mason/gl_state.h
+header mason/input.h mason/lights.h mason/model_draw.h mason/model_load.h mason/net.h mason/particles.h mason/post.h
+header mason/profile.h mason/program.h mason/replication.h mason/settings.h mason/sky.h mason/sound.h mason/volume_inputs.h
+header mason/vram.h
+
+# Short calls that take no lock and call nothing back; the collector waits for them.
+critical cg_instance_curve_count cg_instance_curve_value cg_instance_fire_trigger cg_instance_modifier_value
+critical cg_instance_notify_count cg_instance_reset_trigger cg_instance_set_bool cg_instance_set_float cg_instance_set_int
+critical cg_instance_set_vec2
+critical msnd_stride_init msnd_stride_length msnd_stride_update msnd_stride_volume
+critical cb_scheduler_is_running cb_scheduler_leader cb_scheduler_running
+critical ce_body_get ce_clip_advance ce_clip_get ce_clip_put ce_clip_set ce_clip_time ce_hit_box ce_live ce_query_aabb ce_query_all
+critical ce_query_box ce_query_nearest ce_query_radius ce_query_ray ce_set_origin ce_state ce_sync_bodies ce_type_get
+critical ce_type_model_id ce_type_of
+critical cn_air_agent_move_to cn_air_agent_path cn_air_agent_replan cn_air_agent_set_cruise cn_air_agent_set_origin
+critical cn_air_agent_steer_target cn_air_agent_stop cn_air_agent_tick cn_ground_agent_move_to cn_ground_agent_path
+critical cn_ground_agent_replan cn_ground_agent_set_origin cn_ground_agent_stop cn_search_air cn_search_ground cn_search_points
+critical cn_search_poll cn_search_release cn_stats_get cn_steer_turn cn_steer_yaw_error cn_steer_yaw_for
+critical cn_steering_request_jump cn_steering_tick cn_world_set_origin
+critical cp_box_add cp_box_clear cp_box_remove cp_box_set cp_buoyancy_vy cp_fluid_define cp_get_origin cp_ray_boxes cp_set_origin
+critical cp_shape_define cp_stats_get
+critical cr_clip_weight cr_first_person_projection cr_inertia_active cr_inertia_request cr_inertia_reset cr_morphs_clamp_weights
+critical cr_morphs_has_normals cr_morphs_row_count cr_morphs_target_count cr_morphs_vertex_count cr_palette_hide
+critical cr_poses_morph_weights cr_rig_find_head cr_rig_flags cr_rig_morph_count cr_skin_influence_count cr_skin_vertex_count
+critical cr_stabilizer_reset cr_stabilizer_update cr_wrap_time
+critical cr_mounts_count cr_mounts_point_base cr_mounts_point_count cr_mounts_resolve cr_mounts_total_points cr_sockets_count
+critical cr_sockets_frame
+
+# The same on Java arrays.
+heap mrp_client_ingest mrp_interp_init mrp_interp_latest mrp_interp_receive mrp_interp_sample mrp_interp_seed
+heap mrp_predict_ack mrp_predict_push mrp_predict_replay mrp_predict_replayed
+
+# Called back every step or for every body, or called with a bare address every frame: a segment for each pointer would be garbage.
+raw cr_ground_fn mfx_collider

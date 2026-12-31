@@ -1,5 +1,7 @@
 package com.openmason.engine.nav;
 
+import com.openmason.engine.abi.NavAbi.cn_steering_desc;
+
 /**
  * How a body steers ({@code cn_steering_desc}): turn rate, hop and stroke rules, and the obstacle
  * probe's geometry. Host tuning, as everything else here. The body's model faces -Z, the Open Mason
@@ -38,13 +40,15 @@ public record SteeringDesc(
     }
 
     void write(java.lang.foreign.MemorySegment s) {
-        float[] f = {rotationSpeed, hopBoostSpeed, hopDuration, jumpCooldown, swimStrokeCooldown, obstacleLookAhead,
-            footProbeLift};
-        for (int i = 0; i < f.length; i++) {
-            s.set(CendaNav.F32, 4L * i, f[i]);
-        }
-        s.set(CendaNav.I32, 28, maxShoreProbeCells);
-        s.set(CendaNav.I32, 32, collideMask);
-        s.set(CendaNav.F32, 36, stepHeight);
+        cn_steering_desc.set_rotation_speed(s, rotationSpeed);
+        cn_steering_desc.set_hop_boost_speed(s, hopBoostSpeed);
+        cn_steering_desc.set_hop_duration(s, hopDuration);
+        cn_steering_desc.set_jump_cooldown(s, jumpCooldown);
+        cn_steering_desc.set_swim_stroke_cooldown(s, swimStrokeCooldown);
+        cn_steering_desc.set_obstacle_look_ahead(s, obstacleLookAhead);
+        cn_steering_desc.set_foot_probe_lift(s, footProbeLift);
+        cn_steering_desc.set_max_shore_probe_cells(s, maxShoreProbeCells);
+        cn_steering_desc.set_collide_mask(s, collideMask);
+        cn_steering_desc.set_step_height(s, stepHeight);
     }
 }

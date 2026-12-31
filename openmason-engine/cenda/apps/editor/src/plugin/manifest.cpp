@@ -9,6 +9,8 @@
 
 namespace mason::editor {
 
+namespace container = cenda::omformat::container;
+
 namespace {
 
 // One object of the manifest, read field by field; fields nobody asked for are refused, so a typing error shows.
@@ -73,6 +75,11 @@ public:
         const Value* v = json_.find(key);
         return v && !v->is_null() ? v : nullptr;
     }
+    // The part of an asset container the engine reads itself.
+    container::Description container() {
+        known_.insert(known_.end(), std::begin(container::Description::kFields), std::end(container::Description::kFields));
+        return container::read_description(json_, where_);
+    }
     std::string at(std::string_view key) const { return where_ + "/" + std::string(key); }
 
     void finish() const {
@@ -130,39 +137,6 @@ ResourceRoot resources(Fields& f, const std::shared_ptr<const PluginSource>& who
     }
     r.finish();
     return root;
-}
-
-// The fields of a container's manifest, or of an element in a list of it.
-AssetContainer::Fields container_fields(Fields& f, std::span<const std::string_view> words) {
-    const Value* v = f.field("fields");
-    if (!v || !v->object() || v->object()->empty()) throw std::invalid_argument(f.at("fields") + " must be an object with fields");
-    for (const auto& [key, e] : *v->object()) {
-        const std::string where = f.at("fields") + "/" + key;
-        if (key == "extensions") throw std::invalid_argument(where + " stays as it is, at the end");
-        if (e.object() && (e.object()->size() != 1 || !e.find("keep"))) throw std::invalid_argument(where + " may only be {\"keep\": ..}");
-        std::string_view word = e.string() ? std::string_view(*e.string()) : "";
-        if (!word.starts_with('$')) continue;
-        if (word.ends_with('?')) word.remove_suffix(1);
-        if (std::ranges::find(words, word) == words.end()) throw std::invalid_argument(where + ": nothing is called " + std::string(word));
-    }
-    return *v->object();
-}
-
-AssetContainer::Rows container_rows(Fields& f, std::string_view key) {
-    const Value* v = f.field(key);
-    if (!v) return {};
-    Fields l(*v, f.at(key));
-    AssetContainer::Rows out;
-    out.folder = l.required("folder");
-    if (!out.folder.ends_with('/')) throw std::invalid_argument(l.at("folder") + " must end with a slash");
-    out.model = l.text("model");
-    out.texture = l.text("texture");
-    out.mesh = l.text("mesh");
-    out.clip = l.text("clip");
-    out.choose_loop = l.flag("chooseLoop", false);
-    out.fields = container_fields(l, AssetContainer::kRowWords);
-    l.finish();
-    return out;
 }
 
 // {"export": 200, "editor": 300}: places, -1 for what is not named.
@@ -431,29 +405,9 @@ const std::pair<std::string_view, Handler> kKinds[] = {
     {"assetContainers",
      [](Fields& f, const std::string& owner, const Files&, Contributions& into) {
          AssetContainer c;
+         static_cast<container::Description&>(c) = f.container();
          c.id = f.required("fileType");
-         c.name = f.required("name");
          c.noun = f.text("noun", c.noun);
-         c.manifest = f.text("manifest", c.manifest);
-         c.model = f.text("model");
-         c.texture = f.text("texture");
-         c.mesh = f.text("mesh");
-         c.character = f.text("character");
-         c.sounds = f.text("sounds");
-         c.fields = container_fields(f, AssetContainer::kWords);
-         c.states = container_rows(f, "states");
-         c.variants = container_rows(f, "variants");
-         if (const Value* gather = f.field("gather")) {
-             Fields g(*gather, f.at("gather"));
-             c.gather_into = pointers(g, "into").front();
-             c.gathered = g.texts("fields");
-             g.finish();
-         }
-         const auto need_model = f.texts("needModel");
-         for (auto& [type, title] : f.pairs("types")) {
-             const bool needs = std::ranges::find(need_model, type) != need_model.end();
-             c.types.push_back({std::move(type), std::move(title), needs});
-         }
          c.texture_type = f.text("textureType");
          c.folder_by = f.text("folderBy");
          c.open_in = f.text("openIn");
@@ -468,7 +422,6 @@ const std::pair<std::string_view, Handler> kKinds[] = {
          places<5>(f, "tabs", {{{"states", &c.states_tab}, {"variants", &c.variants_tab}, {"sounds", &c.sounds_tab}, {"fx", &c.fx_tab}, {"character", &c.character_tab}}});
          places<2>(f, "menu", {{{"export", &c.export_order}, {"editor", &c.editor_order}}});
          places<2>(f, "textureMenu", {{{"export", &c.texture_export_order}, {"editor", &c.texture_editor_order}}});
-         if (c.model.empty() && c.texture.empty()) throw std::invalid_argument(f.at("model") + " or texture is missing");
          if ((c.states_tab >= 0 && !c.states.there()) || (c.variants_tab >= 0 && !c.variants.there()) || (c.character_tab >= 0 && c.character.empty())) {
              throw std::invalid_argument(f.at("tabs") + " names something the container does not have");
          }
@@ -628,10 +581,6 @@ const std::pair<std::string_view, Handler> kKinds[] = {
 };
 
 }  // namespace
-
-bool AssetContainer::Rows::own() const {
-    return std::ranges::any_of(fields, [](const auto& f) { return f.second.string() && f.second.string()->starts_with("$file"); });
-}
 
 const FileType* Contributions::type_of(const fs::path& file) const {
     const std::string extension = lower(to_utf8(file.extension()));

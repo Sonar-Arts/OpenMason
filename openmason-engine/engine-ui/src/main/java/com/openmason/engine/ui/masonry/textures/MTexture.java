@@ -1,6 +1,7 @@
 package com.openmason.engine.ui.masonry.textures;
 
-import com.openmason.engine.format.spi.Formats;
+import com.openmason.engine.format.container.AssetFile;
+import com.openmason.engine.format.container.AssetFormat;
 import com.openmason.engine.ui.paint.Image;
 import com.openmason.engine.ui.paint.PixelFormat;
 
@@ -8,8 +9,7 @@ import java.io.IOException;
 import java.io.InputStream;
 
 /**
- * A texture a game draws itself: an OMT, bare or in a registered texture container (a game's
- * {@code .sbt}), its visible layers composited natively into one {@link Image} ({@link Image#fromOmt}).
+ * A texture a game draws itself: an OMT, bare or in a file of the game's own, its visible layers composited natively into one {@link Image} ({@link Image#fromOmt}).
  * Documents' textures are the runtime's own.
  */
 public final class MTexture implements AutoCloseable {
@@ -38,33 +38,27 @@ public final class MTexture implements AutoCloseable {
     }
 
     /**
-     * Load a texture container through {@code opener}, which belongs to the module that owns the
+     * Load a game's texture file through {@code opener}, which belongs to the module that owns the
      * resource (JPMS hides game resources from the engine), e.g.
      * {@code path -> Game.class.getResourceAsStream(path)}.
      *
-     * @param resourcePath e.g. {@code "/ui/shared/game/ui/hud/heart_full.sbt"}
+     * @param resourcePath e.g. {@code "/ui/shared/game/ui/hud/heart_full.tex"}
+     * @param format       what the game says of these files
      * @return a ready-to-draw texture, or {@code null} if loading failed
      */
-    public static MTexture loadFromResource(String resourcePath, ResourceOpener opener) {
-        byte[] container;
+    public static MTexture loadFromResource(String resourcePath, ResourceOpener opener, AssetFormat format) {
         try (InputStream in = opener.open(resourcePath)) {
             if (in == null) {
                 System.err.println("[MTexture] Missing texture resource: " + resourcePath);
                 return null;
             }
-            container = in.readAllBytes();
+            AssetFile file = format.read(in.readAllBytes(), resourcePath, false);
+            if (!file.isModel()) return loadFromOmtBytes(resourcePath, file.content().bytes());
+            System.err.println("[MTexture] " + resourcePath + " is no texture");
         } catch (IOException e) {
-            System.err.println("[MTexture] Failed to read texture resource " + resourcePath
-                    + ": " + e.getMessage());
-            return null;
+            System.err.println("[MTexture] Failed to read texture resource " + resourcePath + ": " + e.getMessage());
         }
-        byte[] omt = Formats.unwrapTexture(container);
-        if (omt == null) {
-            System.err.println("[MTexture] " + resourcePath + " is not a registered texture container "
-                    + Formats.textureContainerExtensions());
-            return null;
-        }
-        return loadFromOmtBytes(resourcePath, omt);
+        return null;
     }
 
     /**

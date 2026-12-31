@@ -1,5 +1,6 @@
 package com.openmason.engine.input;
 
+import com.openmason.engine.abi.InputAbi;
 import com.openmason.engine.cenda.NativeApi;
 
 import java.lang.foreign.Arena;
@@ -59,7 +60,7 @@ public final class ActionMap<A> {
 
     private ActionMap(ActionSet<A> set, MemorySegment map) {
         this.set = set;
-        this.map = MasonInput.owned(this, map, MasonInput.MAP_DESTROY);
+        this.map = MasonInput.owned(this, map, InputAbi::mip_map_destroy);
     }
 
     /** A map of {@code set} with nothing bound. */
@@ -69,59 +70,41 @@ public final class ActionMap<A> {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment ids = arena.allocate(ADDR, count);
             for (int i = 0; i < count; i++) ids.setAtIndex(ADDR, i, arena.allocateFrom(set.ids.get(i)));
-            return new ActionMap<>(set, (MemorySegment) MasonInput.MAP_CREATE.invokeExact(ids, count));
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
+            return new ActionMap<>(set, InputAbi.mip_map_create(ids, count));
         }
     }
 
     private ActionMap<A> copy() {
-        try {
-            return new ActionMap<>(set, (MemorySegment) MasonInput.MAP_COPY.invokeExact(map));
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        return new ActionMap<>(set, InputAbi.mip_map_copy(map));
     }
 
     /** The action {@code key} with {@code modifiers} triggers, or null. */
     public A actionForKey(int key, int modifiers) {
-        try {
-            return set.at((int) MasonInput.MAP_FOR_KEY.invokeExact(map, key, modifiers));
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        return set.at(InputAbi.mip_map_for_key(map, key, modifiers));
     }
 
     /** The action a controller button triggers, or null. */
     public A actionForButton(int button) {
-        try {
-            return set.at((int) MasonInput.MAP_FOR_BUTTON.invokeExact(map, button));
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        return set.at(InputAbi.mip_map_for_button(map, button));
     }
 
     public List<KeyChord> keys(A action) {
         int at = set.indexOf(action);
         try (Arena arena = Arena.ofConfined()) {
-            int count = (int) MasonInput.MAP_KEYS.invokeExact(map, at, MemorySegment.NULL, 0);
+            int count = InputAbi.mip_map_keys(map, at, MemorySegment.NULL, 0);
             MemorySegment out = arena.allocate(I32, 2L * count);
-            int written = (int) MasonInput.MAP_KEYS.invokeExact(map, at, out, count);
+            int written = InputAbi.mip_map_keys(map, at, out, count);
             return IntStream.range(0, written).mapToObj(i -> new KeyChord(out.getAtIndex(I32, 2L * i), out.getAtIndex(I32, 2L * i + 1))).toList();
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
         }
     }
 
     public List<Integer> buttons(A action) {
         int at = set.indexOf(action);
         try (Arena arena = Arena.ofConfined()) {
-            int count = (int) MasonInput.MAP_BUTTONS.invokeExact(map, at, MemorySegment.NULL, 0);
+            int count = InputAbi.mip_map_buttons(map, at, MemorySegment.NULL, 0);
             MemorySegment out = arena.allocate(I32, count);
-            int written = (int) MasonInput.MAP_BUTTONS.invokeExact(map, at, out, count);
+            int written = InputAbi.mip_map_buttons(map, at, out, count);
             return IntStream.range(0, written).mapToObj(i -> out.getAtIndex(I32, i)).toList();
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
         }
     }
 
@@ -131,10 +114,8 @@ public final class ActionMap<A> {
         ActionMap<A> m = copy();
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment in = arena.allocateFrom(I32, chords.stream().flatMapToInt(c -> IntStream.of(c.key(), c.modifiers())).toArray());
-            int ignored = (int) MasonInput.MAP_SET_KEYS.invokeExact(m.map, at, in, chords.size());
+            InputAbi.mip_map_set_keys(m.map, at, in, chords.size());
             return m;
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
         }
     }
 
@@ -144,10 +125,8 @@ public final class ActionMap<A> {
         ActionMap<A> m = copy();
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment in = arena.allocateFrom(I32, buttons.stream().mapToInt(Integer::intValue).toArray());
-            int ignored = (int) MasonInput.MAP_SET_BUTTONS.invokeExact(m.map, at, in, buttons.size());
+            InputAbi.mip_map_set_buttons(m.map, at, in, buttons.size());
             return m;
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
         }
     }
 
@@ -159,12 +138,8 @@ public final class ActionMap<A> {
     /** Every action, bound or not, with its entries ({@code "key:257"}, {@code "key:90+ctrl"}, {@code "pad:0"}). */
     public Map<String, List<String>> toWire() {
         Map<String, List<String>> out = new LinkedHashMap<>();
-        try {
-            for (int i = 0; i < set.ids.size(); i++) {
-                out.put(set.ids.get(i), NativeApi.text((MemorySegment) MasonInput.MAP_TEXT.invokeExact(map, i)).lines().toList());
-            }
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
+        for (int i = 0; i < set.ids.size(); i++) {
+            out.put(set.ids.get(i), NativeApi.text(InputAbi.mip_map_text(map, i)).lines().toList());
         }
         return out;
     }
@@ -178,21 +153,15 @@ public final class ActionMap<A> {
                 if (e.getKey() == null || e.getValue() == null) continue;
                 StringBuilder text = new StringBuilder();
                 for (String entry : e.getValue()) text.append(entry == null ? "" : entry).append('\n');
-                int ignored = (int) MasonInput.MAP_READ.invokeExact(m.map, arena.allocateFrom(e.getKey()), arena.allocateFrom(text.toString()));
+                InputAbi.mip_map_read(m.map, arena.allocateFrom(e.getKey()), arena.allocateFrom(text.toString()));
             }
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
         }
         return m;
     }
 
     @Override
     public boolean equals(Object o) {
-        try {
-            return o instanceof ActionMap<?> m && m.set.actions.equals(set.actions) && (int) MasonInput.MAP_EQUAL.invokeExact(map, m.map) != 0;
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        return o instanceof ActionMap<?> m && m.set.actions.equals(set.actions) && InputAbi.mip_map_equal(map, m.map) != 0;
     }
 
     @Override

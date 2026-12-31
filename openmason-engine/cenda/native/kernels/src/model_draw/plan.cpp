@@ -115,6 +115,26 @@ mmd_plan* mmd_plan_create(const mmd_face* faces, int32_t face_count, int32_t par
     return plan;
 }
 
+mmd_plan* mmd_plan_model(const mml_model* model) {
+    mml_mesh m;
+    if (mml_mesh_get(model, &m) != 0) {
+        fail(MMD_ERR_ARG, "null model");
+        return nullptr;
+    }
+    mmd_plan* plan = nullptr;
+    contained([&] {
+        std::vector<mmd_face> faces;
+        faces.reserve(static_cast<size_t>(m.face_count));
+        for (int32_t i = 0; i < m.face_count; i++) {
+            const mml_face& f = m.faces[i];
+            faces.push_back(mmd_face{f.part, f.material, f.first, f.count, f.lit});
+        }
+        plan = mmd_plan_create(faces.data(), m.face_count, m.part_count, m.index_count, mml_groups(model));
+        return MMD_OK;
+    });
+    return plan;
+}
+
 mmd_plan* mmd_plan_sorted(const int32_t* materials, int32_t triangle_count, const co_mask_plan* mask, int32_t* order_out) {
     if (triangle_count < 0 || triangle_count > INT32_MAX / 3
         || (triangle_count > 0 && (materials == nullptr || order_out == nullptr))) {

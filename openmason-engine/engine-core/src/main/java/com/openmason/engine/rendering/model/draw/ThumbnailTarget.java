@@ -1,9 +1,8 @@
 package com.openmason.engine.rendering.model.draw;
 
-import com.openmason.engine.cenda.NativeApi;
+import com.openmason.engine.abi.ModelDrawAbi;
 
 import java.lang.foreign.MemorySegment;
-import java.lang.invoke.MethodHandle;
 
 import static com.openmason.engine.rendering.model.draw.ModelDraw.*;
 
@@ -13,22 +12,12 @@ import static com.openmason.engine.rendering.model.draw.ModelDraw.*;
  */
 public final class ThumbnailTarget implements AutoCloseable {
 
-    private static final MethodHandle CREATE = maker("mmd_target_create");
-    private static final MethodHandle DESTROY = destroyer("mmd_target_destroy");
-    private static final MethodHandle BEGIN = status("mmd_target_begin", ADDR, I32, I32, I32, I32, I32, I32);
-    private static final MethodHandle END = status("mmd_target_end", ADDR);
-    private static final MethodHandle TEXTURE = status("mmd_target_texture", ADDR);
-
     private MemorySegment ptr;
     private int width, height;
 
     public ThumbnailTarget() {
         API.require();
-        try {
-            ptr = made((MemorySegment) CREATE.invokeExact());
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        ptr = made(ModelDrawAbi.mmd_target_create());
     }
 
     /** {@link #draw(int, int, int, int, int, int, Runnable)} over all of a {@code width} x {@code height} target. */
@@ -47,31 +36,19 @@ public final class ThumbnailTarget implements AutoCloseable {
      */
     public void draw(int width, int height, int x, int y, int cellWidth, int cellHeight, Runnable content) {
         requireGl();
-        try {
-            check((int) BEGIN.invokeExact(live(), width, height, x, y, cellWidth, cellHeight));
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        check(ModelDrawAbi.mmd_target_begin(live(), width, height, x, y, cellWidth, cellHeight));
         this.width = width;
         this.height = height;
         try {
             content.run();
         } finally {
-            try {
-                check((int) END.invokeExact(live()));
-            } catch (Throwable t) {
-                throw NativeApi.rethrow(t);
-            }
+            check(ModelDrawAbi.mmd_target_end(live()));
         }
     }
 
     /** The GL texture; 0 before the first {@link #draw}. */
     public int texture() {
-        try {
-            return (int) TEXTURE.invokeExact(live());
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        return ModelDrawAbi.mmd_target_texture(live());
     }
 
     public int width() {
@@ -91,9 +68,7 @@ public final class ThumbnailTarget implements AutoCloseable {
     public void close() {
         if (ptr == null) return;
         try {
-            DESTROY.invokeExact(ptr);
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
+            ModelDrawAbi.mmd_target_destroy(ptr);
         } finally {
             ptr = null;
         }

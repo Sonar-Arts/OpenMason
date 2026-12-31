@@ -1,9 +1,10 @@
 package com.openmason.engine.replication;
 
+import com.openmason.engine.abi.ReplicationAbi;
+
 import java.lang.foreign.MemorySegment;
 
 import static com.openmason.engine.replication.MasonReplication.check;
-import static com.openmason.engine.replication.MasonReplication.rethrow;
 
 /**
  * Reconciles what a client simulates itself with the server ({@code mrp_predict_*}, OpenMason #135). Every command the
@@ -48,14 +49,10 @@ public final class Prediction {
      */
     public Prediction(int capacity, int stateAxes, int commandAxes, double tolerance) {
         MasonReplication.require();
-        try {
-            predict = MasonReplication.created((MemorySegment) MasonReplication.PREDICT_CREATE.invokeExact(capacity,
-                stateAxes, commandAxes, tolerance));
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        predict = MasonReplication.created(ReplicationAbi.mrp_predict_create(capacity,
+            stateAxes, commandAxes, tolerance));
         MasonReplication.CLEANER.register(this,
-            new MasonReplication.Destroy(MasonReplication.PREDICT_DESTROY, predict));
+            new MasonReplication.Destroy(ReplicationAbi::mrp_predict_destroy, predict));
         command = new double[commandAxes];
         predicted = new double[stateAxes];
         state = new double[stateAxes];
@@ -68,40 +65,28 @@ public final class Prediction {
     public synchronized int predicted(double[] command, double[] after) {
         System.arraycopy(command, 0, this.command, 0, this.command.length);
         System.arraycopy(after, 0, state, 0, state.length);
-        try {
-            return check((int) MasonReplication.PREDICT_PUSH.invokeExact(predict, commandSegment, stateSegment));
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        return check(ReplicationAbi.mrp_predict_push(predict, commandSegment, stateSegment));
     }
 
     /** The server's state after command {@code number}. */
     public synchronized Answer answered(int number, double[] truth, Model model) {
         System.arraycopy(truth, 0, state, 0, state.length);
-        try {
-            Answer answer = switch (check((int) MasonReplication.PREDICT_ACK.invokeExact(predict, number, stateSegment))) {
-                case 0 -> Answer.OLD;
-                case 1 -> Answer.MATCH;
-                default -> Answer.REWOUND;
-            };
-            if (answer != Answer.REWOUND) return answer;
-            model.rewind(state);
-            while (check((int) MasonReplication.PREDICT_REPLAY.invokeExact(predict, commandSegment, predictedSegment)) > 0) {
-                model.replay(command, predicted, state);
-                check((int) MasonReplication.PREDICT_REPLAYED.invokeExact(predict, stateSegment));
-            }
-            return answer;
-        } catch (Throwable t) {
-            throw rethrow(t);
+        Answer answer = switch (check(ReplicationAbi.mrp_predict_ack(predict, number, stateSegment))) {
+            case 0 -> Answer.OLD;
+            case 1 -> Answer.MATCH;
+            default -> Answer.REWOUND;
+        };
+        if (answer != Answer.REWOUND) return answer;
+        model.rewind(state);
+        while (check(ReplicationAbi.mrp_predict_replay(predict, commandSegment, predictedSegment)) > 0) {
+            model.replay(command, predicted, state);
+            check(ReplicationAbi.mrp_predict_replayed(predict, stateSegment));
         }
+        return answer;
     }
 
     /** The state was set, not predicted: answers to earlier commands no longer matter. */
     public synchronized void reset() {
-        try {
-            check((int) MasonReplication.PREDICT_RESET.invokeExact(predict));
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        check(ReplicationAbi.mrp_predict_reset(predict));
     }
 }

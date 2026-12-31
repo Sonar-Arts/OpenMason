@@ -1,15 +1,12 @@
 package com.openmason.engine.cenda;
 
+import com.openmason.engine.abi.KernelsAbi;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.lang.foreign.Arena;
-import java.lang.foreign.FunctionDescriptor;
-import java.lang.foreign.Linker;
 import java.lang.foreign.MemorySegment;
-import java.lang.foreign.SymbolLookup;
 import java.lang.foreign.ValueLayout;
-import java.lang.invoke.MethodHandle;
 import java.nio.file.Path;
 
 /**
@@ -31,38 +28,9 @@ import java.nio.file.Path;
 public final class CendaKernels {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(CendaKernels.class);
-    private static final int EXPECTED_ABI = 14;
-
-    /** Where the engine library is looked for — see the class comment for the order. Declared
-     *  before the static loader below, which reads it. */
-    static final NativeLibraryLocator.Spec LIBRARY = new NativeLibraryLocator.Spec(
-        "cenda_kernels", "cenda.kernels.path", "CENDA_KERNELS_PATH",
-        java.util.List.of(
-            "openmason-engine/cenda/build/release/native/kernels/",
-            "openmason-engine/cenda/build/debug/native/kernels/",
-            "openmason-engine/cenda/build/native/kernels/",
-            "../openmason-engine/cenda/build/release/native/kernels/",
-            "../openmason-engine/cenda/build/debug/native/kernels/",
-            "../openmason-engine/cenda/build/native/kernels/",
-            "cenda/build/release/native/kernels/",
-            "cenda/build/native/kernels/",
-            // an engine module's own directory (openmason-engine/engine-*, #387)
-            "../cenda/build/release/native/kernels/",
-            "../cenda/build/debug/native/kernels/",
-            // openmason-engine/samples/*
-            "../../cenda/build/release/native/kernels/"),
-        NativeLibraryExtractor::openResource);
 
     private static final boolean AVAILABLE;
     private static final String SIMD_LEVEL;
-    private static final MethodHandle CREATE_TREE;
-    private static final MethodHandle CREATE_FBM;
-    private static final MethodHandle DESTROY;
-    private static final MethodHandle GEN_2D;
-    private static final MethodHandle GEN_3D;
-    private static final MethodHandle ZSTD_BOUND;
-    private static final MethodHandle ZSTD_COMPRESS;
-    private static final MethodHandle ZSTD_DECOMPRESS;
 
     /** Class-table bit flags mirrored from cenda/kernels.h. */
     public static final int CLASS_CUBE = 1;
@@ -70,96 +38,9 @@ public final class CendaKernels {
     public static final int CLASS_OPAQUE_LIGHT = 4;
 
     static {
-        boolean available = false;
-        String simd = "unavailable";
-        MethodHandle createTree = null;
-        MethodHandle createFbm = null;
-        MethodHandle destroy = null;
-        MethodHandle gen2d = null;
-        MethodHandle gen3d = null;
-        MethodHandle zstdBound = null;
-        MethodHandle zstdCompress = null;
-        MethodHandle zstdDecompress = null;
-        try {
-            Path libPath = locateLibrary();
-            if (libPath != null) {
-                Linker linker = Linker.nativeLinker();
-                SymbolLookup lookup = SymbolLookup.libraryLookup(libPath, Arena.global());
-
-                MethodHandle abiVersion = linker.downcallHandle(
-                    find(lookup, "ck_abi_version"),
-                    FunctionDescriptor.of(ValueLayout.JAVA_INT));
-                MethodHandle simdLevel = linker.downcallHandle(
-                    find(lookup, "ck_simd_level"),
-                    FunctionDescriptor.of(ValueLayout.ADDRESS));
-                createTree = linker.downcallHandle(
-                    find(lookup, "ck_noise_from_encoded_tree"),
-                    FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS));
-                createFbm = linker.downcallHandle(
-                    find(lookup, "ck_noise_simplex_fbm"),
-                    FunctionDescriptor.of(ValueLayout.ADDRESS,
-                        ValueLayout.JAVA_INT, ValueLayout.JAVA_FLOAT,
-                        ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT));
-                destroy = linker.downcallHandle(
-                    find(lookup, "ck_noise_destroy"),
-                    FunctionDescriptor.ofVoid(ValueLayout.ADDRESS));
-                gen2d = linker.downcallHandle(
-                    find(lookup, "ck_gen_grid_2d"),
-                    FunctionDescriptor.of(ValueLayout.JAVA_INT,
-                        ValueLayout.ADDRESS, ValueLayout.ADDRESS,
-                        ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT,
-                        ValueLayout.JAVA_INT, ValueLayout.JAVA_INT,
-                        ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT,
-                        ValueLayout.JAVA_INT));
-                gen3d = linker.downcallHandle(
-                    find(lookup, "ck_gen_grid_3d"),
-                    FunctionDescriptor.of(ValueLayout.JAVA_INT,
-                        ValueLayout.ADDRESS, ValueLayout.ADDRESS,
-                        ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT,
-                        ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT,
-                        ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT,
-                        ValueLayout.JAVA_INT));
-                zstdBound = linker.downcallHandle(
-                    find(lookup, "ck_zstd_bound"),
-                    FunctionDescriptor.of(ValueLayout.JAVA_LONG, ValueLayout.JAVA_LONG));
-                zstdCompress = linker.downcallHandle(
-                    find(lookup, "ck_zstd_compress"),
-                    FunctionDescriptor.of(ValueLayout.JAVA_LONG,
-                        ValueLayout.ADDRESS, ValueLayout.JAVA_LONG,
-                        ValueLayout.ADDRESS, ValueLayout.JAVA_LONG, ValueLayout.JAVA_INT));
-                zstdDecompress = linker.downcallHandle(
-                    find(lookup, "ck_zstd_decompress"),
-                    FunctionDescriptor.of(ValueLayout.JAVA_LONG,
-                        ValueLayout.ADDRESS, ValueLayout.JAVA_LONG,
-                        ValueLayout.ADDRESS, ValueLayout.JAVA_LONG));
-
-                int abi = (int) abiVersion.invokeExact();
-                if (abi != EXPECTED_ABI) {
-                    LOGGER.warn("Cenda kernels at {} have ABI {} (expected {}); ignoring library",
-                        libPath, abi, EXPECTED_ABI);
-                } else {
-                    MemorySegment simdPtr = (MemorySegment) simdLevel.invokeExact();
-                    simd = simdPtr.reinterpret(256).getString(0);
-                    available = true;
-                    LOGGER.info("Cenda native kernels loaded (SIMD: {}) from {}", simd, libPath);
-                }
-            } else {
-                LOGGER.info("Cenda native kernels not found; pure-Java fallbacks will be used");
-            }
-        } catch (Throwable t) {
-            LOGGER.warn("Cenda native kernels failed to load; pure-Java fallbacks will be used", t);
-            available = false;
-        }
-        AVAILABLE = available;
-        SIMD_LEVEL = simd;
-        CREATE_TREE = createTree;
-        CREATE_FBM = createFbm;
-        DESTROY = destroy;
-        GEN_2D = gen2d;
-        GEN_3D = gen3d;
-        ZSTD_BOUND = zstdBound;
-        ZSTD_COMPRESS = zstdCompress;
-        ZSTD_DECOMPRESS = zstdDecompress;
+        AVAILABLE = KernelsAbi.API.available();
+        SIMD_LEVEL = AVAILABLE ? KernelsAbi.ck_simd_level().reinterpret(256).getString(0) : "unavailable";
+        if (AVAILABLE) LOGGER.info("Cenda native kernels loaded (SIMD: {}) from {}", SIMD_LEVEL, locateLibrary());
     }
 
     /**
@@ -206,13 +87,8 @@ public final class CendaKernels {
     private CendaKernels() {
     }
 
-    private static MemorySegment find(SymbolLookup lookup, String name) {
-        return lookup.find(name)
-            .orElseThrow(() -> new IllegalStateException("Missing native symbol: " + name));
-    }
-
     static Path locateLibrary() {
-        return NativeLibraryLocator.locate(LIBRARY);
+        return NativeLibraryLocator.locate(EngineLibrary.SPEC);
     }
 
     /**
@@ -242,12 +118,8 @@ public final class CendaKernels {
         if (!AVAILABLE) {
             return 0L;
         }
-        try {
-            MemorySegment node = (MemorySegment) CREATE_FBM.invokeExact(octaves, lacunarity, gain, frequency);
-            return node.address();
-        } catch (Throwable t) {
-            throw new IllegalStateException("ck_noise_simplex_fbm failed", t);
-        }
+        MemorySegment node = KernelsAbi.ck_noise_simplex_fbm(octaves, lacunarity, gain, frequency);
+        return node.address();
     }
 
     /**
@@ -260,10 +132,8 @@ public final class CendaKernels {
         }
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment tree = arena.allocateFrom(encodedTree);
-            MemorySegment node = (MemorySegment) CREATE_TREE.invokeExact(tree);
+            MemorySegment node = KernelsAbi.ck_noise_from_encoded_tree(tree);
             return node.address();
-        } catch (Throwable t) {
-            throw new IllegalStateException("ck_noise_from_encoded_tree failed", t);
         }
     }
 
@@ -272,11 +142,7 @@ public final class CendaKernels {
         if (!AVAILABLE || node == 0L) {
             return;
         }
-        try {
-            DESTROY.invokeExact(MemorySegment.ofAddress(node));
-        } catch (Throwable t) {
-            throw new IllegalStateException("ck_noise_destroy failed", t);
-        }
+        KernelsAbi.ck_noise_destroy(MemorySegment.ofAddress(node));
     }
 
     /**
@@ -291,18 +157,14 @@ public final class CendaKernels {
         if (!AVAILABLE || node == 0L || out == null || out.length < xCount * yCount) {
             return false;
         }
-        try {
-            MemorySegment buffer = fillBuffer((long) xCount * yCount);
-            int rc = (int) GEN_2D.invokeExact(MemorySegment.ofAddress(node), buffer,
-                xOffset, yOffset, xCount, yCount, xStep, yStep, seed);
-            if (rc != 0) {
-                return false;
-            }
-            MemorySegment.copy(buffer, ValueLayout.JAVA_FLOAT, 0L, out, 0, xCount * yCount);
-            return true;
-        } catch (Throwable t) {
-            throw new IllegalStateException("ck_gen_grid_2d failed", t);
+        MemorySegment buffer = fillBuffer((long) xCount * yCount);
+        int rc = KernelsAbi.ck_gen_grid_2d(MemorySegment.ofAddress(node), buffer,
+            xOffset, yOffset, xCount, yCount, xStep, yStep, seed);
+        if (rc != 0) {
+            return false;
         }
+        MemorySegment.copy(buffer, ValueLayout.JAVA_FLOAT, 0L, out, 0, xCount * yCount);
+        return true;
     }
 
     /**
@@ -318,18 +180,14 @@ public final class CendaKernels {
         if (!AVAILABLE || node == 0L || out == null || out.length < total) {
             return false;
         }
-        try {
-            MemorySegment buffer = fillBuffer(total);
-            int rc = (int) GEN_3D.invokeExact(MemorySegment.ofAddress(node), buffer,
-                xOffset, yOffset, zOffset, xCount, yCount, zCount, xStep, yStep, zStep, seed);
-            if (rc != 0) {
-                return false;
-            }
-            MemorySegment.copy(buffer, ValueLayout.JAVA_FLOAT, 0L, out, 0, total);
-            return true;
-        } catch (Throwable t) {
-            throw new IllegalStateException("ck_gen_grid_3d failed", t);
+        MemorySegment buffer = fillBuffer(total);
+        int rc = KernelsAbi.ck_gen_grid_3d(MemorySegment.ofAddress(node), buffer,
+            xOffset, yOffset, zOffset, xCount, yCount, zCount, xStep, yStep, zStep, seed);
+        if (rc != 0) {
+            return false;
         }
+        MemorySegment.copy(buffer, ValueLayout.JAVA_FLOAT, 0L, out, 0, total);
+        return true;
     }
 
     // ═══════════════════════ zstd codec ═══════════════════════
@@ -354,22 +212,18 @@ public final class CendaKernels {
         if (!AVAILABLE || src == null || dst == null || srcLen <= 0 || srcLen > src.length) {
             return -1;
         }
-        try {
-            long bound = (long) ZSTD_BOUND.invokeExact((long) srcLen);
-            if (bound <= 0) {
-                return -1;
-            }
-            MemorySegment srcSeg = scratchFrom(0, src, 0, srcLen);
-            MemorySegment dstSeg = scratch(1, bound);
-            long written = (long) ZSTD_COMPRESS.invokeExact(dstSeg, bound, srcSeg, (long) srcLen, level);
-            if (written <= 0 || written > dst.length) {
-                return -1;
-            }
-            MemorySegment.copy(dstSeg, ValueLayout.JAVA_BYTE, 0L, dst, 0, (int) written);
-            return (int) written;
-        } catch (Throwable t) {
-            throw new IllegalStateException("ck_zstd_compress failed", t);
+        long bound = KernelsAbi.ck_zstd_bound((long) srcLen);
+        if (bound <= 0) {
+            return -1;
         }
+        MemorySegment srcSeg = scratchFrom(0, src, 0, srcLen);
+        MemorySegment dstSeg = scratch(1, bound);
+        long written = KernelsAbi.ck_zstd_compress(dstSeg, bound, srcSeg, (long) srcLen, level);
+        if (written <= 0 || written > dst.length) {
+            return -1;
+        }
+        MemorySegment.copy(dstSeg, ValueLayout.JAVA_BYTE, 0L, dst, 0, (int) written);
+        return (int) written;
     }
 
     /**
@@ -385,19 +239,15 @@ public final class CendaKernels {
                 || srcOff + srcLen > src.length) {
             return false;
         }
-        try {
-            MemorySegment srcSeg = scratchFrom(0, src, srcOff, srcLen);
-            MemorySegment dstSeg = scratch(1, expectedSize);
-            long restored = (long) ZSTD_DECOMPRESS.invokeExact(
-                dstSeg, (long) expectedSize, srcSeg, (long) srcLen);
-            if (restored != expectedSize) {
-                return false;
-            }
-            MemorySegment.copy(dstSeg, ValueLayout.JAVA_BYTE, 0L, dst, 0, expectedSize);
-            return true;
-        } catch (Throwable t) {
-            throw new IllegalStateException("ck_zstd_decompress failed", t);
+        MemorySegment srcSeg = scratchFrom(0, src, srcOff, srcLen);
+        MemorySegment dstSeg = scratch(1, expectedSize);
+        long restored = KernelsAbi.ck_zstd_decompress(
+            dstSeg, (long) expectedSize, srcSeg, (long) srcLen);
+        if (restored != expectedSize) {
+            return false;
         }
+        MemorySegment.copy(dstSeg, ValueLayout.JAVA_BYTE, 0L, dst, 0, expectedSize);
+        return true;
     }
 
     /**

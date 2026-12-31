@@ -1,7 +1,9 @@
 package com.openmason.engine.platform.window;
 
-import com.openmason.engine.cenda.NativeApi;
 import com.openmason.engine.platform.MasonPlatform;
+import com.openmason.engine.platform.abi.PlatformAbi;
+import com.openmason.engine.platform.abi.PlatformAbi.mpl_event;
+import com.openmason.engine.platform.abi.PlatformAbi.mpl_window_state;
 import com.openmason.engine.platform.input.InputChain;
 import org.lwjgl.opengl.GL;
 
@@ -10,8 +12,6 @@ import java.lang.foreign.MemorySegment;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
-import static com.openmason.engine.platform.MasonPlatform.ADDR;
-import static com.openmason.engine.platform.MasonPlatform.F64;
 import static com.openmason.engine.platform.MasonPlatform.I32;
 
 /**
@@ -31,10 +31,10 @@ public final class Window {
     }
 
     /** mpl_window_state */
-    private static final long WIDTH = 0, HEIGHT = 4, SCALE_X = 16, SCALE_Y = 24, CURSOR_X = 32, CURSOR_Y = 40, REFRESH_HZ = 48, KEYS = 56, STATE_BYTES = 408;
-    private static final int KEY_COUNT = 352;
+    private static final long STATE_BYTES = mpl_window_state.BYTES;
+
     /** mpl_event */
-    private static final long TYPE = 8, A = 12, B = 16, C = 20, D = 24, X = 32, Y = 40, EVENT_BYTES = 48;
+    private static final long EVENT_BYTES = mpl_event.BYTES;
     private static final int EVENT_KEY = 1, EVENT_CHARACTER = 2, EVENT_BUTTON = 3, EVENT_CURSOR = 4, EVENT_SCROLL = 5, EVENT_FOCUS = 6, EVENT_PIXELS = 7, EVENT_SIZE = 8,
         EVENT_CLOSE = 9;
 
@@ -60,12 +60,8 @@ public final class Window {
         if (w.equals(MemorySegment.NULL)) throw new IllegalStateException("No window: " + MasonPlatform.lastError());
         window = w;
         OPEN.add(this);
-        try {
-            state = ((MemorySegment) MasonPlatform.WINDOW_STATE.invokeExact(w)).reinterpret(STATE_BYTES);
-            MasonPlatform.WINDOW_ASK_TO_CLOSE.invokeExact(w, closeHandler != null ? 1 : 0);
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        state = PlatformAbi.mpl_window_get_state(w).reinterpret(STATE_BYTES);
+        PlatformAbi.mpl_window_ask_to_close(w, closeHandler != null ? 1 : 0);
         GL.createCapabilities();
         tellSize();
     }
@@ -74,11 +70,7 @@ public final class Window {
     public void destroy() {
         if (!isOpen()) return;
         OPEN.remove(this);
-        try {
-            MasonPlatform.WINDOW_DESTROY.invokeExact(window);
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        PlatformAbi.mpl_window_destroy(window);
         window = MemorySegment.NULL;
         state = null;
     }
@@ -112,38 +104,38 @@ public final class Window {
     // ── what it is like, as of the event that is being handled ───────────────
 
     public int width() {
-        return isOpen() ? state.get(I32, WIDTH) : 0;
+        return isOpen() ? mpl_window_state.get_width(state) : 0;
     }
 
     public int height() {
-        return isOpen() ? state.get(I32, HEIGHT) : 0;
+        return isOpen() ? mpl_window_state.get_height(state) : 0;
     }
 
     /** The rate of the monitor it is on. */
     public int monitorRefreshHz() {
-        return isOpen() ? state.get(I32, REFRESH_HZ) : 0;
+        return isOpen() ? mpl_window_state.get_refresh_hz(state) : 0;
     }
 
     /** A byte per key ({@link com.openmason.engine.input.InputCodes}), 1 while it is held. */
     public MemorySegment keys() {
-        return state.asSlice(KEYS, KEY_COUNT);
+        return state.asSlice(mpl_window_state.keys, mpl_window_state.BYTES - mpl_window_state.keys);
     }
 
     public double toUiX(double x) {
-        return x * state.get(F64, SCALE_X);
+        return x * mpl_window_state.get_scale_x(state);
     }
 
     public double toUiY(double y) {
-        return y * state.get(F64, SCALE_Y);
+        return y * mpl_window_state.get_scale_y(state);
     }
 
     /** Where the cursor is, in pixels. */
     public double cursorUiX() {
-        return toUiX(state.get(F64, CURSOR_X));
+        return toUiX(mpl_window_state.get_cursor_x(state));
     }
 
     public double cursorUiY() {
-        return toUiY(state.get(F64, CURSOR_Y));
+        return toUiY(mpl_window_state.get_cursor_y(state));
     }
 
     // ── size ─────────────────────────────────────────────────────────────────
@@ -152,29 +144,19 @@ public final class Window {
     public int[] windowSize() {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment size = arena.allocate(8, 4);
-            MasonPlatform.WINDOW_SIZE.invokeExact(window, size, size.asSlice(4));
+            PlatformAbi.mpl_window_size(window, size, size.asSlice(4));
             return size.toArray(I32);
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
         }
     }
 
     /** Asks for another size, in the desktop's units, which it may not get; follow with {@link #syncFramebufferSize()}. */
     public void setWindowSize(int width, int height) {
-        try {
-            MasonPlatform.WINDOW_RESIZE.invokeExact(window, width, height);
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        PlatformAbi.mpl_window_resize(window, width, height);
     }
 
     /** Reads the size it really has and tells the listeners. */
     public void syncFramebufferSize() {
-        try {
-            MasonPlatform.WINDOW_SYNC.invokeExact(window);
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        PlatformAbi.mpl_window_sync(window);
         tellSize();
     }
 
@@ -187,52 +169,32 @@ public final class Window {
     /** Ends the frame loop at its next frame. */
     public void requestClose() {
         if (!isOpen()) return;
-        try {
-            MasonPlatform.WINDOW_CLOSE.invokeExact(window, 1);
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        PlatformAbi.mpl_window_close(window, 1);
     }
 
     public void setSwapInterval(int interval) {
-        try {
-            MasonPlatform.WINDOW_SWAP_INTERVAL.invokeExact(window, interval);
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        PlatformAbi.mpl_window_swap_interval(window, interval);
     }
 
     /** Whether this window's context is current on this thread. */
     public boolean isContextCurrent() {
-        try {
-            return isOpen() && (int) MasonPlatform.WINDOW_IS_CURRENT.invokeExact(window) != 0;
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        return isOpen() && PlatformAbi.mpl_window_is_current(window) != 0;
     }
 
     public void makeContextCurrent() {
-        try {
-            MasonPlatform.WINDOW_MAKE_CURRENT.invokeExact(window);
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        PlatformAbi.mpl_window_make_current(window);
     }
 
     // ── events ───────────────────────────────────────────────────────────────
 
     /** Takes what happened since the last time, in all windows, and hands it to their listeners in its order. */
     public static void pollEvents() {
-        try {
-            MasonPlatform.POLL.invokeExact();
-            while ((int) MasonPlatform.NEXT.invokeExact(EVENT) != 0) {
-                MemorySegment w = EVENT.get(ADDR, 0);
-                for (Window each : OPEN) {
-                    if (each.window.equals(w)) each.dispatch(EVENT.get(I32, TYPE), EVENT.get(I32, A), EVENT.get(I32, B), EVENT.get(I32, C), EVENT.get(I32, D), EVENT.get(F64, X), EVENT.get(F64, Y));
-                }
+        PlatformAbi.mpl_poll();
+        while (PlatformAbi.mpl_next(EVENT) != 0) {
+            MemorySegment w = mpl_event.get_window(EVENT);
+            for (Window each : OPEN) {
+                if (each.window.equals(w)) each.dispatch(mpl_event.get_type(EVENT), mpl_event.get_a(EVENT), mpl_event.get_b(EVENT), mpl_event.get_c(EVENT), mpl_event.get_d(EVENT), mpl_event.get_x(EVENT), mpl_event.get_y(EVENT));
             }
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
         }
     }
 
@@ -255,10 +217,6 @@ public final class Window {
 
     /** {@code key} by the label it has on this keyboard: Ctrl+Z on a German one is the key that says Z. */
     public static int layoutKey(int key, int scancode) {
-        try {
-            return (int) MasonPlatform.LAYOUT_KEY.invokeExact(key, scancode);
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        return PlatformAbi.mpl_layout_key(key, scancode);
     }
 }

@@ -276,10 +276,8 @@ void grid_done_locked(cv_lod* L, const FootKey& f, bool ok) {
         wake_retries_locked(L);
         return;
     }
-    const bool failed = w.failures > 0;
     std::vector<ParkedPtr> jobs = std::move(w.jobs);
     L->wanted.erase(it);
-    if (failed) wake_retries_locked(L);
     for (const ParkedPtr& p : jobs) {
         if (--p->left == 0 && !p->dropped) requeue_locked(L, p);
     }
@@ -292,16 +290,15 @@ bool grids_open_locked(const cv_lod* L) {
     return std::any_of(L->wanted.begin(), L->wanted.end(), [](const auto& w) { return w.second.failures == 0; });
 }
 
+int64_t grids_failing_locked(const cv_lod* L) {
+    return std::count_if(L->wanted.begin(), L->wanted.end(), [](const auto& w) { return w.second.failures > 0 && !w.second.running; });
+}
+
 void wake_retries_locked(cv_lod* L) {
     const int64_t now = now_us();
-    int64_t failing = 0;
-    bool due = false;
-    for (const auto& [f, w] : L->wanted) {
-        if (w.failures == 0 || w.running) continue;
-        ++failing;
-        due |= w.retry_us <= now;
-    }
-    L->grids_failing.store(failing);
+    const bool due = std::any_of(L->wanted.begin(), L->wanted.end(), [now](const auto& w) {
+        return w.second.failures > 0 && !w.second.running && w.second.retry_us <= now;
+    });
     if (due) L->work_cv.notify_all();
 }
 
@@ -528,7 +525,10 @@ int32_t set_source(cv_lod* L, const cv_lod_source& next) {
         // Whatever was made of them is made again; meshes that come out the same stay.
         L->cache.erase_unexplored();
         L->cache0.erase_unexplored();
-        for (auto& [f, w] : L->wanted) w.retry_us = 0;
+        for (auto& [f, w] : L->wanted) {   // what the old source refused says nothing about this one
+            w.failures = 0;
+            w.retry_us = 0;
+        }
         L->changed.clear();
         L->changed_overflow = true;
         wake_planner_locked(L);

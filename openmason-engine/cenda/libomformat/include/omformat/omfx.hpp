@@ -346,7 +346,6 @@ void validate(const Cue& v);
 void validate(const System& v);
 void validate(const EmbeddedSprite& v);
 void validate(const Document& v);
-void validate_files(const Document& v);  // of a document, only what its sprites, sounds and other files must keep
 
 // Called with every effect that is read; throws std::invalid_argument for one that cannot run.
 using EffectCheck = std::function<void(const Effect&)>;
@@ -377,6 +376,14 @@ Bytes write(const Document& document);
 // everything else of the document stays, except sound files nothing uses any more.
 std::string system_json(const Document& document);
 Document with_system_json(const Document& document, std::string_view json, const EffectCheck& check = {});
+
+// A document as one JSON text, for what is written by hand: {"format": "openmason.fx", "version": 2, "id", "author",
+// "system": system_json}. It has no pictures, sound files, extensions or other files.
+std::string write_text(const Document& document);
+Document read_text(std::string_view json, const EffectCheck& check = {});
+
+// `effect` alone (single), with what it spawns out of `others`.
+Document playing(const Effect& effect, std::int32_t burst, const std::vector<Effect>& others);
 
 // ---- version 1 ----------------------------------------------------------------------------------
 

@@ -43,7 +43,7 @@ class FrameGraphTest {
     void constantsMatchTheHeader() throws IOException {
         assumeTrue(Files.exists(HEADER), "the Cenda sources are not next to this module");
         String header = Files.readString(HEADER);
-        assertEquals(FrameGraph.EXPECTED_ABI, value(header, "#define MFG_ABI_VERSION\\s+(-?\\d+)"));
+        assertEquals(com.openmason.engine.abi.FrameAbi.MFG_ABI_VERSION, value(header, "#define MFG_ABI_VERSION\\s+(-?\\d+)"));
         assertEquals(FrameGraph.DEPTH, value(header, "MFG_SCENE_DEPTH = (-?\\d+)"));
         assertEquals(FrameGraph.COLOR, value(header, "MFG_SCENE_COLOR = (-?\\d+)"));
         assertEquals(FrameGraph.ERR_ARG, value(header, "MFG_ERR_ARG = (-?\\d+)"));

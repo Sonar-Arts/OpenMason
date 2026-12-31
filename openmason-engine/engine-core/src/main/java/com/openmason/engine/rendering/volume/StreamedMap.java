@@ -1,10 +1,11 @@
 package com.openmason.engine.rendering.volume;
 
+import com.openmason.engine.abi.VolumeInputsAbi;
+import com.openmason.engine.abi.VolumeInputsAbi.mvi_fill;
 import com.openmason.engine.cenda.NativeApi;
 
 import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
-import java.lang.invoke.MethodHandle;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.FloatBuffer;
@@ -51,13 +52,13 @@ public final class StreamedMap implements AutoCloseable {
         private final ByteBuffer[] data;
 
         private Cells(MemorySegment fill, Format[] formats) {
-            x = fill.get(I64, 0);
-            z = fill.get(I64, 8);
-            width = fill.get(I32, 16);
-            height = fill.get(I32, 20);
+            x = mvi_fill.get_x(fill);
+            z = mvi_fill.get_z(fill);
+            width = mvi_fill.get_width(fill);
+            height = mvi_fill.get_height(fill);
             data = new ByteBuffer[formats.length];
             for (int i = 0; i < data.length; i++) {
-                data[i] = fill.get(ADDR, 24 + 8L * i).reinterpret((long) width * height * formats[i].cellBytes)
+                data[i] = mvi_fill.get_data(fill, i).reinterpret((long) width * height * formats[i].cellBytes)
                     .asByteBuffer().order(ByteOrder.nativeOrder());
             }
         }
@@ -104,17 +105,6 @@ public final class StreamedMap implements AutoCloseable {
         Fill tile(long x, long z);
     }
 
-    private static final MethodHandle CREATE = VolumeInputs.maker("mvi_map_create", ADDR);
-    private static final MethodHandle DESTROY = VolumeInputs.destroyer("mvi_map_destroy");
-    private static final MethodHandle TEXTURES = VolumeInputs.status("mvi_map_textures", ADDR, ADDR);
-    private static final MethodHandle GPU_BYTES = VolumeInputs.bytes("mvi_map_gpu_bytes");
-    private static final MethodHandle MOVE = VolumeInputs.status("mvi_map_move", ADDR, I64, I64, I32, ADDR);
-    private static final MethodHandle TILES = VolumeInputs.status("mvi_map_tiles", ADDR, I64, I64, I32, ADDR, I32);
-    private static final MethodHandle TILE = VolumeInputs.status("mvi_map_tile", ADDR, I64, I64, ADDR);
-    private static final MethodHandle TILE_MISSING = VolumeInputs.status("mvi_map_tile_missing", ADDR, I64, I64);
-    private static final MethodHandle CLEAR_TILES = VolumeInputs.status("mvi_map_clear_tiles", ADDR);
-    private static final MethodHandle UPLOAD = VolumeInputs.status("mvi_map_upload", ADDR);
-
     private static final int MAX_TEXTURES = 4;
     private static final long FILL_BYTES = 24 + 8 * MAX_TEXTURES;
 
@@ -140,9 +130,9 @@ public final class StreamedMap implements AutoCloseable {
         desc.setAtIndex(I32, 7, tile);
         desc.setAtIndex(I32, 8, clamp ? 1 : 0);
         try {
-            map = VolumeInputs.made((MemorySegment) CREATE.invokeExact(desc));
+            map = VolumeInputs.made(VolumeInputsAbi.mvi_map_create(desc));
             MemorySegment names = arena.allocate(I32, MAX_TEXTURES);
-            check((int) TEXTURES.invokeExact(map, names));
+            check(VolumeInputsAbi.mvi_map_textures(map, names));
             textures = names.asSlice(0, 4L * formats.length).toArray(I32);
         } catch (Throwable t) {
             arena.close();
@@ -181,14 +171,10 @@ public final class StreamedMap implements AutoCloseable {
     }
 
     private void place(long x, long z, boolean refill, Fill fill) {
-        try {
-            int count = check((int) MOVE.invokeExact(live(map), x, z, refill ? 1 : 0, fills));
-            if (count == 0) return;
-            for (int i = 0; i < count; i++) fill.fill(new Cells(fills.asSlice(i * FILL_BYTES, FILL_BYTES), formats));
-            check((int) UPLOAD.invokeExact(map));
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        int count = check(VolumeInputsAbi.mvi_map_move(live(map), x, z, refill ? 1 : 0, fills));
+        if (count == 0) return;
+        for (int i = 0; i < count; i++) fill.fill(new Cells(fills.asSlice(i * FILL_BYTES, FILL_BYTES), formats));
+        check(VolumeInputsAbi.mvi_map_upload(map));
     }
 
     /**
@@ -196,33 +182,25 @@ public final class StreamedMap implements AutoCloseable {
      * {@code budget} a call; the place of one that is not ready is zero.
      */
     public void updateTiles(long x, long z, int radius, int budget, Tiles tiles) {
-        try {
-            int count = check((int) TILES.invokeExact(live(map), x, z, radius, wanted, places));
-            int uploads = 0;
-            for (int i = 0; i < count; i++) {
-                long tx = wanted.getAtIndex(I64, 3L * i);
-                long tz = wanted.getAtIndex(I64, 3L * i + 1);
-                Fill fill = tiles.tile(tx, tz);
-                if (fill == null) {
-                    if (wanted.getAtIndex(I64, 3L * i + 2) != 0) check((int) TILE_MISSING.invokeExact(map, tx, tz));
-                } else if (uploads++ < budget) {
-                    check((int) TILE.invokeExact(map, tx, tz, fills));
-                    fill.fill(new Cells(fills, formats));
-                    check((int) UPLOAD.invokeExact(map));
-                }
+        int count = check(VolumeInputsAbi.mvi_map_tiles(live(map), x, z, radius, wanted, places));
+        int uploads = 0;
+        for (int i = 0; i < count; i++) {
+            long tx = wanted.getAtIndex(I64, 3L * i);
+            long tz = wanted.getAtIndex(I64, 3L * i + 1);
+            Fill fill = tiles.tile(tx, tz);
+            if (fill == null) {
+                if (wanted.getAtIndex(I64, 3L * i + 2) != 0) check(VolumeInputsAbi.mvi_map_tile_missing(map, tx, tz));
+            } else if (uploads++ < budget) {
+                check(VolumeInputsAbi.mvi_map_tile(map, tx, tz, fills));
+                fill.fill(new Cells(fills, formats));
+                check(VolumeInputsAbi.mvi_map_upload(map));
             }
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
         }
     }
 
     /** Zeroes every tile: they belong to another world. */
     public void clearTiles() {
-        try {
-            check((int) CLEAR_TILES.invokeExact(live(map)));
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        check(VolumeInputsAbi.mvi_map_clear_tiles(live(map)));
     }
 
     /** GL texture name {@code i}. */
@@ -231,13 +209,13 @@ public final class StreamedMap implements AutoCloseable {
     }
 
     public long gpuBytes() {
-        return VolumeInputs.gpuBytes(GPU_BYTES, map);
+        return VolumeInputs.gpuBytes(VolumeInputsAbi::mvi_map_gpu_bytes, map);
     }
 
     @Override
     public void close() {
         if (map == null) return;
-        VolumeInputs.destroy(DESTROY, map);
+        VolumeInputs.destroy(VolumeInputsAbi::mvi_map_destroy, map);
         map = null;
         arena.close();
     }

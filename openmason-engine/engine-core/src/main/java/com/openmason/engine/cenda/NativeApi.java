@@ -10,17 +10,23 @@ import java.lang.foreign.MemorySegment;
 import java.lang.foreign.SymbolLookup;
 import java.lang.foreign.ValueLayout;
 import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
 import java.nio.file.Path;
-import java.util.function.Supplier;
 
 /**
- * One native API of the engine's library, opened by its binding: finds the library, checks the API's ABI version and
- * resolves its functions. A binding keeps one in a static field, takes its handles from {@link #function} into static
- * finals and calls {@link #require} before it uses them.
+ * One native API of the engine's library: finds the library, checks the API's ABI version and resolves its functions. The
+ * classes generated from the C headers ({@code openmason-engine/bindgen}) each hold one; what uses them calls
+ * {@link #require} before the first call. Without the library a call throws what {@code require} would.
  */
 public final class NativeApi {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(NativeApi.class);
+
+    /** For short calls that take no lock and call nothing back: the thread stays a Java thread for the garbage collector. */
+    public static final Linker.Option CRITICAL = Linker.Option.critical(false);
+    /** The same, and Java arrays may be passed as they are. */
+    public static final Linker.Option HEAP = Linker.Option.critical(true);
 
     private final String what;
     private final SymbolLookup lookup;
@@ -38,20 +44,20 @@ public final class NativeApi {
      * @param expected   the version the binding was written for
      */
     public static NativeApi open(String what, String abiSymbol, int expected) {
-        return open(what, abiSymbol, expected, () -> CendaKernels.libraryPath().orElse(null));
+        return open(what, abiSymbol, expected, EngineLibrary.SPEC, " with openmason-engine/cenda/build-kernels.sh");
     }
 
     /** The same for an API in another library than the engine's core one. */
     public static NativeApi open(String what, String abiSymbol, int expected, NativeLibraryLocator.Spec library) {
-        return open(what, abiSymbol, expected, () -> NativeLibraryLocator.locate(library));
+        return open(what, abiSymbol, expected, library, "");
     }
 
-    private static NativeApi open(String what, String abiSymbol, int expected, Supplier<Path> library) {
+    private static NativeApi open(String what, String abiSymbol, int expected, NativeLibraryLocator.Spec library, String how) {
         String failure;
         try {
-            Path lib = library.get();
+            Path lib = NativeLibraryLocator.locate(library);
             if (lib == null) {
-                failure = what + ": Open Mason native library not found; build it with openmason-engine/cenda/build-kernels.sh";
+                failure = what + ": " + library.libraryName() + " not found; build it" + how;
             } else {
                 SymbolLookup lookup = SymbolLookup.libraryLookup(lib, Arena.global());
                 MemorySegment version = lookup.find(abiSymbol).orElseThrow(
@@ -60,7 +66,7 @@ public final class NativeApi {
                     FunctionDescriptor.of(ValueLayout.JAVA_INT)).invokeExact();
                 if (have == expected) return new NativeApi(what, lookup, null);
                 failure = what + " at " + lib + " has ABI " + have + " (expected " + expected
-                    + "); rebuild with openmason-engine/cenda/build-kernels.sh";
+                    + "); rebuild it" + how;
             }
         } catch (Throwable t) {
             failure = what + " failed to load: " + t;
@@ -83,11 +89,49 @@ public final class NativeApi {
         if (failure != null) throw new IllegalStateException(failure);
     }
 
-    /** The function {@code name}, or null when the API is unavailable. */
-    public MethodHandle function(String name, FunctionDescriptor descriptor) {
-        if (failure != null) return null;
+    /**
+     * Whether the library has {@code name}: for a function added without a new version, which a library built before it lacks.
+     */
+    public boolean has(String name) {
+        return failure == null && lookup.find(name).isPresent();
+    }
+
+    /** The function {@code name}; one that throws {@link #failure} when the API is unavailable. */
+    public MethodHandle function(String name, FunctionDescriptor descriptor, Linker.Option... options) {
+        if (failure != null) return unavailable(descriptor.toMethodType());
         MemorySegment symbol = lookup.find(name).orElseThrow(() -> new IllegalStateException(what + " has no " + name));
-        return Linker.nativeLinker().downcallHandle(symbol, descriptor);
+        return Linker.nativeLinker().downcallHandle(symbol, descriptor, options);
+    }
+
+    private MethodHandle unavailable(MethodType type) {
+        try {
+            MethodHandle why = MethodHandles.lookup().findStatic(NativeApi.class, "unavailable",
+                MethodType.methodType(IllegalStateException.class, String.class)).bindTo(failure);
+            MethodHandle thrower = MethodHandles.throwException(type.returnType(), IllegalStateException.class);
+            return MethodHandles.dropArguments(MethodHandles.collectArguments(thrower, 0, why), 0, type.parameterList());
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    private static IllegalStateException unavailable(String failure) {
+        return new IllegalStateException(failure);
+    }
+
+    /**
+     * A function pointer to {@code function}, good while {@code arena} is.
+     *
+     * @param caller the generated class's own lookup
+     * @param type   its functional interface, whose method is {@code call}
+     */
+    public static <T> MemorySegment callback(MethodHandles.Lookup caller, Class<T> type, T function, FunctionDescriptor descriptor,
+                                             Arena arena) {
+        try {
+            MethodHandle call = caller.findVirtual(type, "call", descriptor.toMethodType()).bindTo(function);
+            return Linker.nativeLinker().upcallStub(call, descriptor, arena);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     /** What a caught downcall failure is thrown on as. */

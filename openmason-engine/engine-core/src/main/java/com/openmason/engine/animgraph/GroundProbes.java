@@ -1,5 +1,8 @@
 package com.openmason.engine.animgraph;
 
+import com.openmason.engine.abi.RigAbi.cr_ground_hit;
+import com.openmason.engine.abi.RigAbi.cr_ground_probe;
+
 import java.lang.foreign.MemorySegment;
 import java.lang.foreign.ValueLayout;
 import java.util.Objects;
@@ -17,8 +20,8 @@ public final class GroundProbes {
     /** Every address: probes are read by raw address so an upcall allocates no segment. */
     private static final MemorySegment ALL = MemorySegment.NULL.reinterpret(Long.MAX_VALUE);
     private static final ValueLayout.OfDouble F64 = ValueLayout.JAVA_DOUBLE;
-    private static final long PROBE_BYTES = 64;
-    private static final long HIT_BYTES = 48;
+    private static final long PROBE_BYTES = cr_ground_probe.BYTES;
+    private static final long HIT_BYTES = cr_ground_hit.BYTES;
 
     private long probes;
     private long hits;
@@ -46,54 +49,54 @@ public final class GroundProbes {
     }
 
     public double originX(int i) {
-        return ALL.get(F64, probe(i));
+        return cr_ground_probe.get_origin(ALL, probe(i), 0);
     }
 
     public double originY(int i) {
-        return ALL.get(F64, probe(i) + 8);
+        return cr_ground_probe.get_origin(ALL, probe(i), 1);
     }
 
     public double originZ(int i) {
-        return ALL.get(F64, probe(i) + 16);
+        return cr_ground_probe.get_origin(ALL, probe(i), 2);
     }
 
     public double directionX(int i) {
-        return ALL.get(F64, probe(i) + 24);
+        return cr_ground_probe.get_direction(ALL, probe(i), 0);
     }
 
     public double directionY(int i) {
-        return ALL.get(F64, probe(i) + 32);
+        return cr_ground_probe.get_direction(ALL, probe(i), 1);
     }
 
     public double directionZ(int i) {
-        return ALL.get(F64, probe(i) + 40);
+        return cr_ground_probe.get_direction(ALL, probe(i), 2);
     }
 
     public double maxDistance(int i) {
-        return ALL.get(F64, probe(i) + 48);
+        return cr_ground_probe.get_max_distance(ALL, probe(i));
     }
 
     /** The leg the probe belongs to (the modifier's leg order). */
     public int foot(int i) {
-        return ALL.get(ValueLayout.JAVA_INT, probe(i) + 56);
+        return cr_ground_probe.get_foot(ALL, probe(i));
     }
 
     /** 0 = heel (the ankle), 1 = toe. */
     public int point(int i) {
-        return ALL.get(ValueLayout.JAVA_INT, probe(i) + 60);
+        return cr_ground_probe.get_point(ALL, probe(i));
     }
 
     /** Probe {@code i} met the ground at (x, y, z) with that surface normal (need not be unit; zero = up). */
     public void hit(int i, double x, double y, double z, float nx, float ny, float nz, int surface) {
         long h = hit(i);
-        ALL.set(ValueLayout.JAVA_INT, h, 1);
-        ALL.set(ValueLayout.JAVA_INT, h + 4, surface);
-        ALL.set(F64, h + 8, x);
-        ALL.set(F64, h + 16, y);
-        ALL.set(F64, h + 24, z);
-        ALL.set(ValueLayout.JAVA_FLOAT, h + 32, nx);
-        ALL.set(ValueLayout.JAVA_FLOAT, h + 36, ny);
-        ALL.set(ValueLayout.JAVA_FLOAT, h + 40, nz);
+        cr_ground_hit.set_hit(ALL, h, 1);
+        cr_ground_hit.set_surface(ALL, h, surface);
+        cr_ground_hit.set_point(ALL, h, 0, x);
+        cr_ground_hit.set_point(ALL, h, 1, y);
+        cr_ground_hit.set_point(ALL, h, 2, z);
+        cr_ground_hit.set_normal(ALL, h, 0, nx);
+        cr_ground_hit.set_normal(ALL, h, 1, ny);
+        cr_ground_hit.set_normal(ALL, h, 2, nz);
     }
 
     /** Probe {@code i} met level ground at (x, y, z). */
@@ -103,6 +106,6 @@ public final class GroundProbes {
 
     /** Probe {@code i} met no ground (the default). */
     public void miss(int i) {
-        ALL.set(ValueLayout.JAVA_INT, hit(i), 0);
+        cr_ground_hit.set_hit(ALL, hit(i), 0);
     }
 }

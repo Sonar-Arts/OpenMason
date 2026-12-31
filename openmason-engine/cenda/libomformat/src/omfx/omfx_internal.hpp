@@ -19,6 +19,8 @@
 namespace cenda::omformat::omfx::detail {
 
 inline constexpr const char* kManifest = "manifest.json";
+inline constexpr const char* kFormat = "openmason.fx";
+inline constexpr int kVersion = 2;
 inline constexpr const char* kSystem = "system.json";
 inline constexpr const char* kGraphs = "graphs/";
 inline constexpr const char* kTextures = "textures/";
@@ -85,6 +87,16 @@ void check_entry_name(const std::string& path);  // refuses what could leave a f
 bool is_reserved(const std::string& path);
 bool is_sound_path(const std::string& path);
 std::string sha256(std::span<const std::byte> data);  // lower-case hex
+std::string_view text_of(const Bytes& data);
+Bytes bytes_of(std::string_view text);
+
+// ---- archives (archive.cpp) ----
+
+// The files of a zip that is safe to take in. `kind`: what messages call it (".omfx").
+Files entries_of(std::span<const std::byte> archive, const std::string& kind);
+Document document_of(const Files& entries, const EffectCheck& check);
+std::vector<ZipEntry> entries_for(const Document& document);  // the manifest first
+void write_foreign(jackson::Writer& w, const Document& document);  // manifest fields that are not the format's, extensions
 
 // ---- JSON (json.cpp) ----
 

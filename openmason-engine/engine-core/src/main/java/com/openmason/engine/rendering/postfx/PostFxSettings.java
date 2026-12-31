@@ -1,5 +1,8 @@
 package com.openmason.engine.rendering.postfx;
 
+import com.openmason.engine.abi.RenderAbi;
+import com.openmason.engine.abi.RenderAbi.cx_post_settings;
+
 import java.lang.foreign.MemorySegment;
 import java.lang.foreign.ValueLayout;
 
@@ -15,20 +18,20 @@ public final class PostFxSettings {
     public static final long BYTES = 34 * 4;
 
     /** {@code CX_TONEMAPPER_ACES}: Narkowicz's fitted ACES, the curve the final pass always had. */
-    public static final int TONEMAPPER_ACES = 0;
+    public static final int TONEMAPPER_ACES = RenderAbi.CX_TONEMAPPER_ACES;
     /** {@code CX_TONEMAPPER_AGX}: Sobotka's AgX. */
-    public static final int TONEMAPPER_AGX = 1;
+    public static final int TONEMAPPER_AGX = RenderAbi.CX_TONEMAPPER_AGX;
     /** {@code CX_AA_NONE}. */
-    public static final int AA_NONE = 0;
+    public static final int AA_NONE = RenderAbi.CX_AA_NONE;
     /** {@code CX_AA_FXAA}: FXAA 3.11 quality on the display image. */
-    public static final int AA_FXAA = 1;
+    public static final int AA_FXAA = RenderAbi.CX_AA_FXAA;
     /** {@code CX_AA_SMAA}: SMAA 1x on the display image. */
-    public static final int AA_SMAA = 2;
+    public static final int AA_SMAA = RenderAbi.CX_AA_SMAA;
     /**
      * {@code CX_AA_TAA}: temporal; the host jitters its projection
      * ({@link com.openmason.engine.rendering.postfx.PostProcessingPipeline#jitterProjection}).
      */
-    public static final int AA_TAA = 3;
+    public static final int AA_TAA = RenderAbi.CX_AA_TAA;
 
     // tone curve + grading
     public int tonemapper;
@@ -79,36 +82,36 @@ public final class PostFxSettings {
 
     /** Writes the struct into {@code out} (at least {@link #BYTES}). */
     public void writeTo(MemorySegment out) {
-        out.set(I32, 0, tonemapper);
-        out.set(I32, 4, grade ? 1 : 0);
+        cx_post_settings.set_tonemapper(out, tonemapper);
+        cx_post_settings.set_grade(out, grade ? 1 : 0);
         for (int i = 0; i < 3; i++) {
-            out.set(F32, 8 + i * 4L, lift[i]);
-            out.set(F32, 20 + i * 4L, gamma[i]);
-            out.set(F32, 32 + i * 4L, gain[i]);
+            cx_post_settings.set_lift(out, i, lift[i]);
+            cx_post_settings.set_gamma(out, i, gamma[i]);
+            cx_post_settings.set_gain(out, i, gain[i]);
         }
-        out.set(F32, 44, saturation);
-        out.set(F32, 48, lutStrength);
-        out.set(I32, 52, bloom ? 1 : 0);
-        out.set(I32, 56, bloomQuality);
-        out.set(F32, 60, bloomThreshold);
-        out.set(F32, 64, bloomKnee);
-        out.set(F32, 68, bloomIntensity);
-        out.set(F32, 72, bloomRadius);
-        out.set(F32, 76, bloomClamp);
-        out.set(I32, 80, ao ? 1 : 0);
-        out.set(I32, 84, aoQuality);
-        out.set(F32, 88, aoRadius);
-        out.set(F32, 92, aoStrength);
-        out.set(F32, 96, aoPower);
-        out.set(F32, 100, aoBias);
-        out.set(F32, 104, aoFadeStart);
-        out.set(F32, 108, aoFadeEnd);
-        out.set(F32, 112, aoTagTolerance);
-        out.set(I32, 116, aa);
-        out.set(I32, 120, aaQuality);
-        out.set(F32, 124, fxaaSubpixel);
-        out.set(F32, 128, taaFeedback);
-        out.set(F32, 132, taaNear);
+        cx_post_settings.set_saturation(out, saturation);
+        cx_post_settings.set_lut_strength(out, lutStrength);
+        cx_post_settings.set_bloom(out, bloom ? 1 : 0);
+        cx_post_settings.set_bloom_quality(out, bloomQuality);
+        cx_post_settings.set_bloom_threshold(out, bloomThreshold);
+        cx_post_settings.set_bloom_knee(out, bloomKnee);
+        cx_post_settings.set_bloom_intensity(out, bloomIntensity);
+        cx_post_settings.set_bloom_radius(out, bloomRadius);
+        cx_post_settings.set_bloom_clamp(out, bloomClamp);
+        cx_post_settings.set_ao(out, ao ? 1 : 0);
+        cx_post_settings.set_ao_quality(out, aoQuality);
+        cx_post_settings.set_ao_radius(out, aoRadius);
+        cx_post_settings.set_ao_strength(out, aoStrength);
+        cx_post_settings.set_ao_power(out, aoPower);
+        cx_post_settings.set_ao_bias(out, aoBias);
+        cx_post_settings.set_ao_fade_start(out, aoFadeStart);
+        cx_post_settings.set_ao_fade_end(out, aoFadeEnd);
+        cx_post_settings.set_ao_tag_tolerance(out, aoTagTolerance);
+        cx_post_settings.set_aa(out, aa);
+        cx_post_settings.set_aa_quality(out, aaQuality);
+        cx_post_settings.set_fxaa_subpixel(out, fxaaSubpixel);
+        cx_post_settings.set_taa_feedback(out, taaFeedback);
+        cx_post_settings.set_taa_near(out, taaNear);
     }
 
     /** Reads the struct from {@code in}. */
@@ -119,35 +122,35 @@ public final class PostFxSettings {
     }
 
     private void readFields(MemorySegment in) {
-        tonemapper = in.get(I32, 0);
-        grade = in.get(I32, 4) != 0;
+        tonemapper = cx_post_settings.get_tonemapper(in);
+        grade = cx_post_settings.get_grade(in) != 0;
         for (int i = 0; i < 3; i++) {
-            lift[i] = in.get(F32, 8 + i * 4L);
-            gamma[i] = in.get(F32, 20 + i * 4L);
-            gain[i] = in.get(F32, 32 + i * 4L);
+            lift[i] = cx_post_settings.get_lift(in, i);
+            gamma[i] = cx_post_settings.get_gamma(in, i);
+            gain[i] = cx_post_settings.get_gain(in, i);
         }
-        saturation = in.get(F32, 44);
-        lutStrength = in.get(F32, 48);
-        bloom = in.get(I32, 52) != 0;
-        bloomQuality = in.get(I32, 56);
-        bloomThreshold = in.get(F32, 60);
-        bloomKnee = in.get(F32, 64);
-        bloomIntensity = in.get(F32, 68);
-        bloomRadius = in.get(F32, 72);
-        bloomClamp = in.get(F32, 76);
-        ao = in.get(I32, 80) != 0;
-        aoQuality = in.get(I32, 84);
-        aoRadius = in.get(F32, 88);
-        aoStrength = in.get(F32, 92);
-        aoPower = in.get(F32, 96);
-        aoBias = in.get(F32, 100);
-        aoFadeStart = in.get(F32, 104);
-        aoFadeEnd = in.get(F32, 108);
-        aoTagTolerance = in.get(F32, 112);
-        aa = in.get(I32, 116);
-        aaQuality = in.get(I32, 120);
-        fxaaSubpixel = in.get(F32, 124);
-        taaFeedback = in.get(F32, 128);
-        taaNear = in.get(F32, 132);
+        saturation = cx_post_settings.get_saturation(in);
+        lutStrength = cx_post_settings.get_lut_strength(in);
+        bloom = cx_post_settings.get_bloom(in) != 0;
+        bloomQuality = cx_post_settings.get_bloom_quality(in);
+        bloomThreshold = cx_post_settings.get_bloom_threshold(in);
+        bloomKnee = cx_post_settings.get_bloom_knee(in);
+        bloomIntensity = cx_post_settings.get_bloom_intensity(in);
+        bloomRadius = cx_post_settings.get_bloom_radius(in);
+        bloomClamp = cx_post_settings.get_bloom_clamp(in);
+        ao = cx_post_settings.get_ao(in) != 0;
+        aoQuality = cx_post_settings.get_ao_quality(in);
+        aoRadius = cx_post_settings.get_ao_radius(in);
+        aoStrength = cx_post_settings.get_ao_strength(in);
+        aoPower = cx_post_settings.get_ao_power(in);
+        aoBias = cx_post_settings.get_ao_bias(in);
+        aoFadeStart = cx_post_settings.get_ao_fade_start(in);
+        aoFadeEnd = cx_post_settings.get_ao_fade_end(in);
+        aoTagTolerance = cx_post_settings.get_ao_tag_tolerance(in);
+        aa = cx_post_settings.get_aa(in);
+        aaQuality = cx_post_settings.get_aa_quality(in);
+        fxaaSubpixel = cx_post_settings.get_fxaa_subpixel(in);
+        taaFeedback = cx_post_settings.get_taa_feedback(in);
+        taaNear = cx_post_settings.get_taa_near(in);
     }
 }

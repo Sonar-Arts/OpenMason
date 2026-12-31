@@ -1,5 +1,8 @@
 package com.openmason.engine.character;
 
+import com.openmason.engine.abi.RetargetAbi;
+import com.openmason.engine.abi.RetargetAbi.cc_retarget_chain;
+import com.openmason.engine.abi.RetargetAbi.cc_retarget_op;
 import com.openmason.engine.anim.AnimClipDocument;
 import com.openmason.engine.rig.Rig;
 
@@ -22,8 +25,8 @@ import java.util.List;
 public final class Retargeter implements AutoCloseable {
 
     private static final Cleaner CLEANER = Cleaner.create();
-    private static final long OP_BYTES = 32;
-    private static final long CHAIN_BYTES = 24;
+    private static final long OP_BYTES = cc_retarget_op.BYTES;
+    private static final long CHAIN_BYTES = cc_retarget_chain.BYTES;
 
     public enum OpType { PELVIS, FK, STRIDE_WARP, ROOT_HEIGHT, IK }
 
@@ -59,7 +62,7 @@ public final class Retargeter implements AutoCloseable {
             handle = null;
             if (h != null && !h.equals(MemorySegment.NULL)) {
                 try {
-                    CendaCharacter.RT_DESTROY.invokeExact(h);
+                    RetargetAbi.cc_retarget_destroy(h);
                 } catch (Throwable ignored) {
                     // best effort
                 }
@@ -90,7 +93,7 @@ public final class Retargeter implements AutoCloseable {
     public static Retargeter create(Rig sourceRig, CharacterDefinition source, Rig targetRig, CharacterDefinition target) {
         CendaCharacter.requireAvailable();
         try {
-            MemorySegment h = (MemorySegment) CendaCharacter.RT_CREATE.invokeExact(sourceRig.nativeHandle(),
+            MemorySegment h = RetargetAbi.cc_retarget_create(sourceRig.nativeHandle(),
                 source.nativeHandle(), targetRig.nativeHandle(), target.nativeHandle());
             if (h.equals(MemorySegment.NULL)) throw new IllegalArgumentException("cc_retarget_create: " + CendaCharacter.lastError());
             return new Retargeter(sourceRig, targetRig, h);
@@ -118,21 +121,17 @@ public final class Retargeter implements AutoCloseable {
 
     /** The automatic pelvis scale (hip-height ratio, target / source). */
     public float scale() {
-        try {
-            return (float) CendaCharacter.RT_SCALE.invokeExact(nativeHandle());
-        } catch (Throwable t) {
-            throw CendaCharacter.rethrow(t);
-        }
+        return RetargetAbi.cc_retarget_scale(nativeHandle());
     }
 
     public List<Chain> chains() {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment name = arena.allocate(ValueLayout.ADDRESS);
             MemorySegment ints = arena.allocate(12, 4);
-            int n = (int) CendaCharacter.RT_CHAIN_COUNT.invokeExact(nativeHandle());
+            int n = RetargetAbi.cc_retarget_chain_count(nativeHandle());
             List<Chain> out = new ArrayList<>(n);
             for (int i = 0; i < n; i++) {
-                check((int) CendaCharacter.RT_CHAIN_GET.invokeExact(nativeHandle(), i, name, ints, ints.asSlice(4), ints.asSlice(8)),
+                check(RetargetAbi.cc_retarget_chain_get(nativeHandle(), i, name, ints, ints.asSlice(4), ints.asSlice(8)),
                     "chain");
                 out.add(new Chain(CendaCharacter.string(name.get(ValueLayout.ADDRESS, 0)), ints.get(ValueLayout.JAVA_INT, 0),
                     ints.get(ValueLayout.JAVA_INT, 4), ints.get(ValueLayout.JAVA_INT, 8) != 0));
@@ -148,9 +147,9 @@ public final class Retargeter implements AutoCloseable {
     public ChainSettings chain(String name) {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment s = arena.allocate(CHAIN_BYTES, 4);
-            check((int) CendaCharacter.RT_GET_CHAIN.invokeExact(nativeHandle(), arena.allocateFrom(name), s), "chain");
-            return new ChainSettings(s.get(ValueLayout.JAVA_FLOAT, 0), FkMode.values()[s.get(ValueLayout.JAVA_INT, 4)],
-                FkSpace.values()[s.get(ValueLayout.JAVA_INT, 8)], s.get(ValueLayout.JAVA_FLOAT, 12), s.get(ValueLayout.JAVA_INT, 16) != 0);
+            check(RetargetAbi.cc_retarget_get_chain(nativeHandle(), arena.allocateFrom(name), s), "chain");
+            return new ChainSettings(cc_retarget_chain.get_fk_weight(s), FkMode.values()[cc_retarget_chain.get_fk_mode(s)],
+                FkSpace.values()[cc_retarget_chain.get_fk_space(s)], cc_retarget_chain.get_ik_weight(s), cc_retarget_chain.get_auto_align(s) != 0);
         } catch (RuntimeException e) {
             throw e;
         } catch (Throwable t) {
@@ -161,12 +160,12 @@ public final class Retargeter implements AutoCloseable {
     public void setChain(String name, ChainSettings settings) {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment s = arena.allocate(CHAIN_BYTES, 4);
-            s.set(ValueLayout.JAVA_FLOAT, 0, settings.fkWeight());
-            s.set(ValueLayout.JAVA_INT, 4, settings.fkMode().ordinal());
-            s.set(ValueLayout.JAVA_INT, 8, settings.fkSpace().ordinal());
-            s.set(ValueLayout.JAVA_FLOAT, 12, settings.ikWeight());
-            s.set(ValueLayout.JAVA_INT, 16, settings.autoAlign() ? 1 : 0);
-            check((int) CendaCharacter.RT_SET_CHAIN.invokeExact(nativeHandle(), arena.allocateFrom(name), s), "setChain");
+            cc_retarget_chain.set_fk_weight(s, settings.fkWeight());
+            cc_retarget_chain.set_fk_mode(s, settings.fkMode().ordinal());
+            cc_retarget_chain.set_fk_space(s, settings.fkSpace().ordinal());
+            cc_retarget_chain.set_ik_weight(s, settings.ikWeight());
+            cc_retarget_chain.set_auto_align(s, settings.autoAlign() ? 1 : 0);
+            check(RetargetAbi.cc_retarget_set_chain(nativeHandle(), arena.allocateFrom(name), s), "setChain");
         } catch (RuntimeException e) {
             throw e;
         } catch (Throwable t) {
@@ -187,7 +186,7 @@ public final class Retargeter implements AutoCloseable {
                 d.set(ValueLayout.JAVA_FLOAT, 4, direction.y());
                 d.set(ValueLayout.JAVA_FLOAT, 8, direction.z());
             }
-            check((int) CendaCharacter.RT_SET_BEND.invokeExact(nativeHandle(), arena.allocateFrom(chain), d), "setBend");
+            check(RetargetAbi.cc_retarget_set_bend(nativeHandle(), arena.allocateFrom(chain), d), "setBend");
         } catch (RuntimeException e) {
             throw e;
         } catch (Throwable t) {
@@ -198,13 +197,13 @@ public final class Retargeter implements AutoCloseable {
     public List<Op> ops() {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment o = arena.allocate(OP_BYTES, 4);
-            int n = (int) CendaCharacter.RT_OP_COUNT.invokeExact(nativeHandle());
+            int n = RetargetAbi.cc_retarget_op_count(nativeHandle());
             List<Op> out = new ArrayList<>(n);
             for (int i = 0; i < n; i++) {
-                check((int) CendaCharacter.RT_OP_GET.invokeExact(nativeHandle(), i, o), "op");
+                check(RetargetAbi.cc_retarget_op_get(nativeHandle(), i, o), "op");
                 float[] p = new float[6];
-                for (int k = 0; k < 6; k++) p[k] = o.get(ValueLayout.JAVA_FLOAT, 8 + 4L * k);
-                out.add(new Op(OpType.values()[o.get(ValueLayout.JAVA_INT, 0)], o.get(ValueLayout.JAVA_FLOAT, 4), p));
+                for (int k = 0; k < 6; k++) p[k] = cc_retarget_op.get_p(o, k);
+                out.add(new Op(OpType.values()[cc_retarget_op.get_type(o)], cc_retarget_op.get_weight(o), p));
             }
             return out;
         } catch (RuntimeException e) {
@@ -221,11 +220,11 @@ public final class Retargeter implements AutoCloseable {
             for (int i = 0; i < ops.size(); i++) {
                 Op op = ops.get(i);
                 long base = OP_BYTES * i;
-                o.set(ValueLayout.JAVA_INT, base, op.type().ordinal());
-                o.set(ValueLayout.JAVA_FLOAT, base + 4, op.weight());
+                cc_retarget_op.set_type(o, base, op.type().ordinal());
+                cc_retarget_op.set_weight(o, base, op.weight());
                 for (int k = 0; k < op.params().length; k++) o.set(ValueLayout.JAVA_FLOAT, base + 8 + 4L * k, op.params()[k]);
             }
-            check((int) CendaCharacter.RT_SET_OPS.invokeExact(nativeHandle(), o, ops.size()), "setOps");
+            check(RetargetAbi.cc_retarget_set_ops(nativeHandle(), o, ops.size()), "setOps");
         } catch (RuntimeException e) {
             throw e;
         } catch (Throwable t) {
@@ -242,7 +241,7 @@ public final class Retargeter implements AutoCloseable {
         if (sourceLocal.length < ns * 9 || targetLocal.length < nd * 9) throw new IllegalArgumentException("pose arrays too short");
         MemorySegment.copy(sourceLocal, 0, srcLocal, ValueLayout.JAVA_FLOAT, 0, ns * 9);
         try {
-            check((int) CendaCharacter.RT_POSE.invokeExact(nativeHandle(), srcLocal, dstLocal, driven), "pose");
+            check(RetargetAbi.cc_retarget_pose(nativeHandle(), srcLocal, dstLocal, driven), "pose");
         } catch (RuntimeException e) {
             throw e;
         } catch (Throwable t) {
@@ -258,7 +257,7 @@ public final class Retargeter implements AutoCloseable {
     public AnimClipDocument bake(AnimClipDocument sourceClip, float fps) {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment rc = arena.allocate(ValueLayout.JAVA_INT);
-            MemorySegment h = (MemorySegment) CendaCharacter.RT_BAKE.invokeExact(nativeHandle(), sourceClip.nativeHandle(), fps, rc);
+            MemorySegment h = RetargetAbi.cc_retarget_bake(nativeHandle(), sourceClip.nativeHandle(), fps, rc);
             if (h.equals(MemorySegment.NULL)) throw new IllegalArgumentException("bake: " + CendaCharacter.lastError());
             return AnimClipDocument.adopt(h);
         } catch (RuntimeException e) {

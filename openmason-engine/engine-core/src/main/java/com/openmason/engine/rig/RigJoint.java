@@ -17,6 +17,7 @@ import org.joml.Vector3fc;
  * @param rotDeg      rest Euler XYZ degrees
  * @param scale       rest scale
  * @param endpoint    bone tail in the bone's local frame (zero for parts)
+ * @param hidden      its author hid the part: what an appearance starts from; posing ignores it
  */
 public record RigJoint(String id, String name, Kind kind, int parent, boolean hasGeometry,
                        Vector3fc origin, Vector3fc pos, Vector3fc rotDeg, Vector3fc scale, Vector3fc endpoint,
@@ -54,18 +55,5 @@ public record RigJoint(String id, String name, Kind kind, int parent, boolean ha
     public static RigJoint bone(String id, String name, int parent, boolean hasGeometry,
                                 Vector3fc origin, Vector3fc pos, Vector3fc rotDeg, Vector3fc endpoint) {
         return new RigJoint(id, name, Kind.BONE, parent, hasGeometry, origin, pos, rotDeg, null, endpoint);
-    }
-
-    /** A copy with another geometry flag. */
-    public RigJoint withGeometry(boolean geometry) {
-        return new RigJoint(id, name, kind, parent, geometry, origin, pos, rotDeg, scale, endpoint, hidden);
-    }
-
-    /**
-     * A copy with another hidden flag ({@code CR_JOINT_HIDDEN}: the author hid the part; appearance resolution
-     * starts its visibility from it, OpenMason #162; posing ignores it).
-     */
-    public RigJoint withHidden(boolean hide) {
-        return new RigJoint(id, name, kind, parent, hasGeometry, origin, pos, rotDeg, scale, endpoint, hide);
     }
 }

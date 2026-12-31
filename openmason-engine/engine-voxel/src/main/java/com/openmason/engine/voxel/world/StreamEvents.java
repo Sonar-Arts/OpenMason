@@ -1,5 +1,7 @@
 package com.openmason.engine.voxel.world;
 
+import com.openmason.engine.voxel.abi.VoxelWorldAbi.cv_event;
+
 import java.lang.foreign.MemorySegment;
 
 import static com.openmason.engine.voxel.world.CendaVoxelWorld.I32;
@@ -39,24 +41,24 @@ public final class StreamEvents {
     }
 
     public int type(int i) {
-        return events.get(I32, offset(i));
+        return cv_event.get_type(events, offset(i));
     }
 
     /** The mesh slot of a REMESHED event ({@link CubeStream#mesh}), -1 otherwise. */
     public int mesh(int i) {
-        return events.get(I32, offset(i) + 4);
+        return cv_event.get_mesh(events, offset(i));
     }
 
     public long cx(int i) {
-        return events.get(I64, offset(i) + 8);
+        return cv_event.get_cx(events, offset(i));
     }
 
     public long cy(int i) {
-        return events.get(I64, offset(i) + 16);
+        return cv_event.get_cy(events, offset(i));
     }
 
     public long cz(int i) {
-        return events.get(I64, offset(i) + 24);
+        return cv_event.get_cz(events, offset(i));
     }
 
     public Event get(int i) {

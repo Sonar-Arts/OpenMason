@@ -1,5 +1,7 @@
 package com.openmason.engine.voxel.world;
 
+import com.openmason.engine.voxel.abi.VoxelWorldAbi.cv_lod_mesh;
+
 import java.lang.foreign.MemorySegment;
 import java.lang.foreign.ValueLayout;
 
@@ -31,71 +33,71 @@ public final class LodMesh {
     }
 
     public int level() {
-        return m.get(I32, 0);
+        return cv_lod_mesh.get_level(m);
     }
 
     /** Blocks per cell ({@code 1 << level}). */
     public int cellSize() {
-        return m.get(I32, 4);
+        return cv_lod_mesh.get_cell_size(m);
     }
 
     public long nx() {
-        return m.get(I64, 8);
+        return cv_lod_mesh.get_nx(m);
     }
 
     public long ny() {
-        return m.get(I64, 16);
+        return cv_lod_mesh.get_ny(m);
     }
 
     public long nz() {
-        return m.get(I64, 24);
+        return cv_lod_mesh.get_nz(m);
     }
 
     /** Block coordinates of the node's min corner. */
     public long originX() {
-        return m.get(I64, 32);
+        return cv_lod_mesh.get_origin(m, 0);
     }
 
     public long originY() {
-        return m.get(I64, 40);
+        return cv_lod_mesh.get_origin(m, 1);
     }
 
     public long originZ() {
-        return m.get(I64, 48);
+        return cv_lod_mesh.get_origin(m, 2);
     }
 
     public int quadCount() {
-        return m.get(I32, 64);
+        return cv_lod_mesh.get_quad_count(m);
     }
 
     /** Terrain records ({@code quadCount * 16} bytes; empty when none). */
     public MemorySegment quads() {
-        return records(m.get(ADDR, 56), quadCount());
+        return records(cv_lod_mesh.get_quads(m), quadCount());
     }
 
     public int waterCount() {
-        return m.get(I32, 80);
+        return cv_lod_mesh.get_water_count(m);
     }
 
     /** Fluid top records ({@code waterCount * 16} bytes; empty when none). */
     public MemorySegment water() {
-        return records(m.get(ADDR, 72), waterCount());
+        return records(cv_lod_mesh.get_water(m), waterCount());
     }
 
     /** Node-local bounds in cells: {min x, y, z, max x, y, z}. */
     public float[] bounds() {
         float[] b = new float[6];
-        for (int i = 0; i < 6; i++) b[i] = m.get(F32, 88 + 4L * i);
+        for (int i = 0; i < 6; i++) b[i] = cv_lod_mesh.get_aabb_min(m, i);
         return b;
     }
 
     /** Content digest of the node data the mesh was built from. */
     public long digest() {
-        return m.get(I64, 112);
+        return cv_lod_mesh.get_digest(m);
     }
 
     public boolean isEmpty() {
-        return (m.get(I32, 120) & 1) != 0;
+        return (cv_lod_mesh.get_flags(m) & 1) != 0;
     }
 
     public long bytes() {

@@ -227,6 +227,7 @@ add_library(cenda_kernels SHARED
         src/particles/gpu_backend.cpp
         src/particles/renderer.cpp
         src/particles/abi.cpp
+        src/particles/documents.cpp
         src/assets/asset_registry.cpp
         src/assets/file_watcher.cpp
         src/replication/schema.cpp
@@ -242,6 +243,7 @@ add_library(cenda_kernels SHARED
         src/input/input.cpp
         src/loop/fixed_step.cpp
         src/scene/scene_file.cpp
+        src/container/container.cpp
         src/tool/tool_catalog.cpp)
 
 target_include_directories(cenda_kernels PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)

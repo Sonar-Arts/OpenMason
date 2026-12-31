@@ -1,15 +1,12 @@
 package com.openmason.engine.ui.data;
 
+import com.openmason.engine.ui.abi.UiDataAbi;
 import com.openmason.engine.ui.runtime.Wire;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.lang.foreign.Arena;
-import java.lang.foreign.FunctionDescriptor;
-import java.lang.foreign.Linker;
 import java.lang.foreign.MemorySegment;
-import java.lang.invoke.MethodHandles;
-import java.lang.invoke.MethodType;
 import java.lang.ref.Reference;
 import java.lang.ref.WeakReference;
 import java.util.HashMap;
@@ -21,9 +18,6 @@ import java.util.concurrent.CompletionException;
 import java.util.concurrent.CompletionStage;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
-
-import static com.openmason.engine.ui.data.NativeData.ADDR;
-import static com.openmason.engine.ui.data.NativeData.I64;
 
 /**
  * The data and actions a game offers its UI documents (docs/ui-program/ui-data-binding.md). It is native (mason/ui_data.h):
@@ -42,17 +36,7 @@ public final class UiHost {
     private static final Map<String, MemorySegment> OPERATIONS = new ConcurrentHashMap<>(); // names as C strings
 
     private static final class Upcall { // made with the first host
-        static final MemorySegment ASK = stub();
-
-        private static MemorySegment stub() {
-            FunctionDescriptor ask = FunctionDescriptor.of(I64, ADDR, ADDR, ADDR, I64, ADDR);
-            MethodType type = ask.toMethodType();
-            try {
-                return Linker.nativeLinker().upcallStub(MethodHandles.lookup().findStatic(UiHost.class, "ask", type), ask, Arena.global());
-            } catch (ReflectiveOperationException e) {
-                throw new IllegalStateException(e);
-            }
-        }
+        static final MemorySegment ASK = UiDataAbi.mud_ask.pointer(UiHost::ask, Arena.global());
     }
 
     private final MemorySegment address;
@@ -66,13 +50,8 @@ public final class UiHost {
         NativeData.require();
         long number = LAST_HOST.incrementAndGet();
         HOSTS.put(number, new WeakReference<>(this));
-        MemorySegment opened;
-        try {
-            opened = (MemorySegment) NativeData.OPEN.invokeExact(Upcall.ASK, MemorySegment.ofAddress(number));
-        } catch (Throwable t) {
-            throw NativeData.rethrow(t);
-        }
-        address = NativeData.own(this, opened, NativeData.CLOSE, () -> HOSTS.remove(number));
+        MemorySegment opened = UiDataAbi.mud_open(Upcall.ASK, MemorySegment.ofAddress(number));
+        address = NativeData.own(this, opened, UiDataAbi::mud_close, () -> HOSTS.remove(number));
     }
 
     public DataRegistry data() {
@@ -91,7 +70,7 @@ public final class UiHost {
     public int drain() {
         queue.drains();
         try {
-            return (int) NativeData.down(() -> (int) NativeData.DRAIN.invokeExact(address));
+            return (int) NativeData.down(() -> UiDataAbi.mud_drain(address));
         } finally {
             Reference.reachabilityFence(this);
         }
@@ -132,7 +111,7 @@ public final class UiHost {
         MemorySegment name = OPERATIONS.computeIfAbsent(operation, o -> Arena.global().allocateFrom(o));
         try {
             return NativeData.ask(Wire.array(args),
-                (in, length, out) -> (long) NativeData.CALL.invokeExact(address, name, in, length, out));
+                (in, length, out) -> UiDataAbi.mud_call(address, name, in, length, out));
         } finally {
             Reference.reachabilityFence(this);
         }
@@ -140,7 +119,7 @@ public final class UiHost {
 
     void postTask(long task) {
         try {
-            NativeData.down(() -> (int) NativeData.POST_TASK.invokeExact(address, task));
+            NativeData.down(() -> UiDataAbi.mud_post_task(address, task));
         } finally {
             Reference.reachabilityFence(this);
         }
@@ -148,7 +127,6 @@ public final class UiHost {
 
     // ── what the native host asks ───────────────────────────────────────────
 
-    @SuppressWarnings("unused") // the upcall
     private static long ask(MemorySegment number, MemorySegment question, MemorySegment about, long length, MemorySegment out) {
         String q = question.reinterpret(Long.MAX_VALUE).getString(0);
         try {

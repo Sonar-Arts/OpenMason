@@ -1,5 +1,7 @@
 package com.openmason.engine.entity;
 
+import com.openmason.engine.abi.EntityAbi.ce_ray_hit;
+
 import java.lang.foreign.MemorySegment;
 import java.util.Arrays;
 
@@ -42,8 +44,8 @@ public final class RayHits {
             distances = Arrays.copyOf(distances, n);
         }
         for (int i = 0; i < count; i++) {
-            handles[i] = hits.get(I64, i * RAY_HIT_BYTES);
-            distances[i] = hits.get(F32, i * RAY_HIT_BYTES + 8);
+            handles[i] = ce_ray_hit.get_handle(hits, i * ce_ray_hit.BYTES);
+            distances[i] = ce_ray_hit.get_t(hits, i * ce_ray_hit.BYTES);
         }
         size = count;
     }

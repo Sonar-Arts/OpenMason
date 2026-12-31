@@ -1,0 +1,314 @@
+# What the Java model of effects said of every preset of the engine, and digests of 200 steps of each (OpenMason #222).
+# fx_documents_test.cpp says how they were played. Never edit: a changed .sbfx gets no new recording, it leaves the file.
+system campfire
+id campfire object ~ endless 1 author -
+parameter intensity 0 3f800000 00000000 00000000 00000000
+parameter tint 2 3f800000 3f800000 3f800000 3f800000
+effect fire 0
+effect embers 0
+effect smoke 0
+emitter fire fire
+emitter embers embers
+emitter smoke smoke
+cue fire-ignite
+cue fire-out
+at 19 live 24 3849829bdfb45f8c cf2e53abc0c86e30 c0054e0069d906cd instances 1 spawned 24 dropped 0/0
+at 39 live 59 20670ff9065eb133 bd3504b808e24aea cab0620248f98de7 instances 2 spawned 65 dropped 0/0
+at 59 live 85 b3aba46a7f4838ac bd3504b808e24aea be4997c22b60cedc instances 2 spawned 123 dropped 0/0
+at 79 live 92 ab9dfeec3b2e98ea bd3504b808e24aea 335a49be264dd840 instances 2 spawned 173 dropped 0/0
+at 99 live 102 90a4bf4246659b5f bd3504b808e24aea 2c0f1f1a89a948e5 instances 2 spawned 221 dropped 0/0
+at 119 live 94 c6195c678faa322a 980a109b3ead3466 26115fb2d46009b8 instances 2 spawned 255 dropped 0/0
+at 139 live 45 779996672cc19443 757651fe02ddb8c3 cbf29ce484222325 instances 2 spawned 255 dropped 0/0
+at 159 live 27 87f882994ab4f504 757651fe02ddb8c3 cbf29ce484222325 instances 2 spawned 255 dropped 0/0
+at 179 live 24 fa0b617155fc98bb 757651fe02ddb8c3 cbf29ce484222325 instances 2 spawned 255 dropped 0/0
+at 199 live 17 094f62a319857f3e 757651fe02ddb8c3 cbf29ce484222325 instances 2 spawned 255 dropped 0/0
+system explosion
+id explosion object ~ endless 0 author -
+parameter scale 0 3f800000 00000000 00000000 00000000
+parameter debrisTint 2 3f800000 3f800000 3f800000 3f800000
+effect smoke 0
+effect explosion 0
+effect sparks 0
+effect debris 0
+effect dust 0
+emitter fireball explosion
+emitter sparks sparks
+emitter debris debris
+emitter dust dust
+cue explosion
+handler 1 debris ~ ~
+handler 1 debris debris-land debris-hit
+handler 2 shockwave ~ ~
+at 19 live 134 3b297b7bc4320553 53f5ef0e7bfbce46 10c08210c1972450 instances 1 spawned 139 dropped 0/0
+at 39 live 442 b5484a6b95297a99 b14aea36199291ec 6926284908c95b06 instances 2 spawned 494 dropped 0/0
+at 59 live 477 5b00f1aa4fefa128 fe6ab64a74159886 cbf29ce484222325 instances 2 spawned 655 dropped 0/0
+at 79 live 219 7ef53f3e2455c175 fe6ab64a74159886 cbf29ce484222325 instances 2 spawned 657 dropped 0/0
+at 99 live 62 aeb752b8c2639d63 fe6ab64a74159886 cbf29ce484222325 instances 2 spawned 658 dropped 0/0
+at 119 live 54 17b2840eddf4d7a4 fe6ab64a74159886 cbf29ce484222325 instances 2 spawned 658 dropped 0/0
+at 139 live 50 c6ce11b06b8d87d8 fe6ab64a74159886 cbf29ce484222325 instances 2 spawned 658 dropped 0/0
+at 159 live 42 80592f9a9d412e08 fe6ab64a74159886 cbf29ce484222325 instances 2 spawned 658 dropped 0/0
+at 179 live 28 8a9db04276a72bc1 fe6ab64a74159886 cbf29ce484222325 instances 2 spawned 658 dropped 0/0
+at 199 live 15 c1ec5061f451fe7f fe6ab64a74159886 cbf29ce484222325 instances 2 spawned 658 dropped 0/0
+system firework
+id firework object ~ endless 0 author -
+parameter color 2 3f800000 3f800000 3f800000 3f800000
+effect firework-trail 0
+effect firework-rocket 0
+effect firework-burst 0
+emitter rocket firework-rocket
+emitter stars firework-burst
+cue firework-launch
+handler 0 rocket boom firework-boom
+at 19 live 38 a454a1f96743a420 8eb2f9737d927796 cbf29ce484222325 instances 1 spawned 39 dropped 0/0
+at 39 live 79 9fc8d235d916f855 ac379245f7b06626 cbf29ce484222325 instances 2 spawned 111 dropped 0/0
+at 59 live 254 499982677ca3c2a6 b70eec6a04e00dda cbf29ce484222325 instances 2 spawned 358 dropped 0/0
+at 79 live 406 c3dc72cedec55b8e fbebd6642442c03a cbf29ce484222325 instances 2 spawned 616 dropped 0/0
+at 99 live 361 74cbb11a00d7bc9e fbebd6642442c03a cbf29ce484222325 instances 2 spawned 719 dropped 0/0
+at 119 live 181 d1a879be2d8705f0 fbebd6642442c03a cbf29ce484222325 instances 2 spawned 745 dropped 0/0
+at 139 live 16 d614062c52d41ec4 fbebd6642442c03a cbf29ce484222325 instances 2 spawned 745 dropped 0/0
+at 159 live 0 cbf29ce484222325 fbebd6642442c03a cbf29ce484222325 instances 1 spawned 745 dropped 0/0
+at 179 live 0 cbf29ce484222325 fbebd6642442c03a cbf29ce484222325 instances 1 spawned 745 dropped 0/0
+at 199 live 0 cbf29ce484222325 fbebd6642442c03a cbf29ce484222325 instances 1 spawned 745 dropped 0/0
+effect-alone smoke
+id smoke object ~ endless 1 author -
+effect smoke 0
+emitter smoke smoke
+at 19 live 4 fe91ebd95f4da5f2 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 4 dropped 0/0
+at 39 live 11 e557ab904a089192 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 11 dropped 0/0
+at 59 live 23 13b1b4cae8a8923a cbf29ce484222325 cbf29ce484222325 instances 2 spawned 23 dropped 0/0
+at 79 live 31 8f8b53da7e3070b2 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 31 dropped 0/0
+at 99 live 38 bb67f841a8f8c896 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 38 dropped 0/0
+at 119 live 43 495e021cb9fc0793 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 43 dropped 0/0
+at 139 live 42 a8e4d05894eaee7c cbf29ce484222325 cbf29ce484222325 instances 2 spawned 43 dropped 0/0
+at 159 live 39 b1f533d6736f9f69 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 43 dropped 0/0
+at 179 live 31 7fc269c1a9bf0968 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 43 dropped 0/0
+at 199 live 19 0b82c27a2fdd8691 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 43 dropped 0/0
+effect-alone fire
+id fire object ~ endless 1 author -
+effect fire 0
+emitter fire fire
+at 19 live 22 c4ce28bab27f4977 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 22 dropped 0/0
+at 39 live 58 fa219bb9700739fe cbf29ce484222325 cbf29ce484222325 instances 2 spawned 65 dropped 0/0
+at 59 live 78 32fdec7f9c0ebf6d cbf29ce484222325 cbf29ce484222325 instances 2 spawned 114 dropped 0/0
+at 79 live 75 4d5276d2b02e33cc cbf29ce484222325 cbf29ce484222325 instances 2 spawned 159 dropped 0/0
+at 99 live 73 eed51e40f1603e9e cbf29ce484222325 cbf29ce484222325 instances 2 spawned 200 dropped 0/0
+at 119 live 54 471facae2bafbe5d cbf29ce484222325 cbf29ce484222325 instances 2 spawned 229 dropped 0/0
+at 139 live 20 0d00b74fada0fcc5 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 229 dropped 0/0
+at 159 live 2 e306ab8d41133d15 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 229 dropped 0/0
+at 179 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 229 dropped 0/0
+at 199 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 229 dropped 0/0
+effect-alone flame
+id flame object ~ endless 1 author -
+effect flame 0
+emitter flame flame
+at 19 live 17 7c9f8d74f2b5d9f0 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 18 dropped 0/0
+at 39 live 33 f9a9e8ab5658f6eb cbf29ce484222325 cbf29ce484222325 instances 2 spawned 53 dropped 0/0
+at 59 live 38 61c7bca4b7d90b01 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 93 dropped 0/0
+at 79 live 36 f9845f069073e2d5 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 130 dropped 0/0
+at 99 live 33 b6006e2bbbc05896 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 165 dropped 0/0
+at 119 live 23 39bbfd2d9c0b1331 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 187 dropped 0/0
+at 139 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 187 dropped 0/0
+at 159 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 187 dropped 0/0
+at 179 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 187 dropped 0/0
+at 199 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 187 dropped 0/0
+effect-alone embers
+id embers object ~ endless 1 author -
+effect embers 0
+emitter embers embers
+at 19 live 2 e5e776b4e06e671d cbf29ce484222325 cbf29ce484222325 instances 1 spawned 2 dropped 0/0
+at 39 live 6 337fe48b719a682d cbf29ce484222325 cbf29ce484222325 instances 2 spawned 6 dropped 0/0
+at 59 live 14 533536ea574cd14a cbf29ce484222325 cbf29ce484222325 instances 2 spawned 14 dropped 0/0
+at 79 live 16 edead15965466119 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 19 dropped 0/0
+at 99 live 19 775ef6acb4815a07 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 24 dropped 0/0
+at 119 live 15 d45ed0d8ce09c093 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 27 dropped 0/0
+at 139 live 10 e721846fdea4b711 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 27 dropped 0/0
+at 159 live 4 4beab10d36d01b55 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 27 dropped 0/0
+at 179 live 1 03aaa171beeaf938 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 27 dropped 0/0
+at 199 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 27 dropped 0/0
+effect-alone sparks
+id sparks object ~ endless 0 author -
+effect sparks 0
+emitter sparks sparks
+at 19 live 60 83891ade5d201e64 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 60 dropped 0/0
+at 39 live 101 92f57c69d28911f9 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 120 dropped 0/0
+at 59 live 52 35a683c7fe3ba97d cbf29ce484222325 cbf29ce484222325 instances 2 spawned 123 dropped 0/0
+at 79 live 9 1d383be95196b11b cbf29ce484222325 cbf29ce484222325 instances 2 spawned 123 dropped 0/0
+at 99 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 123 dropped 0/0
+at 119 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 123 dropped 0/0
+at 139 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 123 dropped 0/0
+at 159 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 123 dropped 0/0
+at 179 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 123 dropped 0/0
+at 199 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 123 dropped 0/0
+effect-alone debris
+id debris object ~ endless 0 author -
+effect debris 0
+emitter debris debris
+at 19 live 60 ff3c86ed54252e7a cbf29ce484222325 cbf29ce484222325 instances 1 spawned 60 dropped 0/0
+at 39 live 119 91a7595a2d20efac cbf29ce484222325 cbf29ce484222325 instances 2 spawned 120 dropped 0/0
+at 59 live 81 d6148d90325d3a47 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 123 dropped 0/0
+at 79 live 28 42f153a8153d7072 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 123 dropped 0/0
+at 99 live 2 9163fc7875509445 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 123 dropped 0/0
+at 119 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 123 dropped 0/0
+at 139 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 123 dropped 0/0
+at 159 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 123 dropped 0/0
+at 179 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 123 dropped 0/0
+at 199 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 123 dropped 0/0
+effect-alone dust
+id dust object ~ endless 0 author -
+effect dust 0
+emitter dust dust
+at 19 live 60 30f04e0760312ae1 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 60 dropped 0/0
+at 39 live 103 9c6d46941c408f43 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 120 dropped 0/0
+at 59 live 35 31f61b516696b6c0 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 123 dropped 0/0
+at 79 live 3 8d0011b826f5e4a4 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 123 dropped 0/0
+at 99 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 123 dropped 0/0
+at 119 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 123 dropped 0/0
+at 139 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 123 dropped 0/0
+at 159 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 123 dropped 0/0
+at 179 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 123 dropped 0/0
+at 199 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 123 dropped 0/0
+effect-alone ripple
+id ripple object ~ endless 0 author -
+effect ripple 0
+emitter ripple ripple
+at 19 live 60 ee2f7054176322e6 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 60 dropped 0/0
+at 39 live 60 8bdd7b922405b4b3 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 120 dropped 0/0
+at 59 live 3 fac1efac2ca98968 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 123 dropped 0/0
+at 79 live 2 c58421113150516b cbf29ce484222325 cbf29ce484222325 instances 2 spawned 123 dropped 0/0
+at 99 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 123 dropped 0/0
+at 119 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 123 dropped 0/0
+at 139 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 123 dropped 0/0
+at 159 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 123 dropped 0/0
+at 179 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 123 dropped 0/0
+at 199 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 123 dropped 0/0
+effect-alone rain-splash
+id rain-splash object ~ endless 0 author -
+effect rain-splash 0
+emitter rain-splash rain-splash
+at 19 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 60 dropped 0/0
+at 39 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 120 dropped 0/0
+at 59 live 1 51664a5206cd27c5 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 123 dropped 0/0
+at 79 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 123 dropped 0/0
+at 99 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 123 dropped 0/0
+at 119 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 123 dropped 0/0
+at 139 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 123 dropped 0/0
+at 159 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 123 dropped 0/0
+at 179 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 123 dropped 0/0
+at 199 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 123 dropped 0/0
+effect-alone rain
+id rain object ~ endless 1 author -
+effect rain-splash 0
+effect ripple 0
+effect rain 0
+emitter rain rain
+at 19 live 1042 c47f284c969f0731 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 1086 dropped 0/0
+at 39 live 3102 ced5b91fc993bb1b cbf29ce484222325 cbf29ce484222325 instances 2 spawned 4186 dropped 0/0
+at 59 live 4247 1035a13163d50e37 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 7954 dropped 0/0
+at 79 live 4802 3254f4a0bd59255a cbf29ce484222325 cbf29ce484222325 instances 2 spawned 11651 dropped 0/0
+at 99 live 4718 12653d69d83f6b79 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 14815 dropped 72/0
+at 119 live 4094 067ed3ac20ed1be3 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 17533 dropped 72/0
+at 139 live 2081 a2668d5e3c3d7252 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 18169 dropped 72/0
+at 159 live 934 688de70ad667d93c cbf29ce484222325 cbf29ce484222325 instances 2 spawned 18169 dropped 72/0
+at 179 live 284 514509afd86b4884 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 18169 dropped 72/0
+at 199 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 18169 dropped 72/0
+effect-alone splash
+id splash object ~ endless 0 author -
+effect splash 0
+emitter splash splash
+at 19 live 60 93defabdf0a7b8c1 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 60 dropped 0/0
+at 39 live 71 b61317f2ed0e6cfb cbf29ce484222325 cbf29ce484222325 instances 2 spawned 120 dropped 0/0
+at 59 live 24 dd6b8111e4ab006b cbf29ce484222325 cbf29ce484222325 instances 2 spawned 123 dropped 0/0
+at 79 live 3 1d55ab92da987bbc cbf29ce484222325 cbf29ce484222325 instances 2 spawned 123 dropped 0/0
+at 99 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 123 dropped 0/0
+at 119 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 123 dropped 0/0
+at 139 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 123 dropped 0/0
+at 159 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 123 dropped 0/0
+at 179 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 123 dropped 0/0
+at 199 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 123 dropped 0/0
+effect-alone snow
+id snow object ~ endless 1 author -
+effect snow 0
+emitter snow snow
+at 19 live 49 962d1a0478255dfd cbf29ce484222325 cbf29ce484222325 instances 1 spawned 49 dropped 0/0
+at 39 live 144 0aa213ca45c4dde2 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 144 dropped 0/0
+at 59 live 245 2cb794db69b9cd05 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 245 dropped 0/0
+at 79 live 345 d31316687525eb48 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 345 dropped 0/0
+at 99 live 435 fef7701b7f0ca405 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 435 dropped 0/0
+at 119 live 496 095fd925f82101e7 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 496 dropped 0/0
+at 139 live 496 53224a9a4ff8d819 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 496 dropped 0/0
+at 159 live 496 4e575905a79d968b cbf29ce484222325 cbf29ce484222325 instances 2 spawned 496 dropped 0/0
+at 179 live 496 132b9c2235b1186e cbf29ce484222325 cbf29ce484222325 instances 2 spawned 496 dropped 0/0
+at 199 live 496 30cd0526b8a8cc4a cbf29ce484222325 cbf29ce484222325 instances 2 spawned 496 dropped 0/0
+effect-alone magic
+id magic object ~ endless 1 author -
+effect magic 0
+emitter magic magic
+at 19 live 12 9daf54b829393f4a cbf29ce484222325 cbf29ce484222325 instances 1 spawned 12 dropped 0/0
+at 39 live 35 72cda478ea524e54 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 35 dropped 0/0
+at 59 live 59 2fae006a389da1ec cbf29ce484222325 cbf29ce484222325 instances 2 spawned 63 dropped 0/0
+at 79 live 72 194e6f5a50241f17 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 88 dropped 0/0
+at 99 live 68 f0a2187ea018255b cbf29ce484222325 cbf29ce484222325 instances 2 spawned 110 dropped 0/0
+at 119 live 64 c17531412ec6eb5f cbf29ce484222325 cbf29ce484222325 instances 2 spawned 126 dropped 0/0
+at 139 live 32 49eae7c81a596800 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 126 dropped 0/0
+at 159 live 17 f821ddce4360ecb4 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 126 dropped 0/0
+at 179 live 4 fef6f9dee55f3b3e cbf29ce484222325 cbf29ce484222325 instances 2 spawned 126 dropped 0/0
+at 199 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 126 dropped 0/0
+effect-alone explosion
+id explosion object ~ endless 0 author -
+effect smoke 0
+effect explosion 0
+emitter explosion explosion
+at 19 live 1 3ea417286db66931 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 1 dropped 0/0
+at 39 live 2 ff4b1287f5781f0c cbf29ce484222325 cbf29ce484222325 instances 2 spawned 3 dropped 0/0
+at 59 live 8 fb9ec63692ce6456 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 10 dropped 0/0
+at 79 live 8 34050ab6e80d43f5 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 12 dropped 0/0
+at 99 live 8 a3ace7423a8698e6 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 13 dropped 0/0
+at 119 live 8 bc9e88db006b90d5 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 13 dropped 0/0
+at 139 live 8 b2194e1b588bae39 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 13 dropped 0/0
+at 159 live 8 3a32ea5530c75e50 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 13 dropped 0/0
+at 179 live 7 f79570d30fe7b557 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 13 dropped 0/0
+at 199 live 3 b9d828f9d871a398 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 13 dropped 0/0
+effect-alone firework-trail
+id firework-trail object ~ endless 0 author -
+effect firework-trail 0
+emitter firework-trail firework-trail
+at 19 live 35 756133e42c007319 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 60 dropped 0/0
+at 39 live 41 dae8855157851fdb cbf29ce484222325 cbf29ce484222325 instances 2 spawned 120 dropped 0/0
+at 59 live 3 59ae2e0b5f472e80 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 123 dropped 0/0
+at 79 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 123 dropped 0/0
+at 99 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 123 dropped 0/0
+at 119 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 123 dropped 0/0
+at 139 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 123 dropped 0/0
+at 159 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 123 dropped 0/0
+at 179 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 123 dropped 0/0
+at 199 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 123 dropped 0/0
+effect-alone firework-burst
+id firework-burst object ~ endless 0 author -
+effect firework-burst 0
+emitter firework-burst firework-burst
+at 19 live 60 3e95390c0ca60a6a cbf29ce484222325 cbf29ce484222325 instances 1 spawned 60 dropped 0/0
+at 39 live 120 062ce1f8623c4bdc cbf29ce484222325 cbf29ce484222325 instances 2 spawned 120 dropped 0/0
+at 59 live 80 1ff8be532ebe7764 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 123 dropped 0/0
+at 79 live 24 e12d55f8ab10fc93 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 123 dropped 0/0
+at 99 live 1 d04cf76596bdea34 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 123 dropped 0/0
+at 119 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 123 dropped 0/0
+at 139 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 123 dropped 0/0
+at 159 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 123 dropped 0/0
+at 179 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 123 dropped 0/0
+at 199 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 123 dropped 0/0
+effect-alone firework
+id firework object ~ endless 0 author -
+effect firework-trail 0
+effect firework-burst 0
+effect firework 0
+emitter firework firework
+at 19 live 38 baafa3730d2df571 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 39 dropped 0/0
+at 39 live 79 e89f3e6def87adc9 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 111 dropped 0/0
+at 59 live 254 18cee951b8c773e7 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 358 dropped 0/0
+at 79 live 406 58a2d70ef686e284 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 616 dropped 0/0
+at 99 live 363 b0f256f476ad17a6 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 719 dropped 0/0
+at 119 live 548 7425f4e263feef2d cbf29ce484222325 cbf29ce484222325 instances 2 spawned 1105 dropped 0/0
+at 139 live 382 77e5bab463031ce4 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 1105 dropped 0/0
+at 159 live 208 0b5fffce0a90b2db cbf29ce484222325 cbf29ce484222325 instances 1 spawned 1105 dropped 0/0
+at 179 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 1105 dropped 0/0
+at 199 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 1105 dropped 0/0

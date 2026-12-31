@@ -1,68 +1,69 @@
 package com.openmason.engine.anim;
 
+import com.openmason.engine.abi.AnimClipAbi;
+import com.openmason.engine.abi.AnimClipAbi.cm_curve_key;
+import com.openmason.engine.abi.AnimClipAbi.cm_header;
+import com.openmason.engine.abi.RigAbi;
+import com.openmason.engine.abi.RigAbi.cr_key;
+import com.openmason.engine.cenda.NativeApi;
 import com.openmason.engine.character.CharacterDefinition;
 import com.openmason.engine.format.oma.AnimLayerMeta;
-import com.openmason.engine.format.oma.Easing;
-import com.openmason.engine.format.oma.ParsedAnimClip;
-import com.openmason.engine.format.oma.ParsedAnimTrack;
-import com.openmason.engine.format.oma.ParsedKeyframe;
 import org.joml.Vector3f;
+import org.joml.Vector3fc;
 
 import java.io.IOException;
+import java.lang.foreign.AddressLayout;
 import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
 import java.lang.foreign.ValueLayout;
 import java.lang.ref.Cleaner;
 import java.lang.ref.Reference;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.EnumSet;
 import java.util.List;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.Set;
 
 /**
- * An {@code .omanim} animation clip (OpenMason #155, format 1.2): tracks plus notifies, float curves, sync
- * markers, root motion and additive settings. A thin binding over the native {@code cm_*} module: the codec,
- * editing model and clip-data queries ({@link #fire}, {@link #sampleCurve}, {@link #markerPosition}, role
- * binding) all live in Cenda. Reads 1.0/1.1/1.2, writes 1.2; every value comes back bit-identical, and the
- * 1.1 readers ({@code OMAReader}, the tool's deserializer) still read what it writes.
+ * An {@code .omanim} animation clip as it was authored: a handle on the native document ({@code cm_*}, {@code cenda/anim_clip.h},
+ * which has the format and the rules). {@code RigClip} plays it, an animation graph binds it. A clip can also be made in code with
+ * the setters.
  *
- * <p>Keys reuse {@link ParsedKeyframe}; {@link #toParsedClip()} hands the clip to the existing runtime
- * ({@code RigClip.of}). Not thread-safe: one thread at a time. Freed by {@link #close()} or, as a backstop,
- * when unreachable.
+ * <p>One thread at a time changes it; as many as like may read it. Freed by {@link #close()} or, as a backstop, when unreachable.
  */
 public final class AnimClipDocument implements AutoCloseable {
 
     private static final Cleaner CLEANER = Cleaner.create();
+    private static final ValueLayout.OfInt I32 = ValueLayout.JAVA_INT;
+    private static final ValueLayout.OfFloat F32 = ValueLayout.JAVA_FLOAT;
+    private static final AddressLayout ADDR = ValueLayout.ADDRESS;
 
     /** Header fields; {@code hasLayer} false = a 1.0 clip without a layer block. */
     public record Header(float fps, float duration, boolean loop, boolean hasLayer, float fadeInSeconds,
                          float fadeOutSeconds, int priority) {
     }
 
+    /** One pose of a track, absolute in the joint's parent frame; {@code easing} ({@code CR_EASE_*}) leads into the next. */
+    public record Key(float time, Vector3fc position, Vector3fc rotationDeg, Vector3fc scale, int easing) {
+        /** A key the next one is reached from at a constant pace. */
+        public Key(float time, Vector3fc position, Vector3fc rotationDeg, Vector3fc scale) {
+            this(time, position, rotationDeg, scale, RigAbi.CR_EASE_LINEAR);
+        }
+    }
+
     /** One track; {@code role} null = joint-addressed (then {@code partId} is the joint id). */
-    public record Track(String partId, String partName, String role, boolean bone, List<ParsedKeyframe> keys) {
+    public record Track(String partId, String partName, String role, boolean bone, List<Key> keys) {
         public Track {
-            keys = keys == null ? List.of() : List.copyOf(keys);
+            keys = List.copyOf(keys);
         }
 
         /** A track keyed by a profile role (plays on any character of that profile). */
-        public static Track forRole(String role, boolean bone, List<ParsedKeyframe> keys) {
+        public static Track forRole(String role, boolean bone, List<Key> keys) {
             return new Track(null, null, role, bone, keys);
         }
     }
 
     /** A named event; {@code durationSeconds > 0} = a range (BEGIN and END); payload = a JSON object or null. */
     public record Notify(String name, float time, float durationSeconds, String payloadJson) {
-    }
-
-    public enum Phase { POINT, BEGIN, END }
-
-    /** One notify edge a step of playback crossed. */
-    public record Fired(int notifyIndex, Phase phase, float time) {
     }
 
     public enum Interp { LINEAR, STEP, CUBIC }
@@ -83,23 +84,10 @@ public final class AnimClipDocument implements AutoCloseable {
     public record SyncMarker(String name, float time) {
     }
 
-    /** Where a time lies between sync markers ({@code marker} -1 = before the first of a non-looping clip). */
-    public record MarkerPosition(int marker, float fraction) {
-    }
-
     public enum RootAxis { X, Y, Z, YAW }
 
     /** The root-motion track (a part id or {@code role:<role>}) and the axes extracted from it. */
     public record RootMotion(String joint, Set<RootAxis> axes) {
-        public RootMotion {
-            axes = axes == null || axes.isEmpty() ? Set.of() : Set.copyOf(axes);
-        }
-    }
-
-    public enum AdditiveReference { NONE, FRAME, CLIP, CHARACTER }
-
-    public record Additive(AdditiveReference reference, float time, String clipRef, boolean meshSpace) {
-        public static final Additive NONE = new Additive(AdditiveReference.NONE, 0f, null, false);
     }
 
     /** {@link #bindRoles}: the bound copy and how many role tracks had no joint on the character. */
@@ -117,13 +105,7 @@ public final class AnimClipDocument implements AutoCloseable {
         public void run() {
             MemorySegment h = handle;
             handle = null;
-            if (h != null && !h.equals(MemorySegment.NULL)) {
-                try {
-                    CendaAnimClip.DESTROY.invokeExact(h);
-                } catch (Throwable ignored) {
-                    // best effort at shutdown
-                }
-            }
+            if (h != null) AnimClipAbi.cm_clip_destroy(h);
         }
     }
 
@@ -135,80 +117,28 @@ public final class AnimClipDocument implements AutoCloseable {
         this.cleanable = CLEANER.register(this, state);
     }
 
-    private static AnimClipDocument wrap(MemorySegment h, String what) {
-        if (h.equals(MemorySegment.NULL)) throw new IllegalStateException(what + ": " + CendaAnimClip.lastError());
-        return new AnimClipDocument(h);
-    }
+    // --- Lifetime --------------------------------------------------------------------------------
 
-    // --- Lifetime and I/O ------------------------------------------------------------------------
-
-    /**
-     * Takes ownership of a native {@code cm_clip} another binding produced (a retargeted bake, #160): the document
-     * destroys it when closed.
-     */
+    /** Takes over a native {@code cm_clip} another binding produced (a retargeted bake). */
     public static AnimClipDocument adopt(MemorySegment handle) {
-        return wrap(handle, "adopt");
+        if (handle.equals(MemorySegment.NULL)) throw new IllegalStateException(lastError());
+        return new AnimClipDocument(handle);
     }
 
     public static AnimClipDocument create() {
-        CendaAnimClip.requireAvailable();
-        try {
-            return wrap((MemorySegment) CendaAnimClip.CREATE.invokeExact(), "create");
-        } catch (Throwable t) {
-            throw CendaAnimClip.rethrow(t);
-        }
+        AnimClipAbi.API.require();
+        return adopt(AnimClipAbi.cm_clip_create());
     }
 
-    /** Parses an {@code .omanim} archive (1.0, 1.1 or 1.2). */
+    /** Parses an {@code .omanim} archive. */
     public static AnimClipDocument read(byte[] bytes) throws IOException {
-        CendaAnimClip.requireAvailable();
-        Objects.requireNonNull(bytes, "bytes");
+        AnimClipAbi.API.require();
         if (bytes.length == 0) throw new IOException("empty .omanim");
         try (Arena arena = Arena.ofConfined()) {
-            MemorySegment data = arena.allocate(bytes.length);
-            MemorySegment.copy(bytes, 0, data, ValueLayout.JAVA_BYTE, 0, bytes.length);
-            MemorySegment h = (MemorySegment) CendaAnimClip.READ.invokeExact(data, (long) bytes.length, MemorySegment.NULL);
-            if (h.equals(MemorySegment.NULL)) throw new IOException(CendaAnimClip.lastError());
-            return new AnimClipDocument(h);
-        } catch (IOException e) {
-            throw e;
-        } catch (Throwable t) {
-            throw CendaAnimClip.rethrow(t);
-        }
-    }
-
-    public static AnimClipDocument read(Path file) throws IOException {
-        return read(Files.readAllBytes(file));
-    }
-
-    /** Serializes as {@code .omanim} 1.2 (deterministic). */
-    public byte[] write() {
-        try {
-            MemorySegment b = (MemorySegment) CendaAnimClip.WRITE.invokeExact(handle());
-            if (b.equals(MemorySegment.NULL)) throw new IllegalStateException("write: " + CendaAnimClip.lastError());
-            try {
-                long size = (long) CendaAnimClip.BYTES_SIZE.invokeExact(b);
-                MemorySegment data = (MemorySegment) CendaAnimClip.BYTES_DATA.invokeExact(b);
-                return data.reinterpret(size).toArray(ValueLayout.JAVA_BYTE);
-            } finally {
-                CendaAnimClip.BYTES_DESTROY.invokeExact(b);
-            }
-        } catch (Throwable t) {
-            throw CendaAnimClip.rethrow(t);
-        } finally {
-            Reference.reachabilityFence(this);
-        }
-    }
-
-    public void write(Path file) throws IOException {
-        Files.write(file, write());
-    }
-
-    public AnimClipDocument copy() {
-        try {
-            return wrap((MemorySegment) CendaAnimClip.CLONE.invokeExact(handle()), "copy");
-        } catch (Throwable t) {
-            throw CendaAnimClip.rethrow(t);
+            MemorySegment clip = AnimClipAbi.cm_clip_read(arena.allocateFrom(ValueLayout.JAVA_BYTE, bytes), bytes.length,
+                MemorySegment.NULL);
+            if (clip.equals(MemorySegment.NULL)) throw new IOException(lastError());
+            return new AnimClipDocument(clip);
         }
     }
 
@@ -217,614 +147,228 @@ public final class AnimClipDocument implements AutoCloseable {
         cleanable.clean();
     }
 
-    MemorySegment handle() {
+    /** The {@code cm_clip}, for other bindings that take one. Keep this document reachable for the call. */
+    public MemorySegment nativeHandle() {
         MemorySegment h = state.handle;
         if (h == null) throw new IllegalStateException("AnimClipDocument is closed");
         return h;
     }
 
-    /**
-     * The native {@code cm_clip*}, for other Cenda bindings that take a clip (the animation graph copies what it
-     * needs during the call). Keep this document reachable for the call; never free the handle.
-     */
-    public MemorySegment nativeHandle() {
-        return handle();
-    }
-
     // --- Header ----------------------------------------------------------------------------------
 
     public String name() {
-        return getString(CendaAnimClip.FIELD_NAME);
+        return string(AnimClipAbi.cm_clip_get_string(nativeHandle(), AnimClipAbi.CM_FIELD_NAME));
     }
 
     public void setName(String name) {
-        setString(CendaAnimClip.FIELD_NAME, name);
-    }
-
-    /** The version the clip was read as ("1.2" for a new clip). */
-    public String version() {
-        return getString(CendaAnimClip.FIELD_VERSION);
-    }
-
-    public Optional<String> modelRef() {
-        try {
-            if ((int) CendaAnimClip.MODEL_REF_NULL.invokeExact(handle()) != 0) return Optional.empty();
-            return Optional.of(getString(CendaAnimClip.FIELD_MODEL_REF));
-        } catch (Throwable t) {
-            throw CendaAnimClip.rethrow(t);
-        }
-    }
-
-    /** null writes JSON null. */
-    public void setModelRef(String modelRef) {
-        setString(CendaAnimClip.FIELD_MODEL_REF, modelRef);
+        setString(AnimClipAbi.CM_FIELD_NAME, name);
     }
 
     public AnimLayerMeta.LayerType layerType() {
-        return AnimLayerMeta.LayerType.fromString(getString(CendaAnimClip.FIELD_LAYER_TYPE));
+        return AnimLayerMeta.LayerType.fromString(
+            string(AnimClipAbi.cm_clip_get_string(nativeHandle(), AnimClipAbi.CM_FIELD_LAYER_TYPE)));
     }
 
     public void setLayerType(AnimLayerMeta.LayerType type) {
-        setString(CendaAnimClip.FIELD_LAYER_TYPE, Objects.requireNonNull(type, "type").name());
+        setString(AnimClipAbi.CM_FIELD_LAYER_TYPE, type.name());
     }
 
     public Header header() {
         try (Arena arena = Arena.ofConfined()) {
-            MemorySegment h = arena.allocate(CendaAnimClip.HEADER_BYTES, 4);
-            check((int) CendaAnimClip.HEADER_GET.invokeExact(handle(), h), "header");
-            return new Header(h.get(CendaAnimClip.F32, 0), h.get(CendaAnimClip.F32, 4), h.get(CendaAnimClip.I32, 8) != 0,
-                h.get(CendaAnimClip.I32, 12) != 0, h.get(CendaAnimClip.F32, 16), h.get(CendaAnimClip.F32, 20),
-                h.get(CendaAnimClip.I32, 24));
-        } catch (Throwable t) {
-            throw CendaAnimClip.rethrow(t);
+            MemorySegment h = cm_header.allocate(arena);
+            check(AnimClipAbi.cm_clip_header_get(nativeHandle(), h));
+            return new Header(cm_header.get_fps(h), cm_header.get_duration(h), cm_header.get_loop(h) != 0,
+                cm_header.get_has_layer(h) != 0, cm_header.get_fade_in(h), cm_header.get_fade_out(h),
+                cm_header.get_priority(h));
         }
     }
 
     public void setHeader(Header header) {
-        Objects.requireNonNull(header, "header");
         try (Arena arena = Arena.ofConfined()) {
-            MemorySegment h = arena.allocate(CendaAnimClip.HEADER_BYTES, 4);
-            h.set(CendaAnimClip.F32, 0, header.fps());
-            h.set(CendaAnimClip.F32, 4, header.duration());
-            h.set(CendaAnimClip.I32, 8, header.loop() ? 1 : 0);
-            h.set(CendaAnimClip.I32, 12, header.hasLayer() ? 1 : 0);
-            h.set(CendaAnimClip.F32, 16, header.fadeInSeconds());
-            h.set(CendaAnimClip.F32, 20, header.fadeOutSeconds());
-            h.set(CendaAnimClip.I32, 24, header.priority());
-            check((int) CendaAnimClip.HEADER_SET.invokeExact(handle(), h), "setHeader");
-        } catch (Throwable t) {
-            throw CendaAnimClip.rethrow(t);
+            MemorySegment h = cm_header.allocate(arena);
+            cm_header.set_fps(h, header.fps());
+            cm_header.set_duration(h, header.duration());
+            cm_header.set_loop(h, header.loop() ? 1 : 0);
+            cm_header.set_has_layer(h, header.hasLayer() ? 1 : 0);
+            cm_header.set_fade_in(h, header.fadeInSeconds());
+            cm_header.set_fade_out(h, header.fadeOutSeconds());
+            cm_header.set_priority(h, header.priority());
+            check(AnimClipAbi.cm_clip_header_set(nativeHandle(), h));
         }
     }
 
     /** The overlay mask (part names; empty = every part). */
     public List<String> mask() {
-        try {
-            MemorySegment h = handle();
-            int n = (int) CendaAnimClip.MASK_COUNT.invokeExact(h);
-            List<String> out = new ArrayList<>(n);
-            for (int i = 0; i < n; i++) out.add(CendaAnimClip.string((MemorySegment) CendaAnimClip.MASK_GET.invokeExact(h, i)));
-            return List.copyOf(out);
-        } catch (Throwable t) {
-            throw CendaAnimClip.rethrow(t);
-        }
+        MemorySegment h = nativeHandle();
+        List<String> out = new ArrayList<>();
+        for (int i = 0; i < AnimClipAbi.cm_clip_mask_count(h); i++) out.add(string(AnimClipAbi.cm_clip_mask_get(h, i)));
+        return List.copyOf(out);
     }
 
     public void setMask(List<String> parts) {
         try (Arena arena = Arena.ofConfined()) {
-            List<String> list = parts == null ? List.of() : parts;
-            MemorySegment array = list.isEmpty() ? MemorySegment.NULL : arena.allocate(CendaAnimClip.ADDR, list.size());
-            for (int i = 0; i < list.size(); i++) array.setAtIndex(CendaAnimClip.ADDR, i, cstr(arena, list.get(i)));
-            check((int) CendaAnimClip.MASK_SET.invokeExact(handle(), array, list.size()), "setMask");
-        } catch (Throwable t) {
-            throw CendaAnimClip.rethrow(t);
+            MemorySegment array = arena.allocate(ADDR, Math.max(1, parts.size()));
+            for (int i = 0; i < parts.size(); i++) array.setAtIndex(ADDR, i, arena.allocateFrom(parts.get(i)));
+            check(AnimClipAbi.cm_clip_mask_set(nativeHandle(), array, parts.size()));
         }
     }
 
-    // --- Tracks ----------------------------------------------------------------------------------
+    // --- Tracks, events, curves ------------------------------------------------------------------
 
     public List<Track> tracks() {
         try (Arena arena = Arena.ofConfined()) {
-            MemorySegment h = handle();
-            int n = (int) CendaAnimClip.TRACK_COUNT.invokeExact(h);
-            List<Track> out = new ArrayList<>(n);
-            MemorySegment id = slot(arena), name = slot(arena), role = slot(arena);
-            MemorySegment bone = arena.allocate(CendaAnimClip.I32), count = arena.allocate(CendaAnimClip.I32);
-            for (int i = 0; i < n; i++) {
-                check((int) CendaAnimClip.TRACK_GET.invokeExact(h, i, id, name, role, bone, count), "track");
-                int k = count.get(CendaAnimClip.I32, 0);
-                MemorySegment keys = arena.allocate(CendaAnimClip.KEY_BYTES * Math.max(1, k), 4);
-                int got = (int) CendaAnimClip.TRACK_KEYS.invokeExact(h, i, keys, k);
-                if (got < 0) check(got, "keys");
-                List<ParsedKeyframe> list = new ArrayList<>(k);
-                for (int j = 0; j < k; j++) list.add(key(keys, CendaAnimClip.KEY_BYTES * j));
-                String r = read(role);
-                out.add(new Track(read(id), read(name), r.isEmpty() ? null : r, bone.get(CendaAnimClip.I32, 0) != 0, list));
+            MemorySegment h = nativeHandle();
+            List<Track> out = new ArrayList<>();
+            MemorySegment id = arena.allocate(ADDR), name = arena.allocate(ADDR), role = arena.allocate(ADDR);
+            MemorySegment bone = arena.allocate(I32), count = arena.allocate(I32);
+            for (int i = 0; i < AnimClipAbi.cm_clip_track_count(h); i++) {
+                check(AnimClipAbi.cm_clip_track_get(h, i, id, name, role, bone, count));
+                int n = count.get(I32, 0);
+                MemorySegment keys = cr_key.allocate(arena, Math.max(1, n));
+                check(AnimClipAbi.cm_clip_track_keys(h, i, keys, n));
+                List<Key> list = new ArrayList<>(n);
+                for (long o = 0; o < cr_key.BYTES * n; o += cr_key.BYTES) {
+                    list.add(new Key(cr_key.get_time(keys, o), vector(keys, o + cr_key.pos), vector(keys, o + cr_key.rot_deg),
+                        vector(keys, o + cr_key.scale), cr_key.get_easing(keys, o)));
+                }
+                String r = string(role.get(ADDR, 0));
+                out.add(new Track(string(id.get(ADDR, 0)), string(name.get(ADDR, 0)), r.isEmpty() ? null : r,
+                    bone.get(I32, 0) != 0, list));
             }
             return List.copyOf(out);
-        } catch (Throwable t) {
-            throw CendaAnimClip.rethrow(t);
         }
     }
 
     /** Adds or replaces a track (by role, or else by part id); returns its index. */
     public int setTrack(Track track) {
-        Objects.requireNonNull(track, "track");
         try (Arena arena = Arena.ofConfined()) {
-            List<ParsedKeyframe> keys = track.keys();
-            MemorySegment k = arena.allocate(CendaAnimClip.KEY_BYTES * Math.max(1, keys.size()), 4);
-            for (int j = 0; j < keys.size(); j++) putKey(k, CendaAnimClip.KEY_BYTES * j, keys.get(j));
-            int rc = (int) CendaAnimClip.TRACK_SET.invokeExact(handle(), cstr(arena, track.partId()), cstr(arena, track.partName()),
-                cstr(arena, track.role()), track.bone() ? 1 : 0, k, keys.size());
-            if (rc < 0) check(rc, "setTrack");
-            return rc;
-        } catch (Throwable t) {
-            throw CendaAnimClip.rethrow(t);
+            MemorySegment keys = cr_key.allocate(arena, Math.max(1, track.keys().size()));
+            long o = 0;
+            for (Key k : track.keys()) {
+                cr_key.set_time(keys, o, k.time());
+                put(keys, o + cr_key.pos, k.position());
+                put(keys, o + cr_key.rot_deg, k.rotationDeg());
+                put(keys, o + cr_key.scale, k.scale());
+                cr_key.set_easing(keys, o, k.easing());
+                o += cr_key.BYTES;
+            }
+            return check(AnimClipAbi.cm_clip_track_set(nativeHandle(), cstr(arena, track.partId()), cstr(arena, track.partName()),
+                cstr(arena, track.role()), track.bone() ? 1 : 0, keys, track.keys().size()));
         }
     }
 
-    public void removeTrack(int index) {
-        try {
-            check((int) CendaAnimClip.TRACK_REMOVE.invokeExact(handle(), index), "removeTrack");
-        } catch (Throwable t) {
-            throw CendaAnimClip.rethrow(t);
-        }
-    }
-
-    // --- Notifies --------------------------------------------------------------------------------
-
-    /** The notifies, in time order. */
+    /** The events, in time order. */
     public List<Notify> notifies() {
         try (Arena arena = Arena.ofConfined()) {
-            MemorySegment h = handle();
-            int n = (int) CendaAnimClip.NOTIFY_COUNT.invokeExact(h);
-            List<Notify> out = new ArrayList<>(n);
-            MemorySegment name = slot(arena), payload = slot(arena);
-            MemorySegment time = arena.allocate(CendaAnimClip.F32), duration = arena.allocate(CendaAnimClip.F32);
-            for (int i = 0; i < n; i++) {
-                check((int) CendaAnimClip.NOTIFY_GET.invokeExact(h, i, name, time, duration, payload), "notify");
-                String p = read(payload);
-                out.add(new Notify(read(name), time.get(CendaAnimClip.F32, 0), duration.get(CendaAnimClip.F32, 0),
-                    p.isEmpty() ? null : p));
+            MemorySegment h = nativeHandle();
+            List<Notify> out = new ArrayList<>();
+            MemorySegment name = arena.allocate(ADDR), payload = arena.allocate(ADDR);
+            MemorySegment time = arena.allocate(F32), duration = arena.allocate(F32);
+            for (int i = 0; i < AnimClipAbi.cm_clip_notify_count(h); i++) {
+                check(AnimClipAbi.cm_clip_notify_get(h, i, name, time, duration, payload));
+                String json = string(payload.get(ADDR, 0));
+                out.add(new Notify(string(name.get(ADDR, 0)), time.get(F32, 0), duration.get(F32, 0), json.isEmpty() ? null : json));
             }
             return List.copyOf(out);
-        } catch (Throwable t) {
-            throw CendaAnimClip.rethrow(t);
         }
     }
 
     /** Inserts in time order; returns the new index. */
     public int addNotify(Notify notify) {
-        Objects.requireNonNull(notify, "notify");
         try (Arena arena = Arena.ofConfined()) {
-            int rc = (int) CendaAnimClip.NOTIFY_ADD.invokeExact(handle(), cstr(arena, notify.name()), notify.time(),
-                notify.durationSeconds(), cstr(arena, notify.payloadJson()));
-            if (rc < 0) check(rc, "addNotify");
-            return rc;
-        } catch (Throwable t) {
-            throw CendaAnimClip.rethrow(t);
+            return check(AnimClipAbi.cm_clip_notify_add(nativeHandle(), cstr(arena, notify.name()), notify.time(),
+                notify.durationSeconds(), cstr(arena, notify.payloadJson())));
         }
     }
 
-    public void removeNotify(int index) {
-        try {
-            check((int) CendaAnimClip.NOTIFY_REMOVE.invokeExact(handle(), index), "removeNotify");
-        } catch (Throwable t) {
-            throw CendaAnimClip.rethrow(t);
-        }
-    }
-
-    /**
-     * The notify edges a step of playback crosses, in playback order ({@code cm_clip_fire}): forward
-     * {@code [prev, prev+delta)}, backward {@code (prev+delta, prev]}, wrapping when the clip loops; a step as
-     * long as the clip fires every edge once.
-     *
-     * @param prevTime the clip time before the step
-     * @param delta    signed advance (play rate x dt)
-     */
-    public List<Fired> fire(float prevTime, float delta) {
+    /** Adds or replaces a float curve; returns its index. */
+    public int setCurve(Curve curve) {
         try (Arena arena = Arena.ofConfined()) {
-            MemorySegment h = handle();
-            int n = (int) CendaAnimClip.FIRE.invokeExact(h, prevTime, delta, MemorySegment.NULL, 0);
-            if (n <= 0) {
-                if (n < 0) check(n, "fire");
-                return List.of();
-            }
-            MemorySegment out = arena.allocate(CendaAnimClip.FIRED_BYTES * n, 4);
-            n = (int) CendaAnimClip.FIRE.invokeExact(h, prevTime, delta, out, n);
-            List<Fired> list = new ArrayList<>(n);
-            for (int i = 0; i < n; i++) {
-                long o = CendaAnimClip.FIRED_BYTES * i;
-                list.add(new Fired(out.get(CendaAnimClip.I32, o), Phase.values()[out.get(CendaAnimClip.I32, o + 4)],
-                    out.get(CendaAnimClip.F32, o + 8)));
-            }
-            return List.copyOf(list);
-        } catch (Throwable t) {
-            throw CendaAnimClip.rethrow(t);
+            return check(AnimClipAbi.cm_clip_curve_set(nativeHandle(), cstr(arena, curve.name()), keys(arena, curve.keys()),
+                curve.keys().size()));
         }
     }
 
-    // --- Curves ----------------------------------------------------------------------------------
-
-    public List<Curve> curves() {
-        try (Arena arena = Arena.ofConfined()) {
-            MemorySegment h = handle();
-            int n = (int) CendaAnimClip.CURVE_COUNT.invokeExact(h);
-            List<Curve> out = new ArrayList<>(n);
-            MemorySegment name = slot(arena), count = arena.allocate(CendaAnimClip.I32);
-            for (int i = 0; i < n; i++) {
-                check((int) CendaAnimClip.CURVE_GET.invokeExact(h, i, name, count), "curve");
-                int k = count.get(CendaAnimClip.I32, 0);
-                MemorySegment keys = arena.allocate(CendaAnimClip.CURVE_KEY_BYTES * Math.max(1, k), 4);
-                int got = (int) CendaAnimClip.CURVE_KEYS.invokeExact(h, i, keys, k);
-                if (got < 0) check(got, "curveKeys");
-                List<CurveKey> list = new ArrayList<>(k);
-                for (int j = 0; j < k; j++) {
-                    long o = CendaAnimClip.CURVE_KEY_BYTES * j;
-                    list.add(new CurveKey(keys.get(CendaAnimClip.F32, o), keys.get(CendaAnimClip.F32, o + 4),
-                        keys.get(CendaAnimClip.F32, o + 8), keys.get(CendaAnimClip.F32, o + 12),
-                        Interp.values()[keys.get(CendaAnimClip.I32, o + 16)]));
-                }
-                out.add(new Curve(read(name), list));
-            }
-            return List.copyOf(out);
-        } catch (Throwable t) {
-            throw CendaAnimClip.rethrow(t);
-        }
-    }
-
-    // --- Morph tracks (OMANIM 1.3, OpenMason #171) -----------------------------------------------
-
-    /** The clip's morph (shape-key) weight tracks: one per morph channel NAME, scalar keys like a curve. */
-    public List<Curve> morphTracks() {
-        try (Arena arena = Arena.ofConfined()) {
-            MemorySegment h = handle();
-            int n = (int) CendaAnimClip.MORPH_COUNT.invokeExact(h);
-            List<Curve> out = new ArrayList<>(n);
-            MemorySegment name = slot(arena), count = arena.allocate(CendaAnimClip.I32);
-            for (int i = 0; i < n; i++) {
-                check((int) CendaAnimClip.MORPH_GET.invokeExact(h, i, name, count), "morph");
-                int k = count.get(CendaAnimClip.I32, 0);
-                MemorySegment keys = arena.allocate(CendaAnimClip.CURVE_KEY_BYTES * Math.max(1, k), 4);
-                int got = (int) CendaAnimClip.MORPH_KEYS.invokeExact(h, i, keys, k);
-                if (got < 0) check(got, "morphKeys");
-                List<CurveKey> list = new ArrayList<>(k);
-                for (int j = 0; j < k; j++) {
-                    long o = CendaAnimClip.CURVE_KEY_BYTES * j;
-                    list.add(new CurveKey(keys.get(CendaAnimClip.F32, o), keys.get(CendaAnimClip.F32, o + 4),
-                        keys.get(CendaAnimClip.F32, o + 8), keys.get(CendaAnimClip.F32, o + 12),
-                        Interp.values()[keys.get(CendaAnimClip.I32, o + 16)]));
-                }
-                out.add(new Curve(read(name), list));
-            }
-            return List.copyOf(out);
-        } catch (Throwable t) {
-            throw CendaAnimClip.rethrow(t);
-        }
-    }
-
-    /**
-     * Adds or replaces a morph track (the curve's name = the morph channel; a leading {@code morph:} is stripped;
-     * keys sorted by time); returns its index. The clip then writes as OMANIM 1.3.
-     */
+    /** Adds or replaces the weights of a shape key, named by the curve; returns its index. */
     public int setMorphTrack(Curve track) {
-        Objects.requireNonNull(track, "track");
-        if (track.keys().isEmpty()) throw new IllegalArgumentException("a morph track needs keys; use removeMorphTrack");
         try (Arena arena = Arena.ofConfined()) {
-            List<CurveKey> keys = track.keys();
-            MemorySegment k = arena.allocate(CendaAnimClip.CURVE_KEY_BYTES * keys.size(), 4);
-            for (int j = 0; j < keys.size(); j++) {
-                long o = CendaAnimClip.CURVE_KEY_BYTES * j;
-                CurveKey key = keys.get(j);
-                k.set(CendaAnimClip.F32, o, key.time());
-                k.set(CendaAnimClip.F32, o + 4, key.value());
-                k.set(CendaAnimClip.F32, o + 8, key.inTangent());
-                k.set(CendaAnimClip.F32, o + 12, key.outTangent());
-                k.set(CendaAnimClip.I32, o + 16, key.interp().ordinal());
-            }
-            int rc = (int) CendaAnimClip.MORPH_SET.invokeExact(handle(), cstr(arena, track.name()), k, keys.size());
-            if (rc < 0) check(rc, "setMorphTrack");
-            return rc;
-        } catch (Throwable t) {
-            throw CendaAnimClip.rethrow(t);
+            return check(AnimClipAbi.cm_clip_morph_set(nativeHandle(), cstr(arena, track.name()), keys(arena, track.keys()),
+                track.keys().size()));
         }
     }
 
-    public void removeMorphTrack(String name) {
-        try (Arena arena = Arena.ofConfined()) {
-            int rc = (int) CendaAnimClip.MORPH_SET.invokeExact(handle(), cstr(arena, name), MemorySegment.NULL, 0);
-            if (rc < 0) check(rc, "removeMorphTrack");
-        } catch (Throwable t) {
-            throw CendaAnimClip.rethrow(t);
-        }
-    }
-
-    /** A morph track's value at {@code time} (clamped to its keys; what a rig clip carrying it samples). */
-    public float sampleMorph(int index, float time) {
-        try {
-            return (float) CendaAnimClip.MORPH_SAMPLE.invokeExact(handle(), index, time);
-        } catch (Throwable t) {
-            throw CendaAnimClip.rethrow(t);
-        }
-    }
-
-    /** The clip's morph tracks as the runtime reads them ({@link ParsedAnimClip#morphTracks()}). */
-    public List<com.openmason.engine.format.oma.ParsedMorphTrack> parsedMorphTracks() {
-        List<Curve> tracks = morphTracks();
-        List<com.openmason.engine.format.oma.ParsedMorphTrack> out = new ArrayList<>(tracks.size());
-        for (Curve c : tracks) {
-            List<com.openmason.engine.format.oma.ParsedMorphTrack.Key> keys = new ArrayList<>(c.keys().size());
-            for (CurveKey k : c.keys()) {
-                keys.add(new com.openmason.engine.format.oma.ParsedMorphTrack.Key(k.time(), k.value(), k.inTangent(),
-                    k.outTangent(), k.interp().ordinal()));
-            }
-            out.add(new com.openmason.engine.format.oma.ParsedMorphTrack(c.name(), keys));
+    private static MemorySegment keys(Arena arena, List<CurveKey> keys) {
+        MemorySegment out = cm_curve_key.allocate(arena, Math.max(1, keys.size()));
+        long o = 0;
+        for (CurveKey key : keys) {
+            cm_curve_key.set_time(out, o, key.time());
+            cm_curve_key.set_value(out, o, key.value());
+            cm_curve_key.set_in_tangent(out, o, key.inTangent());
+            cm_curve_key.set_out_tangent(out, o, key.outTangent());
+            cm_curve_key.set_interp(out, o, key.interp().ordinal());
+            o += cm_curve_key.BYTES;
         }
         return out;
     }
 
-    /** Adds or replaces a curve (keys sorted by time); returns its index. */
-    public int setCurve(Curve curve) {
-        Objects.requireNonNull(curve, "curve");
-        if (curve.keys().isEmpty()) throw new IllegalArgumentException("a curve needs keys; use removeCurve");
-        try (Arena arena = Arena.ofConfined()) {
-            List<CurveKey> keys = curve.keys();
-            MemorySegment k = arena.allocate(CendaAnimClip.CURVE_KEY_BYTES * keys.size(), 4);
-            for (int j = 0; j < keys.size(); j++) {
-                long o = CendaAnimClip.CURVE_KEY_BYTES * j;
-                CurveKey key = keys.get(j);
-                k.set(CendaAnimClip.F32, o, key.time());
-                k.set(CendaAnimClip.F32, o + 4, key.value());
-                k.set(CendaAnimClip.F32, o + 8, key.inTangent());
-                k.set(CendaAnimClip.F32, o + 12, key.outTangent());
-                k.set(CendaAnimClip.I32, o + 16, key.interp().ordinal());
-            }
-            int rc = (int) CendaAnimClip.CURVE_SET.invokeExact(handle(), cstr(arena, curve.name()), k, keys.size());
-            if (rc < 0) check(rc, "setCurve");
-            return rc;
-        } catch (Throwable t) {
-            throw CendaAnimClip.rethrow(t);
-        }
-    }
-
-    public void removeCurve(String name) {
-        try (Arena arena = Arena.ofConfined()) {
-            check((int) CendaAnimClip.CURVE_SET.invokeExact(handle(), cstr(arena, name), MemorySegment.NULL, 0), "removeCurve");
-        } catch (Throwable t) {
-            throw CendaAnimClip.rethrow(t);
-        }
-    }
-
-    /** The index of a curve, -1 when none. */
-    public int curveIndex(String name) {
-        try (Arena arena = Arena.ofConfined()) {
-            return (int) CendaAnimClip.CURVE_FIND.invokeExact(handle(), cstr(arena, name));
-        } catch (Throwable t) {
-            throw CendaAnimClip.rethrow(t);
-        }
-    }
-
-    /** A curve's value at a time (clamped to its first/last key). */
-    public float sampleCurve(int index, float time) {
-        try {
-            return (float) CendaAnimClip.CURVE_SAMPLE.invokeExact(handle(), index, time);
-        } catch (Throwable t) {
-            throw CendaAnimClip.rethrow(t);
-        }
-    }
-
-    // --- Sync markers ----------------------------------------------------------------------------
-
-    public List<SyncMarker> markers() {
-        try (Arena arena = Arena.ofConfined()) {
-            MemorySegment h = handle();
-            int n = (int) CendaAnimClip.MARKER_COUNT.invokeExact(h);
-            List<SyncMarker> out = new ArrayList<>(n);
-            MemorySegment name = slot(arena), time = arena.allocate(CendaAnimClip.F32);
-            for (int i = 0; i < n; i++) {
-                check((int) CendaAnimClip.MARKER_GET.invokeExact(h, i, name, time), "marker");
-                out.add(new SyncMarker(read(name), time.get(CendaAnimClip.F32, 0)));
-            }
-            return List.copyOf(out);
-        } catch (Throwable t) {
-            throw CendaAnimClip.rethrow(t);
-        }
-    }
-
     public int addMarker(SyncMarker marker) {
-        Objects.requireNonNull(marker, "marker");
         try (Arena arena = Arena.ofConfined()) {
-            int rc = (int) CendaAnimClip.MARKER_ADD.invokeExact(handle(), cstr(arena, marker.name()), marker.time());
-            if (rc < 0) check(rc, "addMarker");
-            return rc;
-        } catch (Throwable t) {
-            throw CendaAnimClip.rethrow(t);
+            return check(AnimClipAbi.cm_clip_marker_add(nativeHandle(), cstr(arena, marker.name()), marker.time()));
         }
     }
 
-    public void removeMarker(int index) {
-        try {
-            check((int) CendaAnimClip.MARKER_REMOVE.invokeExact(handle(), index), "removeMarker");
-        } catch (Throwable t) {
-            throw CendaAnimClip.rethrow(t);
-        }
-    }
-
-    public MarkerPosition markerPosition(float time) {
-        try (Arena arena = Arena.ofConfined()) {
-            MemorySegment m = arena.allocate(CendaAnimClip.I32), f = arena.allocate(CendaAnimClip.F32);
-            check((int) CendaAnimClip.MARKER_POSITION.invokeExact(handle(), time, m, f), "markerPosition");
-            return new MarkerPosition(m.get(CendaAnimClip.I32, 0), f.get(CendaAnimClip.F32, 0));
-        } catch (Throwable t) {
-            throw CendaAnimClip.rethrow(t);
-        }
-    }
-
-    /** The clip time at {@code fraction} of the way from {@code marker} to the next. */
-    public float markerTime(int marker, float fraction) {
-        try {
-            return (float) CendaAnimClip.MARKER_TIME.invokeExact(handle(), marker, fraction);
-        } catch (Throwable t) {
-            throw CendaAnimClip.rethrow(t);
-        }
-    }
-
-    // --- Root motion and additive ----------------------------------------------------------------
-
-    public Optional<RootMotion> rootMotion() {
-        try (Arena arena = Arena.ofConfined()) {
-            MemorySegment joint = slot(arena), axes = arena.allocate(CendaAnimClip.I32);
-            check((int) CendaAnimClip.ROOT_GET.invokeExact(handle(), joint, axes), "rootMotion");
-            String j = read(joint);
-            if (j.isEmpty()) return Optional.empty();
-            int bits = axes.get(CendaAnimClip.I32, 0);
-            Set<RootAxis> set = EnumSet.noneOf(RootAxis.class);
-            for (RootAxis a : RootAxis.values()) {
-                if ((bits & (1 << a.ordinal())) != 0) set.add(a);
-            }
-            return Optional.of(new RootMotion(j, set));
-        } catch (Throwable t) {
-            throw CendaAnimClip.rethrow(t);
-        }
-    }
-
-    /** null clears it. */
     public void setRootMotion(RootMotion rootMotion) {
+        int axes = 0;
+        for (RootAxis a : rootMotion.axes()) axes |= 1 << a.ordinal();
         try (Arena arena = Arena.ofConfined()) {
-            int bits = 0;
-            if (rootMotion != null) {
-                for (RootAxis a : rootMotion.axes()) bits |= 1 << a.ordinal();
-            }
-            check((int) CendaAnimClip.ROOT_SET.invokeExact(handle(), cstr(arena, rootMotion == null ? null : rootMotion.joint()),
-                bits), "setRootMotion");
-        } catch (Throwable t) {
-            throw CendaAnimClip.rethrow(t);
+            check(AnimClipAbi.cm_clip_root_motion_set(nativeHandle(), cstr(arena, rootMotion.joint()), axes));
         }
     }
-
-    public Additive additive() {
-        try (Arena arena = Arena.ofConfined()) {
-            MemorySegment ref = arena.allocate(CendaAnimClip.I32), time = arena.allocate(CendaAnimClip.F32);
-            MemorySegment clip = slot(arena), mesh = arena.allocate(CendaAnimClip.I32);
-            check((int) CendaAnimClip.ADDITIVE_GET.invokeExact(handle(), ref, time, clip, mesh), "additive");
-            String c = read(clip);
-            return new Additive(AdditiveReference.values()[ref.get(CendaAnimClip.I32, 0)], time.get(CendaAnimClip.F32, 0),
-                c.isEmpty() ? null : c, mesh.get(CendaAnimClip.I32, 0) != 0);
-        } catch (Throwable t) {
-            throw CendaAnimClip.rethrow(t);
-        }
-    }
-
-    public void setAdditive(Additive additive) {
-        Additive a = additive == null ? Additive.NONE : additive;
-        try (Arena arena = Arena.ofConfined()) {
-            check((int) CendaAnimClip.ADDITIVE_SET.invokeExact(handle(), a.reference().ordinal(), a.time(), cstr(arena, a.clipRef()),
-                a.meshSpace() ? 1 : 0), "setAdditive");
-        } catch (Throwable t) {
-            throw CendaAnimClip.rethrow(t);
-        }
-    }
-
-    // --- Roles and the runtime -------------------------------------------------------------------
 
     /** A copy whose role tracks address the character's joints (role tracks the character lacks are dropped). */
     public Bound bindRoles(CharacterDefinition character) {
-        Objects.requireNonNull(character, "character");
         try (Arena arena = Arena.ofConfined()) {
-            MemorySegment dropped = arena.allocate(CendaAnimClip.I32);
-            MemorySegment h = (MemorySegment) CendaAnimClip.BIND_ROLES.invokeExact(handle(), character.nativeHandle(), dropped);
-            return new Bound(wrap(h, "bindRoles"), dropped.get(CendaAnimClip.I32, 0));
-        } catch (Throwable t) {
-            throw CendaAnimClip.rethrow(t);
+            MemorySegment dropped = arena.allocate(I32);
+            MemorySegment bound = AnimClipAbi.cm_clip_bind_roles(nativeHandle(), character.nativeHandle(), dropped);
+            return new Bound(adopt(bound), dropped.get(I32, 0));
         } finally {
             Reference.reachabilityFence(character);
         }
-    }
-
-    /** A copy whose tracks on joints the character maps to roles become role tracks (portable across characters). */
-    public AnimClipDocument toRoles(CharacterDefinition character) {
-        Objects.requireNonNull(character, "character");
-        try {
-            return wrap((MemorySegment) CendaAnimClip.TO_ROLES.invokeExact(handle(), character.nativeHandle()), "toRoles");
-        } catch (Throwable t) {
-            throw CendaAnimClip.rethrow(t);
-        } finally {
-            Reference.reachabilityFence(character);
-        }
-    }
-
-    /**
-     * The clip as the existing runtime reads it ({@code RigClip.of}): name, header, layer, and the tracks (role
-     * tracks keep their {@code role:<role>} part id, which binds to no joint: {@link #bindRoles} them first).
-     */
-    public ParsedAnimClip toParsedClip() {
-        Header h = header();
-        List<ParsedAnimTrack> tracks = new ArrayList<>();
-        for (Track t : tracks()) tracks.add(new ParsedAnimTrack(t.partId(), t.partName(), t.keys()));
-        AnimLayerMeta layer = h.hasLayer()
-            ? new AnimLayerMeta(layerType(), mask(), h.fadeInSeconds(), h.fadeOutSeconds(), h.priority())
-            : AnimLayerMeta.base();
-        return new ParsedAnimClip(name(), h.fps(), h.duration(), h.loop(), tracks, layer, parsedMorphTracks());
     }
 
     // --- Marshalling -----------------------------------------------------------------------------
 
-    private String getString(int field) {
-        try {
-            String s = CendaAnimClip.string((MemorySegment) CendaAnimClip.GET_STRING.invokeExact(handle(), field));
-            return s == null ? "" : s;
-        } catch (Throwable t) {
-            throw CendaAnimClip.rethrow(t);
-        }
-    }
-
     private void setString(int field, String value) {
         try (Arena arena = Arena.ofConfined()) {
-            check((int) CendaAnimClip.SET_STRING.invokeExact(handle(), field, cstr(arena, value)), "set");
-        } catch (Throwable t) {
-            throw CendaAnimClip.rethrow(t);
+            check(AnimClipAbi.cm_clip_set_string(nativeHandle(), field, cstr(arena, value)));
         }
     }
 
-    private static ParsedKeyframe key(MemorySegment s, long o) {
-        int easing = s.get(CendaAnimClip.I32, o + 40);
-        Easing[] all = Easing.values();
-        return new ParsedKeyframe(s.get(CendaAnimClip.F32, o),
-            new Vector3f(s.get(CendaAnimClip.F32, o + 4), s.get(CendaAnimClip.F32, o + 8), s.get(CendaAnimClip.F32, o + 12)),
-            new Vector3f(s.get(CendaAnimClip.F32, o + 16), s.get(CendaAnimClip.F32, o + 20), s.get(CendaAnimClip.F32, o + 24)),
-            new Vector3f(s.get(CendaAnimClip.F32, o + 28), s.get(CendaAnimClip.F32, o + 32), s.get(CendaAnimClip.F32, o + 36)),
-            (easing >= 0 && easing < all.length ? all[easing] : Easing.LINEAR).name());
+    private static Vector3f vector(MemorySegment s, long o) {
+        return new Vector3f(s.get(F32, o), s.get(F32, o + 4), s.get(F32, o + 8));
     }
 
-    private static void putKey(MemorySegment s, long o, ParsedKeyframe k) {
-        s.set(CendaAnimClip.F32, o, k.time());
-        putVec(s, o + 4, k.position());
-        putVec(s, o + 16, k.rotation());
-        putVec(s, o + 28, k.scale());
-        s.set(CendaAnimClip.I32, o + 40, Easing.fromString(k.easing()).ordinal());
-        s.set(CendaAnimClip.I32, o + 44, 0);
-    }
-
-    private static void putVec(MemorySegment s, long o, Vector3f v) {
-        s.set(CendaAnimClip.F32, o, v.x);
-        s.set(CendaAnimClip.F32, o + 4, v.y);
-        s.set(CendaAnimClip.F32, o + 8, v.z);
+    private static void put(MemorySegment s, long o, Vector3fc v) {
+        s.set(F32, o, v.x());
+        s.set(F32, o + 4, v.y());
+        s.set(F32, o + 8, v.z());
     }
 
     private static MemorySegment cstr(Arena arena, String s) {
         return s == null ? MemorySegment.NULL : arena.allocateFrom(s);
     }
 
-    private static MemorySegment slot(Arena arena) {
-        return arena.allocate(CendaAnimClip.ADDR);
+    private static String string(MemorySegment text) {
+        return Objects.requireNonNullElse(NativeApi.text(text), "");
     }
 
-    private static String read(MemorySegment slot) {
-        String s = CendaAnimClip.string(slot.get(CendaAnimClip.ADDR, 0));
-        return s == null ? "" : s;
+    private static String lastError() {
+        return NativeApi.text(AnimClipAbi.cm_last_error());
     }
 
-    private static void check(int rc, String what) {
-        if (rc != CendaAnimClip.OK) throw new IllegalArgumentException(what + ": " + CendaAnimClip.lastError());
+    /** What a call returned, unless that is an error. */
+    private static int check(int result) {
+        if (result < 0) throw new IllegalArgumentException(lastError());
+        return result;
     }
 }

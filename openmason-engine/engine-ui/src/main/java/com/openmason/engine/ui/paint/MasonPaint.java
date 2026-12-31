@@ -1,18 +1,15 @@
 package com.openmason.engine.ui.paint;
 
+import com.openmason.engine.ui.abi.PaintAbi;
+
 import org.lwjgl.opengl.GL;
 import org.lwjgl.system.FunctionProvider;
 
 import java.lang.foreign.Arena;
-import java.lang.foreign.FunctionDescriptor;
-import java.lang.foreign.Linker;
-import java.lang.foreign.MemoryLayout;
 import java.lang.foreign.MemorySegment;
-import java.lang.invoke.MethodHandle;
-import java.lang.invoke.MethodHandles;
-import java.lang.invoke.MethodType;
 import java.lang.ref.Cleaner;
 import java.util.Objects;
+import java.util.function.Consumer;
 import java.util.function.Function;
 
 /**
@@ -43,26 +40,22 @@ public final class MasonPaint {
         return Mp.FAILURE;
     }
 
-    /** A function of the library outside {@code mp_*}: the UI runtime's {@code mui_*} (mason/ui.h). */
-    public static MethodHandle function(String name, MemoryLayout result, MemoryLayout... args) {
-        return Mp.of(name, result, args);
-    }
-
     /** Frees a surface, context or frame once. */
     private static final class Handle implements Runnable {
         private MemorySegment address;
-        private final Mp.VoidCall destroy;
+        private final Consumer<MemorySegment> destroy;
 
-        Handle(MemorySegment address, MethodHandle destroy) {
+        Handle(MemorySegment address, Consumer<MemorySegment> destroy) {
             this.address = address;
-            this.destroy = () -> { destroy.invokeExact(address); };
+            this.destroy = destroy;
         }
 
         @Override
         public synchronized void run() {
-            if (address != null) {
+            MemorySegment a = address;
+            if (a != null) {
                 address = null;
-                Mp.run(destroy);
+                destroy.accept(a);
             }
         }
 
@@ -86,7 +79,7 @@ public final class MasonPaint {
 
         /** @param owned false: a {@link GlFrame}'s, which frees it */
         private Surface(MemorySegment address, int width, int height, boolean owned) {
-            this.handle = new Handle(address, Mp.SURFACE_DESTROY);
+            this.handle = new Handle(address, PaintAbi::mp_surface_destroy);
             this.cleanable = owned ? CLEANER.register(this, handle) : null;
             this.width = width;
             this.height = height;
@@ -94,7 +87,7 @@ public final class MasonPaint {
 
         /** A transparent {@code width x height} raster surface (N32 premultiplied, untagged). */
         public static Surface raster(int width, int height) {
-            MemorySegment s = Mp.object(() -> (MemorySegment) Mp.RASTER_CREATE.invokeExact(width, height));
+            MemorySegment s = PaintAbi.mp_raster_create(width, height);
             if (s.equals(MemorySegment.NULL)) {
                 throw new IllegalArgumentException(Mp.lastError());
             }
@@ -125,19 +118,19 @@ public final class MasonPaint {
         public boolean isBgra() {
             try (Arena arena = Arena.ofConfined()) {
                 MemorySegment bgra = arena.allocate(Mp.I32);
-                Mp.check(() -> (int) Mp.SURFACE_INFO.invokeExact(address(), MemorySegment.NULL, MemorySegment.NULL, MemorySegment.NULL, bgra));
+                Mp.checked(PaintAbi.mp_surface_info(address(), MemorySegment.NULL, MemorySegment.NULL, MemorySegment.NULL, bgra));
                 return bgra.get(Mp.I32, 0) != 0;
             }
         }
 
         /** One pixel of a raster surface as unpremultiplied {@code 0xAARRGGBB}. */
         public int colorAt(int x, int y) {
-            return Mp.integer(() -> (int) Mp.SURFACE_COLOR_AT.invokeExact(address(), x, y));
+            return PaintAbi.mp_surface_color_at(address(), x, y);
         }
 
         /** Fills the whole surface with an unpremultiplied {@code 0xAARRGGBB}, replacing what was there. */
         public void clear(int argb) {
-            Mp.check(() -> (int) Mp.SURFACE_CLEAR.invokeExact(address(), argb));
+            Mp.checked(PaintAbi.mp_surface_clear(address(), argb));
         }
 
         /** Top row first, 4 bytes each, premultiplied, in {@link #isBgra} order. */
@@ -145,10 +138,8 @@ public final class MasonPaint {
             long bytes = (long) width * height * 4;
             try (Arena arena = Arena.ofConfined()) {
                 MemorySegment out = arena.allocate(bytes);
-                Mp.checked((long) Mp.SURFACE_READ_PIXELS.invokeExact(address(), out, bytes));
+                Mp.checked(PaintAbi.mp_surface_read_pixels(address(), out, bytes));
                 return out.toArray(Mp.I8);
-            } catch (Throwable t) {
-                throw Mp.rethrow(t);
             }
         }
 
@@ -176,7 +167,7 @@ public final class MasonPaint {
     /** Looks up the GL functions the library itself calls, as LWJGL finds them. A {@link GlContext} does it, too. */
     public static void loadGl() {
         withGlFunctions(find -> {
-            Mp.check(() -> (int) Mp.GL_LOAD.invokeExact(find));
+            Mp.checked(PaintAbi.mp_gl_load(find));
             return null;
         });
     }
@@ -184,11 +175,7 @@ public final class MasonPaint {
     private static <T> T withGlFunctions(Function<MemorySegment, T> use) {
         FunctionProvider functions = Objects.requireNonNull(GL.getFunctionProvider(), "OpenGL is not loaded");
         try (Arena arena = Arena.ofConfined()) {
-            MethodHandle find = MethodHandles.lookup().bind(new GlLookup(functions), "find",
-                MethodType.methodType(MemorySegment.class, MemorySegment.class));
-            return use.apply(Linker.nativeLinker().upcallStub(find, FunctionDescriptor.of(Mp.ADDR, Mp.ADDR), arena));
-        } catch (ReflectiveOperationException e) {
-            throw new IllegalStateException(e);
+            return use.apply(PaintAbi.mp_gl_get_proc.pointer(new GlLookup(functions)::find, arena));
         }
     }
 
@@ -209,13 +196,13 @@ public final class MasonPaint {
         private final Handle handle;
 
         private GlContext(MemorySegment address) {
-            this.handle = new Handle(address, Mp.GL_CONTEXT_DESTROY);
+            this.handle = new Handle(address, PaintAbi::mp_gl_context_destroy);
         }
 
         /** @param report print what a frame leaves bound (a debug aid) */
         public static GlContext current(boolean report) {
             MemorySegment c = withGlFunctions(find ->
-                Mp.object(() -> (MemorySegment) Mp.GL_CONTEXT_CREATE.invokeExact(find, report ? 1 : 0)));
+                PaintAbi.mp_gl_context_create(find, report ? 1 : 0));
             if (c.equals(MemorySegment.NULL)) {
                 throw new IllegalStateException(Mp.lastError());
             }
@@ -223,12 +210,12 @@ public final class MasonPaint {
         }
 
         public GlFrame frame() {
-            return new GlFrame(Mp.object(() -> (MemorySegment) Mp.GL_FRAME_CREATE.invokeExact(handle.get("GL context"))));
+            return new GlFrame(PaintAbi.mp_gl_frame_create(handle.get("GL context")));
         }
 
         /** The GL context is already gone: forgets every GL object without touching GL. Then close frames and context as usual. */
         public void abandon() {
-            Mp.run(() -> { Mp.GL_CONTEXT_ABANDON.invokeExact(handle.get("GL context")); });
+            PaintAbi.mp_gl_context_abandon(handle.get("GL context"));
         }
 
         /** Close its frames first, with the GL context current. */
@@ -245,7 +232,7 @@ public final class MasonPaint {
         private Surface surface;
 
         private GlFrame(MemorySegment address) {
-            this.handle = new Handle(address, Mp.GL_FRAME_DESTROY);
+            this.handle = new Handle(address, PaintAbi::mp_gl_frame_destroy);
         }
 
         /**
@@ -262,7 +249,7 @@ public final class MasonPaint {
             target.setAtIndex(Mp.I32, 2, height);
             target.setAtIndex(Mp.I32, 3, topLeft ? 1 : 0);
             target.setAtIndex(Mp.I32, 4, restore ? 0 : 1);
-            MemorySegment s = Mp.object(() -> (MemorySegment) Mp.GL_FRAME_BEGIN.invokeExact(handle.get("GL frame"), target));
+            MemorySegment s = PaintAbi.mp_gl_frame_begin(handle.get("GL frame"), target);
             if (s.equals(MemorySegment.NULL)) {
                 throw new IllegalStateException(Mp.lastError());
             }
@@ -274,7 +261,7 @@ public final class MasonPaint {
 
         /** Also after drawing failed. */
         public void end() {
-            Mp.check(() -> (int) Mp.GL_FRAME_END.invokeExact(handle.get("GL frame")));
+            Mp.checked(PaintAbi.mp_gl_frame_end(handle.get("GL frame")));
         }
 
         /** Before the framebuffer painted on last goes. */

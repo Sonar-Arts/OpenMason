@@ -2,8 +2,6 @@
 #include "agent/asset_catalog.hpp"
 #include "agent/asset_fields.hpp"
 #include "asset/container.hpp"
-#include "asset/container_layout.hpp"
-#include "asset/manifest_values.hpp"
 #include "asset/sprite_meshes.hpp"
 
 #include <algorithm>

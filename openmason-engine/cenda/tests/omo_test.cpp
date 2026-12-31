@@ -12,6 +12,7 @@
 #include <cstring>
 #include <filesystem>
 #include <fstream>
+#include <initializer_list>
 #include <iterator>
 #include <limits>
 #include <string>
@@ -732,6 +733,45 @@ void lenient_reading() {
     CHECK(e.skin == omo::Skin{});
 }
 
+// The defaults of sockets (1.7), bones and weights (1.8), and what is left out.
+void sockets_bones_and_weights() {
+    const auto of = [](const std::string& version, const std::string& sections) {
+        return omo::read(archive(R"({"version":")" + version + R"(","objectName":"Test","modelType":"cube","textureFile":"texture.omt",
+            "geometry":{"width":1,"height":1,"depth":1,"position":{"x":0,"y":0,"z":0}})" + sections + "}"));
+    };
+    const omo::Document old = of("1.6", "");
+    CHECK(old.attachment_points.empty() && old.object_name == "Test");
+    const omo::Document d = of("1.7", R"(,"attachmentPoints":[
+        {"id":"a1","name":"face","parentPartId":"p-head","parentPartName":"head","posX":0.0,"posY":1.5,"posZ":0.25,
+         "rotX":0.0,"rotY":180.0,"rotZ":0.0,"scaleX":0.5,"scaleY":2.0,"scaleZ":0.5},
+        {"id":"a2","name":"root_socket","posX":1.0,"posY":2.0,"posZ":3.0,"rotX":10.0,"rotY":20.0,"rotZ":30.0},
+        {"id":"a3","name":"tip","posX":0.5}])");
+    CHECK(d.attachment_points.size() == 3);
+    if (d.attachment_points.size() != 3) return;
+    const omo::AttachmentPoint &face = d.attachment_points[0], &root = d.attachment_points[1], &tip = d.attachment_points[2];
+    CHECK(face.id == "a1" && face.name == "face" && face.parent_part_id == "p-head" && face.parent_part_name == "head");
+    CHECK(face.pos == (omo::Vec3{0.f, 1.5f, 0.25f}) && face.rot == (omo::Vec3{0.f, 180.f, 0.f}));
+    CHECK(face.scale == (omo::Vec3{0.5f, 2.f, 0.5f}));
+    CHECK(!root.parent_part_id && !root.parent_part_name && root.pos.z == 3.f && root.rot.z == 30.f && root.scale.x == 1.f);
+    CHECK(!tip.parent_part_id && tip.pos == (omo::Vec3{0.5f, 0.f, 0.f}) && tip.rot == (omo::Vec3{}));
+    CHECK(tip.scale == (omo::Vec3{1.f, 1.f, 1.f}));
+
+    const omo::Document b = of("1.8", R"(,"bones":[{"id":"b1","name":"spine","parentBoneId":"part-1","posY":1.5,"endpointY":0.5},
+        {"id":"b2"},{"name":"no id"}],
+        "skin":{"joints":["b1","part-1"],"parts":[{"partId":"part-1","vertices":[[0,0,0.75,1,0.25],[1,5,1.0],[2,0],[3,1,1.0]]},
+                                                  {"vertices":[[0,0,1]]}]})");
+    CHECK(b.bones.size() == 2);
+    if (b.bones.size() != 2) return;
+    CHECK(b.bones[0].parent_bone_id == "part-1" && b.bones[0].pos.y == 1.5f && b.bones[0].endpoint.y == 0.5f);
+    CHECK(b.bones[1].name == "b2" && !b.bones[1].parent_bone_id);
+    CHECK(b.skin.joints.size() == 2 && b.skin.parts.size() == 1);  // one names no part
+    if (b.skin.parts.size() != 1) return;
+    const omo::SkinPart& s = b.skin.parts[0];
+    CHECK(s.vertices == (std::vector<std::int32_t>{0, 3}) && s.offsets == (std::vector<std::int32_t>{0, 2, 3}));
+    CHECK(s.joints == (std::vector<std::int32_t>{0, 1, 1}) && s.weights == (std::vector<float>{0.75f, 0.25f, 1.f}));
+    CHECK(of("1.8", "").skin.empty() && of("1.8", R"(,"skin":{})").skin.empty());
+}
+
 void error_paths() {
     const std::vector<std::byte> good = omo::write(sample_document());
     auto refuses = [](const std::vector<std::byte>& b, const char* fragment) {
@@ -1390,8 +1430,67 @@ void abi_omt() {
     CHECK(co_omt_read(u8(written), 10, &result) == nullptr && result == CO_ERR_FORMAT);
 }
 
-// co_omt_composite: straight-alpha source-over, bottom first (bit parity with the Java compositor it replaced is
-// the Java-side OmtCompositorNativeParityTest; these are the hand-worked cases).
+// A picture of one colour, its pixels stored as they are.
+std::vector<std::byte> png(std::uint32_t width, std::uint32_t height, std::initializer_list<unsigned char> rgba) {
+    const auto big = [](std::uint32_t v) {
+        std::string out;
+        for (int shift = 24; shift >= 0; shift -= 8) out += static_cast<char>((v >> shift) & 0xFF);
+        return out;
+    };
+    const auto chunk = [&](const std::string& body) {
+        std::uint32_t crc = 0xFFFFFFFFu;
+        for (const char c : body) {
+            crc ^= static_cast<unsigned char>(c);
+            for (int bit = 0; bit < 8; ++bit) crc = (crc >> 1) ^ ((crc & 1) != 0 ? 0xEDB88320u : 0u);
+        }
+        return big(static_cast<std::uint32_t>(body.size() - 4)) + body + big(~crc);
+    };
+    std::string rows;
+    for (std::uint32_t y = 0; y < height; ++y) {
+        rows += '\0';
+        for (std::uint32_t x = 0; x < width; ++x) rows.append(rgba.begin(), rgba.end());
+    }
+    std::uint32_t a = 1, b = 0;
+    for (const char c : rows) {
+        a = (a + static_cast<unsigned char>(c)) % 65521;
+        b = (b + a) % 65521;
+    }
+    const auto low = static_cast<char>(rows.size() & 0xFF), high = static_cast<char>(rows.size() >> 8);
+    const std::string stored = std::string("\x78\x01\x01", 3) + low + high + static_cast<char>(~low) + static_cast<char>(~high) + rows
+                             + big(b << 16 | a);
+    return bytes("\x89PNG\r\n\x1A\n" + chunk("IHDR" + big(width) + big(height) + std::string("\x08\x06\0\0\0", 5)) + chunk("IDAT" + stored)
+                 + chunk("IEND"));
+}
+
+// What a texture of layers looks like. A model made new has an empty base layer and all that was drawn above it.
+void omt_flatten() {
+    const auto red = png(2, 2, {255, 0, 0, 255}), blue = png(2, 2, {0, 0, 255, 255}), empty = png(2, 2, {0, 0, 0, 0});
+    using Color = std::vector<unsigned char>;
+    // The first pixel; nothing when there is no picture.
+    const auto looks = [](std::initializer_list<omo::omt::Layer> layers) {
+        omo::omt::Texture t;
+        t.width = t.height = 2;
+        t.layers = layers;
+        const om::RgbaImage out = omo::omt::flatten(t);
+        if (out.pixels.empty()) return Color{};
+        CHECK(out.width == 2 && out.height == 2 && out.pixels.size() == 16);
+        return Color(out.pixels.begin(), out.pixels.begin() + 4);
+    };
+    const auto layer = [](const std::vector<std::byte>& picture, bool visible = true, float opacity = 1.f) {
+        return omo::omt::Layer{"layer", visible, opacity, "layer.png", picture};
+    };
+    CHECK((looks({layer(red), layer(blue)}) == Color{0, 0, 255, 255}));
+    CHECK((looks({layer(empty), layer(png(2, 2, {10, 200, 30, 255}))}) == Color{10, 200, 30, 255}));
+    CHECK((looks({layer(red), layer(blue, false)}) == Color{255, 0, 0, 255}));
+    const Color grey = looks({layer(png(2, 2, {0, 0, 0, 255})), layer(png(2, 2, {255, 255, 255, 255}), true, 0.5f)});
+    CHECK(grey.size() == 4 && grey[0] >= 126 && grey[0] <= 130 && grey[3] == 255);
+    CHECK((looks({layer(empty)}) == Color{0, 0, 0, 0}));  // a picture, of nothing
+    CHECK(looks({layer(red, false)}).empty() && looks({}).empty());
+    CHECK((looks({layer(red), layer(bytes("no picture"))}) == Color{255, 0, 0, 255}));
+    CHECK((looks({layer(red), layer(png(3, 2, {0, 0, 255, 255}))}) == Color{255, 0, 0, 255}));  // of another size
+}
+
+// co_omt_composite: straight-alpha source-over, bottom first.
 void abi_omt_composite() {
     const uint8_t red[8] = {255, 0, 0, 255, 255, 0, 0, 255};
     const uint8_t blue[8] = {0, 0, 255, 255, 0, 0, 255, 0};  // second pixel fully transparent
@@ -1423,12 +1522,14 @@ int main() {
     exact_layout();
     versions_and_unknown_keys();
     lenient_reading();
+    sockets_bones_and_weights();
     error_paths();
     abi_fill_and_write();
     abi_read_back(omo::write(sample_document()), "sample");
     abi_errors();
     abi_omt();
     abi_omt_composite();
+    omt_flatten();
     fixtures();
     golden();
     if (failures != 0) {

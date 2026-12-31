@@ -345,12 +345,37 @@ int32_t mmd_mesh_morphs(mmd_mesh* mesh, const cr_morphs* morphs) {
     });
 }
 
+int32_t mmd_mesh_model(mmd_mesh* mesh, const mml_model* model) {
+    mml_mesh m;
+    if (mesh == nullptr || mml_mesh_get(model, &m) != 0) return fail(MMD_ERR_ARG, "null mesh or model");
+    const int32_t n = m.vertex_count;
+    int32_t e = mmd_mesh_positions(mesh, m.positions, 0, n, n);
+    if (e == MMD_OK) e = mmd_mesh_uvs(mesh, m.uvs, 0, n, n);
+    if (e == MMD_OK) e = mmd_mesh_indices(mesh, m.indices, m.index_count);
+    if (e == MMD_OK) e = mmd_mesh_skin(mesh, m.skin_ranges, n, m.influences, m.influence_count);
+    if (e == MMD_OK) e = mmd_mesh_normals(mesh, m.normals, 0, m.normals != nullptr ? n : 0, m.normals != nullptr ? n : 0);
+    return e == MMD_OK ? mmd_mesh_morphs(mesh, mml_morphs(model)) : e;
+}
+
 int32_t mmd_mesh_weights(mmd_mesh* mesh, const float* weights, int32_t count) {
     if (mesh == nullptr || count < 0) return fail(MMD_ERR_ARG, "null mesh or a negative count");
     if (const int32_t e = require_gl(); e != MMD_OK) return e;
     StateGuard guard("model weights", mason::kResetsBuffers);
     mesh->upload_weights(weights, count);
     return MMD_OK;
+}
+
+int32_t mmd_mesh_weights_of(const mmd_mesh* mesh, const float* weights, int32_t count, float* out, int32_t capacity) {
+    if (mesh == nullptr || count < 0 || (out == nullptr && capacity > 0)) return fail(MMD_ERR_ARG, "null mesh or no room");
+    if (mesh->morphs == nullptr) return 0;
+    const auto keys = static_cast<int32_t>(mesh->defaults.size());
+    return contained([&] {
+        std::vector<float> all(mesh->defaults.size());
+        const bool given = weights != nullptr;
+        cr_morphs_clamp_weights(mesh->morphs, given ? weights : mesh->defaults.data(), given ? count : keys, all.data());
+        std::copy_n(all.begin(), std::min(keys, capacity), out);
+        return keys;
+    });
 }
 
 int32_t mmd_mesh_info_of(const mmd_mesh* mesh, mmd_mesh_info* out) {

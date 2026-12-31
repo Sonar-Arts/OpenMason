@@ -1,12 +1,12 @@
 package com.openmason.engine.rendering.volume;
 
+import com.openmason.engine.abi.VolumeInputsAbi;
 import com.openmason.engine.cenda.NativeApi;
 import com.openmason.engine.rendering.RenderOrigin;
 import com.openmason.engine.rendering.shaders.ShaderProgram;
 
 import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
-import java.lang.invoke.MethodHandle;
 import java.util.List;
 
 import static com.openmason.engine.rendering.volume.VolumeInputs.ADDR;
@@ -52,14 +52,6 @@ public final class ColumnCache implements AutoCloseable {
     /** The engine's stage a module is spliced into. */
     public static final String STAGE = "/shaders/volume/volume_columns.frag";
 
-    private static final MethodHandle CREATE = VolumeInputs.maker("mvi_columns_create", ADDR);
-    private static final MethodHandle DESTROY = VolumeInputs.destroyer("mvi_columns_destroy");
-    private static final MethodHandle PROGRAMS = VolumeInputs.status("mvi_columns_programs", ADDR, ADDR, I32);
-    private static final MethodHandle TEXTURES = VolumeInputs.status("mvi_columns_textures", ADDR, ADDR, I32);
-    private static final MethodHandle GPU_BYTES = VolumeInputs.bytes("mvi_columns_gpu_bytes");
-    private static final MethodHandle PLACE = VolumeInputs.status("mvi_columns_place", ADDR, ADDR, F32, F32, ADDR);
-    private static final MethodHandle DRAW = VolumeInputs.status("mvi_columns_draw", ADDR);
-
     private final Arena arena = Arena.ofConfined();
     private final MemorySegment origin = arena.allocate(I64, 3);
     private final MemorySegment corners;
@@ -102,12 +94,12 @@ public final class ColumnCache implements AutoCloseable {
             desc.setAtIndex(I32, 11, targets.size());
             desc.setAtIndex(I32, 12, grids.size());
             desc.setAtIndex(I32, 13, texels);
-            columns = VolumeInputs.made((MemorySegment) CREATE.invokeExact(desc));
+            columns = VolumeInputs.made(VolumeInputsAbi.mvi_columns_create(desc));
             MemorySegment names = call.allocate(I32, Math.max(passes.size(), targets.size()));
-            check((int) PROGRAMS.invokeExact(columns, names, passes.size()));
+            check(VolumeInputsAbi.mvi_columns_programs(columns, names, passes.size()));
             programs = new ShaderProgram[passes.size()];
             for (int p = 0; p < programs.length; p++) programs[p] = ShaderProgram.adopt(names.getAtIndex(I32, p));
-            check((int) TEXTURES.invokeExact(columns, names, targets.size()));
+            check(VolumeInputsAbi.mvi_columns_textures(columns, names, targets.size()));
             textures = names.asSlice(0, 4L * targets.size()).toArray(I32);
         } catch (Throwable t) {
             arena.close();
@@ -124,11 +116,7 @@ public final class ColumnCache implements AutoCloseable {
         origin.setAtIndex(I64, 0, RenderOrigin.blockX());
         origin.setAtIndex(I64, 1, RenderOrigin.blockY());
         origin.setAtIndex(I64, 2, RenderOrigin.blockZ());
-        try {
-            return check((int) PLACE.invokeExact(live(columns), origin, centerX, centerZ, corners));
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        return check(VolumeInputsAbi.mvi_columns_place(live(columns), origin, centerX, centerZ, corners));
     }
 
     /** Render-space x of the corner of grid {@code grid}'s texel (0, 0), as of the last {@link #place}. */
@@ -147,11 +135,7 @@ public final class ColumnCache implements AutoCloseable {
 
     /** Resolves the columns; once per {@link #place}. */
     public void draw() {
-        try {
-            check((int) DRAW.invokeExact(live(columns)));
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        check(VolumeInputsAbi.mvi_columns_draw(live(columns)));
     }
 
     /** GL texture of target {@code target}, counted over all passes. */
@@ -160,13 +144,13 @@ public final class ColumnCache implements AutoCloseable {
     }
 
     public long gpuBytes() {
-        return VolumeInputs.gpuBytes(GPU_BYTES, columns);
+        return VolumeInputs.gpuBytes(VolumeInputsAbi::mvi_columns_gpu_bytes, columns);
     }
 
     @Override
     public void close() {
         if (columns == null) return;
-        VolumeInputs.destroy(DESTROY, columns);
+        VolumeInputs.destroy(VolumeInputsAbi::mvi_columns_destroy, columns);
         columns = null;
         arena.close();
     }

@@ -1,0 +1,6 @@
+# What Bindgen makes of libmason_platform's header (openmason-engine/bindgen/Bindgen.java, OpenMason #222).
+package com.openmason.engine.platform.abi
+library PlatformLibrary.SPEC
+include ../cenda/native/platform/include
+
+header mason/platform.h

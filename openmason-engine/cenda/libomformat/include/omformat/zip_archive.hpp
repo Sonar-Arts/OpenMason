@@ -3,9 +3,11 @@
 #include "omformat/visibility.hpp"
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <span>
 #include <stdexcept>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace cenda::omformat {
@@ -33,6 +35,10 @@ inline constexpr std::uint64_t kMaxZipEntryBytes = 512ull * 1024 * 1024;
 // Every file entry of an in-memory zip archive, in central-directory order. Throws format_error on a
 // corrupt archive, an encrypted entry, or an entry over kMaxZipEntryBytes.
 std::vector<ZipEntry> read_zip(std::span<const std::byte> archive);
+// The same, each content as a string.
+std::vector<std::pair<std::string, std::string>> read_zip_texts(std::span<const std::byte> archive);
+// One of them; none when the archive has no such file.
+std::optional<std::string> read_zip_text(std::span<const std::byte> archive, const std::string& name);
 
 // A zip archive of the entries, in the given order. Deterministic: no timestamps, fixed compression
 // level, so identical entries give identical bytes. Throws format_error on a duplicate or empty name.

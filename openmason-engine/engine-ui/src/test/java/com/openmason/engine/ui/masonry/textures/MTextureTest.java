@@ -2,10 +2,12 @@ package com.openmason.engine.ui.masonry.textures;
 
 import com.openmason.engine.ui.paint.MasonPaint;
 import com.openmason.engine.ui.paint.Rect;
+import com.openmason.engine.format.container.AssetFormat;
 import org.junit.jupiter.api.Test;
 
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -55,10 +57,27 @@ class MTextureTest {
     @Test
     void whatIsNoTextureIsNull() {
         assertNull(MTexture.loadFromOmtBytes("junk", new byte[]{1, 2, 3}));
-        assertNull(MTexture.loadFromResource("/none", path -> null));
+        assertNull(MTexture.loadFromResource("/none", path -> null, CARD));
+        assertNull(MTexture.loadFromResource("/junk", path -> new ByteArrayInputStream(new byte[]{1, 2, 3}), CARD));
         assertNull(MTexture.loadFromResource("/broken", path -> {
             throw new IOException("broken disk");
-        }));
+        }, CARD));
+    }
+
+    /** A game's own file around a texture. */
+    private static final AssetFormat CARD = AssetFormat.of("""
+            {"name": "CARD", "texture": "art.omt", "fields": {"id": "$id", "art": "$texture"}}""");
+
+    @Test
+    void aTextureInAFileOfTheGames() throws IOException {
+        ByteArrayOutputStream file = new ByteArrayOutputStream();
+        try (ZipOutputStream zip = new ZipOutputStream(file)) {
+            put(zip, "manifest.json", "{\"id\": \"ace\", \"art\": \"art.omt\"}".getBytes(StandardCharsets.UTF_8));
+            put(zip, "art.omt", omt(3, 2, new Layer(true, 1f, png(3, 2, (x, y) -> -1))));
+        }
+        MTexture t = MTexture.loadFromResource("/ace.card", path -> new ByteArrayInputStream(file.toByteArray()), CARD);
+        assertEquals(3, t.width());
+        assertEquals(2, t.height());
     }
 
     @Test

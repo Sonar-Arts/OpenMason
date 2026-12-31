@@ -53,6 +53,30 @@
 
     <build>
         <plugins>
+            <!-- The bindings to the native code are made from its C headers, as bindings.txt says (#222): a signature that
+                 changes there breaks this build. -->
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>bindings</id>
+                        <phase>generate-sources</phase>
+                        <goals>
+                            <goal>exec</goal>
+                        </goals>
+                        <configuration>
+                            <executable>${java.home}/bin/java</executable>
+                            <arguments>
+                                <argument>${project.basedir}/../bindgen/Bindgen.java</argument>
+                                <argument>${project.basedir}/bindings.txt</argument>
+                                <argument>${project.build.directory}/generated-sources/bindings</argument>
+                            </arguments>
+                            <sourceRoot>${project.build.directory}/generated-sources/bindings</sourceRoot>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>

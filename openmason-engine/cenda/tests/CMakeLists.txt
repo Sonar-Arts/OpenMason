@@ -36,7 +36,7 @@ set_tests_properties(ui_script_deadlines PROPERTIES TIMEOUT 60 LABELS data)
 set_tests_properties(ui_author_assets PROPERTIES TIMEOUT 300)  # writes hundreds of small folders, which Windows is slow at
 
 if(CENDA_BUILD_KERNELS)
-    set(_kernel_tests kernels_smoke audio_engine sound video entity_world physics_world behavior_scheduler nav_world rig character characterize anim_clip anim_graph rig_modifiers locomotion retarget first_person sockets appearance character_edit anim_graph_edit anim_author omo normals import_omo mask morph mesh_pipeline skin_rings sprite_mesh render program sky post tool_catalog atmosphere lights gl_state frame_graph frame_profiler asset_registry replication net settings input compute vram cull particle_gpu terrain shadow model_draw debug_draw volume_inputs tile_array stamp model_edit model_edit_parts model_rig model_load particles scene_file)
+    set(_kernel_tests kernels_smoke audio_engine sound video entity_world physics_world behavior_scheduler nav_world rig character characterize anim_clip anim_graph rig_modifiers locomotion retarget first_person sockets appearance character_edit anim_graph_edit anim_author omo normals import_omo mask morph mesh_pipeline skin_rings sprite_mesh render program sky post tool_catalog atmosphere lights gl_state frame_graph frame_profiler asset_registry replication net settings input compute vram cull particle_gpu terrain shadow model_draw debug_draw volume_inputs tile_array stamp model_edit model_edit_parts model_rig model_load particles particles_sim particles_draw fx_world omfx fx_documents scene_file container)
     foreach(_test IN LISTS _kernel_tests)
         add_executable(${_test} ${_test}_test.cpp)
         target_link_libraries(${_test} PRIVATE cenda_kernels cenda_warnings)
@@ -102,6 +102,9 @@ if(CENDA_BUILD_KERNELS)
     target_compile_definitions(model_load PRIVATE
             CENDA_FIXTURES_ROOT="${CMAKE_SOURCE_DIR}/../../test-fixtures/stonebreak/resources"
             MASON_MODEL_DIGESTS="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/model_load/digests.txt")
+    # model_draw: the plans of the player and hair among them.
+    target_link_libraries(model_draw PRIVATE cenda::omformat)
+    target_compile_definitions(model_draw PRIVATE CENDA_FIXTURES_ROOT="${CMAKE_SOURCE_DIR}/../../test-fixtures/stonebreak/resources")
     # import_omo (OpenMason #173): glTF/OBJ scene -> OMO 1.9 document (co_import_*), over the import fixtures.
     target_link_libraries(import_omo PRIVATE cenda::omformat)
     target_compile_definitions(import_omo PRIVATE CENDA_IMPORT_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/import")
@@ -112,8 +115,23 @@ if(CENDA_BUILD_KERNELS)
     # model_edit (OpenMason #6): the model editing core, against edits recorded from the Java it replaced.
     target_compile_definitions(model_edit PRIVATE MASON_MODEL_EDITS="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/model_edit/")
     # particles (mfx_*, OpenMason #200): the runtime's insides too (GPU queue, compiler, presets).
-    target_link_libraries(particles PRIVATE cenda::omformat)
-    target_include_directories(particles PRIVATE ${CMAKE_SOURCE_DIR}/native/kernels/src)
+    foreach(_test particles particles_sim particles_draw fx_world omfx)
+        target_link_libraries(${_test} PRIVATE cenda::omformat)
+        target_include_directories(${_test} PRIVATE ${CMAKE_SOURCE_DIR}/native/kernels/src ${CMAKE_SOURCE_DIR}/native/common)
+        target_compile_definitions(${_test} PRIVATE MASON_PARTICLE_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/particles")
+    endforeach()
+    # fx_documents (mfx_document_*, OpenMason #222): what the Java model of effects said and played, recorded.
+    target_link_libraries(fx_documents PRIVATE cenda::omformat)
+    target_compile_definitions(fx_documents PRIVATE MASON_PARTICLE_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/particles"
+            MASON_REPOSITORY="${CMAKE_SOURCE_DIR}/../..")
+    # Every FX the game ships, from a checkout beside this one: data-intensive, not on CI.
+    add_test(NAME fx_documents_shipped COMMAND fx_documents --data)
+    set_tests_properties(fx_documents_shipped PROPERTIES TIMEOUT 120 LABELS data)
+    # container (mct_*, OpenMason #222): a game's asset containers, against what its Java parsers said.
+    target_link_libraries(container PRIVATE cenda::omformat)
+    target_include_directories(container PRIVATE ${CMAKE_SOURCE_DIR}/native/common)
+    target_compile_definitions(container PRIVATE MASON_CONTAINER_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/container"
+            MASON_EDITOR_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/editor")
     # morph (OpenMason #171): shape keys - rig morph targets, pose morph weights, OMANIM morph tracks.
     target_link_libraries(morph PRIVATE cenda::omformat)
     # normals (OpenMason #169): native corner normals + the editor shading store (co_mesh_normals, co_shading_*).
@@ -124,7 +142,8 @@ if(CENDA_BUILD_KERNELS)
     # anim_clip round-trips every clip of the Stonebreak fixture SBEs (skips them when the folder is absent).
     target_link_libraries(anim_clip PRIVATE cenda::omformat)
     target_compile_definitions(anim_clip PRIVATE
-            CENDA_FIXTURES_DIR="${CMAKE_SOURCE_DIR}/../../test-fixtures/stonebreak/resources/sbe")
+            CENDA_FIXTURES_DIR="${CMAKE_SOURCE_DIR}/../../test-fixtures/stonebreak/resources/sbe"
+            MASON_CLIP_ANSWERS="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/anim_clip/clips.txt")
 
     # Windows has no rpath: the test exes (tests/<Config>/) cannot see cenda_kernels.dll
     # (native/kernels/<Config>/), and the loader's "DLL not found" box then blocks a headless

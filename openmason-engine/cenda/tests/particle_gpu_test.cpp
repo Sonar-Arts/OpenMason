@@ -1,5 +1,5 @@
 // The particle kernel generator (mpg_*): constants become exact plain decimals, stage programs become
-// statements, and what cannot run is refused. (What real effects give is frozen by ParticleGpuCodegenTest.)
+// statements, and what cannot run is refused. (What real effects give is frozen by particles_draw.)
 
 #include "mason/particle_gpu.h"
 

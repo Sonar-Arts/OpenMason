@@ -1,5 +1,7 @@
 package com.openmason.engine.character;
 
+import com.openmason.engine.abi.CharacterAbi;
+import com.openmason.engine.abi.CharacterEditAbi;
 import com.openmason.engine.character.CharacterDefinition.Vec3;
 import com.openmason.engine.rig.Rig;
 
@@ -53,7 +55,7 @@ public final class CharacterProfile implements AutoCloseable {
             handle = null;
             if (h != null && !h.equals(MemorySegment.NULL)) {
                 try {
-                    CendaCharacter.PROFILE_DESTROY.invokeExact(h);
+                    CharacterAbi.cc_profile_destroy(h);
                 } catch (Throwable ignored) {
                     // best effort at shutdown
                 }
@@ -72,16 +74,12 @@ public final class CharacterProfile implements AutoCloseable {
     /** The ids of the profiles that ship with the engine. */
     public static List<String> builtinIds() {
         CendaCharacter.requireAvailable();
-        try {
-            int n = (int) CendaCharacter.PROFILE_BUILTIN_COUNT.invokeExact();
-            List<String> out = new ArrayList<>(n);
-            for (int i = 0; i < n; i++) {
-                out.add(CendaCharacter.string((MemorySegment) CendaCharacter.PROFILE_BUILTIN_ID.invokeExact(i)));
-            }
-            return List.copyOf(out);
-        } catch (Throwable t) {
-            throw CendaCharacter.rethrow(t);
+        int n = CharacterAbi.cc_profile_builtin_count();
+        List<String> out = new ArrayList<>(n);
+        for (int i = 0; i < n; i++) {
+            out.add(CendaCharacter.string(CharacterAbi.cc_profile_builtin_id(i)));
         }
+        return List.copyOf(out);
     }
 
     /** A built-in profile ({@code humanoid}, {@code quadruped}, {@code bird}). */
@@ -89,11 +87,9 @@ public final class CharacterProfile implements AutoCloseable {
         CendaCharacter.requireAvailable();
         Objects.requireNonNull(id, "id");
         try (Arena arena = Arena.ofConfined()) {
-            MemorySegment h = (MemorySegment) CendaCharacter.PROFILE_BUILTIN.invokeExact(arena.allocateFrom(id));
+            MemorySegment h = CharacterAbi.cc_profile_builtin(arena.allocateFrom(id));
             if (h.equals(MemorySegment.NULL)) throw new IllegalArgumentException(CendaCharacter.lastError());
             return new CharacterProfile(h);
-        } catch (Throwable t) {
-            throw CendaCharacter.rethrow(t);
         }
     }
 
@@ -106,7 +102,7 @@ public final class CharacterProfile implements AutoCloseable {
             MemorySegment data = arena.allocate(json.length);
             MemorySegment.copy(json, 0, data, ValueLayout.JAVA_BYTE, 0, json.length);
             MemorySegment result = arena.allocate(CendaCharacter.I32);
-            MemorySegment h = (MemorySegment) CendaCharacter.PROFILE_READ.invokeExact(data, (long) json.length, result);
+            MemorySegment h = CharacterAbi.cc_profile_read(data, (long) json.length, result);
             if (h.equals(MemorySegment.NULL)) {
                 throw new CharacterFormatException(CendaCharacter.lastError(),
                     result.get(CendaCharacter.I32, 0) == CendaCharacter.ERR_VERSION);
@@ -134,11 +130,9 @@ public final class CharacterProfile implements AutoCloseable {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment src = source == null ? MemorySegment.NULL : source.handle();
             MemorySegment name = id == null ? MemorySegment.NULL : arena.allocateFrom(id);
-            MemorySegment h = (MemorySegment) CendaCharacter.PROFILE_FROM_RIG.invokeExact(rig.nativeHandle(), src, name);
+            MemorySegment h = CharacterAbi.cc_profile_from_rig(rig.nativeHandle(), src, name);
             if (h.equals(MemorySegment.NULL)) throw new IllegalArgumentException(CendaCharacter.lastError());
             return new CharacterProfile(h);
-        } catch (Throwable t) {
-            throw CendaCharacter.rethrow(t);
         } finally {
             Reference.reachabilityFence(rig);
             Reference.reachabilityFence(source);
@@ -148,17 +142,15 @@ public final class CharacterProfile implements AutoCloseable {
     /** The profile as {@code .omprofile} JSON. */
     public String write() {
         try {
-            MemorySegment b = (MemorySegment) CendaCharacter.PROFILE_WRITE.invokeExact(handle());
+            MemorySegment b = CharacterAbi.cc_profile_write(handle());
             if (b.equals(MemorySegment.NULL)) throw new IllegalStateException(CendaCharacter.lastError());
             try {
-                long size = (long) CendaCharacter.BYTES_SIZE.invokeExact(b);
-                MemorySegment data = (MemorySegment) CendaCharacter.BYTES_DATA.invokeExact(b);
+                long size = CharacterAbi.cc_bytes_size(b);
+                MemorySegment data = CharacterAbi.cc_bytes_data(b);
                 return new String(data.reinterpret(size).toArray(ValueLayout.JAVA_BYTE), StandardCharsets.UTF_8);
             } finally {
-                CendaCharacter.BYTES_DESTROY.invokeExact(b);
+                CharacterAbi.cc_bytes_destroy(b);
             }
-        } catch (Throwable t) {
-            throw CendaCharacter.rethrow(t);
         } finally {
             Reference.reachabilityFence(this);
         }
@@ -184,14 +176,14 @@ public final class CharacterProfile implements AutoCloseable {
     public List<Role> roles() {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment h = handle();
-            int n = (int) CendaCharacter.PROFILE_ROLE_COUNT.invokeExact(h);
+            int n = CharacterAbi.cc_profile_role_count(h);
             List<Role> out = new ArrayList<>(n);
             MemorySegment name = arena.allocate(CendaCharacter.ADDR), parent = arena.allocate(CendaCharacter.ADDR);
             MemorySegment mirror = arena.allocate(CendaCharacter.ADDR);
             MemorySegment side = arena.allocate(CendaCharacter.I32), required = arena.allocate(CendaCharacter.I32);
             MemorySegment dir = arena.allocate(CendaCharacter.F32, 3), has = arena.allocate(CendaCharacter.I32);
             for (int i = 0; i < n; i++) {
-                int rc = (int) CendaCharacter.PROFILE_ROLE_GET.invokeExact(h, i, name, parent, mirror, side, required, dir, has);
+                int rc = CharacterAbi.cc_profile_role_get(h, i, name, parent, mirror, side, required, dir, has);
                 if (rc != CendaCharacter.OK) throw new IllegalStateException("role: " + CendaCharacter.lastError());
                 Optional<Vec3> direction = has.get(CendaCharacter.I32, 0) == 0 ? Optional.empty()
                     : Optional.of(new Vec3(dir.getAtIndex(CendaCharacter.F32, 0), dir.getAtIndex(CendaCharacter.F32, 1),
@@ -201,8 +193,6 @@ public final class CharacterProfile implements AutoCloseable {
                     direction));
             }
             return List.copyOf(out);
-        } catch (Throwable t) {
-            throw CendaCharacter.rethrow(t);
         }
     }
 
@@ -218,11 +208,7 @@ public final class CharacterProfile implements AutoCloseable {
     }
 
     private String string(int field) {
-        try {
-            return CendaCharacter.string((MemorySegment) CendaCharacter.PROFILE_GET_STRING.invokeExact(handle(), field));
-        } catch (Throwable t) {
-            throw CendaCharacter.rethrow(t);
-        }
+        return CendaCharacter.string(CharacterAbi.cc_profile_get_string(handle(), field));
     }
 
     private static String text(MemorySegment slot) {
@@ -241,11 +227,9 @@ public final class CharacterProfile implements AutoCloseable {
         int n = roles().size();
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(ValueLayout.JAVA_FLOAT, Math.max(2, n * 2L));
-            int rc = (int) CendaCharacter.PROFILE_DIAGRAM.invokeExact(handle(), out, n * 2);
+            int rc = CharacterEditAbi.cc_profile_diagram(handle(), out, n * 2);
             if (rc < 0) throw new IllegalStateException("diagram: " + CendaCharacter.lastError());
             return out.asSlice(0, n * 8L).toArray(ValueLayout.JAVA_FLOAT);
-        } catch (Throwable t) {
-            throw CendaCharacter.rethrow(t);
         } finally {
             Reference.reachabilityFence(this);
         }
@@ -254,9 +238,7 @@ public final class CharacterProfile implements AutoCloseable {
     /** True when role index has an authored diagram slot. */
     public boolean hasDiagram(int index) {
         try {
-            return (int) CendaCharacter.PROFILE_HAS_DIAGRAM.invokeExact(handle(), index) != 0;
-        } catch (Throwable t) {
-            throw CendaCharacter.rethrow(t);
+            return CharacterEditAbi.cc_profile_role_has_diagram(handle(), index) != 0;
         } finally {
             Reference.reachabilityFence(this);
         }
@@ -265,14 +247,12 @@ public final class CharacterProfile implements AutoCloseable {
     /** The named reference poses ({@code "A"} for the humanoid); the roles' own directions are the default ("T"). */
     public List<String> poseNames() {
         try {
-            int n = (int) CendaCharacter.PROFILE_POSE_COUNT.invokeExact(handle());
+            int n = CharacterEditAbi.cc_profile_pose_count(handle());
             List<String> out = new ArrayList<>(n);
             for (int i = 0; i < n; i++) {
-                out.add(CendaCharacter.string((MemorySegment) CendaCharacter.PROFILE_POSE_NAME.invokeExact(handle(), i)));
+                out.add(CendaCharacter.string(CharacterEditAbi.cc_profile_pose_name(handle(), i)));
             }
             return List.copyOf(out);
-        } catch (Throwable t) {
-            throw CendaCharacter.rethrow(t);
         } finally {
             Reference.reachabilityFence(this);
         }

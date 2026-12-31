@@ -4,7 +4,6 @@ import com.openmason.engine.anim.AnimClipDocument;
 import com.openmason.engine.anim.AnimClipDocument.Header;
 import com.openmason.engine.anim.AnimClipDocument.Track;
 import com.openmason.engine.character.CharacterDefinition;
-import com.openmason.engine.format.oma.ParsedKeyframe;
 import com.openmason.engine.rig.BoneMask;
 import com.openmason.engine.rig.FirstPersonProjection;
 import com.openmason.engine.rig.HeadBobStabilizer;
@@ -62,8 +61,8 @@ class FirstPersonGraphTest {
         c.setName(name);
         c.setHeader(new Header(30f, 1f, true, false, 0f, 0f, 0));
         c.setTrack(Track.forRole(role, true, List.of(
-            new ParsedKeyframe(0f, new Vector3f(), new Vector3f(a, 0, 0), new Vector3f(1), "LINEAR"),
-            new ParsedKeyframe(1f, new Vector3f(), new Vector3f(b, 0, 0), new Vector3f(1), "LINEAR"))));
+            new AnimClipDocument.Key(0f, new Vector3f(), new Vector3f(a, 0, 0), new Vector3f(1)),
+            new AnimClipDocument.Key(1f, new Vector3f(), new Vector3f(b, 0, 0), new Vector3f(1)))));
         return c;
     }
 

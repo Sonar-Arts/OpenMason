@@ -1,12 +1,15 @@
 package com.openmason.engine.rendering.model.draw;
 
+import com.openmason.engine.abi.ModelDrawAbi;
+import com.openmason.engine.abi.ModelLoadAbi;
+import com.openmason.engine.abi.ModelLoadAbi.mml_mesh;
+import com.openmason.engine.abi.RigAbi;
+import com.openmason.engine.entity.model.EntityGeometry;
 import com.openmason.engine.testing.GlWindow;
-import com.openmason.engine.diagnostics.GpuMemoryTracker;
+import com.openmason.engine.testing.ModelInCode;
 import com.openmason.engine.rendering.shaders.ShaderProgram;
 import com.openmason.engine.rig.CendaRig;
 import com.openmason.engine.rig.JointPalette;
-import com.openmason.engine.rig.PackedSkin;
-import com.openmason.engine.rig.SkinNormalRings;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
@@ -14,6 +17,9 @@ import org.junit.jupiter.api.Test;
 import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.GL;
 
+import java.lang.foreign.Arena;
+import java.lang.foreign.MemorySegment;
+import java.lang.foreign.ValueLayout;
 import java.nio.FloatBuffer;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -74,25 +80,42 @@ class SkinNormalRingsGlTest {
         return idx;
     }
 
-    /** Columns 0-1 on joint 0, column 2 half / half, columns 3-4 on joint 1 (quantized as cr_skin_pack does). */
-    private static PackedSkin skin() {
-        int[] ranges = new int[N * 2];
-        java.util.List<Short> inf = new java.util.ArrayList<>();
+    /** The strip, its columns 0-1 on joint 0, column 2 half / half, columns 3-4 on joint 1; +Z on every corner. */
+    private static EntityGeometry strip() {
+        ModelInCode strip = new ModelInCode().part("strip").face(0, positions(), indices()).normals(new short[N * 2]);
         for (int v = 0; v < N; v++) {
             int c = v % COLUMNS;
-            ranges[v * 2] = inf.size() / 2;
-            if (c == 2) {
-                ranges[v * 2 + 1] = 2;
-                inf.add((short) 0); inf.add((short) 32768);
-                inf.add((short) 1); inf.add((short) 32767);
-            } else {
-                ranges[v * 2 + 1] = 1;
-                inf.add((short) (c < 2 ? 0 : 1)); inf.add((short) 65535);
-            }
+            if (c == 2) strip.weights(v, new String[]{"strip", "tip"}, new float[]{0.5f, 0.5f});
+            else strip.weights(v, new String[]{c < 2 ? "strip" : "tip"}, new float[]{1f});
         }
-        short[] s = new short[inf.size()];
-        for (int i = 0; i < s.length; i++) s[i] = inf.get(i);
-        return new PackedSkin(ranges, s);
+        return strip.part("tip").load();
+    }
+
+    /** {@code cr_skin_pack}: two numbers a vertex, first influence and count; two an influence, joint and weight. */
+    private record Skin(int[] ranges, short[] influences) {}
+
+    private static Skin skin(EntityGeometry model) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment mesh = mml_mesh.allocate(arena);
+            ModelLoadAbi.mml_mesh_get(model.nativeHandle(), mesh);
+            return new Skin(mml_mesh.get_skin_ranges(mesh).reinterpret(8L * N).toArray(ValueLayout.JAVA_INT),
+                mml_mesh.get_influences(mesh).reinterpret(4L * mml_mesh.get_influence_count(mesh)).toArray(ValueLayout.JAVA_SHORT));
+        }
+    }
+
+    /** {@code cr_skin_normal_rings}. */
+    private record Rings(int[] ranges, int[] data) {}
+
+    private static Rings rings(Skin skin) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment p = arena.allocateFrom(ValueLayout.JAVA_FLOAT, positions()), idx = arena.allocateFrom(ValueLayout.JAVA_INT, indices()),
+                ranges = arena.allocateFrom(ValueLayout.JAVA_INT, skin.ranges()), inf = arena.allocateFrom(ValueLayout.JAVA_SHORT, skin.influences());
+            int corners = indices().length, count = skin.influences().length / 2;
+            int size = RigAbi.cr_skin_normal_rings_size(p, N, idx, corners, ranges, inf, count);
+            MemorySegment outRanges = arena.allocate(ValueLayout.JAVA_INT, N * 2), out = arena.allocate(ValueLayout.JAVA_INT, size);
+            assertEquals(RigAbi.CR_OK, RigAbi.cr_skin_normal_rings(p, N, idx, corners, ranges, inf, count, size, outRanges, out));
+            return new Rings(outRanges.toArray(ValueLayout.JAVA_INT), out.toArray(ValueLayout.JAVA_INT));
+        }
     }
 
     private static Matrix4f joint1() {
@@ -120,13 +143,11 @@ class SkinNormalRingsGlTest {
             glViewport(0, 0, N, 1);
 
             float[] p = positions();
-            int[] idx = indices();
-            PackedSkin skin = skin();
-            mesh = new ModelGpuMesh(false, GpuMemoryTracker.Category.ENTITY_MESH);
-            mesh.upload(p, new float[N * 2], idx);
-            mesh.updateSkin(skin);
-            mesh.updateNormals(new short[N * 2]);  // oct (0, 0) = +Z on every corner
-            assertTrue(mesh.hasNormalRings(), "the weight change gives rings");
+            EntityGeometry model = strip();
+            Skin skin = skin(model);
+            mesh = new ModelGpuMesh();
+            mesh.upload(model);
+            assertTrue((HostPass.has(mesh) & ModelDrawAbi.MMD_MESH_RINGS) != 0, "the weight change gives rings");
 
             JointPalette joints = new JointPalette();
             joints.ensureCapacity(2);
@@ -140,10 +161,7 @@ class SkinNormalRingsGlTest {
             program.createFragmentShader(FRAGMENT);
             program.link();
             program.bind();
-            program.setInt("u_jointPalette", JointPaletteTexture.DEFAULT_UNIT);
-            program.setInt("u_skinInfluences", ModelSkinGlsl.INFLUENCES_UNIT);
-            ModelMorphGlsl.bindSamplerUnits(program);
-            ModelNormalGlsl.bindSamplerUnits(program);
+            HostPass.samplers(program);
             program.setBool("u_skinned", true);
             program.setBool("u_hasNormals", true);
 
@@ -151,7 +169,7 @@ class SkinNormalRingsGlTest {
             float[] matrixOnly = draw(program, mesh, palette, false);
             assertEquals(GL_NO_ERROR, glGetError());
 
-            SkinNormalRings rings = SkinNormalRings.build(p, idx, skin);
+            Rings rings = rings(skin);
             float[] posed = pose(p, skin);
             double worstRing = 0, worstOld = 0;
             for (int v = 0; v < N; v++) {
@@ -179,7 +197,7 @@ class SkinNormalRingsGlTest {
         glClearColor(0, 0, 0, 0);
         glClear(GL_COLOR_BUFFER_BIT);
         palette.bind(JointPaletteTexture.DEFAULT_UNIT);
-        mesh.bindSkinInfluences(ModelSkinGlsl.INFLUENCES_UNIT);
+        HostPass.bind(mesh, null);
         program.setBool("u_ringNormals", rings);
         glBindVertexArray(mesh.vao());
         glDrawArrays(GL_POINTS, 0, N);
@@ -192,7 +210,7 @@ class SkinNormalRingsGlTest {
         return out;
     }
 
-    private static Matrix4f blended(PackedSkin skin, int v) {
+    private static Matrix4f blended(Skin skin, int v) {
         Matrix4f m = new Matrix4f().zero();
         int off = skin.ranges()[v * 2], count = skin.ranges()[v * 2 + 1];
         for (int k = 0; k < count; k++) {
@@ -206,7 +224,7 @@ class SkinNormalRingsGlTest {
         return m;
     }
 
-    private static float[] pose(float[] p, PackedSkin skin) {
+    private static float[] pose(float[] p, Skin skin) {
         float[] out = new float[p.length];
         for (int v = 0; v < N; v++) {
             Vector3f q = blended(skin, v).transformPosition(new Vector3f(p[v * 3], p[v * 3 + 1], p[v * 3 + 2]));
@@ -218,7 +236,7 @@ class SkinNormalRingsGlTest {
     }
 
     /** The shader's normal, on the CPU: the ring's rest-to-posed turn of +Z, else the inverse transpose. */
-    private static Vector3f expected(int v, float[] p, float[] posed, PackedSkin skin, SkinNormalRings rings) {
+    private static Vector3f expected(int v, float[] p, float[] posed, Skin skin, Rings rings) {
         Vector3f n = new Vector3f(0, 0, 1);
         int off = rings.ranges()[v * 2], packed = rings.ranges()[v * 2 + 1];
         int nb = packed & 0xff, nt = packed >>> 8;

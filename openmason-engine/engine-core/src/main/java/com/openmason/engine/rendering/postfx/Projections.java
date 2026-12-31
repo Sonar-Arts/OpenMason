@@ -1,6 +1,7 @@
 package com.openmason.engine.rendering.postfx;
 
-import com.openmason.engine.cenda.NativeApi;
+import com.openmason.engine.abi.PostAbi;
+import com.openmason.engine.abi.PostAbi.mpo_lens;
 import org.joml.Matrix4f;
 
 import java.lang.foreign.Arena;
@@ -26,18 +27,16 @@ public final class Projections {
         MasonPost.API.require();
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment lens = arena.allocate(BYTES, 16);
-            lens.set(ValueLayout.JAVA_INT, 0, width);
-            lens.set(ValueLayout.JAVA_INT, 4, height);
-            lens.set(ValueLayout.JAVA_FLOAT, 8, fovDegrees);
-            lens.set(ValueLayout.JAVA_FLOAT, 12, farPlane);
-            lens.set(ValueLayout.JAVA_FLOAT, 16, jitterX);
-            lens.set(ValueLayout.JAVA_FLOAT, 20, jitterY);
-            MasonPost.checked((int) MasonPost.PROJECTION.invokeExact(lens, lens.asSlice(24), lens.asSlice(88)));
+            mpo_lens.set_width(lens, width);
+            mpo_lens.set_height(lens, height);
+            mpo_lens.set_fov_deg(lens, fovDegrees);
+            mpo_lens.set_far_plane(lens, farPlane);
+            mpo_lens.set_jitter(lens, 0, jitterX);
+            mpo_lens.set_jitter(lens, 1, jitterY);
+            MasonPost.checked(PostAbi.mpo_projection(lens, lens.asSlice(24), lens.asSlice(88)));
             unjittered.setFromAddress(lens.address() + 24);
             jittered.setFromAddress(lens.address() + 88);
-            return lens.get(ValueLayout.JAVA_FLOAT, 8);
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
+            return mpo_lens.get_fov_deg(lens);
         }
     }
 }

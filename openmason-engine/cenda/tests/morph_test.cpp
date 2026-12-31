@@ -565,6 +565,51 @@ void test_inertialize() {
     cr_rig_destroy(rig);
 }
 
+// A frame of clips gives the weights a pose program of the same layers does.
+void test_weights_of_a_frame() {
+    cr_joint_desc joint{};
+    joint.parent = -1;
+    for (float& c : joint.scale) c = 1;
+    const char *id = "body", *channels[] = {"open", "wide"}, *mask = "open";
+    cr_rig* const rig = cr_rig_create(&joint, 1, &id, &id);
+    const float defaults[] = {0.1f, 0.25f};
+    CHECK(cr_rig_set_morph_channels(rig, 2, channels, defaults) == CR_OK);
+    const auto clip = [&](float open, float wide, int32_t layer, int32_t priority, bool masked) {
+        const cr_clip_desc desc{2, 0, layer, priority, 0.5f, 0};
+        cr_clip* c = cr_clip_create(&desc, nullptr, 0, nullptr, 0, nullptr, nullptr, &mask, masked ? 1 : 0);
+        const cr_morph_key keys[] = {{0, open, 0, 0, 0}, {0, wide, 0, 0, 0}};
+        const int32_t offsets[] = {0, 1, 2};
+        CHECK(cr_clip_set_morph_tracks(c, 2, channels, offsets, keys) == CR_OK);
+        return c;
+    };
+    cr_clip *const base = clip(0.5f, 0.5f, CR_LAYER_BASE, 0, false), *const top = clip(1, 1, CR_LAYER_OVERLAY, 2, true),
+                   *const low = clip(0, 0, CR_LAYER_OVERLAY, 1, false);
+    float w[2];
+    CHECK(cr_rig_morph_weights(rig, nullptr, 0, nullptr, 0, w, 2) == 2 && w[0] == 0.1f && w[1] == 0.25f);
+    CHECK(cr_rig_morph_weights(rig, base, 0, nullptr, 0, w, 2) == 2 && w[0] == 0.5f && w[1] == 0.5f);
+    // The lower priority first, whatever their order; `top` is half faded in and covers the first channel alone.
+    const cr_layer layers[] = {{top, 0.25f, 1}, {low, 1, 0.5f}, {nullptr, 0, 1}};
+    CHECK(cr_rig_morph_weights(rig, base, 0, layers, 3, w, 2) == 2 && w[0] == 0.625f && w[1] == 0.25f);
+    // A base that keys the first channel alone, half way up a ramp, and an overlay at half weight over the default of the other.
+    const cr_clip_desc once{1, 0, CR_LAYER_BASE, 0, 0, 0}, over{1, 1, CR_LAYER_OVERLAY, 0, 0, 0};
+    const auto empty = [](const cr_clip_desc& d) { return cr_clip_create(&d, nullptr, 0, nullptr, 0, nullptr, nullptr, nullptr, 0); };
+    cr_clip *const ramp = empty(once), *const wide = empty(over), *const plain = empty(once);
+    const cr_morph_key up[] = {{0, 0, 0, 0, 0}, {1, 1, 0, 0, 0}}, held[] = {{0, 1, 0, 0, 0}};
+    const int32_t two_keys[] = {0, 2}, one_key[] = {0, 1};
+    CHECK(cr_clip_set_morph_tracks(ramp, 1, channels, two_keys, up) == CR_OK);
+    CHECK(cr_clip_set_morph_tracks(wide, 1, channels + 1, one_key, held) == CR_OK);
+    CHECK(cr_rig_morph_weights(rig, ramp, 0.5f, nullptr, 0, w, 2) == 2 && w[0] == 0.5f && w[1] == 0.25f);
+    const cr_layer half{wide, 0.2f, 0.5f};
+    CHECK(cr_rig_morph_weights(rig, ramp, 0.5f, &half, 1, w, 2) == 2 && w[0] == 0.5f && w[1] == 0.625f);
+    CHECK(cr_rig_morph_weights(rig, plain, 0.5f, nullptr, 0, w, 2) == 2 && w[0] == 0.1f && w[1] == 0.25f);  // it keys none
+    for (cr_clip* c : {ramp, wide, plain}) cr_clip_destroy(c);
+    w[1] = 7;
+    CHECK(cr_rig_morph_weights(rig, base, 0, nullptr, 0, w, 1) == 2 && w[1] == 7);
+    CHECK(cr_rig_morph_weights(nullptr, base, 0, nullptr, 0, w, 2) == CR_ERR_ARG);
+    for (cr_clip* c : {base, top, low}) cr_clip_destroy(c);
+    cr_rig_destroy(rig);
+}
+
 // Morph, then skin: cr_skin_deform_morphed == cr_skin_deform(cr_morph_apply(...)), and differs from skin-then-morph.
 void test_morph_then_skin() {
     cr_rig* rig = make_rig(false);
@@ -679,6 +724,22 @@ void test_graph() {
     cg_instance_destroy(bi);
     cr_rig_destroy(bare);
     cm_clip_destroy(b);
+    cm_clip_destroy(a);
+    cr_rig_destroy(rig);
+    cg_graph_destroy(g);
+    // A clip's track is read at the clip's time; a channel nothing keys keeps its default.
+    const std::string talk = R"({"format": "omanimgraph", "version": "1.0", "slots": ["talk"], "root": "c",
+      "nodes": [{"id": "c", "type": "clip", "slot": "talk"}]})";
+    g = cg_graph_read(talk.data(), static_cast<int64_t>(talk.size()), &rc);
+    rig = make_rig(true);
+    inst = cg_instance_create(g, rig, nullptr, nullptr);
+    a = doc_clip(0.f, {{"Smile", {ck(0.f, 0.f), ck(1.f, 1.f)}}});
+    CHECK(inst != nullptr && cg_instance_bind_slot(inst, 0, a, nullptr) == CG_OK);
+    for (const float dt : {0.f, 0.5f}) CHECK(cg_instance_evaluate(inst, dt, nullptr, 0, nullptr, nullptr, nullptr, nullptr) == CG_OK);
+    CHECK(cg_instance_morph_weights(inst, CG_VIEW_BODY, w, 3) == 3);
+    CHECK_NEAR(w[0], 0.5, 1e-5);
+    CHECK_NEAR(w[1], 0.25, 1e-6);
+    cg_instance_destroy(inst);
     cm_clip_destroy(a);
     cr_rig_destroy(rig);
     cg_graph_destroy(g);
@@ -809,6 +870,7 @@ int main() {
     test_blend_layer_mask();
     test_inertialize();
     test_morph_then_skin();
+    test_weights_of_a_frame();
     test_graph();
     test_graph_edit();
     test_authoring();

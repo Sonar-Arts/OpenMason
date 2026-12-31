@@ -37,14 +37,6 @@ public record EntityAttachmentPoint(
         Vector3f localRotDeg,
         Vector3f localScale
 ) {
-    /** Convenience constructor for sockets with no scale (unit scale). */
-    public EntityAttachmentPoint(String id, String name,
-                              String parentPartId, String parentPartName,
-                              Vector3f localPos, Vector3f localRotDeg) {
-        this(id, name, parentPartId, parentPartName, localPos, localRotDeg,
-                new Vector3f(1f, 1f, 1f));
-    }
-
     /** True if this socket is bound to the model root rather than a part. */
     public boolean isModelRoot() {
         return (parentPartId == null || parentPartId.isBlank())

@@ -1,7 +1,7 @@
 package com.openmason.engine.platform.loop;
 
-import com.openmason.engine.cenda.NativeApi;
-import com.openmason.engine.platform.MasonPlatform;
+import com.openmason.engine.platform.abi.PlatformAbi;
+import com.openmason.engine.platform.abi.PlatformAbi.mpl_frames;
 import com.openmason.engine.platform.window.Window;
 
 import java.lang.foreign.Arena;
@@ -47,23 +47,19 @@ public final class FrameLoop {
     public FrameLoop(Window window, float maxDeltaSeconds, ToLongFunction<Window> budget) {
         this.window = window;
         this.budget = budget;
-        frames.set(F32, 16, maxDeltaSeconds);
+        mpl_frames.set_most_delta(frames, maxDeltaSeconds);
     }
 
     public void run(Frame frame) {
         running = true;
-        try {
-            while (running && (int) MasonPlatform.FRAME_BEGIN.invokeExact(frames, window.address()) != 0) {
-                frame.beforePoll();
-                Window.pollEvents();
-                frame.update((float) MasonPlatform.FRAME_DELTA.invokeExact(frames));
-                frame.afterUpdate();
-                frame.render();
-                frame.beforeSwap();
-                MasonPlatform.FRAME_END.invokeExact(frames, window.address(), budget.applyAsLong(window));
-            }
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
+        while (running && PlatformAbi.mpl_frame_begin(frames, window.address()) != 0) {
+            frame.beforePoll();
+            Window.pollEvents();
+            frame.update(PlatformAbi.mpl_frame_delta(frames));
+            frame.afterUpdate();
+            frame.render();
+            frame.beforeSwap();
+            PlatformAbi.mpl_frame_end(frames, window.address(), budget.applyAsLong(window));
         }
         running = false;
     }
@@ -80,10 +76,6 @@ public final class FrameLoop {
      * @param maxFps 0 = no limit
      */
     public static long budgetNanos(boolean vsync, int refreshHz, int maxFps) {
-        try {
-            return (long) MasonPlatform.FRAME_BUDGET.invokeExact(vsync ? 1 : 0, refreshHz, maxFps);
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        return PlatformAbi.mpl_frame_budget(vsync ? 1 : 0, refreshHz, maxFps);
     }
 }

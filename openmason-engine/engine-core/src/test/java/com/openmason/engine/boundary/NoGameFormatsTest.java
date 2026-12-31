@@ -16,8 +16,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Game formats belong to their game (#88): Stonebreak's SBO, SBE and SBT live in Stonebreak's
- * {@code stonebreak-formats} module and reach the engine and the editor only through the format plugin
- * points ({@code FormatCodec}, {@code TextureDecoder}, {@code EntityModelImporter}). No main source file of any OpenMason module may import or name an
+ * {@code stonebreak-formats} module and reach the engine and the editor only as descriptions
+ * ({@code format.container.AssetFormat}). No main source file of any OpenMason module may import or name an
  * SB* format type, a {@code format.sb[oet]} package, or a {@code .sbo/.sbe/.sbt} extension. Comments are
  * not code and are ignored. (SBUI, the UI runtime's document format, is the engine's own and allowed.)
  */

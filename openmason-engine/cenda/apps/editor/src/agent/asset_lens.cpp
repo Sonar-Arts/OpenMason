@@ -6,7 +6,6 @@
 #include "agent/pixel_text.hpp"
 #include "agent/ui_picture.hpp"
 #include "asset/container.hpp"
-#include "asset/container_layout.hpp"
 #include "paint/texture_document.hpp"
 
 #include <algorithm>

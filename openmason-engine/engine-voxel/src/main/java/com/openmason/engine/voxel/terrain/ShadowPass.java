@@ -5,16 +5,21 @@ import com.openmason.engine.diagnostics.GpuMemoryTracker;
 import com.openmason.engine.rendering.CendaRender;
 import com.openmason.engine.rendering.RenderOrigin;
 import com.openmason.engine.rendering.lighting.MasonLights;
-import com.openmason.engine.rendering.model.draw.JointPaletteTexture;
+import com.openmason.engine.rendering.model.draw.ModelRenderer;
 import com.openmason.engine.rendering.model.draw.ModelGpuMesh;
 import com.openmason.engine.rendering.shadow.ShadowCascade;
 import com.openmason.engine.rig.JointPalette;
+import com.openmason.engine.voxel.abi.ShadowAbi;
+import com.openmason.engine.voxel.abi.ShadowAbi.msd_caster;
+import com.openmason.engine.voxel.abi.ShadowAbi.msd_desc;
+import com.openmason.engine.voxel.abi.ShadowAbi.msd_model;
+import com.openmason.engine.voxel.abi.ShadowAbi.msd_stats;
+import com.openmason.engine.voxel.abi.ShadowAbi.msd_sun_settings;
+import com.openmason.engine.voxel.abi.ShadowAbi.msd_sun_view;
 import org.joml.Matrix4fc;
 
 import java.lang.foreign.Arena;
-import java.lang.foreign.FunctionDescriptor;
 import java.lang.foreign.MemorySegment;
-import java.lang.invoke.MethodHandle;
 
 import static com.openmason.engine.voxel.terrain.MasonTerrain.ADDR;
 import static com.openmason.engine.voxel.terrain.MasonTerrain.F32;
@@ -35,33 +40,14 @@ import static com.openmason.engine.voxel.terrain.MasonTerrain.I64;
  */
 public final class ShadowPass implements AutoCloseable {
 
-    /** Must equal {@code MSD_ABI_VERSION} in shadow.h (build-kernels.sh greps this spelling). */
-    static final int EXPECTED_ABI = 1;
-
-    private static final NativeApi API = NativeApi.open("Mason shadow passes", "msd_abi_version", EXPECTED_ABI);
-    private static final MethodHandle LAST_ERROR = API.function("msd_last_error", FunctionDescriptor.of(ADDR));
-    private static final MethodHandle CREATE = API.function("msd_create", FunctionDescriptor.of(ADDR, ADDR));
-    private static final MethodHandle DESTROY = API.function("msd_destroy", FunctionDescriptor.ofVoid(ADDR));
-    private static final MethodHandle CLEAR = API.function("msd_casters_clear", FunctionDescriptor.of(I32, ADDR));
-    private static final MethodHandle ADD = API.function("msd_casters_add", FunctionDescriptor.of(I32, ADDR, ADDR, I32));
-    private static final MethodHandle WANTED = API.function("msd_casters_wanted", FunctionDescriptor.of(I32, ADDR, ADDR, I32));
-    private static final MethodHandle MODEL = API.function("msd_casters_model", FunctionDescriptor.of(I32, ADDR, I32, ADDR));
-    private static final MethodHandle SUN_SET = API.function("msd_sun_set", FunctionDescriptor.of(I32, ADDR, ADDR));
-    private static final MethodHandle SUN_PLAN = API.function("msd_sun_plan", FunctionDescriptor.of(I32, ADDR, ADDR, ADDR, I32));
-    private static final MethodHandle SUN_DRAW = API.function("msd_sun_draw", FunctionDescriptor.of(I32, ADDR, ADDR, I32));
-    private static final MethodHandle SUN_BIND = API.function("msd_sun_bind", FunctionDescriptor.of(I32, ADDR, I32));
-    private static final MethodHandle POINT_PLAN = API.function("msd_point_plan",
-        FunctionDescriptor.of(I32, ADDR, ADDR, ADDR, ADDR, ADDR, I32, ADDR, I32));
-    private static final MethodHandle POINT_DRAW = API.function("msd_point_draw",
-        FunctionDescriptor.of(I32, ADDR, ADDR, ADDR, I32, I32));
-    private static final MethodHandle STATS = API.function("msd_stats_of", FunctionDescriptor.of(I32, ADDR, ADDR));
+    private static final NativeApi API = ShadowAbi.API;
 
     /** Casts into the sun's cascades. */
-    public static final int SUN = 1;
+    public static final int SUN = ShadowAbi.MSD_SUN;
     /** Casts into the point lights' faces. */
-    public static final int POINT = 2;
+    public static final int POINT = ShadowAbi.MSD_POINT;
 
-    private static final int VIEW_BYTES = 88;
+    private static final int VIEW_BYTES = (int) msd_sun_view.BYTES;
 
     /**
      * What the last draws did, {@code [0]} the sun's and {@code [1]} the point lights'.
@@ -101,12 +87,10 @@ public final class ShadowPass implements AutoCloseable {
     private ShadowPass(int blockUnit) {
         try (Arena once = Arena.ofConfined()) {
             MemorySegment desc = once.allocate(16, 4);
-            desc.set(I32, 0, blockUnit);
-            desc.set(I32, 4, MasonTerrain.QUAD_TEXTURE_UNIT);
-            desc.set(I32, 8, JointPaletteTexture.DEFAULT_UNIT);  // the units model draws use, and unbind
-            ptr = (MemorySegment) CREATE.invokeExact(desc);
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
+            msd_desc.set_block_unit(desc, blockUnit);
+            msd_desc.set_quad_unit(desc, MasonTerrain.QUAD_TEXTURE_UNIT);
+            msd_desc.set_model_unit(desc, ModelRenderer.JOINTS_UNIT);  // the units model draws use, and unbind
+            ptr = ShadowAbi.msd_create(desc);
         }
         if (ptr.equals(MemorySegment.NULL)) throw new IllegalStateException(lastError());
     }
@@ -116,11 +100,7 @@ public final class ShadowPass implements AutoCloseable {
     /** Starts a frame: forgets the casters and both plans. */
     public void clearCasters() {
         wantedCount = wantedNext = 0;
-        try {
-            check((int) CLEAR.invokeExact(live()));
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        check(ShadowAbi.msd_casters_clear(live()));
     }
 
     /**
@@ -132,27 +112,19 @@ public final class ShadowPass implements AutoCloseable {
      * @return its index
      */
     public int addCaster(double x, double y, double z, float radius, float sunMargin, int passes) {
-        caster.set(F64, 0, x);
-        caster.set(F64, 8, y);
-        caster.set(F64, 16, z);
-        caster.set(F32, 24, radius);
-        caster.set(F32, 28, sunMargin);
-        caster.set(I32, 32, passes);
-        try {
-            return check((int) ADD.invokeExact(live(), caster, 1));
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        msd_caster.set_center(caster, 0, x);
+        msd_caster.set_center(caster, 1, y);
+        msd_caster.set_center(caster, 2, z);
+        msd_caster.set_radius(caster, radius);
+        msd_caster.set_sun_margin(caster, sunMargin);
+        msd_caster.set_views(caster, passes);
+        return check(ShadowAbi.msd_casters_add(live(), caster, 1));
     }
 
     /** The next caster a planned view sees, or -1. Each is named once a frame: give it its models now. */
     public int wanted() {
         if (wantedNext == wantedCount) {
-            try {
-                wantedCount = check((int) WANTED.invokeExact(live(), wanted, 64));
-            } catch (Throwable t) {
-                throw NativeApi.rethrow(t);
-            }
+            wantedCount = check(ShadowAbi.msd_casters_wanted(live(), wanted, 64));
             wantedNext = 0;
             if (wantedCount == 0) return -1;
         }
@@ -189,21 +161,17 @@ public final class ShadowPass implements AutoCloseable {
         long weightsAt = at + ranges.length * 4L;
         if (weights != null) MemorySegment.copy(weights, 0, scratch, F32, weightsAt, weights.length);
         if (base != null) MasonTerrain.put(this.base, 0, base);
-        model.set(I32, 0, mesh.vao());
-        model.set(I32, 4, mesh.skinInfluenceTexture());
-        model.set(I32, 8, mesh.morphRecordTexture());
-        model.set(I32, 12, jointCount);
-        model.set(I32, 16, weights == null ? 0 : weights.length);
-        model.set(I32, 20, ranges.length / 2);
-        model.set(ADDR, 24, scratch.asSlice(at));
-        model.set(ADDR, 32, joints);
-        model.set(ADDR, 40, base == null ? MemorySegment.NULL : this.base);
-        model.set(ADDR, 48, weights == null ? MemorySegment.NULL : scratch.asSlice(weightsAt));
-        try {
-            check((int) MODEL.invokeExact(live(), caster, model));
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        msd_model.set_vertex_array(model, mesh.vao());
+        msd_model.set_influences(model, mesh.skinInfluenceTexture());
+        msd_model.set_morph_records(model, mesh.morphRecordTexture());
+        msd_model.set_joint_count(model, jointCount);
+        msd_model.set_morph_count(model, weights == null ? 0 : weights.length);
+        msd_model.set_range_count(model, ranges.length / 2);
+        msd_model.set_ranges(model, scratch.asSlice(at));
+        msd_model.set_joints(model, joints);
+        msd_model.set_base(model, base == null ? MemorySegment.NULL : this.base);
+        msd_model.set_morph_weights(model, weights == null ? MemorySegment.NULL : scratch.asSlice(weightsAt));
+        check(ShadowAbi.msd_casters_model(live(), caster, model));
     }
 
     /** Room for {@code bytes} after the first {@code used} ones, which are kept. Returns {@code used}. */
@@ -226,15 +194,11 @@ public final class ShadowPass implements AutoCloseable {
      * loses what every layer holds: plan them all in the same frame.
      */
     public void setSun(int resolution, int layers, float offsetFactor, float offsetUnits) {
-        sun.set(I32, 0, resolution);
-        sun.set(I32, 4, layers);
-        sun.set(F32, 8, offsetFactor);
-        sun.set(F32, 12, offsetUnits);
-        try {
-            check((int) SUN_SET.invokeExact(live(), sun));
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        msd_sun_settings.set_resolution(sun, resolution);
+        msd_sun_settings.set_layers(sun, layers);
+        msd_sun_settings.set_offset_factor(sun, offsetFactor);
+        msd_sun_settings.set_offset_units(sun, offsetUnits);
+        check(ShadowAbi.msd_sun_set(live(), sun));
         mapBytes = (long) resolution * resolution * 4L * layers;
     }
 
@@ -246,18 +210,14 @@ public final class ShadowPass implements AutoCloseable {
             ShadowCascade c = cascades[i];
             long at = (long) VIEW_BYTES * count++;
             MasonTerrain.put(views, at, c.lightViewProjRender);
-            views.set(F32, at + 64, c.centerRender.x);
-            views.set(F32, at + 68, c.centerRender.y);
-            views.set(F32, at + 72, c.centerRender.z);
-            views.set(F32, at + 76, c.radius);
-            views.set(I32, at + 80, i);
-            views.set(I32, at + 84, 0);
+            msd_sun_view.set_center(views, at, 0, c.centerRender.x);
+            msd_sun_view.set_center(views, at, 1, c.centerRender.y);
+            msd_sun_view.set_center(views, at, 2, c.centerRender.z);
+            msd_sun_view.set_radius(views, at, c.radius);
+            msd_sun_view.set_layer(views, at, i);
+            msd_sun_view.set_reserved(views, at, 0);
         }
-        try {
-            check((int) SUN_PLAN.invokeExact(live(), origin(), views, count));
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        check(ShadowAbi.msd_sun_plan(live(), origin(), views, count));
     }
 
     /**
@@ -268,22 +228,14 @@ public final class ShadowPass implements AutoCloseable {
      */
     public void drawSun(TerrainCubes terrain, int blockTextures) {
         requireGl();
-        try {
-            check((int) SUN_DRAW.invokeExact(live(), pointer(terrain), blockTextures));
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        check(ShadowAbi.msd_sun_draw(live(), pointer(terrain), blockTextures));
         track(mapBytes);
     }
 
     /** Binds the map for a {@code sampler2DArrayShadow}; nothing before the first {@link #drawSun}. */
     public void bindSun(int unit) {
         requireGl();
-        try {
-            check((int) SUN_BIND.invokeExact(live(), unit));
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        check(ShadowAbi.msd_sun_bind(live(), unit));
     }
 
     // ---- point lights ----
@@ -317,31 +269,21 @@ public final class ShadowPass implements AutoCloseable {
         MemorySegment.copy(renderPositions, 0, positions, F32, 0, count * 3);
         long at = room(exclusions.count * 8L, 0);
         MemorySegment.copy(exclusions.pairs, 0, scratch, I32, at, exclusions.count * 2);
-        try {
-            check((int) POINT_PLAN.invokeExact(live(), pointer(terrain), shadows.pointer(), origin(), positions, count, scratch,
-                exclusions.count));
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        check(ShadowAbi.msd_point_plan(live(), pointer(terrain), shadows.pointer(), origin(), positions, count, scratch,
+            exclusions.count));
     }
 
     /** Draws what {@link #planPoints} planned, with the same terrain, and binds the live layers on {@code unit}. */
     public void drawPoints(TerrainCubes terrain, MasonLights.PointShadows shadows, int blockTextures, int unit) {
         requireGl();
-        try {
-            check((int) POINT_DRAW.invokeExact(live(), pointer(terrain), shadows.pointer(), blockTextures, unit));
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        check(ShadowAbi.msd_point_draw(live(), pointer(terrain), shadows.pointer(), blockTextures, unit));
     }
 
     public Stats stats() {
         try (Arena once = Arena.ofConfined()) {
             MemorySegment s = once.allocate(48, 8);
-            check((int) STATS.invokeExact(live(), s));
-            return new Stats(s.get(I64, 0), s.get(I32, 8), s.get(I32, 12), pair(s, 16), pair(s, 24), pair(s, 32), pair(s, 40));
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
+            check(ShadowAbi.msd_stats_of(live(), s));
+            return new Stats(msd_stats.get_uploaded_bytes(s), msd_stats.get_casters(s), msd_stats.get_models(s), pair(s, 16), pair(s, 24), pair(s, 32), pair(s, 40));
         }
     }
 
@@ -354,9 +296,7 @@ public final class ShadowPass implements AutoCloseable {
     public void close() {
         if (ptr == null) return;
         try {
-            DESTROY.invokeExact(ptr);
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
+            ShadowAbi.msd_destroy(ptr);
         } finally {
             ptr = null;
             track(0);
@@ -402,10 +342,6 @@ public final class ShadowPass implements AutoCloseable {
     }
 
     private static String lastError() {
-        try {
-            return NativeApi.text((MemorySegment) LAST_ERROR.invokeExact());
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        return NativeApi.text(ShadowAbi.msd_last_error());
     }
 }

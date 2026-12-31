@@ -1,5 +1,7 @@
 package com.openmason.engine.rig;
 
+import com.openmason.engine.abi.RigAbi;
+
 import java.lang.foreign.MemorySegment;
 import java.lang.ref.Cleaner;
 
@@ -31,7 +33,7 @@ public final class Inertializer implements AutoCloseable {
             handle = null;
             if (h != null && !h.equals(MemorySegment.NULL)) {
                 try {
-                    CendaRig.INERTIA_DESTROY.invokeExact(h);
+                    RigAbi.cr_inertia_destroy(h);
                 } catch (Throwable ignored) {
                     // best effort
                 }
@@ -48,7 +50,7 @@ public final class Inertializer implements AutoCloseable {
     public static Inertializer create(Rig rig) {
         CendaRig.requireAvailable();
         try {
-            MemorySegment h = (MemorySegment) CendaRig.INERTIA_CREATE.invokeExact(rig.handle());
+            MemorySegment h = RigAbi.cr_inertia_create(rig.handle());
             if (h.equals(MemorySegment.NULL)) throw new IllegalArgumentException("cr_inertia_create: " + CendaRig.lastError());
             return new Inertializer(rig, h);
         } catch (RuntimeException e) {
@@ -71,7 +73,7 @@ public final class Inertializer implements AutoCloseable {
     /** Starts a transition measured at the next {@link PoseProgram#inertialize}; {@code <= 0} = an instant cut. */
     public void request(float blendSeconds) {
         try {
-            int rc = (int) CendaRig.INERTIA_REQUEST.invokeExact(handle(), blendSeconds);
+            int rc = RigAbi.cr_inertia_request(handle(), blendSeconds);
             if (rc != CendaRig.OK) throw new IllegalArgumentException("cr_inertia_request: " + CendaRig.lastError());
         } catch (RuntimeException e) {
             throw e;
@@ -83,7 +85,7 @@ public final class Inertializer implements AutoCloseable {
     /** Forgets the recorded frames and any running transition (a teleport, a respawn). */
     public void reset() {
         try {
-            int rc = (int) CendaRig.INERTIA_RESET.invokeExact(handle());
+            int rc = RigAbi.cr_inertia_reset(handle());
             if (rc != CendaRig.OK) throw new IllegalArgumentException("cr_inertia_reset: " + CendaRig.lastError());
         } catch (RuntimeException e) {
             throw e;
@@ -94,11 +96,7 @@ public final class Inertializer implements AutoCloseable {
 
     /** True while a transition is pending or running. */
     public boolean active() {
-        try {
-            return (int) CendaRig.INERTIA_ACTIVE.invokeExact(handle()) != 0;
-        } catch (Throwable t) {
-            throw CendaRig.rethrow(t);
-        }
+        return RigAbi.cr_inertia_active(handle()) != 0;
     }
 
     @Override

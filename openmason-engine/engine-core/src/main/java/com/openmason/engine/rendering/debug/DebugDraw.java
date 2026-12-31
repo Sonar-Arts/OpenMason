@@ -1,5 +1,8 @@
 package com.openmason.engine.rendering.debug;
 
+import com.openmason.engine.abi.DebugDrawAbi;
+import com.openmason.engine.abi.DebugDrawAbi.mdd_style;
+import com.openmason.engine.abi.DebugDrawAbi.mdd_view;
 import com.openmason.engine.cenda.NativeApi;
 import com.openmason.engine.rendering.CendaRender;
 import com.openmason.engine.rendering.model.draw.ModelRenderer;
@@ -10,13 +13,9 @@ import org.joml.Vector3fc;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.lang.foreign.AddressLayout;
 import java.lang.foreign.Arena;
-import java.lang.foreign.FunctionDescriptor;
-import java.lang.foreign.MemoryLayout;
 import java.lang.foreign.MemorySegment;
 import java.lang.foreign.ValueLayout;
-import java.lang.invoke.MethodHandle;
 
 /**
  * Lines, boxes, spheres, frusta and wire models drawn over a scene to see what a program is doing: the FFM binding of
@@ -31,43 +30,22 @@ import java.lang.invoke.MethodHandle;
  */
 public final class DebugDraw implements AutoCloseable {
 
-    /** Must equal {@code MDD_ABI_VERSION} in debug_draw.h (build-kernels.sh greps this spelling). */
-    static final int EXPECTED_ABI = 1;
-
     private static final Logger logger = LoggerFactory.getLogger(DebugDraw.class);
 
     private static final ValueLayout.OfInt I32 = ValueLayout.JAVA_INT;
     private static final ValueLayout.OfFloat F32 = ValueLayout.JAVA_FLOAT;
     private static final ValueLayout.OfDouble F64 = ValueLayout.JAVA_DOUBLE;
-    private static final AddressLayout ADDR = ValueLayout.ADDRESS;
 
-    private static final NativeApi API = NativeApi.open("Mason debug draw", "mdd_abi_version", EXPECTED_ABI);
-    private static final MethodHandle LAST_ERROR = API.function("mdd_last_error", FunctionDescriptor.of(ADDR));
-    private static final MethodHandle CREATE = API.function("mdd_buffer_create", FunctionDescriptor.of(ADDR));
-    private static final MethodHandle DESTROY = API.function("mdd_buffer_destroy", FunctionDescriptor.ofVoid(ADDR));
-    private static final MethodHandle LINES = status("mdd_lines", ADDR, ADDR, I32, ADDR);
-    private static final MethodHandle PATH = status("mdd_path", ADDR, ADDR, I32, I32, ADDR);
-    private static final MethodHandle POINTS = status("mdd_points", ADDR, ADDR, I32, ADDR);
-    private static final MethodHandle BOX = status("mdd_box", ADDR, ADDR, ADDR, ADDR);
-    private static final MethodHandle CIRCLE = status("mdd_circle", ADDR, ADDR, ADDR, F64, ADDR);
-    private static final MethodHandle SPHERE = status("mdd_sphere", ADDR, ADDR, F64, ADDR);
-    private static final MethodHandle FRUSTUM = status("mdd_frustum", ADDR, ADDR, ADDR, ADDR);
-    private static final MethodHandle MODEL = status("mdd_model", ADDR, ADDR, ADDR, ADDR);
-    private static final MethodHandle ADVANCE = status("mdd_advance", ADDR, F32);
-    private static final MethodHandle CLEAR = status("mdd_clear", ADDR);
-    private static final MethodHandle COUNT = status("mdd_count", ADDR, ADDR, ADDR);
-    private static final MethodHandle PASS_CREATE = API.function("mdd_pass_create", FunctionDescriptor.of(ADDR, ADDR, ADDR));
-    private static final MethodHandle PASS_DESTROY = API.function("mdd_pass_destroy", FunctionDescriptor.ofVoid(ADDR));
-    private static final MethodHandle DRAW = status("mdd_draw", ADDR, ADDR, ADDR, ADDR);
+    private static final NativeApi API = DebugDrawAbi.API;
 
     private static final int FULL = -2;
     private static final int THROUGH = 1;
 
     private final Arena arena = Arena.ofShared();
-    private final MemorySegment style = arena.allocate(32, 4);
+    private final MemorySegment style = mdd_style.allocate(arena);
     /** Two points and a direction or a matrix. */
     private final MemorySegment shape = arena.allocate(48 + 64, 8);
-    private final MemorySegment view = arena.allocate(152, 8);
+    private final MemorySegment view = mdd_view.allocate(arena);
     private Arena pointsArena = Arena.ofShared();
     private MemorySegment points = pointsArena.allocate(F64, 3 * 64);
     private MemorySegment buffer;
@@ -76,11 +54,7 @@ public final class DebugDraw implements AutoCloseable {
 
     public DebugDraw() {
         API.require();
-        try {
-            buffer = (MemorySegment) CREATE.invokeExact();
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        buffer = DebugDrawAbi.mdd_buffer_create();
         if (buffer.equals(MemorySegment.NULL)) throw new IllegalStateException(lastError());
     }
 
@@ -88,24 +62,24 @@ public final class DebugDraw implements AutoCloseable {
 
     /** Lines between pairs of points: 6 numbers each. */
     public synchronized void lines(double[] ends, DebugStyle style) {
-        add(() -> (int) LINES.invokeExact(live(), list(ends), ends.length / 6, styled(style)));
+        add(() -> DebugDrawAbi.mdd_lines(live(), list(ends), ends.length / 6, styled(style)));
     }
 
     public synchronized void line(double ax, double ay, double az, double bx, double by, double bz, DebugStyle style) {
         put(0, ax, ay, az);
         put(24, bx, by, bz);
-        add(() -> (int) LINES.invokeExact(live(), shape, 1, styled(style)));
+        add(() -> DebugDrawAbi.mdd_lines(live(), shape, 1, styled(style)));
     }
 
     /** From each point (3 numbers) to the next, and if {@code closed} from the last to the first. */
     public synchronized void path(double[] xyz, boolean closed, DebugStyle style) {
-        add(() -> (int) PATH.invokeExact(live(), list(xyz), xyz.length / 3, closed ? 1 : 0, styled(style)));
+        add(() -> DebugDrawAbi.mdd_path(live(), list(xyz), xyz.length / 3, closed ? 1 : 0, styled(style)));
     }
 
     /** A square of the style's width. */
     public synchronized void point(double x, double y, double z, DebugStyle style) {
         put(0, x, y, z);
-        add(() -> (int) POINTS.invokeExact(live(), shape, 1, styled(style)));
+        add(() -> DebugDrawAbi.mdd_points(live(), shape, 1, styled(style)));
     }
 
     /** The edges of an axis-aligned box. */
@@ -113,33 +87,33 @@ public final class DebugDraw implements AutoCloseable {
                                  DebugStyle style) {
         put(0, minX, minY, minZ);
         put(24, maxX, maxY, maxZ);
-        add(() -> (int) BOX.invokeExact(live(), shape, shape.asSlice(24), styled(style)));
+        add(() -> DebugDrawAbi.mdd_box(live(), shape, shape.asSlice(24), styled(style)));
     }
 
     /** A circle around {@code normal}. */
     public synchronized void circle(double x, double y, double z, Vector3fc normal, double radius, DebugStyle style) {
         put(0, x, y, z);
         for (int a = 0; a < 3; a++) shape.set(F32, 48 + a * 4L, normal.get(a));
-        add(() -> (int) CIRCLE.invokeExact(live(), shape, shape.asSlice(48), radius, styled(style)));
+        add(() -> DebugDrawAbi.mdd_circle(live(), shape, shape.asSlice(48), radius, styled(style)));
     }
 
     /** A sphere's three great circles. */
     public synchronized void sphere(double x, double y, double z, double radius, DebugStyle style) {
         put(0, x, y, z);
-        add(() -> (int) SPHERE.invokeExact(live(), shape, radius, styled(style)));
+        add(() -> DebugDrawAbi.mdd_sphere(live(), shape, radius, styled(style)));
     }
 
     /** What a camera sees; {@code viewProjection} takes positions relative to {@code origin}. */
     public synchronized void frustum(Matrix4fc viewProjection, Vector3dc origin, DebugStyle style) {
         put(0, origin.x(), origin.y(), origin.z());
         put(shape, 48, viewProjection);
-        add(() -> (int) FRUSTUM.invokeExact(live(), shape.asSlice(48), shape, styled(style)));
+        add(() -> DebugDrawAbi.mdd_frustum(live(), shape.asSlice(48), shape, styled(style)));
     }
 
     /** A posed model's edges, for this frame: {@link ModelRenderer#wireframe} describes it ({@code mmd_draw}). */
     public synchronized void model(MemorySegment draw, Vector3dc origin, DebugStyle style) {
         put(0, origin.x(), origin.y(), origin.z());
-        add(() -> (int) MODEL.invokeExact(live(), draw, shape, styled(style)));
+        add(() -> DebugDrawAbi.mdd_model(live(), draw, shape, styled(style)));
     }
 
     // ---- the frame ----
@@ -152,43 +126,27 @@ public final class DebugDraw implements AutoCloseable {
      * @return the draw calls
      */
     public synchronized int draw(Matrix4fc view, Matrix4fc projection, Vector3dc origin, ModelRenderer models) {
-        put(this.view, 0, view);
-        put(this.view, 64, projection);
-        for (int a = 0; a < 3; a++) this.view.set(F64, 128 + a * 8L, origin.get(a));
-        try {
-            if (pass == null) pass = createPass();
-            MemorySegment modelPass = models == null || models.pointer() == null ? MemorySegment.NULL : models.pointer();
-            return check((int) DRAW.invokeExact(pass, live(), this.view, modelPass));
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        put(this.view, mdd_view.view, view);
+        put(this.view, mdd_view.projection, projection);
+        for (int a = 0; a < 3; a++) mdd_view.set_origin(this.view, a, origin.get(a));
+        if (pass == null) pass = createPass();
+        MemorySegment modelPass = models == null || models.pointer() == null ? MemorySegment.NULL : models.pointer();
+        return check(DebugDrawAbi.mdd_draw(pass, live(), this.view, modelPass));
     }
 
     /** Ends a frame {@code seconds} long: what has been drawn and has had its time goes. */
     public synchronized void advance(float seconds) {
-        try {
-            check((int) ADVANCE.invokeExact(live(), seconds));
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        check(DebugDrawAbi.mdd_advance(live(), seconds));
     }
 
     public synchronized void clear() {
-        try {
-            check((int) CLEAR.invokeExact(live()));
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        check(DebugDrawAbi.mdd_clear(live()));
     }
 
     /** The lines it holds. */
     public synchronized int lineCount() {
-        try {
-            check((int) COUNT.invokeExact(live(), shape, MemorySegment.NULL));
-            return shape.get(I32, 0);
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        check(DebugDrawAbi.mdd_count(live(), shape, MemorySegment.NULL));
+        return shape.get(I32, 0);
     }
 
     /** On the GL thread, when it has drawn. */
@@ -196,10 +154,8 @@ public final class DebugDraw implements AutoCloseable {
     public synchronized void close() {
         if (buffer == null) return;
         try {
-            if (pass != null) PASS_DESTROY.invokeExact(pass);
-            DESTROY.invokeExact(buffer);
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
+            if (pass != null) DebugDrawAbi.mdd_pass_destroy(pass);
+            DebugDrawAbi.mdd_buffer_destroy(buffer);
         } finally {
             pass = null;
             buffer = null;
@@ -210,10 +166,10 @@ public final class DebugDraw implements AutoCloseable {
 
     // ---- marshalling ----
 
-    private static MemorySegment createPass() throws Throwable {
+    private static MemorySegment createPass() {
         CendaRender.requireGl();
         try (Arena once = Arena.ofConfined()) {
-            MemorySegment made = (MemorySegment) PASS_CREATE.invokeExact(
+            MemorySegment made = DebugDrawAbi.mdd_pass_create(
                 once.allocateFrom(ShaderResourceLoader.load("/shaders/debug/lines.vert")),
                 once.allocateFrom(ShaderResourceLoader.load("/shaders/debug/lines.frag")));
             if (made.equals(MemorySegment.NULL)) throw new IllegalStateException(lastError());
@@ -222,16 +178,12 @@ public final class DebugDraw implements AutoCloseable {
     }
 
     private interface Call {
-        int run() throws Throwable;
+        int run();
     }
 
     private void add(Call call) {
         int result;
-        try {
-            result = call.run();
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        result = call.run();
         if (result != FULL) {
             check(result);
         } else if (!fullLogged) {
@@ -246,13 +198,13 @@ public final class DebugDraw implements AutoCloseable {
     }
 
     private MemorySegment styled(DebugStyle s) {
-        style.set(F32, 0, s.r());
-        style.set(F32, 4, s.g());
-        style.set(F32, 8, s.b());
-        style.set(F32, 12, s.a());
-        style.set(F32, 16, s.width());
-        style.set(F32, 20, s.seconds());
-        style.set(I32, 24, s.through() ? THROUGH : 0);
+        mdd_style.set_color(style, 0, s.r());
+        mdd_style.set_color(style, 1, s.g());
+        mdd_style.set_color(style, 2, s.b());
+        mdd_style.set_color(style, 3, s.a());
+        mdd_style.set_width(style, s.width());
+        mdd_style.set_seconds(style, s.seconds());
+        mdd_style.set_flags(style, s.through() ? THROUGH : 0);
         return style;
     }
 
@@ -279,10 +231,6 @@ public final class DebugDraw implements AutoCloseable {
         }
     }
 
-    private static MethodHandle status(String name, MemoryLayout... parameters) {
-        return API.function(name, FunctionDescriptor.of(I32, parameters));
-    }
-
     private static int check(int result) {
         if (result >= 0) return result;
         if (result == -1) throw new IllegalArgumentException(lastError());
@@ -290,10 +238,6 @@ public final class DebugDraw implements AutoCloseable {
     }
 
     private static String lastError() {
-        try {
-            return NativeApi.text((MemorySegment) LAST_ERROR.invokeExact());
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        return NativeApi.text(DebugDrawAbi.mdd_last_error());
     }
 }

@@ -218,7 +218,7 @@ std::vector<std::string> external_textures(const omfx::Document& d) {
 
 void check_effect(const omfx::Effect& e) {
     const omfx::Bytes wire = omfx::encode(e);
-    if (mfx_check(MFX_VALUE_EFFECT, reinterpret_cast<const std::uint8_t*>(wire.data()), static_cast<std::int64_t>(wire.size())) != MFX_OK) refuse(mfx_last_error());
+    if (mfx_effect_check(reinterpret_cast<const std::uint8_t*>(wire.data()), static_cast<std::int64_t>(wire.size())) != MFX_OK) refuse(mfx_last_error());
 }
 
 std::vector<const omfx::Effect*> changed_effects(const omfx::Document& before, const omfx::Document& now) {

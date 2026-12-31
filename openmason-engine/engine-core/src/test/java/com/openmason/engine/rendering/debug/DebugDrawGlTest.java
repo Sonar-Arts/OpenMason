@@ -1,7 +1,6 @@
 package com.openmason.engine.rendering.debug;
 
 import com.openmason.engine.testing.GlWindow;
-import com.openmason.engine.diagnostics.GpuMemoryTracker;
 import com.openmason.engine.rendering.gl.NativePassCheck;
 import com.openmason.engine.rendering.model.draw.ModelDrawPlan;
 import com.openmason.engine.rendering.model.draw.ModelGpuMesh;
@@ -172,10 +171,10 @@ class DebugDrawGlTest {
     void aWireModelIsHiddenByItsSceneOrNot() {
         ModelRenderer renderer = new ModelRenderer();
         renderer.initialize();
-        ModelGpuMesh mesh = new ModelGpuMesh(false, GpuMemoryTracker.Category.OTHER);
+        ModelGpuMesh mesh = new ModelGpuMesh();
         try {
             mesh.upload(new float[] {-1, -1, 0, 1, -1, 0, 0, 1, 0}, new float[6], new int[] {0, 1, 2});
-            ModelDrawPlan plan = ModelDrawPlan.materialSorted(new int[] {0, 1, 2}, new int[] {0}).plan();
+            ModelDrawPlan plan = ModelDrawPlan.whole(3);
             JointPalette pose = new JointPalette();
             pose.ensureCapacity(1);
             pose.set(0, new Matrix4f(), new Matrix4f());

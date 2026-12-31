@@ -64,18 +64,4 @@ public record AnimLayerMeta(
     public static AnimLayerMeta base() {
         return BASE_META;
     }
-
-    /**
-     * Whether this clip's mask covers the given part. Matches by name,
-     * case-insensitively, with the id accepted as a fallback key; an empty
-     * mask covers everything.
-     */
-    public boolean masksPart(String partId, String partName) {
-        if (maskParts.isEmpty()) return true;
-        for (String mask : maskParts) {
-            if (partName != null && mask.equalsIgnoreCase(partName)) return true;
-            if (partId != null && mask.equals(partId)) return true;
-        }
-        return false;
-    }
 }

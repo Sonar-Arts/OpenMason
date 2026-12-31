@@ -1,0 +1,1337 @@
+# What the Java model of effects said of every FX Stonebreak shipped on 2026-12-30, and digests of 200 steps of each (OpenMason #222).
+# fx_documents_test.cpp says how they were played. Never edit: a changed .sbfx gets no new recording, it leaves the file.
+file SB_Block_Debris.sbfx
+id block_debris object stonebreak:block_debris endless 0 author Sonar Arts
+parameter tint 2 3f800000 3f800000 3f800000 3f800000
+parameter amount 0 3f800000 00000000 00000000 00000000
+parameter density 0 3f800000 00000000 00000000 00000000
+effect sb-debris-chunks 0
+effect sb-debris-puff 0
+emitter chunks sb-debris-chunks
+emitter puff sb-debris-puff
+layers 0 cbf29ce484222325  missing 
+at 19 live 26 224440e66eb50925 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 26 dropped 0/0
+at 39 live 34 b8c57575a307f515 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 40 dropped 0/0
+at 59 live 23 025e3cff11a64971 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 46 dropped 0/0
+at 79 live 7 d8d5b399faff817f cbf29ce484222325 cbf29ce484222325 instances 2 spawned 46 dropped 0/0
+at 99 live 5 6c5bfcf941779733 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 46 dropped 0/0
+at 119 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 46 dropped 0/0
+at 139 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 46 dropped 0/0
+at 159 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 46 dropped 0/0
+at 179 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 46 dropped 0/0
+at 199 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 46 dropped 0/0
+file SB_Campfire_Fire.sbfx
+id campfire_fire object stonebreak:campfire_fire endless 1 author Sonar Arts
+parameter density 0 3f800000 00000000 00000000 00000000
+parameter pulse 0 3f000000 00000000 00000000 00000000
+effect campfire-embers 0
+effect campfire-flame 0
+effect campfire-core 0
+effect campfire-tongues 0
+effect campfire-sparks 0
+emitter embers campfire-embers
+emitter flame campfire-flame
+emitter core campfire-core
+emitter tongues campfire-tongues
+emitter sparks campfire-sparks
+layers 0 cbf29ce484222325  missing 
+at 19 live 38 ae76cd8a090e90be cbf29ce484222325 cbf29ce484222325 instances 1 spawned 40 dropped 0/0
+at 39 live 85 540e5b0701f0d569 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 109 dropped 0/0
+at 59 live 123 2e130dc95c927f12 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 204 dropped 0/0
+at 79 live 131 756423d8df3a1b1d cbf29ce484222325 cbf29ce484222325 instances 2 spawned 283 dropped 0/0
+at 99 live 115 d6feb2f3b1a77f96 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 350 dropped 0/0
+at 119 live 89 bdcd32fd34ccae19 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 401 dropped 0/0
+at 139 live 29 31530954081f0cd7 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 401 dropped 0/0
+at 159 live 10 ea4e68dbebb3e2d7 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 401 dropped 0/0
+at 179 live 1 a4838c17f671df8a cbf29ce484222325 cbf29ce484222325 instances 1 spawned 401 dropped 0/0
+at 199 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 401 dropped 0/0
+file SB_Fire_Burst.sbfx
+id fire_burst object stonebreak:fire_burst endless 0 author Sonar Arts
+parameter density 0 3f800000 00000000 00000000 00000000
+effect sb-fire-burst-flames 0
+effect sb-fire-burst-sparks 0
+effect sb-fire-burst-smoke 0
+emitter flames sb-fire-burst-flames
+emitter sparks sb-fire-burst-sparks
+emitter smoke sb-fire-burst-smoke
+layers 0 cbf29ce484222325  missing 
+at 19 live 23 77f11a850df75151 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 31 dropped 0/0
+at 39 live 22 e3e02b3ed4fe7ffc cbf29ce484222325 cbf29ce484222325 instances 2 spawned 54 dropped 0/0
+at 59 live 11 0ed09ec53c29e1ad cbf29ce484222325 cbf29ce484222325 instances 2 spawned 63 dropped 0/0
+at 79 live 5 3c3e067a901fd680 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 63 dropped 0/0
+at 99 live 1 3f3c325a356482e1 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 63 dropped 0/0
+at 119 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 63 dropped 0/0
+at 139 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 63 dropped 0/0
+at 159 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 63 dropped 0/0
+at 179 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 63 dropped 0/0
+at 199 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 63 dropped 0/0
+file SB_Fire_Trail.sbfx
+id fire_trail object stonebreak:fire_trail endless 0 author Sonar Arts
+parameter direction 1 00000000 00000000 3f800000 00000000
+parameter density 0 3f800000 00000000 00000000 00000000
+effect sb-fire-trail-flames 0
+effect sb-fire-trail-core 0
+emitter flames sb-fire-trail-flames
+emitter core sb-fire-trail-core
+layers 0 cbf29ce484222325  missing 
+at 19 live 66 fa4d723fa7bdb626 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 86 dropped 0/0
+at 39 live 141 0b68503eeec37c55 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 230 dropped 0/0
+at 59 live 156 74f7260061b27e4c cbf29ce484222325 cbf29ce484222325 instances 2 spawned 388 dropped 0/0
+at 79 live 161 b724057a64d23845 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 540 dropped 0/0
+at 99 live 147 84c9988333bd54d6 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 679 dropped 0/0
+at 119 live 118 54c385c8095a275b cbf29ce484222325 cbf29ce484222325 instances 2 spawned 781 dropped 0/0
+at 139 live 17 7ff996578b7624e2 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 781 dropped 0/0
+at 159 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 781 dropped 0/0
+at 179 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 781 dropped 0/0
+at 199 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 781 dropped 0/0
+file SB_Footstep_Dust.sbfx
+id footstep_dust object stonebreak:footstep_dust endless 0 author Sonar Arts
+parameter tint 2 3f800000 3f800000 3f800000 3f800000
+parameter density 0 3f800000 00000000 00000000 00000000
+effect sb-footstep-dust 0
+emitter dust sb-footstep-dust
+layers 0 cbf29ce484222325  missing 
+at 19 live 3 7a91d0fedcedde16 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 3 dropped 0/0
+at 39 live 2 3f6ed2f975bac1b1 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 5 dropped 0/0
+at 59 live 3 46dacc88999a9cb6 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 8 dropped 0/0
+at 79 live 2 e1e4ca3f9afbaf61 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 8 dropped 0/0
+at 99 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 8 dropped 0/0
+at 119 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 8 dropped 0/0
+at 139 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 8 dropped 0/0
+at 159 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 8 dropped 0/0
+at 179 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 8 dropped 0/0
+at 199 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 8 dropped 0/0
+file SB_Furnace_Smoke.sbfx
+id furnace_smoke object stonebreak:furnace_smoke endless 1 author Sonar Arts
+parameter density 0 3f800000 00000000 00000000 00000000
+effect sb-furnace-smoke 0
+emitter smoke sb-furnace-smoke
+layers 0 cbf29ce484222325  missing 
+at 19 live 1 6c959b5f8ce122da cbf29ce484222325 cbf29ce484222325 instances 1 spawned 1 dropped 0/0
+at 39 live 3 8b1c38dd532f5b73 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 3 dropped 0/0
+at 59 live 9 f40b9b51a5ee2c2a cbf29ce484222325 cbf29ce484222325 instances 2 spawned 9 dropped 0/0
+at 79 live 11 d6fde340b3c3b26b cbf29ce484222325 cbf29ce484222325 instances 2 spawned 11 dropped 0/0
+at 99 live 14 7fe74c2711d9457d cbf29ce484222325 cbf29ce484222325 instances 2 spawned 14 dropped 0/0
+at 119 live 15 eb397ad9bba182b6 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 15 dropped 0/0
+at 139 live 15 30f7ab425b9689c7 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 15 dropped 0/0
+at 159 live 14 3778b95b33d678b8 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 15 dropped 0/0
+at 179 live 12 dec1953c86285cf5 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 15 dropped 0/0
+at 199 live 10 2b82fc48ece11b1b cbf29ce484222325 cbf29ce484222325 instances 2 spawned 15 dropped 0/0
+file SB_Illusion_Smoke.sbfx
+id illusion_smoke object stonebreak:illusion_smoke endless 0 author Sonar Arts
+parameter density 0 3f800000 00000000 00000000 00000000
+effect sb-illusion-smoke-puff 0
+effect sb-illusion-smoke-glints 0
+emitter puff sb-illusion-smoke-puff
+emitter glints sb-illusion-smoke-glints
+layers 0 cbf29ce484222325  missing 
+at 19 live 24 3ef02c7aa8d29535 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 24 dropped 0/0
+at 39 live 29 8e9c55aa30d7657f cbf29ce484222325 cbf29ce484222325 instances 2 spawned 43 dropped 0/0
+at 59 live 18 f612ff151c014219 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 49 dropped 0/0
+at 79 live 6 e09fd9bfb4cca150 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 49 dropped 0/0
+at 99 live 1 01175c39287c9eb8 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 49 dropped 0/0
+at 119 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 49 dropped 0/0
+at 139 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 49 dropped 0/0
+at 159 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 49 dropped 0/0
+at 179 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 49 dropped 0/0
+at 199 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 49 dropped 0/0
+file SB_Leaf_Litter.sbfx
+id leaf_litter object stonebreak:leaf_litter endless 0 author Sonar Arts
+parameter tint 2 3f800000 3f800000 3f800000 3f800000
+parameter amount 0 3f800000 00000000 00000000 00000000
+parameter density 0 3f800000 00000000 00000000 00000000
+effect sb-leaf-flakes 0
+emitter flakes sb-leaf-flakes
+layers 1 5e2937932dc0e2a5 leaf missing 
+at 19 live 16 3cdfab5c2ae96ba9 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 16 dropped 0/0
+at 39 live 25 f2fb8c42b78dc85a cbf29ce484222325 cbf29ce484222325 instances 2 spawned 25 dropped 0/0
+at 59 live 28 f67ec25bda774210 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 28 dropped 0/0
+at 79 live 23 a523d771ba658d18 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 28 dropped 0/0
+at 99 live 16 017947eebc525bd4 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 28 dropped 0/0
+at 119 live 4 a4d947e195afdf62 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 28 dropped 0/0
+at 139 live 2 31bb25c6991ea3f2 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 28 dropped 0/0
+at 159 live 1 35f9a33ffcd7294c cbf29ce484222325 cbf29ce484222325 instances 1 spawned 28 dropped 0/0
+at 179 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 28 dropped 0/0
+at 199 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 28 dropped 0/0
+file SB_Precipitation.sbfx
+id precipitation object stonebreak:precipitation endless 0 author Sonar Arts
+effect sb-rain-splash 1
+effect sb-rain 1
+effect sb-snow 1
+emitter rain sb-rain
+emitter snow sb-snow
+layers 0 cbf29ce484222325  missing 
+at 19 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 0 dropped 0/0
+at 39 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 0 dropped 0/0
+at 59 live 1 673923de0f66e881 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 9 dropped 0/0
+at 79 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 9 dropped 0/0
+at 99 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 9 dropped 0/0
+at 119 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 9 dropped 0/0
+at 139 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 9 dropped 0/0
+at 159 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 9 dropped 0/0
+at 179 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 9 dropped 0/0
+at 199 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 9 dropped 0/0
+file SB_Rune_Blight_Burst.sbfx
+id rune_blight_burst object stonebreak:rune_blight_burst endless 0 author Sonar Arts
+parameter density 0 3f800000 00000000 00000000 00000000
+parameter radius 0 40200000 00000000 00000000 00000000
+parameter intensity 0 3f800000 00000000 00000000 00000000
+effect flash 0
+effect circle 0
+effect shock 0
+effect ooze 0
+effect miasma 0
+effect spores 0
+emitter flash flash
+emitter circle circle
+emitter shock shock
+emitter ooze ooze
+emitter miasma miasma
+emitter spores spores
+cue impact
+sound impact sounds/rune_blight_impact.wav c01dab060c99c3c62771ff98fd0042586cda0a9fa9b5e976d2430bc78a1897a0 ~ 3f800000 3f6b851f 3f8a3d71 1 07901efd22b894f0
+layers 2 7f3c2ac64f28b34d rune_circle,shock_ring missing 
+at 19 live 62 9cf45db0f5017a0b 6752d10130ff4df1 cbf29ce484222325 instances 1 spawned 63 dropped 0/0
+at 39 live 77 cab71e20f98d6d15 ba42a4f5f029ff83 cbf29ce484222325 instances 2 spawned 102 dropped 0/0
+at 59 live 56 af0e6fc4d64a863f ba42a4f5f029ff83 cbf29ce484222325 instances 2 spawned 120 dropped 0/0
+at 79 live 24 8b0fc78710789f57 ba42a4f5f029ff83 cbf29ce484222325 instances 2 spawned 120 dropped 0/0
+at 99 live 7 170f558ec78bc84b ba42a4f5f029ff83 cbf29ce484222325 instances 2 spawned 120 dropped 0/0
+at 119 live 1 5c1a87c10ce13ece ba42a4f5f029ff83 cbf29ce484222325 instances 1 spawned 120 dropped 0/0
+at 139 live 0 cbf29ce484222325 ba42a4f5f029ff83 cbf29ce484222325 instances 1 spawned 120 dropped 0/0
+at 159 live 0 cbf29ce484222325 ba42a4f5f029ff83 cbf29ce484222325 instances 1 spawned 120 dropped 0/0
+at 179 live 0 cbf29ce484222325 ba42a4f5f029ff83 cbf29ce484222325 instances 1 spawned 120 dropped 0/0
+at 199 live 0 cbf29ce484222325 ba42a4f5f029ff83 cbf29ce484222325 instances 1 spawned 120 dropped 0/0
+file SB_Rune_Blight_Cast.sbfx
+id rune_blight_cast object stonebreak:rune_blight_cast endless 0 author Sonar Arts
+parameter density 0 3f800000 00000000 00000000 00000000
+parameter intensity 0 3f800000 00000000 00000000 00000000
+effect flash 0
+effect sigil 0
+effect spores 0
+effect miasma 0
+emitter flash flash
+emitter sigil sigil
+emitter spores spores
+emitter miasma miasma
+cue cast
+sound cast sounds/rune_blight_cast.wav d82130f3f4f61b66f847ffcaaf619fd2d594cabd7cbf3a2809829614de58696f ~ 3f400000 3f6b851f 3f8a3d71 1 116c55b39d18d31a
+layers 1 32288a8d5524e51d rune_circle missing 
+at 19 live 17 331ef9d52ea4330f 611db5f513f144c6 cbf29ce484222325 instances 1 spawned 18 dropped 0/0
+at 39 live 16 cd2eb337e5ae47f8 1093028e92689a05 cbf29ce484222325 instances 2 spawned 32 dropped 0/0
+at 59 live 11 9d9b38d537231d71 1093028e92689a05 cbf29ce484222325 instances 2 spawned 44 dropped 0/0
+at 79 live 4 efbef19c6b1ae3f2 1093028e92689a05 cbf29ce484222325 instances 2 spawned 44 dropped 0/0
+at 99 live 0 cbf29ce484222325 1093028e92689a05 cbf29ce484222325 instances 1 spawned 44 dropped 0/0
+at 119 live 0 cbf29ce484222325 1093028e92689a05 cbf29ce484222325 instances 1 spawned 44 dropped 0/0
+at 139 live 0 cbf29ce484222325 1093028e92689a05 cbf29ce484222325 instances 1 spawned 44 dropped 0/0
+at 159 live 0 cbf29ce484222325 1093028e92689a05 cbf29ce484222325 instances 1 spawned 44 dropped 0/0
+at 179 live 0 cbf29ce484222325 1093028e92689a05 cbf29ce484222325 instances 1 spawned 44 dropped 0/0
+at 199 live 0 cbf29ce484222325 1093028e92689a05 cbf29ce484222325 instances 1 spawned 44 dropped 0/0
+file SB_Rune_Blight_Gather.sbfx
+id rune_blight_gather object stonebreak:rune_blight_gather endless 1 author Sonar Arts
+parameter density 0 3f800000 00000000 00000000 00000000
+parameter intensity 0 3f800000 00000000 00000000 00000000
+parameter charge 0 00000000 00000000 00000000 00000000
+parameter scale 0 3f800000 00000000 00000000 00000000
+effect knot 0
+effect core 0
+effect spores 0
+effect drips 0
+emitter knot knot
+emitter core core
+emitter spores spores
+emitter drips drips
+layers 0 cbf29ce484222325  missing 
+at 19 live 12 d147c2620ef63e19 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 34 dropped 0/0
+at 39 live 21 76f123bfbbe03fa1 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 91 dropped 0/0
+at 59 live 32 70ffb5720f330bc0 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 168 dropped 0/0
+at 79 live 25 478de28202c330be cbf29ce484222325 cbf29ce484222325 instances 2 spawned 232 dropped 0/0
+at 99 live 25 9ac0c8321c1ce394 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 291 dropped 0/0
+at 119 live 15 521ab40824e81263 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 332 dropped 0/0
+at 139 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 332 dropped 0/0
+at 159 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 332 dropped 0/0
+at 179 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 332 dropped 0/0
+at 199 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 332 dropped 0/0
+file SB_Rune_Blight_Mote.sbfx
+id rune_blight_mote object stonebreak:rune_blight_mote endless 0 author Sonar Arts
+parameter density 0 3f800000 00000000 00000000 00000000
+parameter intensity 0 3f800000 00000000 00000000 00000000
+effect miasma 0
+effect spores 0
+effect ooze 0
+emitter miasma miasma
+emitter spores spores
+emitter ooze ooze
+layers 0 cbf29ce484222325  missing 
+at 19 live 10 f9cbbcc098a3ccf9 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 10 dropped 0/0
+at 39 live 17 354934b5b31a2257 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 19 dropped 0/0
+at 59 live 21 13e7d9c8793af1b2 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 28 dropped 0/0
+at 79 live 10 4fd64ce81d69a07c cbf29ce484222325 cbf29ce484222325 instances 2 spawned 28 dropped 0/0
+at 99 live 6 fca29ff9c77998c8 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 28 dropped 0/0
+at 119 live 2 b951c6b76321c29b cbf29ce484222325 cbf29ce484222325 instances 1 spawned 28 dropped 0/0
+at 139 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 28 dropped 0/0
+at 159 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 28 dropped 0/0
+at 179 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 28 dropped 0/0
+at 199 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 28 dropped 0/0
+file SB_Rune_Blight_Trail.sbfx
+id rune_blight_trail object stonebreak:rune_blight_trail endless 1 author Sonar Arts
+parameter density 0 3f800000 00000000 00000000 00000000
+parameter direction 1 00000000 00000000 bf800000 00000000
+effect miasma 0
+effect ooze 0
+effect spores 0
+emitter miasma miasma
+emitter ooze ooze
+emitter spores spores
+layers 0 cbf29ce484222325  missing 
+at 19 live 27 c68e1bdd25157e6d cbf29ce484222325 cbf29ce484222325 instances 1 spawned 27 dropped 0/0
+at 39 live 60 970265e2ab038a78 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 74 dropped 0/0
+at 59 live 83 7531a132c43f7140 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 134 dropped 0/0
+at 79 live 75 ed00ae7fb8c5ad68 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 185 dropped 0/0
+at 99 live 68 0626f5cdaa2c374e cbf29ce484222325 cbf29ce484222325 instances 2 spawned 230 dropped 0/0
+at 119 live 49 e6d228a57018645c cbf29ce484222325 cbf29ce484222325 instances 2 spawned 266 dropped 0/0
+at 139 live 16 395d6cb3140e67cb cbf29ce484222325 cbf29ce484222325 instances 1 spawned 266 dropped 0/0
+at 159 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 266 dropped 0/0
+at 179 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 266 dropped 0/0
+at 199 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 266 dropped 0/0
+file SB_Rune_Blight_Zone.sbfx
+id rune_blight_zone object stonebreak:rune_blight_zone endless 1 author Sonar Arts
+parameter density 0 3f800000 00000000 00000000 00000000
+parameter radius 0 40200000 00000000 00000000 00000000
+parameter intensity 0 3f800000 00000000 00000000 00000000
+effect circle 0
+effect pulse_ring 0
+emitter circle circle
+emitter pulse_ring pulse_ring
+cue pulse
+sound pulse sounds/rune_blight_pulse.wav f29a03743587582b5974bc69abe79a4ff582246ceabff289ed0cd304455d8e37 ~ 3f000000 3f6b851f 3f8a3d71 1 df5f7187d53673dc
+layers 2 7f3c2ac64f28b34d rune_circle,shock_ring missing 
+at 19 live 2 f5f6b6ae4adc2fa9 910cd092baf802c4 cbf29ce484222325 instances 1 spawned 2 dropped 0/0
+at 39 live 3 d5a1033a67ce2354 9f4fa0c070362e93 cbf29ce484222325 instances 2 spawned 4 dropped 0/0
+at 59 live 10 ef9ad31f07a0a5b0 c891bac2ee0640f0 cbf29ce484222325 instances 2 spawned 12 dropped 0/0
+at 79 live 7 84bcffce07182884 fb6c43b49d6271df cbf29ce484222325 instances 2 spawned 14 dropped 0/0
+at 99 live 7 cd620b30e29858b7 df99a6a59b5df38c cbf29ce484222325 instances 2 spawned 16 dropped 0/0
+at 119 live 3 e1ac1eee912ac9a5 df99a6a59b5df38c cbf29ce484222325 instances 2 spawned 16 dropped 0/0
+at 139 live 1 6b66b2ad03a51410 df99a6a59b5df38c cbf29ce484222325 instances 1 spawned 16 dropped 0/0
+at 159 live 1 f43063d71506cfbe df99a6a59b5df38c cbf29ce484222325 instances 1 spawned 16 dropped 0/0
+at 179 live 0 cbf29ce484222325 df99a6a59b5df38c cbf29ce484222325 instances 1 spawned 16 dropped 0/0
+at 199 live 0 cbf29ce484222325 df99a6a59b5df38c cbf29ce484222325 instances 1 spawned 16 dropped 0/0
+file SB_Rune_Electricity_Burst.sbfx
+id rune_electricity_burst object stonebreak:rune_electricity_burst endless 0 author Sonar Arts
+parameter density 0 3f800000 00000000 00000000 00000000
+parameter radius 0 40200000 00000000 00000000 00000000
+parameter intensity 0 3f800000 00000000 00000000 00000000
+effect flash 0
+effect circle 0
+effect shock 0
+effect arcs 0
+effect bolts 0
+effect crackle 0
+effect sparks 0
+effect forks 0
+emitter flash flash
+emitter circle circle
+emitter shock shock
+emitter arcs arcs
+emitter bolts bolts
+emitter crackle crackle
+emitter sparks sparks
+emitter forks forks
+cue impact
+sound impact sounds/rune_electricity_impact.wav 13aef77f3a853a3510b55ded3f0ac494c00415df2e552816c22061a82a0f0c4f ~ 3f800000 3f6b851f 3f8a3d71 1 6fc994bdd3befaf9
+layers 6 3166652ff2ae3a4d rune_circle,shock_ring,spark_arc_0,spark_arc_1,spark_arc_2,spark_arc_3 missing 
+at 19 live 2 cd5a8a380b8ec9b2 6752d10130ff4df1 cbf29ce484222325 instances 1 spawned 126 dropped 0/0
+at 39 live 3 cb1dfad19ed2aadf ba42a4f5f029ff83 cbf29ce484222325 instances 2 spawned 211 dropped 0/0
+at 59 live 12 ee4a7bc16ec579ce ba42a4f5f029ff83 cbf29ce484222325 instances 2 spawned 235 dropped 0/0
+at 79 live 3 bfc5cf8155da9831 ba42a4f5f029ff83 cbf29ce484222325 instances 2 spawned 235 dropped 0/0
+at 99 live 0 cbf29ce484222325 ba42a4f5f029ff83 cbf29ce484222325 instances 1 spawned 235 dropped 0/0
+at 119 live 0 cbf29ce484222325 ba42a4f5f029ff83 cbf29ce484222325 instances 1 spawned 235 dropped 0/0
+at 139 live 0 cbf29ce484222325 ba42a4f5f029ff83 cbf29ce484222325 instances 1 spawned 235 dropped 0/0
+at 159 live 0 cbf29ce484222325 ba42a4f5f029ff83 cbf29ce484222325 instances 1 spawned 235 dropped 0/0
+at 179 live 0 cbf29ce484222325 ba42a4f5f029ff83 cbf29ce484222325 instances 1 spawned 235 dropped 0/0
+at 199 live 0 cbf29ce484222325 ba42a4f5f029ff83 cbf29ce484222325 instances 1 spawned 235 dropped 0/0
+file SB_Rune_Electricity_Cast.sbfx
+id rune_electricity_cast object stonebreak:rune_electricity_cast endless 0 author Sonar Arts
+parameter density 0 3f800000 00000000 00000000 00000000
+parameter intensity 0 3f800000 00000000 00000000 00000000
+effect flash 0
+effect sigil 0
+effect arcs 0
+effect bolts 0
+effect crackle 0
+emitter flash flash
+emitter sigil sigil
+emitter arcs arcs
+emitter bolts bolts
+emitter crackle crackle
+cue cast
+sound cast sounds/rune_electricity_cast.wav b0c2f438e04f39b6a9899fa8a2ec87572685dfc7812394e67f09eb956349d6d7 ~ 3f400000 3f6b851f 3f8a3d71 1 9ba9a1693ceecc88
+layers 5 b959d1ab99530e5d rune_circle,spark_arc_0,spark_arc_1,spark_arc_2,spark_arc_3 missing 
+at 19 live 1 7caccee517c54861 611db5f513f144c6 cbf29ce484222325 instances 1 spawned 44 dropped 0/0
+at 39 live 1 40d8d98d040485af 1093028e92689a05 cbf29ce484222325 instances 2 spawned 78 dropped 0/0
+at 59 live 3 e97bfcb509b1f3c0 1093028e92689a05 cbf29ce484222325 instances 2 spawned 93 dropped 0/0
+at 79 live 0 cbf29ce484222325 1093028e92689a05 cbf29ce484222325 instances 2 spawned 93 dropped 0/0
+at 99 live 0 cbf29ce484222325 1093028e92689a05 cbf29ce484222325 instances 1 spawned 93 dropped 0/0
+at 119 live 0 cbf29ce484222325 1093028e92689a05 cbf29ce484222325 instances 1 spawned 93 dropped 0/0
+at 139 live 0 cbf29ce484222325 1093028e92689a05 cbf29ce484222325 instances 1 spawned 93 dropped 0/0
+at 159 live 0 cbf29ce484222325 1093028e92689a05 cbf29ce484222325 instances 1 spawned 93 dropped 0/0
+at 179 live 0 cbf29ce484222325 1093028e92689a05 cbf29ce484222325 instances 1 spawned 93 dropped 0/0
+at 199 live 0 cbf29ce484222325 1093028e92689a05 cbf29ce484222325 instances 1 spawned 93 dropped 0/0
+file SB_Rune_Electricity_Gather.sbfx
+id rune_electricity_gather object stonebreak:rune_electricity_gather endless 1 author Sonar Arts
+parameter density 0 3f800000 00000000 00000000 00000000
+parameter intensity 0 3f800000 00000000 00000000 00000000
+parameter charge 0 00000000 00000000 00000000 00000000
+parameter scale 0 3f800000 00000000 00000000 00000000
+effect core 0
+effect arcs 0
+effect halo 0
+effect sparks 0
+emitter core core
+emitter arcs arcs
+emitter halo halo
+emitter sparks sparks
+layers 4 9b78af2a421fbc05 spark_arc_0,spark_arc_1,spark_arc_2,spark_arc_3 missing 
+at 19 live 7 97e287df55733ac4 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 64 dropped 0/0
+at 39 live 17 8bb83be7a609720b cbf29ce484222325 cbf29ce484222325 instances 2 spawned 174 dropped 0/0
+at 59 live 14 39e227b1a978ba47 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 303 dropped 0/0
+at 79 live 14 82ac588470befc26 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 421 dropped 0/0
+at 99 live 15 3b2a18133c464b1b cbf29ce484222325 cbf29ce484222325 instances 2 spawned 528 dropped 0/0
+at 119 live 8 631df23e16538cff cbf29ce484222325 cbf29ce484222325 instances 1 spawned 606 dropped 0/0
+at 139 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 606 dropped 0/0
+at 159 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 606 dropped 0/0
+at 179 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 606 dropped 0/0
+at 199 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 606 dropped 0/0
+file SB_Rune_Electricity_Mote.sbfx
+id rune_electricity_mote object stonebreak:rune_electricity_mote endless 0 author Sonar Arts
+parameter density 0 3f800000 00000000 00000000 00000000
+parameter intensity 0 3f800000 00000000 00000000 00000000
+effect crackle 0
+effect bolts 0
+effect arcs 0
+emitter crackle crackle
+emitter bolts bolts
+emitter arcs arcs
+layers 4 9b78af2a421fbc05 spark_arc_0,spark_arc_1,spark_arc_2,spark_arc_3 missing 
+at 19 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 26 dropped 0/0
+at 39 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 46 dropped 0/0
+at 59 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 55 dropped 0/0
+at 79 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 55 dropped 0/0
+at 99 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 55 dropped 0/0
+at 119 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 55 dropped 0/0
+at 139 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 55 dropped 0/0
+at 159 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 55 dropped 0/0
+at 179 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 55 dropped 0/0
+at 199 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 55 dropped 0/0
+file SB_Rune_Electricity_Trail.sbfx
+id rune_electricity_trail object stonebreak:rune_electricity_trail endless 1 author Sonar Arts
+parameter density 0 3f800000 00000000 00000000 00000000
+parameter direction 1 00000000 00000000 bf800000 00000000
+effect core 0
+effect halo 0
+effect arcs 0
+effect arcs_wide 0
+effect sparks 0
+effect wake 0
+emitter core core
+emitter halo halo
+emitter arcs arcs
+emitter arcs_wide arcs_wide
+emitter sparks sparks
+emitter wake wake
+layers 4 9b78af2a421fbc05 spark_arc_0,spark_arc_1,spark_arc_2,spark_arc_3 missing 
+at 19 live 27 a0f9a6dea74d032f cbf29ce484222325 cbf29ce484222325 instances 1 spawned 119 dropped 0/0
+at 39 live 41 ffc6917b5584c771 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 317 dropped 0/0
+at 59 live 40 a3ff342fa4a5c504 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 546 dropped 0/0
+at 79 live 38 bac5e29628a5e4c2 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 760 dropped 0/0
+at 99 live 39 66cb06552ee35c4f cbf29ce484222325 cbf29ce484222325 instances 2 spawned 955 dropped 0/0
+at 119 live 23 72201bb7788f2244 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 1095 dropped 0/0
+at 139 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 1095 dropped 0/0
+at 159 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 1095 dropped 0/0
+at 179 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 1095 dropped 0/0
+at 199 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 1095 dropped 0/0
+file SB_Rune_Electricity_Zone.sbfx
+id rune_electricity_zone object stonebreak:rune_electricity_zone endless 1 author Sonar Arts
+parameter density 0 3f800000 00000000 00000000 00000000
+parameter radius 0 40200000 00000000 00000000 00000000
+parameter intensity 0 3f800000 00000000 00000000 00000000
+effect circle 0
+effect pulse_ring 0
+emitter circle circle
+emitter pulse_ring pulse_ring
+cue pulse
+sound pulse sounds/rune_electricity_pulse.wav 2f3f8e9e78d19e615311e53ef7b31d9cf7a76f816e5ae0e1554d5f0b7bbab8bd ~ 3f000000 3f6b851f 3f8a3d71 1 436ceb181a01ed3a
+layers 2 7f3c2ac64f28b34d rune_circle,shock_ring missing 
+at 19 live 2 f5f6b6ae4adc2fa9 910cd092baf802c4 cbf29ce484222325 instances 1 spawned 2 dropped 0/0
+at 39 live 3 d5a1033a67ce2354 9f4fa0c070362e93 cbf29ce484222325 instances 2 spawned 4 dropped 0/0
+at 59 live 10 ef9ad31f07a0a5b0 c891bac2ee0640f0 cbf29ce484222325 instances 2 spawned 12 dropped 0/0
+at 79 live 7 84bcffce07182884 fb6c43b49d6271df cbf29ce484222325 instances 2 spawned 14 dropped 0/0
+at 99 live 7 cd620b30e29858b7 df99a6a59b5df38c cbf29ce484222325 instances 2 spawned 16 dropped 0/0
+at 119 live 3 e1ac1eee912ac9a5 df99a6a59b5df38c cbf29ce484222325 instances 2 spawned 16 dropped 0/0
+at 139 live 1 6b66b2ad03a51410 df99a6a59b5df38c cbf29ce484222325 instances 1 spawned 16 dropped 0/0
+at 159 live 1 f43063d71506cfbe df99a6a59b5df38c cbf29ce484222325 instances 1 spawned 16 dropped 0/0
+at 179 live 0 cbf29ce484222325 df99a6a59b5df38c cbf29ce484222325 instances 1 spawned 16 dropped 0/0
+at 199 live 0 cbf29ce484222325 df99a6a59b5df38c cbf29ce484222325 instances 1 spawned 16 dropped 0/0
+file SB_Rune_Fire_Burst.sbfx
+id rune_fire_burst object stonebreak:rune_fire_burst endless 0 author Sonar Arts
+parameter density 0 3f800000 00000000 00000000 00000000
+parameter radius 0 40200000 00000000 00000000 00000000
+parameter intensity 0 3f800000 00000000 00000000 00000000
+effect flash 0
+effect circle 0
+effect shock 0
+effect flames 0
+effect embers 0
+effect smoke 0
+emitter flash flash
+emitter circle circle
+emitter shock shock
+emitter flames flames
+emitter embers embers
+emitter smoke smoke
+cue impact
+sound impact sounds/rune_fire_impact.wav acda960a2412998718611fe6e96b1973a7633a91f8d4256bf40a022ed8334d9c ~ 3f800000 3f6b851f 3f8a3d71 1 d80d0a318502e657
+layers 2 7f3c2ac64f28b34d rune_circle,shock_ring missing 
+at 19 live 52 1b3e08ca96064425 6752d10130ff4df1 cbf29ce484222325 instances 1 spawned 61 dropped 0/0
+at 39 live 51 a2b618a4ab5f1e78 ba42a4f5f029ff83 cbf29ce484222325 instances 2 spawned 99 dropped 0/0
+at 59 live 34 63732151e93c4612 ba42a4f5f029ff83 cbf29ce484222325 instances 2 spawned 117 dropped 0/0
+at 79 live 13 b6851f11a97c30ec ba42a4f5f029ff83 cbf29ce484222325 instances 2 spawned 117 dropped 0/0
+at 99 live 4 e8ef2c4833cb70fa ba42a4f5f029ff83 cbf29ce484222325 instances 1 spawned 117 dropped 0/0
+at 119 live 2 7208558a77a73413 ba42a4f5f029ff83 cbf29ce484222325 instances 1 spawned 117 dropped 0/0
+at 139 live 0 cbf29ce484222325 ba42a4f5f029ff83 cbf29ce484222325 instances 1 spawned 117 dropped 0/0
+at 159 live 0 cbf29ce484222325 ba42a4f5f029ff83 cbf29ce484222325 instances 1 spawned 117 dropped 0/0
+at 179 live 0 cbf29ce484222325 ba42a4f5f029ff83 cbf29ce484222325 instances 1 spawned 117 dropped 0/0
+at 199 live 0 cbf29ce484222325 ba42a4f5f029ff83 cbf29ce484222325 instances 1 spawned 117 dropped 0/0
+file SB_Rune_Fire_Cast.sbfx
+id rune_fire_cast object stonebreak:rune_fire_cast endless 0 author Sonar Arts
+parameter density 0 3f800000 00000000 00000000 00000000
+parameter intensity 0 3f800000 00000000 00000000 00000000
+effect flash 0
+effect sigil 0
+effect flames 0
+effect embers 0
+emitter flash flash
+emitter sigil sigil
+emitter flames flames
+emitter embers embers
+cue cast
+sound cast sounds/rune_fire_cast.wav 314af57fe96b3a443f2090c64dbff65e810c8978627cb551f7a9fdfc8b7634c2 ~ 3f400000 3f6b851f 3f8a3d71 1 63fd7dcdb27b1c23
+layers 1 32288a8d5524e51d rune_circle missing 
+at 19 live 13 db0e3ba138e3ab13 611db5f513f144c6 cbf29ce484222325 instances 1 spawned 22 dropped 0/0
+at 39 live 13 97711bbadca616af 1093028e92689a05 cbf29ce484222325 instances 2 spawned 39 dropped 0/0
+at 59 live 11 6b4ec4e3bc71077e 1093028e92689a05 cbf29ce484222325 instances 2 spawned 51 dropped 0/0
+at 79 live 2 337ec7c9158e484c 1093028e92689a05 cbf29ce484222325 instances 2 spawned 51 dropped 0/0
+at 99 live 0 cbf29ce484222325 1093028e92689a05 cbf29ce484222325 instances 1 spawned 51 dropped 0/0
+at 119 live 0 cbf29ce484222325 1093028e92689a05 cbf29ce484222325 instances 1 spawned 51 dropped 0/0
+at 139 live 0 cbf29ce484222325 1093028e92689a05 cbf29ce484222325 instances 1 spawned 51 dropped 0/0
+at 159 live 0 cbf29ce484222325 1093028e92689a05 cbf29ce484222325 instances 1 spawned 51 dropped 0/0
+at 179 live 0 cbf29ce484222325 1093028e92689a05 cbf29ce484222325 instances 1 spawned 51 dropped 0/0
+at 199 live 0 cbf29ce484222325 1093028e92689a05 cbf29ce484222325 instances 1 spawned 51 dropped 0/0
+file SB_Rune_Fire_Gather.sbfx
+id rune_fire_gather object stonebreak:rune_fire_gather endless 1 author Sonar Arts
+parameter density 0 3f800000 00000000 00000000 00000000
+parameter intensity 0 3f800000 00000000 00000000 00000000
+parameter charge 0 00000000 00000000 00000000 00000000
+parameter scale 0 3f800000 00000000 00000000 00000000
+effect knot 0
+effect tongues 0
+effect sparks 0
+emitter knot knot
+emitter tongues tongues
+emitter sparks sparks
+layers 0 cbf29ce484222325  missing 
+at 19 live 15 5ee515856d07be18 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 26 dropped 0/0
+at 39 live 29 fccf755a98fa4d7f cbf29ce484222325 cbf29ce484222325 instances 2 spawned 72 dropped 0/0
+at 59 live 36 74a9aff1f3c7505a cbf29ce484222325 cbf29ce484222325 instances 2 spawned 130 dropped 0/0
+at 79 live 32 a99184610d3a0bd1 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 181 dropped 0/0
+at 99 live 30 b7cecacd3e2551d2 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 225 dropped 0/0
+at 119 live 15 c25577ba94153523 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 257 dropped 0/0
+at 139 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 257 dropped 0/0
+at 159 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 257 dropped 0/0
+at 179 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 257 dropped 0/0
+at 199 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 257 dropped 0/0
+file SB_Rune_Fire_Jet.sbfx
+id rune_fire_jet object stonebreak:rune_fire_jet endless 1 author Sonar Arts
+parameter density 0 3f800000 00000000 00000000 00000000
+parameter direction 1 00000000 00000000 bf800000 00000000
+parameter scale 0 3f800000 00000000 00000000 00000000
+parameter intensity 0 3f800000 00000000 00000000 00000000
+effect tongues 0
+effect core 0
+effect embers 0
+effect smoke 0
+emitter tongues tongues
+emitter core core
+emitter embers embers
+emitter smoke smoke
+cue cast
+sound cast sounds/rune_fire_cast.wav 314af57fe96b3a443f2090c64dbff65e810c8978627cb551f7a9fdfc8b7634c2 ~ 3f400000 3f6b851f 3f8a3d71 1 63fd7dcdb27b1c23
+layers 0 cbf29ce484222325  missing 
+at 19 live 68 0ee3baab412a39dd 611db5f513f144c6 cbf29ce484222325 instances 1 spawned 86 dropped 0/0
+at 39 live 139 ddfe3ca3b7bb3e3a 1093028e92689a05 cbf29ce484222325 instances 2 spawned 232 dropped 0/0
+at 59 live 169 3faaa34450b62675 1093028e92689a05 cbf29ce484222325 instances 2 spawned 397 dropped 0/0
+at 79 live 164 780c310c6121fdb6 1093028e92689a05 cbf29ce484222325 instances 2 spawned 551 dropped 0/0
+at 99 live 161 9f951649a39e14aa 1093028e92689a05 cbf29ce484222325 instances 2 spawned 693 dropped 0/0
+at 119 live 119 2745a6dab4efb4c5 1093028e92689a05 cbf29ce484222325 instances 2 spawned 796 dropped 0/0
+at 139 live 27 86625d0bfab3163d 1093028e92689a05 cbf29ce484222325 instances 2 spawned 796 dropped 0/0
+at 159 live 3 9123d720f0cf1a1f 1093028e92689a05 cbf29ce484222325 instances 1 spawned 796 dropped 0/0
+at 179 live 0 cbf29ce484222325 1093028e92689a05 cbf29ce484222325 instances 1 spawned 796 dropped 0/0
+at 199 live 0 cbf29ce484222325 1093028e92689a05 cbf29ce484222325 instances 1 spawned 796 dropped 0/0
+file SB_Rune_Fire_Mote.sbfx
+id rune_fire_mote object stonebreak:rune_fire_mote endless 0 author Sonar Arts
+parameter density 0 3f800000 00000000 00000000 00000000
+parameter intensity 0 3f800000 00000000 00000000 00000000
+effect flames 0
+effect embers 0
+effect smoke 0
+emitter flames flames
+emitter embers embers
+emitter smoke smoke
+layers 0 cbf29ce484222325  missing 
+at 19 live 10 a9ef5b3c04fb31b6 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 10 dropped 0/0
+at 39 live 11 51e15ea04ca1d70a cbf29ce484222325 cbf29ce484222325 instances 2 spawned 18 dropped 0/0
+at 59 live 13 641aaf9d424fa3a9 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 27 dropped 0/0
+at 79 live 7 c8f25e0e60387124 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 27 dropped 0/0
+at 99 live 1 b64045392e4de997 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 27 dropped 0/0
+at 119 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 27 dropped 0/0
+at 139 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 27 dropped 0/0
+at 159 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 27 dropped 0/0
+at 179 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 27 dropped 0/0
+at 199 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 27 dropped 0/0
+file SB_Rune_Fire_Trail.sbfx
+id rune_fire_trail object stonebreak:rune_fire_trail endless 1 author Sonar Arts
+parameter density 0 3f800000 00000000 00000000 00000000
+parameter direction 1 00000000 00000000 bf800000 00000000
+effect flames 0
+effect embers 0
+effect smoke 0
+emitter flames flames
+emitter embers embers
+emitter smoke smoke
+layers 0 cbf29ce484222325  missing 
+at 19 live 32 d71a2a6565551ea0 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 40 dropped 0/0
+at 39 live 64 867575854cf1a4ae cbf29ce484222325 cbf29ce484222325 instances 2 spawned 107 dropped 0/0
+at 59 live 79 2fd7a4e634c629e6 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 189 dropped 0/0
+at 79 live 76 de19c62778cc67a2 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 260 dropped 0/0
+at 99 live 78 368d0f9d890fee4c cbf29ce484222325 cbf29ce484222325 instances 2 spawned 328 dropped 0/0
+at 119 live 53 9eda186b002525d0 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 376 dropped 0/0
+at 139 live 15 bd0d62078098ee42 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 376 dropped 0/0
+at 159 live 3 a4ff8e943663a9dc cbf29ce484222325 cbf29ce484222325 instances 1 spawned 376 dropped 0/0
+at 179 live 1 b59dc3cd8cbad88c cbf29ce484222325 cbf29ce484222325 instances 1 spawned 376 dropped 0/0
+at 199 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 376 dropped 0/0
+file SB_Rune_Fire_Zone.sbfx
+id rune_fire_zone object stonebreak:rune_fire_zone endless 1 author Sonar Arts
+parameter density 0 3f800000 00000000 00000000 00000000
+parameter radius 0 40200000 00000000 00000000 00000000
+parameter intensity 0 3f800000 00000000 00000000 00000000
+effect circle 0
+effect pulse_ring 0
+emitter circle circle
+emitter pulse_ring pulse_ring
+cue pulse
+sound pulse sounds/rune_fire_pulse.wav de7348defd41e81f78239e80fe5c93c7092f9e75bd5b2afee34416e3cec0f1c0 ~ 3f000000 3f6b851f 3f8a3d71 1 0500c6025d4a6574
+layers 2 7f3c2ac64f28b34d rune_circle,shock_ring missing 
+at 19 live 2 f5f6b6ae4adc2fa9 910cd092baf802c4 cbf29ce484222325 instances 1 spawned 2 dropped 0/0
+at 39 live 3 d5a1033a67ce2354 9f4fa0c070362e93 cbf29ce484222325 instances 2 spawned 4 dropped 0/0
+at 59 live 10 ef9ad31f07a0a5b0 c891bac2ee0640f0 cbf29ce484222325 instances 2 spawned 12 dropped 0/0
+at 79 live 7 84bcffce07182884 fb6c43b49d6271df cbf29ce484222325 instances 2 spawned 14 dropped 0/0
+at 99 live 7 cd620b30e29858b7 df99a6a59b5df38c cbf29ce484222325 instances 2 spawned 16 dropped 0/0
+at 119 live 3 e1ac1eee912ac9a5 df99a6a59b5df38c cbf29ce484222325 instances 2 spawned 16 dropped 0/0
+at 139 live 1 6b66b2ad03a51410 df99a6a59b5df38c cbf29ce484222325 instances 1 spawned 16 dropped 0/0
+at 159 live 1 f43063d71506cfbe df99a6a59b5df38c cbf29ce484222325 instances 1 spawned 16 dropped 0/0
+at 179 live 0 cbf29ce484222325 df99a6a59b5df38c cbf29ce484222325 instances 1 spawned 16 dropped 0/0
+at 199 live 0 cbf29ce484222325 df99a6a59b5df38c cbf29ce484222325 instances 1 spawned 16 dropped 0/0
+file SB_Rune_Kinetic_Burst.sbfx
+id rune_kinetic_burst object stonebreak:rune_kinetic_burst endless 0 author Sonar Arts
+parameter density 0 3f800000 00000000 00000000 00000000
+parameter radius 0 40200000 00000000 00000000 00000000
+parameter intensity 0 3f800000 00000000 00000000 00000000
+effect flash 0
+effect circle 0
+effect shock 0
+effect dust 0
+effect motes 0
+effect wave2 0
+effect wave3 0
+emitter flash flash
+emitter circle circle
+emitter shock shock
+emitter dust dust
+emitter motes motes
+emitter wave2 wave2
+emitter wave3 wave3
+cue impact
+sound impact sounds/rune_kinetic_impact.wav a8cf385ed6b95f9d5a93748058e8d168da146688f6ffc0492f16cf79b2155b91 ~ 3f800000 3f6b851f 3f8a3d71 1 59e2cf30a0616a5d
+layers 2 7f3c2ac64f28b34d rune_circle,shock_ring missing 
+at 19 live 36 ff91253c09fab72e 6752d10130ff4df1 cbf29ce484222325 instances 1 spawned 45 dropped 0/0
+at 39 live 32 926487fc3137c762 ba42a4f5f029ff83 cbf29ce484222325 instances 2 spawned 74 dropped 0/0
+at 59 live 24 612edf20bf03629a ba42a4f5f029ff83 cbf29ce484222325 instances 2 spawned 95 dropped 0/0
+at 79 live 6 e7a8cd6c247cbc07 ba42a4f5f029ff83 cbf29ce484222325 instances 2 spawned 95 dropped 0/0
+at 99 live 0 cbf29ce484222325 ba42a4f5f029ff83 cbf29ce484222325 instances 1 spawned 95 dropped 0/0
+at 119 live 0 cbf29ce484222325 ba42a4f5f029ff83 cbf29ce484222325 instances 1 spawned 95 dropped 0/0
+at 139 live 0 cbf29ce484222325 ba42a4f5f029ff83 cbf29ce484222325 instances 1 spawned 95 dropped 0/0
+at 159 live 0 cbf29ce484222325 ba42a4f5f029ff83 cbf29ce484222325 instances 1 spawned 95 dropped 0/0
+at 179 live 0 cbf29ce484222325 ba42a4f5f029ff83 cbf29ce484222325 instances 1 spawned 95 dropped 0/0
+at 199 live 0 cbf29ce484222325 ba42a4f5f029ff83 cbf29ce484222325 instances 1 spawned 95 dropped 0/0
+file SB_Rune_Kinetic_Cast.sbfx
+id rune_kinetic_cast object stonebreak:rune_kinetic_cast endless 0 author Sonar Arts
+parameter density 0 3f800000 00000000 00000000 00000000
+parameter intensity 0 3f800000 00000000 00000000 00000000
+effect flash 0
+effect sigil 0
+effect motes 0
+effect wave 0
+emitter flash flash
+emitter sigil sigil
+emitter motes motes
+emitter wave wave
+cue cast
+sound cast sounds/rune_kinetic_cast.wav 81ff41c2410486746c2536a0567583df7a95544c7cb8b022b7625b196579adfb ~ 3f400000 3f6b851f 3f8a3d71 1 3934a290db05f8b7
+layers 2 7f3c2ac64f28b34d rune_circle,shock_ring missing 
+at 19 live 10 9aaf12253decf54c 611db5f513f144c6 cbf29ce484222325 instances 1 spawned 15 dropped 0/0
+at 39 live 7 a50feffba07b32f5 1093028e92689a05 cbf29ce484222325 instances 2 spawned 27 dropped 0/0
+at 59 live 9 df7b00965e916f3a 1093028e92689a05 cbf29ce484222325 instances 2 spawned 39 dropped 0/0
+at 79 live 0 cbf29ce484222325 1093028e92689a05 cbf29ce484222325 instances 2 spawned 39 dropped 0/0
+at 99 live 0 cbf29ce484222325 1093028e92689a05 cbf29ce484222325 instances 1 spawned 39 dropped 0/0
+at 119 live 0 cbf29ce484222325 1093028e92689a05 cbf29ce484222325 instances 1 spawned 39 dropped 0/0
+at 139 live 0 cbf29ce484222325 1093028e92689a05 cbf29ce484222325 instances 1 spawned 39 dropped 0/0
+at 159 live 0 cbf29ce484222325 1093028e92689a05 cbf29ce484222325 instances 1 spawned 39 dropped 0/0
+at 179 live 0 cbf29ce484222325 1093028e92689a05 cbf29ce484222325 instances 1 spawned 39 dropped 0/0
+at 199 live 0 cbf29ce484222325 1093028e92689a05 cbf29ce484222325 instances 1 spawned 39 dropped 0/0
+file SB_Rune_Kinetic_Gather.sbfx
+id rune_kinetic_gather object stonebreak:rune_kinetic_gather endless 1 author Sonar Arts
+parameter density 0 3f800000 00000000 00000000 00000000
+parameter intensity 0 3f800000 00000000 00000000 00000000
+parameter charge 0 00000000 00000000 00000000 00000000
+parameter scale 0 3f800000 00000000 00000000 00000000
+effect sigil 0
+effect sigil_runes 0
+effect motes 0
+emitter sigil sigil
+emitter sigil_runes sigil_runes
+emitter motes motes
+cue gather
+sound gather sounds/rune_kinetic_gather.wav 4155f60d9d6edc5534acf27442d48a4c54fc7dcf9748a5c069a9befb4f79e215 ~ 3f19999a 3f6b851f 3f8a3d71 1 8bef8d68790cade4
+layers 1 32288a8d5524e51d rune_circle missing 
+at 19 live 8 793f8931705451a1 ff6a6acda737247e cbf29ce484222325 instances 1 spawned 21 dropped 0/0
+at 39 live 16 2ccbad99143a02c1 4ce1ec04e97f7691 cbf29ce484222325 instances 2 spawned 57 dropped 0/0
+at 59 live 20 e70bd599cc689db5 4ce1ec04e97f7691 cbf29ce484222325 instances 2 spawned 106 dropped 0/0
+at 79 live 17 445595af03fc3f11 4ce1ec04e97f7691 cbf29ce484222325 instances 2 spawned 149 dropped 0/0
+at 99 live 15 c8c0f52f8cc52b4d 4ce1ec04e97f7691 cbf29ce484222325 instances 2 spawned 184 dropped 0/0
+at 119 live 7 eb1e19a679942f36 4ce1ec04e97f7691 cbf29ce484222325 instances 2 spawned 210 dropped 0/0
+at 139 live 0 cbf29ce484222325 4ce1ec04e97f7691 cbf29ce484222325 instances 1 spawned 210 dropped 0/0
+at 159 live 0 cbf29ce484222325 4ce1ec04e97f7691 cbf29ce484222325 instances 1 spawned 210 dropped 0/0
+at 179 live 0 cbf29ce484222325 4ce1ec04e97f7691 cbf29ce484222325 instances 1 spawned 210 dropped 0/0
+at 199 live 0 cbf29ce484222325 4ce1ec04e97f7691 cbf29ce484222325 instances 1 spawned 210 dropped 0/0
+file SB_Rune_Kinetic_Mote.sbfx
+id rune_kinetic_mote object stonebreak:rune_kinetic_mote endless 0 author Sonar Arts
+parameter density 0 3f800000 00000000 00000000 00000000
+parameter intensity 0 3f800000 00000000 00000000 00000000
+effect dust 0
+effect motes 0
+emitter dust dust
+emitter motes motes
+layers 0 cbf29ce484222325  missing 
+at 19 live 4 e72584cb0d6b636b cbf29ce484222325 cbf29ce484222325 instances 1 spawned 8 dropped 0/0
+at 39 live 6 cf95bef469c91e3f cbf29ce484222325 cbf29ce484222325 instances 2 spawned 14 dropped 0/0
+at 59 live 6 7d95669a84860cc6 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 20 dropped 0/0
+at 79 live 1 8ab1d3501d243ce8 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 20 dropped 0/0
+at 99 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 20 dropped 0/0
+at 119 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 20 dropped 0/0
+at 139 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 20 dropped 0/0
+at 159 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 20 dropped 0/0
+at 179 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 20 dropped 0/0
+at 199 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 20 dropped 0/0
+file SB_Rune_Kinetic_Trail.sbfx
+id rune_kinetic_trail object stonebreak:rune_kinetic_trail endless 1 author Sonar Arts
+parameter density 0 3f800000 00000000 00000000 00000000
+parameter direction 1 00000000 00000000 bf800000 00000000
+effect motes 0
+effect halo 0
+emitter motes motes
+emitter halo halo
+layers 0 cbf29ce484222325  missing 
+at 19 live 26 8237354e3439d193 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 45 dropped 0/0
+at 39 live 49 3cdeade1944787a3 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 119 dropped 0/0
+at 59 live 46 fc583b546f88e34f cbf29ce484222325 cbf29ce484222325 instances 2 spawned 205 dropped 0/0
+at 79 live 49 b07b45674ad4099d cbf29ce484222325 cbf29ce484222325 instances 2 spawned 285 dropped 0/0
+at 99 live 45 7027cb18bcf37661 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 358 dropped 0/0
+at 119 live 29 9d6e904b7bb3c9b1 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 411 dropped 0/0
+at 139 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 411 dropped 0/0
+at 159 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 411 dropped 0/0
+at 179 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 411 dropped 0/0
+at 199 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 411 dropped 0/0
+file SB_Rune_Kinetic_Zone.sbfx
+id rune_kinetic_zone object stonebreak:rune_kinetic_zone endless 1 author Sonar Arts
+parameter density 0 3f800000 00000000 00000000 00000000
+parameter radius 0 40200000 00000000 00000000 00000000
+parameter intensity 0 3f800000 00000000 00000000 00000000
+effect circle 0
+effect pulse_ring 0
+emitter circle circle
+emitter pulse_ring pulse_ring
+cue pulse
+sound pulse sounds/rune_kinetic_pulse.wav 7453d5f9480dd735f4485cf479cd53e28f139a356a24e3f48b512d5f46caade2 ~ 3f000000 3f6b851f 3f8a3d71 1 bfe3c2f983646760
+layers 2 7f3c2ac64f28b34d rune_circle,shock_ring missing 
+at 19 live 2 f5f6b6ae4adc2fa9 910cd092baf802c4 cbf29ce484222325 instances 1 spawned 2 dropped 0/0
+at 39 live 3 d5a1033a67ce2354 9f4fa0c070362e93 cbf29ce484222325 instances 2 spawned 4 dropped 0/0
+at 59 live 10 ef9ad31f07a0a5b0 c891bac2ee0640f0 cbf29ce484222325 instances 2 spawned 12 dropped 0/0
+at 79 live 7 84bcffce07182884 fb6c43b49d6271df cbf29ce484222325 instances 2 spawned 14 dropped 0/0
+at 99 live 7 cd620b30e29858b7 df99a6a59b5df38c cbf29ce484222325 instances 2 spawned 16 dropped 0/0
+at 119 live 3 e1ac1eee912ac9a5 df99a6a59b5df38c cbf29ce484222325 instances 2 spawned 16 dropped 0/0
+at 139 live 1 6b66b2ad03a51410 df99a6a59b5df38c cbf29ce484222325 instances 1 spawned 16 dropped 0/0
+at 159 live 1 f43063d71506cfbe df99a6a59b5df38c cbf29ce484222325 instances 1 spawned 16 dropped 0/0
+at 179 live 0 cbf29ce484222325 df99a6a59b5df38c cbf29ce484222325 instances 1 spawned 16 dropped 0/0
+at 199 live 0 cbf29ce484222325 df99a6a59b5df38c cbf29ce484222325 instances 1 spawned 16 dropped 0/0
+file SB_Rune_Luminosity_Burst.sbfx
+id rune_luminosity_burst object stonebreak:rune_luminosity_burst endless 0 author Sonar Arts
+parameter density 0 3f800000 00000000 00000000 00000000
+parameter radius 0 40200000 00000000 00000000 00000000
+parameter intensity 0 3f800000 00000000 00000000 00000000
+effect flash 0
+effect circle 0
+effect shock 0
+effect glints 0
+effect rays 0
+effect bloom 0
+emitter flash flash
+emitter circle circle
+emitter shock shock
+emitter glints glints
+emitter rays rays
+emitter bloom bloom
+cue impact
+sound impact sounds/rune_luminosity_impact.wav a258c7f0895167bdb02d967123625266981bfc6be5d1fce0a5f53be7d8833e15 ~ 3f800000 3f6b851f 3f8a3d71 1 ac3ae14fcc6da336
+layers 2 7f3c2ac64f28b34d rune_circle,shock_ring missing 
+at 19 live 32 70aed7506d40556f 6752d10130ff4df1 cbf29ce484222325 instances 1 spawned 46 dropped 0/0
+at 39 live 45 d574378416c257fb ba42a4f5f029ff83 cbf29ce484222325 instances 2 spawned 75 dropped 0/0
+at 59 live 32 a6acd33ad3255e30 ba42a4f5f029ff83 cbf29ce484222325 instances 2 spawned 93 dropped 0/0
+at 79 live 6 82486731ddacbeaa ba42a4f5f029ff83 cbf29ce484222325 instances 2 spawned 93 dropped 0/0
+at 99 live 1 d974859ca2772ebb ba42a4f5f029ff83 cbf29ce484222325 instances 1 spawned 93 dropped 0/0
+at 119 live 0 cbf29ce484222325 ba42a4f5f029ff83 cbf29ce484222325 instances 1 spawned 93 dropped 0/0
+at 139 live 0 cbf29ce484222325 ba42a4f5f029ff83 cbf29ce484222325 instances 1 spawned 93 dropped 0/0
+at 159 live 0 cbf29ce484222325 ba42a4f5f029ff83 cbf29ce484222325 instances 1 spawned 93 dropped 0/0
+at 179 live 0 cbf29ce484222325 ba42a4f5f029ff83 cbf29ce484222325 instances 1 spawned 93 dropped 0/0
+at 199 live 0 cbf29ce484222325 ba42a4f5f029ff83 cbf29ce484222325 instances 1 spawned 93 dropped 0/0
+file SB_Rune_Luminosity_Cast.sbfx
+id rune_luminosity_cast object stonebreak:rune_luminosity_cast endless 0 author Sonar Arts
+parameter density 0 3f800000 00000000 00000000 00000000
+parameter intensity 0 3f800000 00000000 00000000 00000000
+effect flash 0
+effect sigil 0
+effect glints 0
+emitter flash flash
+emitter sigil sigil
+emitter glints glints
+cue cast
+sound cast sounds/rune_luminosity_cast.wav 75cb10b695e6484608e062e02ab6b83003b35f7b3918c8bc5122844f83072ba4 ~ 3f400000 3f6b851f 3f8a3d71 1 736cb561da924703
+layers 1 32288a8d5524e51d rune_circle missing 
+at 19 live 15 fb09312a7dcb76d7 611db5f513f144c6 cbf29ce484222325 instances 1 spawned 16 dropped 0/0
+at 39 live 23 6038f8cbaad854c2 1093028e92689a05 cbf29ce484222325 instances 2 spawned 29 dropped 0/0
+at 59 live 12 3619d40a0fb242b1 1093028e92689a05 cbf29ce484222325 instances 2 spawned 38 dropped 0/0
+at 79 live 3 751803f7da350c1d 1093028e92689a05 cbf29ce484222325 instances 2 spawned 38 dropped 0/0
+at 99 live 0 cbf29ce484222325 1093028e92689a05 cbf29ce484222325 instances 1 spawned 38 dropped 0/0
+at 119 live 0 cbf29ce484222325 1093028e92689a05 cbf29ce484222325 instances 1 spawned 38 dropped 0/0
+at 139 live 0 cbf29ce484222325 1093028e92689a05 cbf29ce484222325 instances 1 spawned 38 dropped 0/0
+at 159 live 0 cbf29ce484222325 1093028e92689a05 cbf29ce484222325 instances 1 spawned 38 dropped 0/0
+at 179 live 0 cbf29ce484222325 1093028e92689a05 cbf29ce484222325 instances 1 spawned 38 dropped 0/0
+at 199 live 0 cbf29ce484222325 1093028e92689a05 cbf29ce484222325 instances 1 spawned 38 dropped 0/0
+file SB_Rune_Luminosity_Climb.sbfx
+id rune_luminosity_climb object stonebreak:rune_luminosity_climb endless 1 author Sonar Arts
+parameter density 0 3f800000 00000000 00000000 00000000
+parameter intensity 0 3f800000 00000000 00000000 00000000
+parameter scale 0 3f800000 00000000 00000000 00000000
+effect sigil 0
+effect heart 0
+effect wake 0
+effect sparkles 0
+emitter sigil sigil
+emitter heart heart
+emitter wake wake
+emitter sparkles sparkles
+layers 1 32288a8d5524e51d rune_circle missing 
+at 19 live 40 22ec07fd6f98fd27 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 71 dropped 0/0
+at 39 live 62 46602d8dd18a3018 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 189 dropped 0/0
+at 59 live 75 a84b84294748aba5 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 329 dropped 0/0
+at 79 live 64 d70c23300d9e25ef cbf29ce484222325 cbf29ce484222325 instances 2 spawned 455 dropped 0/0
+at 99 live 62 4245368503dc5b90 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 571 dropped 0/0
+at 119 live 43 d80fd5df01cebc5d cbf29ce484222325 cbf29ce484222325 instances 2 spawned 655 dropped 0/0
+at 139 live 1 fdefbf5020ff21a1 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 655 dropped 0/0
+at 159 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 655 dropped 0/0
+at 179 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 655 dropped 0/0
+at 199 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 655 dropped 0/0
+file SB_Rune_Luminosity_Mote.sbfx
+id rune_luminosity_mote object stonebreak:rune_luminosity_mote endless 0 author Sonar Arts
+parameter density 0 3f800000 00000000 00000000 00000000
+parameter intensity 0 3f800000 00000000 00000000 00000000
+effect glints 0
+effect rays 0
+emitter glints glints
+emitter rays rays
+layers 0 cbf29ce484222325  missing 
+at 19 live 6 cc67600b6ced9fe4 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 7 dropped 0/0
+at 39 live 9 39a48b47814bbfc9 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 13 dropped 0/0
+at 59 live 9 355de5d555c7a118 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 19 dropped 0/0
+at 79 live 3 44e785d92bfd166a cbf29ce484222325 cbf29ce484222325 instances 2 spawned 19 dropped 0/0
+at 99 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 19 dropped 0/0
+at 119 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 19 dropped 0/0
+at 139 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 19 dropped 0/0
+at 159 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 19 dropped 0/0
+at 179 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 19 dropped 0/0
+at 199 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 19 dropped 0/0
+file SB_Rune_Luminosity_Orb.sbfx
+id rune_luminosity_orb object stonebreak:rune_luminosity_orb endless 1 author Sonar Arts
+parameter density 0 3f800000 00000000 00000000 00000000
+parameter intensity 0 3f800000 00000000 00000000 00000000
+parameter scale 0 3f800000 00000000 00000000 00000000
+effect core 0
+effect halo 0
+effect ring 0
+effect motes 0
+emitter core core
+emitter halo halo
+emitter ring ring
+emitter motes motes
+layers 1 32288a8d5524e51d rune_circle missing 
+at 19 live 19 a6442440db290a01 cbf29ce484222325 979750ea1c948f87 instances 1 spawned 40 dropped 0/0
+at 39 live 32 3e020492baee14a9 cbf29ce484222325 eece16389cad2a1e instances 2 spawned 100 dropped 0/0
+at 59 live 39 4d3378f726be17a7 cbf29ce484222325 41a2978b4b385b4e instances 2 spawned 177 dropped 0/0
+at 79 live 38 3ab7b03642a8d9d9 cbf29ce484222325 fb047a24abf798fc instances 2 spawned 243 dropped 0/0
+at 99 live 35 a32638a28ffb506a cbf29ce484222325 eec25241f574ab94 instances 2 spawned 303 dropped 0/0
+at 119 live 27 afec8fefbfe27b10 cbf29ce484222325 f40383cd9035c56d instances 2 spawned 350 dropped 0/0
+at 139 live 7 0a52581aab36123b cbf29ce484222325 cbf29ce484222325 instances 2 spawned 350 dropped 0/0
+at 159 live 3 712318968b39eef5 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 350 dropped 0/0
+at 179 live 1 c341156e7bc493b8 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 350 dropped 0/0
+at 199 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 350 dropped 0/0
+file SB_Rune_Luminosity_Trail.sbfx
+id rune_luminosity_trail object stonebreak:rune_luminosity_trail endless 1 author Sonar Arts
+parameter density 0 3f800000 00000000 00000000 00000000
+parameter direction 1 00000000 00000000 bf800000 00000000
+effect glints 0
+effect halo 0
+emitter glints glints
+emitter halo halo
+layers 0 cbf29ce484222325  missing 
+at 19 live 24 6a0435535a0d0a66 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 34 dropped 0/0
+at 39 live 51 6c831225180887d2 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 92 dropped 0/0
+at 59 live 60 21df8324c3769626 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 159 dropped 0/0
+at 79 live 58 647ee466b4a5159e cbf29ce484222325 cbf29ce484222325 instances 2 spawned 221 dropped 0/0
+at 99 live 58 7fa1bb53f3d39951 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 278 dropped 0/0
+at 119 live 41 2b39527810095cde cbf29ce484222325 cbf29ce484222325 instances 2 spawned 318 dropped 0/0
+at 139 live 8 efae500a7add45f9 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 318 dropped 0/0
+at 159 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 318 dropped 0/0
+at 179 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 318 dropped 0/0
+at 199 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 318 dropped 0/0
+file SB_Rune_Luminosity_Zone.sbfx
+id rune_luminosity_zone object stonebreak:rune_luminosity_zone endless 1 author Sonar Arts
+parameter density 0 3f800000 00000000 00000000 00000000
+parameter radius 0 40200000 00000000 00000000 00000000
+parameter intensity 0 3f800000 00000000 00000000 00000000
+effect circle 0
+effect pulse_ring 0
+emitter circle circle
+emitter pulse_ring pulse_ring
+cue pulse
+sound pulse sounds/rune_luminosity_pulse.wav 7b5c7225a9b7824062adec3416fa8d206681d9efc048bf0acdd1d1726a5fb5cc ~ 3f000000 3f6b851f 3f8a3d71 1 bc38993a459ddce4
+layers 2 7f3c2ac64f28b34d rune_circle,shock_ring missing 
+at 19 live 2 f5f6b6ae4adc2fa9 910cd092baf802c4 cbf29ce484222325 instances 1 spawned 2 dropped 0/0
+at 39 live 3 d5a1033a67ce2354 9f4fa0c070362e93 cbf29ce484222325 instances 2 spawned 4 dropped 0/0
+at 59 live 10 ef9ad31f07a0a5b0 c891bac2ee0640f0 cbf29ce484222325 instances 2 spawned 12 dropped 0/0
+at 79 live 7 84bcffce07182884 fb6c43b49d6271df cbf29ce484222325 instances 2 spawned 14 dropped 0/0
+at 99 live 7 cd620b30e29858b7 df99a6a59b5df38c cbf29ce484222325 instances 2 spawned 16 dropped 0/0
+at 119 live 3 e1ac1eee912ac9a5 df99a6a59b5df38c cbf29ce484222325 instances 2 spawned 16 dropped 0/0
+at 139 live 1 6b66b2ad03a51410 df99a6a59b5df38c cbf29ce484222325 instances 1 spawned 16 dropped 0/0
+at 159 live 1 f43063d71506cfbe df99a6a59b5df38c cbf29ce484222325 instances 1 spawned 16 dropped 0/0
+at 179 live 0 cbf29ce484222325 df99a6a59b5df38c cbf29ce484222325 instances 1 spawned 16 dropped 0/0
+at 199 live 0 cbf29ce484222325 df99a6a59b5df38c cbf29ce484222325 instances 1 spawned 16 dropped 0/0
+file SB_Rune_Water_Burst.sbfx
+id rune_water_burst object stonebreak:rune_water_burst endless 0 author Sonar Arts
+parameter density 0 3f800000 00000000 00000000 00000000
+parameter radius 0 40200000 00000000 00000000 00000000
+parameter intensity 0 3f800000 00000000 00000000 00000000
+effect flash 0
+effect circle 0
+effect shock 0
+effect drops 0
+effect mist 0
+emitter flash flash
+emitter circle circle
+emitter shock shock
+emitter drops drops
+emitter mist mist
+cue impact
+sound impact sounds/rune_water_impact.wav 26c1f1287c2443103351f34042ba4dc1242754e39e98455d364db94dbc51e33d ~ 3f800000 3f6b851f 3f8a3d71 1 6954c52392263589
+layers 2 7f3c2ac64f28b34d rune_circle,shock_ring missing 
+at 19 live 46 958d7d7397a59f6c 6752d10130ff4df1 cbf29ce484222325 instances 1 spawned 47 dropped 0/0
+at 39 live 43 08985e097c7daf8d ba42a4f5f029ff83 cbf29ce484222325 instances 2 spawned 76 dropped 0/0
+at 59 live 24 37bd04432d0fe68d ba42a4f5f029ff83 cbf29ce484222325 instances 2 spawned 91 dropped 0/0
+at 79 live 9 aeb63fa9271c0af3 ba42a4f5f029ff83 cbf29ce484222325 instances 2 spawned 91 dropped 0/0
+at 99 live 0 cbf29ce484222325 ba42a4f5f029ff83 cbf29ce484222325 instances 1 spawned 91 dropped 0/0
+at 119 live 0 cbf29ce484222325 ba42a4f5f029ff83 cbf29ce484222325 instances 1 spawned 91 dropped 0/0
+at 139 live 0 cbf29ce484222325 ba42a4f5f029ff83 cbf29ce484222325 instances 1 spawned 91 dropped 0/0
+at 159 live 0 cbf29ce484222325 ba42a4f5f029ff83 cbf29ce484222325 instances 1 spawned 91 dropped 0/0
+at 179 live 0 cbf29ce484222325 ba42a4f5f029ff83 cbf29ce484222325 instances 1 spawned 91 dropped 0/0
+at 199 live 0 cbf29ce484222325 ba42a4f5f029ff83 cbf29ce484222325 instances 1 spawned 91 dropped 0/0
+file SB_Rune_Water_Cast.sbfx
+id rune_water_cast object stonebreak:rune_water_cast endless 0 author Sonar Arts
+parameter density 0 3f800000 00000000 00000000 00000000
+parameter intensity 0 3f800000 00000000 00000000 00000000
+effect flash 0
+effect sigil 0
+effect drops 0
+effect mist 0
+emitter flash flash
+emitter sigil sigil
+emitter drops drops
+emitter mist mist
+cue cast
+sound cast sounds/rune_water_cast.wav e34b83698ffb8e2724de6e1948b6f8be6849c09b8a6a0eb4517b2bf2d0f6a10e ~ 3f400000 3f6b851f 3f8a3d71 1 fa6f70994564b4d3
+layers 1 32288a8d5524e51d rune_circle missing 
+at 19 live 17 9eff10a0a1058b74 611db5f513f144c6 cbf29ce484222325 instances 1 spawned 18 dropped 0/0
+at 39 live 17 d3d181c520db7e45 1093028e92689a05 cbf29ce484222325 instances 2 spawned 32 dropped 0/0
+at 59 live 12 7f427489aecf8207 1093028e92689a05 cbf29ce484222325 instances 2 spawned 44 dropped 0/0
+at 79 live 4 aee2c5e8eef29fbd 1093028e92689a05 cbf29ce484222325 instances 2 spawned 44 dropped 0/0
+at 99 live 0 cbf29ce484222325 1093028e92689a05 cbf29ce484222325 instances 1 spawned 44 dropped 0/0
+at 119 live 0 cbf29ce484222325 1093028e92689a05 cbf29ce484222325 instances 1 spawned 44 dropped 0/0
+at 139 live 0 cbf29ce484222325 1093028e92689a05 cbf29ce484222325 instances 1 spawned 44 dropped 0/0
+at 159 live 0 cbf29ce484222325 1093028e92689a05 cbf29ce484222325 instances 1 spawned 44 dropped 0/0
+at 179 live 0 cbf29ce484222325 1093028e92689a05 cbf29ce484222325 instances 1 spawned 44 dropped 0/0
+at 199 live 0 cbf29ce484222325 1093028e92689a05 cbf29ce484222325 instances 1 spawned 44 dropped 0/0
+file SB_Rune_Water_Gather.sbfx
+id rune_water_gather object stonebreak:rune_water_gather endless 1 author Sonar Arts
+parameter density 0 3f800000 00000000 00000000 00000000
+parameter intensity 0 3f800000 00000000 00000000 00000000
+parameter charge 0 00000000 00000000 00000000 00000000
+parameter scale 0 3f800000 00000000 00000000 00000000
+effect rune 0
+effect orb 0
+effect swirl 0
+effect drips 0
+emitter rune rune
+emitter orb orb
+emitter swirl swirl
+emitter drips drips
+layers 1 32288a8d5524e51d rune_circle missing 
+at 19 live 20 db3ece3bb1f5cd5b cbf29ce484222325 cbf29ce484222325 instances 1 spawned 32 dropped 0/0
+at 39 live 39 9a6db06d9a143ddd cbf29ce484222325 cbf29ce484222325 instances 2 spawned 93 dropped 0/0
+at 59 live 55 23b82b39305646f1 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 169 dropped 0/0
+at 79 live 40 8f3aa0b1a0732870 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 233 dropped 0/0
+at 99 live 39 cdff2908d1801320 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 293 dropped 0/0
+at 119 live 25 c6a8350d584a579d cbf29ce484222325 cbf29ce484222325 instances 2 spawned 333 dropped 0/0
+at 139 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 333 dropped 0/0
+at 159 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 333 dropped 0/0
+at 179 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 333 dropped 0/0
+at 199 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 333 dropped 0/0
+file SB_Rune_Water_Mote.sbfx
+id rune_water_mote object stonebreak:rune_water_mote endless 0 author Sonar Arts
+parameter density 0 3f800000 00000000 00000000 00000000
+parameter intensity 0 3f800000 00000000 00000000 00000000
+effect drops 0
+effect mist 0
+emitter drops drops
+emitter mist mist
+layers 0 cbf29ce484222325  missing 
+at 19 live 10 c04ab89bbb48c5d5 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 10 dropped 0/0
+at 39 live 8 d29e0bbd267d15a0 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 18 dropped 0/0
+at 59 live 7 ddc261b5293a7698 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 24 dropped 0/0
+at 79 live 3 385dbb2d69339e0d cbf29ce484222325 cbf29ce484222325 instances 2 spawned 24 dropped 0/0
+at 99 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 24 dropped 0/0
+at 119 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 24 dropped 0/0
+at 139 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 24 dropped 0/0
+at 159 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 24 dropped 0/0
+at 179 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 24 dropped 0/0
+at 199 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 24 dropped 0/0
+file SB_Rune_Water_Spray.sbfx
+id rune_water_spray object stonebreak:rune_water_spray endless 1 author Sonar Arts
+parameter density 0 3f800000 00000000 00000000 00000000
+parameter intensity 0 3f800000 00000000 00000000 00000000
+parameter direction 1 00000000 00000000 bf800000 00000000
+parameter scale 0 3f800000 00000000 00000000 00000000
+effect core 0
+effect jet 0
+effect haze 0
+effect droplets 0
+effect body 0
+emitter core core
+emitter jet jet
+emitter haze haze
+emitter droplets droplets
+emitter body body
+cue cast
+sound cast sounds/rune_water_cast.wav e34b83698ffb8e2724de6e1948b6f8be6849c09b8a6a0eb4517b2bf2d0f6a10e ~ 3f400000 3f6b851f 3f8a3d71 1 fa6f70994564b4d3
+layers 0 cbf29ce484222325  missing 
+at 19 live 299 f0008a77f673d311 611db5f513f144c6 cbf29ce484222325 instances 1 spawned 385 dropped 0/0
+at 39 live 537 de253245bcf71fc7 1093028e92689a05 cbf29ce484222325 instances 2 spawned 1022 dropped 0/0
+at 59 live 565 ee83336ba88a68bd 1093028e92689a05 cbf29ce484222325 instances 2 spawned 1706 dropped 0/0
+at 79 live 564 67801713f8b0ddb9 1093028e92689a05 cbf29ce484222325 instances 2 spawned 2383 dropped 0/0
+at 99 live 533 788330a1ad57753c 1093028e92689a05 cbf29ce484222325 instances 2 spawned 2998 dropped 0/0
+at 119 live 386 07dd34740baff1e9 1093028e92689a05 cbf29ce484222325 instances 2 spawned 3449 dropped 0/0
+at 139 live 21 01a8b029a269099e 1093028e92689a05 cbf29ce484222325 instances 1 spawned 3449 dropped 0/0
+at 159 live 0 cbf29ce484222325 1093028e92689a05 cbf29ce484222325 instances 1 spawned 3449 dropped 0/0
+at 179 live 0 cbf29ce484222325 1093028e92689a05 cbf29ce484222325 instances 1 spawned 3449 dropped 0/0
+at 199 live 0 cbf29ce484222325 1093028e92689a05 cbf29ce484222325 instances 1 spawned 3449 dropped 0/0
+file SB_Rune_Water_Trail.sbfx
+id rune_water_trail object stonebreak:rune_water_trail endless 1 author Sonar Arts
+parameter density 0 3f800000 00000000 00000000 00000000
+parameter direction 1 00000000 00000000 bf800000 00000000
+effect drops 0
+effect mist 0
+emitter drops drops
+emitter mist mist
+layers 0 cbf29ce484222325  missing 
+at 19 live 24 601f128a9650ff20 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 28 dropped 0/0
+at 39 live 45 9ce55698a9dc84ca cbf29ce484222325 cbf29ce484222325 instances 2 spawned 75 dropped 0/0
+at 59 live 57 ac95d934b1b619ef cbf29ce484222325 cbf29ce484222325 instances 2 spawned 132 dropped 0/0
+at 79 live 50 dc89d421311f8200 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 183 dropped 0/0
+at 99 live 52 af54a3839a00d995 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 229 dropped 0/0
+at 119 live 33 f133766248cba73a cbf29ce484222325 cbf29ce484222325 instances 2 spawned 263 dropped 0/0
+at 139 live 1 70da7df50c3eb06e cbf29ce484222325 cbf29ce484222325 instances 1 spawned 263 dropped 0/0
+at 159 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 263 dropped 0/0
+at 179 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 263 dropped 0/0
+at 199 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 263 dropped 0/0
+file SB_Rune_Water_Zone.sbfx
+id rune_water_zone object stonebreak:rune_water_zone endless 1 author Sonar Arts
+parameter density 0 3f800000 00000000 00000000 00000000
+parameter radius 0 40200000 00000000 00000000 00000000
+parameter intensity 0 3f800000 00000000 00000000 00000000
+effect circle 0
+effect pulse_ring 0
+emitter circle circle
+emitter pulse_ring pulse_ring
+cue pulse
+sound pulse sounds/rune_water_pulse.wav 54d218f94b86faf0a48bce76d70f65e9631ddcd6e438152c7d0084a1d69b22cf ~ 3f000000 3f6b851f 3f8a3d71 1 4955ba0051a71056
+layers 2 7f3c2ac64f28b34d rune_circle,shock_ring missing 
+at 19 live 2 f5f6b6ae4adc2fa9 910cd092baf802c4 cbf29ce484222325 instances 1 spawned 2 dropped 0/0
+at 39 live 3 d5a1033a67ce2354 9f4fa0c070362e93 cbf29ce484222325 instances 2 spawned 4 dropped 0/0
+at 59 live 10 ef9ad31f07a0a5b0 c891bac2ee0640f0 cbf29ce484222325 instances 2 spawned 12 dropped 0/0
+at 79 live 7 84bcffce07182884 fb6c43b49d6271df cbf29ce484222325 instances 2 spawned 14 dropped 0/0
+at 99 live 7 cd620b30e29858b7 df99a6a59b5df38c cbf29ce484222325 instances 2 spawned 16 dropped 0/0
+at 119 live 3 e1ac1eee912ac9a5 df99a6a59b5df38c cbf29ce484222325 instances 2 spawned 16 dropped 0/0
+at 139 live 1 6b66b2ad03a51410 df99a6a59b5df38c cbf29ce484222325 instances 1 spawned 16 dropped 0/0
+at 159 live 1 f43063d71506cfbe df99a6a59b5df38c cbf29ce484222325 instances 1 spawned 16 dropped 0/0
+at 179 live 0 cbf29ce484222325 df99a6a59b5df38c cbf29ce484222325 instances 1 spawned 16 dropped 0/0
+at 199 live 0 cbf29ce484222325 df99a6a59b5df38c cbf29ce484222325 instances 1 spawned 16 dropped 0/0
+file SB_Rune_Wind_Burst.sbfx
+id rune_wind_burst object stonebreak:rune_wind_burst endless 0 author Sonar Arts
+parameter density 0 3f800000 00000000 00000000 00000000
+parameter radius 0 40200000 00000000 00000000 00000000
+parameter intensity 0 3f800000 00000000 00000000 00000000
+effect flash 0
+effect circle 0
+effect shock 0
+effect streaks 0
+effect puffs 0
+effect motes 0
+emitter flash flash
+emitter circle circle
+emitter shock shock
+emitter streaks streaks
+emitter puffs puffs
+emitter motes motes
+cue impact
+sound impact sounds/rune_wind_impact.wav b23a02deb4b7189d99ef31c6de26fddc9b5b7a9da8a2ffcfe250fa90a7f0932e ~ 3f800000 3f6b851f 3f8a3d71 1 6ed634c403d3b9f8
+layers 2 7f3c2ac64f28b34d rune_circle,shock_ring missing 
+at 19 live 36 c4131028ec640b3e 6752d10130ff4df1 cbf29ce484222325 instances 1 spawned 61 dropped 0/0
+at 39 live 35 d588aacd7afdba8d ba42a4f5f029ff83 cbf29ce484222325 instances 2 spawned 99 dropped 0/0
+at 59 live 19 63783983f34c3a69 ba42a4f5f029ff83 cbf29ce484222325 instances 2 spawned 117 dropped 0/0
+at 79 live 7 7894733a811836df ba42a4f5f029ff83 cbf29ce484222325 instances 2 spawned 117 dropped 0/0
+at 99 live 1 f1d995d1682f8f58 ba42a4f5f029ff83 cbf29ce484222325 instances 1 spawned 117 dropped 0/0
+at 119 live 0 cbf29ce484222325 ba42a4f5f029ff83 cbf29ce484222325 instances 1 spawned 117 dropped 0/0
+at 139 live 0 cbf29ce484222325 ba42a4f5f029ff83 cbf29ce484222325 instances 1 spawned 117 dropped 0/0
+at 159 live 0 cbf29ce484222325 ba42a4f5f029ff83 cbf29ce484222325 instances 1 spawned 117 dropped 0/0
+at 179 live 0 cbf29ce484222325 ba42a4f5f029ff83 cbf29ce484222325 instances 1 spawned 117 dropped 0/0
+at 199 live 0 cbf29ce484222325 ba42a4f5f029ff83 cbf29ce484222325 instances 1 spawned 117 dropped 0/0
+file SB_Rune_Wind_Cast.sbfx
+id rune_wind_cast object stonebreak:rune_wind_cast endless 0 author Sonar Arts
+parameter density 0 3f800000 00000000 00000000 00000000
+parameter intensity 0 3f800000 00000000 00000000 00000000
+effect flash 0
+effect sigil 0
+effect streaks 0
+effect puffs 0
+emitter flash flash
+emitter sigil sigil
+emitter streaks streaks
+emitter puffs puffs
+cue cast
+sound cast sounds/rune_wind_cast.wav 89b1c39ba01cb97776237bcdd4fbddac95d1524381c0017a6061fbe7f1a053d7 ~ 3f400000 3f6b851f 3f8a3d71 1 fedddc475f2679ed
+layers 1 32288a8d5524e51d rune_circle missing 
+at 19 live 13 55378ec8167390c7 611db5f513f144c6 cbf29ce484222325 instances 1 spawned 20 dropped 0/0
+at 39 live 10 5a339508893212cf 1093028e92689a05 cbf29ce484222325 instances 2 spawned 36 dropped 0/0
+at 59 live 10 883377f2b2b6b013 1093028e92689a05 cbf29ce484222325 instances 2 spawned 48 dropped 0/0
+at 79 live 2 004af758b96e9900 1093028e92689a05 cbf29ce484222325 instances 2 spawned 48 dropped 0/0
+at 99 live 0 cbf29ce484222325 1093028e92689a05 cbf29ce484222325 instances 1 spawned 48 dropped 0/0
+at 119 live 0 cbf29ce484222325 1093028e92689a05 cbf29ce484222325 instances 1 spawned 48 dropped 0/0
+at 139 live 0 cbf29ce484222325 1093028e92689a05 cbf29ce484222325 instances 1 spawned 48 dropped 0/0
+at 159 live 0 cbf29ce484222325 1093028e92689a05 cbf29ce484222325 instances 1 spawned 48 dropped 0/0
+at 179 live 0 cbf29ce484222325 1093028e92689a05 cbf29ce484222325 instances 1 spawned 48 dropped 0/0
+at 199 live 0 cbf29ce484222325 1093028e92689a05 cbf29ce484222325 instances 1 spawned 48 dropped 0/0
+file SB_Rune_Wind_Gather.sbfx
+id rune_wind_gather object stonebreak:rune_wind_gather endless 1 author Sonar Arts
+parameter density 0 3f800000 00000000 00000000 00000000
+parameter intensity 0 3f800000 00000000 00000000 00000000
+parameter charge 0 00000000 00000000 00000000 00000000
+parameter scale 0 3f800000 00000000 00000000 00000000
+effect whirl 0
+effect whirl_inner 0
+effect motes 0
+emitter whirl whirl
+emitter whirl_inner whirl_inner
+emitter motes motes
+cue gather
+sound gather sounds/rune_wind_gather.wav 86f83d125d35b3f3146d55a7cd8fe7bac3216e127010815c56bd5c7e84ef56f8 ~ 3f19999a 3f6b851f 3f8a3d71 1 bd890946516f5d74
+layers 1 61d2bef71a8754b9 whirl missing 
+at 19 live 11 ae954d8e70f5bf52 ff6a6acda737247e cbf29ce484222325 instances 1 spawned 31 dropped 0/0
+at 39 live 20 d1977c6609f0b5d1 4ce1ec04e97f7691 cbf29ce484222325 instances 2 spawned 86 dropped 0/0
+at 59 live 22 3ff117163a3bc020 4ce1ec04e97f7691 cbf29ce484222325 instances 2 spawned 153 dropped 0/0
+at 79 live 20 d28b6e5c69c16aa6 4ce1ec04e97f7691 cbf29ce484222325 instances 2 spawned 212 dropped 0/0
+at 99 live 20 ae9eb4655983f2ba 4ce1ec04e97f7691 cbf29ce484222325 instances 2 spawned 265 dropped 0/0
+at 119 live 10 e6eef77ac41db903 4ce1ec04e97f7691 cbf29ce484222325 instances 1 spawned 303 dropped 0/0
+at 139 live 0 cbf29ce484222325 4ce1ec04e97f7691 cbf29ce484222325 instances 1 spawned 303 dropped 0/0
+at 159 live 0 cbf29ce484222325 4ce1ec04e97f7691 cbf29ce484222325 instances 1 spawned 303 dropped 0/0
+at 179 live 0 cbf29ce484222325 4ce1ec04e97f7691 cbf29ce484222325 instances 1 spawned 303 dropped 0/0
+at 199 live 0 cbf29ce484222325 4ce1ec04e97f7691 cbf29ce484222325 instances 1 spawned 303 dropped 0/0
+file SB_Rune_Wind_Mote.sbfx
+id rune_wind_mote object stonebreak:rune_wind_mote endless 0 author Sonar Arts
+parameter density 0 3f800000 00000000 00000000 00000000
+parameter intensity 0 3f800000 00000000 00000000 00000000
+effect streaks 0
+effect motes 0
+emitter streaks streaks
+emitter motes motes
+layers 0 cbf29ce484222325  missing 
+at 19 live 5 43f66c9588bbf4d3 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 9 dropped 0/0
+at 39 live 6 8c3c09964e16ce85 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 16 dropped 0/0
+at 59 live 6 9ad8892e89857449 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 22 dropped 0/0
+at 79 live 2 bd7b5a5545ae0264 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 22 dropped 0/0
+at 99 live 1 f8fc5a0b0cf5abe1 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 22 dropped 0/0
+at 119 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 22 dropped 0/0
+at 139 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 22 dropped 0/0
+at 159 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 22 dropped 0/0
+at 179 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 22 dropped 0/0
+at 199 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 22 dropped 0/0
+file SB_Rune_Wind_Trail.sbfx
+id rune_wind_trail object stonebreak:rune_wind_trail endless 1 author Sonar Arts
+parameter density 0 3f800000 00000000 00000000 00000000
+parameter direction 1 00000000 00000000 bf800000 00000000
+effect whirl 0
+effect whirl_inner 0
+effect streaks 0
+effect puffs 0
+effect motes 0
+emitter whirl whirl
+emitter whirl_inner whirl_inner
+emitter streaks streaks
+emitter puffs puffs
+emitter motes motes
+layers 1 61d2bef71a8754b9 whirl missing 
+at 19 live 33 1d432f48b647cd08 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 60 dropped 0/0
+at 39 live 67 ea80761d56a08cf8 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 163 dropped 0/0
+at 59 live 85 e71c57c1c0723829 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 289 dropped 0/0
+at 79 live 80 3977625f7bf2ad7f cbf29ce484222325 cbf29ce484222325 instances 2 spawned 398 dropped 0/0
+at 99 live 72 8fe386efb4f76436 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 500 dropped 0/0
+at 119 live 49 16c646141040deb3 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 573 dropped 0/0
+at 139 live 10 d52128837828a8c9 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 573 dropped 0/0
+at 159 live 3 0d46078207adfa99 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 573 dropped 0/0
+at 179 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 573 dropped 0/0
+at 199 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 573 dropped 0/0
+file SB_Rune_Wind_Zone.sbfx
+id rune_wind_zone object stonebreak:rune_wind_zone endless 1 author Sonar Arts
+parameter density 0 3f800000 00000000 00000000 00000000
+parameter radius 0 40200000 00000000 00000000 00000000
+parameter intensity 0 3f800000 00000000 00000000 00000000
+effect circle 0
+effect pulse_ring 0
+emitter circle circle
+emitter pulse_ring pulse_ring
+cue pulse
+sound pulse sounds/rune_wind_pulse.wav 7e523a6683df77b989022e750f110d987ea551efd09a11bb821d93a9f9dba1f4 ~ 3f000000 3f6b851f 3f8a3d71 1 0a3cfa6bae56c62d
+layers 2 7f3c2ac64f28b34d rune_circle,shock_ring missing 
+at 19 live 2 f5f6b6ae4adc2fa9 910cd092baf802c4 cbf29ce484222325 instances 1 spawned 2 dropped 0/0
+at 39 live 3 d5a1033a67ce2354 9f4fa0c070362e93 cbf29ce484222325 instances 2 spawned 4 dropped 0/0
+at 59 live 10 ef9ad31f07a0a5b0 c891bac2ee0640f0 cbf29ce484222325 instances 2 spawned 12 dropped 0/0
+at 79 live 7 84bcffce07182884 fb6c43b49d6271df cbf29ce484222325 instances 2 spawned 14 dropped 0/0
+at 99 live 7 cd620b30e29858b7 df99a6a59b5df38c cbf29ce484222325 instances 2 spawned 16 dropped 0/0
+at 119 live 3 e1ac1eee912ac9a5 df99a6a59b5df38c cbf29ce484222325 instances 2 spawned 16 dropped 0/0
+at 139 live 1 6b66b2ad03a51410 df99a6a59b5df38c cbf29ce484222325 instances 1 spawned 16 dropped 0/0
+at 159 live 1 f43063d71506cfbe df99a6a59b5df38c cbf29ce484222325 instances 1 spawned 16 dropped 0/0
+at 179 live 0 cbf29ce484222325 df99a6a59b5df38c cbf29ce484222325 instances 1 spawned 16 dropped 0/0
+at 199 live 0 cbf29ce484222325 df99a6a59b5df38c cbf29ce484222325 instances 1 spawned 16 dropped 0/0
+file SB_Torch_Fire.sbfx
+id torch_fire object stonebreak:torch_fire endless 1 author Sonar Arts
+parameter density 0 3f800000 00000000 00000000 00000000
+parameter pulse 0 3f000000 00000000 00000000 00000000
+effect torch-flame 0
+effect torch-core 0
+effect torch-embers 0
+effect torch-smoke 0
+emitter flame torch-flame
+emitter core torch-core
+emitter embers torch-embers
+emitter smoke torch-smoke
+layers 0 cbf29ce484222325  missing 
+at 19 live 19 b2d37494ce0a3e16 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 25 dropped 0/0
+at 39 live 35 db8a33e222858b97 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 69 dropped 0/0
+at 59 live 45 e6d90f7a953bbd50 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 128 dropped 0/0
+at 79 live 45 0fe6e381db8ffe34 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 176 dropped 0/0
+at 99 live 39 89d57754f4a0a746 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 219 dropped 0/0
+at 119 live 28 80d66f96db33e69a cbf29ce484222325 cbf29ce484222325 instances 2 spawned 250 dropped 0/0
+at 139 live 3 b170b13360c85790 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 250 dropped 0/0
+at 159 live 2 d4141877c1ea65ad cbf29ce484222325 cbf29ce484222325 instances 1 spawned 250 dropped 0/0
+at 179 live 1 82f367a62512a855 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 250 dropped 0/0
+at 199 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 250 dropped 0/0
+file SB_Torch_Flame.sbfx
+id torch_flame object stonebreak:torch_flame endless 1 author Sonar Arts
+parameter density 0 3f800000 00000000 00000000 00000000
+effect sb-torch-flame 0
+effect sb-torch-embers 0
+emitter flame sb-torch-flame
+emitter embers sb-torch-embers
+layers 0 cbf29ce484222325  missing 
+at 19 live 7 b4b224f13e676cd6 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 10 dropped 0/0
+at 39 live 15 e2c8c63e31d931be cbf29ce484222325 cbf29ce484222325 instances 2 spawned 29 dropped 0/0
+at 59 live 20 5e7cb3d33962ac00 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 53 dropped 0/0
+at 79 live 19 c5d7ab01bc3791c9 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 74 dropped 0/0
+at 99 live 19 c58a05a6d224e5f5 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 92 dropped 0/0
+at 119 live 11 39d6e35071da5ba4 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 106 dropped 0/0
+at 139 live 2 d2531a9efed0cd6d cbf29ce484222325 cbf29ce484222325 instances 2 spawned 106 dropped 0/0
+at 159 live 1 a90f04a5d89c3b35 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 106 dropped 0/0
+at 179 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 106 dropped 0/0
+at 199 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 106 dropped 0/0
+file SB_Water_Ripple.sbfx
+id water_ripple object stonebreak:water_ripple endless 0 author Sonar Arts
+effect sb-water-ripple-ring 0
+emitter ring sb-water-ripple-ring
+layers 1 75c169ba940e2b95 ring missing 
+at 19 live 1 efb948dd1d8fcee3 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 1 dropped 0/0
+at 39 live 2 7e0ded76a533bed5 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 2 dropped 0/0
+at 59 live 5 fff7f5342ef4a04f cbf29ce484222325 cbf29ce484222325 instances 2 spawned 5 dropped 0/0
+at 79 live 4 3c90e2cf3b5aac33 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 5 dropped 0/0
+at 99 live 4 20b997a5c86ef151 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 5 dropped 0/0
+at 119 live 3 f89e1d715dc43697 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 5 dropped 0/0
+at 139 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 5 dropped 0/0
+at 159 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 5 dropped 0/0
+at 179 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 5 dropped 0/0
+at 199 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 5 dropped 0/0
+file SB_Water_Splash.sbfx
+id water_splash object stonebreak:water_splash endless 0 author Sonar Arts
+parameter intensity 0 3f800000 00000000 00000000 00000000
+parameter density 0 3f800000 00000000 00000000 00000000
+effect sb-splash-droplets 0
+effect sb-splash-ring 0
+effect sb-splash-mist 0
+emitter droplets sb-splash-droplets
+emitter ring sb-splash-ring
+emitter mist sb-splash-mist
+layers 0 cbf29ce484222325  missing 
+at 19 live 37 c044443f8ee72532 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 37 dropped 0/0
+at 39 live 26 352f5dda8c8b770c cbf29ce484222325 cbf29ce484222325 instances 2 spawned 58 dropped 0/0
+at 59 live 11 0256378eb180acc5 cbf29ce484222325 cbf29ce484222325 instances 2 spawned 67 dropped 0/0
+at 79 live 6 ef7a758a4189b54c cbf29ce484222325 cbf29ce484222325 instances 2 spawned 67 dropped 0/0
+at 99 live 1 849deab1e1a5272f cbf29ce484222325 cbf29ce484222325 instances 1 spawned 67 dropped 0/0
+at 119 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 67 dropped 0/0
+at 139 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 67 dropped 0/0
+at 159 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 67 dropped 0/0
+at 179 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 67 dropped 0/0
+at 199 live 0 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 instances 1 spawned 67 dropped 0/0
+all 58
+layers 9 4ca01395c3448491 leaf,rune_circle,shock_ring,spark_arc_0,spark_arc_1,spark_arc_2,spark_arc_3,whirl,ring missing 

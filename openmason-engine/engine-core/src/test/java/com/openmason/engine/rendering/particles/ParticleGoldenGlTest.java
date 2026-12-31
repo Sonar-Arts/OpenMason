@@ -86,13 +86,12 @@ class ParticleGoldenGlTest {
     private static final ParticleCollider FLOOR = (x, y, z) -> y < 0;
 
     private List<Scene> scenes() {
-        ParticleLibrary lib = ParticleLibrary.withBuiltIns();
         List<Scene> list = new ArrayList<>();
 
         list.add(new Scene("fire", v(0, 0.55f, 1.5f), v(0, 0.4f, 0), 1.5f, true,
                 s -> {
-                    s.system.createEmitter(lib.get("fire"), 0, 0.02, 0);
-                    s.system.createEmitter(lib.get("embers"), 0, 0.15, 0);
+                    s.system.createEmitter(FxSystem.presetEffect("fire"), 0, 0.02, 0);
+                    s.system.createEmitter(FxSystem.presetEffect("embers"), 0, 0.15, 0);
                 },
                 p -> {
                     Picture.Stats st = p.stats();
@@ -106,7 +105,7 @@ class ParticleGoldenGlTest {
         list.add(new Scene("smoke", v(0.8f, 1.3f, 4.5f), v(0.8f, 1.3f, 0), 4f, true,
                 s -> {
                     s.system.setWind(0.8f, 0, 0);
-                    s.system.createEmitter(lib.get("smoke"), 0, 0.1, 0);
+                    s.system.createEmitter(FxSystem.presetEffect("smoke"), 0, 0.1, 0);
                 },
                 p -> {
                     Picture.Stats st = p.stats();
@@ -118,7 +117,7 @@ class ParticleGoldenGlTest {
                 }));
 
         list.add(new Scene("sparks", v(0, 1.2f, 3.2f), v(0, 0.7f, 0), 0.3f, true,
-                s -> s.system.burst(lib.get("sparks"), 0, 1, 0, 160),
+                s -> s.system.burst(FxSystem.presetEffect("sparks"), 0, 1, 0, 160),
                 p -> {
                     Picture.Stats st = p.stats();
                     assertTrue(st.width > SIZE * 0.4, "sparks fly wide: " + st.width);
@@ -127,7 +126,7 @@ class ParticleGoldenGlTest {
                 }));
 
         list.add(new Scene("debris", v(0, 0.9f, 2.2f), v(0, 0.1f, 0), 0.75f, true,
-                s -> s.system.burst(lib.get("debris"), 0, 0.5, 0, 0, 1, 0, 90, 0x8B5A2BFF),
+                s -> s.system.burst(FxSystem.presetEffect("debris"), 0, 0.5, 0, 0, 1, 0, 90, 0x8B5A2BFF),
                 p -> {
                     Picture.Stats st = p.stats();
                     Vector3f floor = p.project(0, 0, 0);
@@ -138,7 +137,7 @@ class ParticleGoldenGlTest {
                 }));
 
         list.add(new Scene("dust", v(0, 0.6f, 2f), v(0, 0.2f, 0), 0.4f, true,
-                s -> s.system.burst(lib.get("dust"), 0, 0.05, 0, 50),
+                s -> s.system.burst(FxSystem.presetEffect("dust"), 0, 0.05, 0, 50),
                 p -> {
                     Picture.Stats st = p.stats();
                     assertTrue(st.count > 200, "a puff: " + st.count);
@@ -146,7 +145,7 @@ class ParticleGoldenGlTest {
                 }));
 
         list.add(new Scene("splash", v(0, 1.2f, 3f), v(0, 0.7f, 0), 0.32f, true,
-                s -> s.system.burst(lib.get("splash"), 0, 0, 0, 140),
+                s -> s.system.burst(FxSystem.presetEffect("splash"), 0, 0, 0, 140),
                 p -> {
                     Picture.Stats st = p.stats();
                     assertTrue(st.meanB > st.meanR, "watery blue: " + st);
@@ -156,7 +155,7 @@ class ParticleGoldenGlTest {
         list.add(new Scene("snow", v(0, 1.6f, 5f), v(0, 1.4f, 0), 15f, true,
                 s -> {
                     s.system.setWind(0.4f, 0, 0);
-                    s.system.createEmitter(lib.get("snow"), 0, 6, 0);
+                    s.system.createEmitter(FxSystem.presetEffect("snow"), 0, 6, 0);
                 },
                 p -> {
                     Picture.Stats st = p.stats();
@@ -166,7 +165,7 @@ class ParticleGoldenGlTest {
                 }));
 
         list.add(new Scene("magic", v(0, 1f, 2f), v(0, 1f, 0), 1.5f, false,
-                s -> s.system.createEmitter(lib.get("magic"), 0, 1, 0),
+                s -> s.system.createEmitter(FxSystem.presetEffect("magic"), 0, 1, 0),
                 p -> {
                     Picture.Stats st = p.stats();
                     Vector3f c = p.project(0, 1, 0);
@@ -176,9 +175,9 @@ class ParticleGoldenGlTest {
 
         list.add(new Scene("explosion", v(0, 1.4f, 5f), v(0, 1f, 0), 0.25f, true,
                 s -> {
-                    s.system.burst(lib.get("explosion"), 0, 1, 0, 60);
-                    s.system.burst(lib.get("smoke"), 0, 1, 0, 20);
-                    s.system.burst(lib.get("sparks"), 0, 1, 0, 0, 1, 0, 80, 0xFFFFFFFF);
+                    s.system.burst(FxSystem.presetEffect("explosion"), 0, 1, 0, 60);
+                    s.system.burst(FxSystem.presetEffect("smoke"), 0, 1, 0, 20);
+                    s.system.burst(FxSystem.presetEffect("sparks"), 0, 1, 0, 0, 1, 0, 80, 0xFFFFFFFF);
                 },
                 p -> {
                     Picture.Stats st = p.stats();
@@ -189,7 +188,7 @@ class ParticleGoldenGlTest {
         list.add(new Scene("texture-flipbook", v(0, 1f, 3f), v(0, 1f, 0), 1.2f, false,
                 s -> {
                     s.frame.sprites = s.test.sprites(ringImages());
-                    s.system.createEmitter(ParticleEffect.builder("rings").lifetime(1.2f, 1.2f).rate(6)
+                    s.system.createEmitter(TestFx.effect("rings").lifetime(1.2f, 1.2f).rate(6)
                             .speed(1.2f, 1.2f).direction(0, 1, 0).spread(0).size(0.4f, 0.4f).fade(0, 0)
                             .textures(List.of("ring_red", "ring_yellow", "ring_green", "ring_blue"), true)
                             .emissive(true).build(), 0, 0.2, 0);
@@ -206,7 +205,7 @@ class ParticleGoldenGlTest {
                     s.frame.sprites = s.test.sprites(puffImages());
                     s.system.setWind(0.8f, 0, 0);
                     // The smoke preset with its own puff images (one picked per particle) instead of the disc.
-                    s.system.createEmitter(lib.get("smoke").toBuilder()
+                    s.system.createEmitter(TestFx.of(FxSystem.presetEffect("smoke"))
                             .textures(List.of("puff_0", "puff_1", "puff_2", "puff_3"), false).build(), 0, 0.1, 0);
                 },
                 p -> {
@@ -224,9 +223,9 @@ class ParticleGoldenGlTest {
                     int[] colours = {0xFF3030C0, 0x30FF30C0, 0x3030FFC0, 0xFFFF30C0, 0xFF30FFC0};
                     int[] order = {3, 0, 4, 1, 2};
                     for (int k : order) {
-                        ParticleEffect e = ParticleEffect.builder("layer" + k).lifetime(5, 5).rate(0)
+                        ParticleEffect e = TestFx.effect("layer" + k).lifetime(5, 5).rate(0)
                                 .speed(0, 0).fade(0, 0).color(colours[k]).size(1.2f + k * 0.5f, 1.2f + k * 0.5f)
-                                .sprite(ParticleEffect.Sprite.SQUARE).build();
+                                .square().build();
                         s.system.burst(e, -0.6 + k * 0.5, 0, -2 - k, 1);
                     }
                 },
@@ -239,10 +238,10 @@ class ParticleGoldenGlTest {
         list.add(new Scene("campfire", v(0.4f, 1.1f, 3.2f), v(0, 0.9f, 0), 2.5f, true,
                 s -> {
                     s.system.setWind(0.3f, 0, 0);
-                    s.system.createEmitter(lib.get("smoke"), 0, 0.5, 0).setRateScale(1.5f);
-                    s.system.createEmitter(lib.get("fire"), 0, 0.02, 0);
-                    s.system.createEmitter(lib.get("embers"), 0, 0.2, 0).setRateScale(2);
-                    s.system.burst(lib.get("sparks"), 0, 0.3, 0, 0, 1, 0, 25, 0xFFFFFFFF);
+                    s.system.createEmitter(FxSystem.presetEffect("smoke"), 0, 0.5, 0).setRateScale(1.5f);
+                    s.system.createEmitter(FxSystem.presetEffect("fire"), 0, 0.02, 0);
+                    s.system.createEmitter(FxSystem.presetEffect("embers"), 0, 0.2, 0).setRateScale(2);
+                    s.system.burst(FxSystem.presetEffect("sparks"), 0, 0.3, 0, 0, 1, 0, 25, 0xFFFFFFFF);
                 },
                 p -> {
                     Picture.Stats st = p.stats();
@@ -254,7 +253,7 @@ class ParticleGoldenGlTest {
         list.add(new Scene("rain", v(0, 1.4f, 4.5f), v(0, 0.6f, 0), 2.5f, true,
                 s -> {
                     s.system.setWind(0.6f, 0, 0);
-                    s.system.createEmitter(lib.get("rain"), 0, 7, -2);
+                    s.system.createEmitter(FxSystem.presetEffect("rain"), 0, 7, -2);
                 },
                 p -> {
                     Picture.Stats st = p.stats();
@@ -271,7 +270,7 @@ class ParticleGoldenGlTest {
                 }));
 
         list.add(new Scene("firework", v(0, 6f, 10f), v(0, 7.5f, 0), 1.7f, true,
-                s -> s.system.burst(lib.get("firework"), 0, 0, 0, 1),
+                s -> s.system.burst(FxSystem.presetEffect("firework"), 0, 0, 0, 1),
                 p -> {
                     Picture.Stats st = p.stats();
                     Vector3f high = p.project(0, 6, 0);
@@ -281,7 +280,7 @@ class ParticleGoldenGlTest {
                 }));
 
         list.add(new Scene("torch-flame", v(0, 0.45f, 0.9f), v(0, 0.2f, 0), 1f, true,
-                s -> s.system.createEmitter(lib.get("flame"), 0, 0.02, 0),
+                s -> s.system.createEmitter(FxSystem.presetEffect("flame"), 0, 0.02, 0),
                 p -> {
                     Picture.Stats st = p.stats();
                     assertTrue(st.count > 40, "a visible flame: " + st.count);
@@ -503,19 +502,17 @@ class ParticleGoldenGlTest {
     }
 
     /** Uploads a scene's sprite images (64-px cells); released after the scene renders. */
-    ParticleTextureArray sprites(Map<String, ParticleImage> images) {
-        sceneSprites = ParticleTextureArray.upload(ParticleSpriteLayout.packNames(images.keySet(), images::get,
-                ParticleSpriteLayout.DEFAULT_CELL_SIZE));
-        assertTrue(sceneSprites.layout().missing().isEmpty());
+    ParticleTextureArray sprites(Map<String, TestFx.Picture> images) {
+        sceneSprites = TestFx.sprites(ParticleTextureArray.DEFAULT_CELL_SIZE, images);
         return sceneSprites;
     }
 
     /** Four 16-px ring sprites, one image each: red, yellow, green, blue. */
-    static Map<String, ParticleImage> ringImages() {
+    static Map<String, TestFx.Picture> ringImages() {
         int cell = 16;
         String[] names = {"ring_red", "ring_yellow", "ring_green", "ring_blue"};
         int[] colours = {0xFF2020, 0xFFE020, 0x20FF40, 0x3060FF};
-        Map<String, ParticleImage> out = new LinkedHashMap<>();
+        Map<String, TestFx.Picture> out = new LinkedHashMap<>();
         for (int f = 0; f < 4; f++) {
             int[] px = new int[cell * cell];
             for (int y = 0; y < cell; y++) {
@@ -526,7 +523,7 @@ class ParticleGoldenGlTest {
                     px[y * cell + x] = colours[f] << 8 | Math.round(a * 255);
                 }
             }
-            out.put(names[f], new ParticleImage(cell, cell, px));
+            out.put(names[f], new TestFx.Picture(cell, cell, px));
         }
         return out;
     }
@@ -535,9 +532,9 @@ class ParticleGoldenGlTest {
      * Four 64-px smoke puffs: a soft round falloff broken up by deterministic value noise, so each puff has its
      * own lumpy outline (what a textured smoke sprite looks like, without shipping an image in the tests).
      */
-    static Map<String, ParticleImage> puffImages() {
+    static Map<String, TestFx.Picture> puffImages() {
         int cell = 64;
-        Map<String, ParticleImage> out = new LinkedHashMap<>();
+        Map<String, TestFx.Picture> out = new LinkedHashMap<>();
         for (int v = 0; v < 4; v++) {
             int[] px = new int[cell * cell];
             for (int y = 0; y < cell; y++) {
@@ -550,7 +547,7 @@ class ParticleGoldenGlTest {
                     px[y * cell + x] = grey << 24 | grey << 16 | grey << 8 | Math.round(a * a * 255);
                 }
             }
-            out.put("puff_" + v, new ParticleImage(cell, cell, px));
+            out.put("puff_" + v, new TestFx.Picture(cell, cell, px));
         }
         return out;
     }
