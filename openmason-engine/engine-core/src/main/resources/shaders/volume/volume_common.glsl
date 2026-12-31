@@ -18,6 +18,10 @@
 //   VolSample volSample(inout VolSite site, vec3 p, float footprint, int quality, out bool covered);
 //       The medium at render-space p, where one pixel is `footprint` blocks across. `covered`
 //       false means no medium is near, so the march may stride. `quality` is VOL_QUALITY_*.
+//   float volClear(vec3 p, vec3 dir, float bend);      optional: only with `#define VOL_MODULE_CLEAR 1`
+//       Blocks s along p + s * dir + (0, bend * s * s, 0) that certainly hold no medium, 0 where that is not known. The
+//       march jumps them, so a tall slab with gaps in it costs what the medium in it costs.
+//       Promising too much cuts the medium off; promising too little only costs steps.
 //   float volLightEntry(vec3 p, vec3 dir, int light);
 //       Optical depth light `light` has already crossed when it enters the slab at p (a layer
 //       above the slab that shades it; 0 for none).
@@ -28,6 +32,10 @@
 //   void volBefore(VolRay ray, VolHostRay host, inout VolGathered g);   layers in front of the slab
 //   void volAfter(VolRay ray, VolHostRay host, inout VolGathered g);    layers behind it
 //   void volFinish(VolRay ray, VolHostRay host, inout VolGathered g);   what lies between eye and medium (fog)
+//
+// The slab may sink away from the eye (uVolLightSlab.w, cx_volume_frame.curve). The march bends its rays up by as much
+// instead: every p a module is given is where the medium is, not where it is seen, which is
+// uVolLightSlab.w * d * d lower at d blocks over the ground. volEntry alone is asked about the seen slab.
 
 #include "/shaders/volume/volume_light.glsl"
 
@@ -49,6 +57,7 @@ struct VolRay {
     vec3 origin;        // the eye, render space
     vec3 dir;           // unit
     float across;       // length(dir.xz): distance over the ground per unit along the ray
+    float bend;         // what the ray gains on the sinking slab: t blocks along it, bend * t * t of height
     float pixelAngle;   // radians one pixel spans: a pixel t blocks away is t * this across
     float dither;       // 0..1, different per pixel and frame
     float tScene;       // distance to the opaque scene (1e9 for sky)
@@ -68,6 +77,9 @@ uniform vec2 uVolFade;          // the medium thins out from x to y blocks over 
 
 // This ray's dither (0.5 in the bake), for a module that dithers a threshold of its own.
 float gVolDither = 0.5;
+// How much of what lies behind the sample being shaded still shows: a sample behind most of the medium can
+// take cheaper light.
+float gVolTransmittance = 1.0;
 
 // Adds a sample `t` along the ray of opacity `opacity` (0..1) sending `lit` to the eye.
 void volGather(inout VolGathered g, vec3 lit, float opacity, float t) {

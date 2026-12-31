@@ -21,7 +21,7 @@
 // Comparing with the medium's entry alone misses that whenever the eye is inside the slab, where
 // the medium starts at the eye and no surface is in front of it.
 
-uniform vec4 uVolLightSlab;         // bottom, top (render space), 1 / (top - bottom), unused
+uniform vec4 uVolLightSlab;         // bottom, top (render space), 1 / (top - bottom), curve
 const float VOL_NO_ENTRY = 1e6;
 // @volume-entry
 

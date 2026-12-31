@@ -8,7 +8,7 @@
 // by how close the depth it marched to is to this pixel's own. A plain filter spread medium-free
 // texels off a silhouette onto the sky beside it, which drew a clear rim around every edge.
 
-uniform vec4 uVolLightSlab;         // bottom, top (render space), 1 / (top - bottom), unused
+uniform vec4 uVolLightSlab;         // bottom, top (render space), 1 / (top - bottom), curve
 const float VOL_NO_ENTRY = 1e6;
 // @volume-entry
 

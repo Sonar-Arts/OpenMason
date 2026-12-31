@@ -35,6 +35,11 @@ public final class VolumeFrame {
     public final Vector3f camera = new Vector3f();
     /** The medium's slab, render-space heights. */
     public float slabBottom, slabTop = 1f;
+    /**
+     * How fast the slab sinks away from the eye: the medium is drawn {@code curve * d * d} blocks lower where it is
+     * {@code d} blocks off over the ground, so a layer comes down to the horizon. 0 = level.
+     */
+    public float curve;
     /** The medium thins out from {@code fadeStart} blocks over the ground and is gone at {@code fadeEnd}. */
     public float fadeStart, fadeEnd = 1f;
     /** Ray distances where medium and low quality begin. */
@@ -79,7 +84,7 @@ public final class VolumeFrame {
         for (int i = 0; i < 5; i++) out.set(I32, at + i * 4L, units2d[i]);
         at += 20;
         for (int i = 0; i < 2; i++) out.set(I32, at + i * 4L, units3d[i]);
-        out.set(I32, at + 8, 0);   // reserved
+        out.set(F32, at + 8, curve);
         at += 12;
         if (at != BYTES) throw new IllegalStateException("cx_volume_frame layout drifted: " + at);
     }

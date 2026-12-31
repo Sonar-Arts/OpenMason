@@ -17,6 +17,7 @@
  * cx_post_sources and cx_post_frame grew for them. ABI 7 lets a host that already holds copies
  * of the scene hand them to the passes that shade from one (OpenMason #132, the frame graph's
  * copies: mason/frame.h): cx_water_set_scene, cx_underwater_set_scene, cx_volume_set_scene.
+ * ABI 9 curves the volumetrics pass's slab (cx_volume_frame.curve).
  *
  * Contract notes:
  *  - Lives in libcenda_kernels with its OWN handshake (cx_abi_version).
@@ -43,7 +44,7 @@
 extern "C" {
 #endif
 
-#define CX_ABI_VERSION 8
+#define CX_ABI_VERSION 9
 
 enum {
     CX_OK = 0,
@@ -583,7 +584,10 @@ typedef struct cx_volume_frame {
     int32_t flags;            /* CX_VOLUME_* */
     int32_t units_2d[5];      /* five different texture units for the pass's 2D textures ... */
     int32_t units_3d[2];      /* ... and two more for the light volume's cascades, all 0 .. 79 */
-    int32_t reserved;         /* 0 */
+    float curve;              /* how fast the slab sinks away from the eye: the medium is drawn curve * d * d blocks
+                               * lower where it is d blocks off over the ground, so a layer comes down to the horizon
+                               * as over a round world. 0 = level; >= 0. What the medium is, its light volume and its
+                               * shadows know nothing of it: they stay level. */
 } cx_volume_frame;
 
 typedef struct cx_volume cx_volume;

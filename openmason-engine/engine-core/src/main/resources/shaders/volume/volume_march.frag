@@ -7,8 +7,9 @@
 // sample's light from the light volume instead of marching toward the light.
 //
 //  - Steps grow with distance, stride through clear air, shorten inside dense medium so no
-//    step crosses more than a set optical depth, and are stretched to fit a ray that grazes
-//    the slab into the step budget.
+//    step crosses more than a set optical depth (the more, the less still shows there), and are
+//    stretched to fit a ray that grazes the slab into the step budget. Where the module says how far the air is empty
+//    (VOL_MODULE_CLEAR), the march jumps that far instead of stepping.
 //  - The first step is dithered per pixel and frame; volume_temporal.frag averages the grain.
 //  - Interleaved, a frame marches one pixel of every 2x2 block of the buffer, in rotation, and
 //    volume_temporal.frag keeps the other three from the reprojected history.
@@ -48,6 +49,8 @@ uniform vec2 uVolLocal;             // blocks of the column overhead the extra s
 uniform int uVolMaxSteps;
 
 const int VOL_STEP_LIMIT = 512;
+// Steps inside the medium grow as less shows through what is before them, up to 1 / this times.
+const float VOL_DEEPEST_SHARE = 0.35;
 const float VOL_NO_MEDIUM = -1.0;
 // Where scene geometry ends the ray before it reaches any medium: not sky, so the temporal
 // pass keeps it out of its history clamp.
@@ -103,6 +106,43 @@ float volStepsNeeded(float t0, float t1) {
     return n;
 }
 
+// The solutions of bend * t * t + slope * t + c = 0, smaller first; false when there are none. bend > 0.
+bool volCrossings(float bend, float slope, float c, out vec2 t) {
+    float root = slope * slope - 4.0 * bend * c;
+    t = vec2(0.0);
+    if (root < 0.0) return false;
+    // The form that never subtracts nearly equal numbers.
+    float q = -0.5 * (slope + (slope < 0.0 ? -sqrt(root) : sqrt(root)));
+    float a = q / bend, b = abs(q) > 1e-12 ? c / q : 0.0;
+    t = vec2(min(a, b), max(a, b));
+    return true;
+}
+
+// The stretch of a ray from height y, slope and bend as VolRay's, that holds all it has in the slab, within
+// 0 .. tMax; false when it has none. A ray that leaves the sinking slab downward and meets it again farther on
+// has the gap in its stretch.
+bool volSlabSpan(float y, float slope, float bend, float tMax, out float tNear, out float tFar) {
+    tNear = 0.0;
+    tFar = tMax;
+    if (bend < 1e-10) {
+        if (abs(slope) < 1e-5) return y >= uVolLightSlab.x && y <= uVolLightSlab.y;
+        float ta = (uVolLightSlab.x - y) / slope, tb = (uVolLightSlab.y - y) / slope;
+        tNear = max(tNear, min(ta, tb));
+        tFar = min(tFar, max(ta, tb));
+        return tNear < tFar;
+    }
+    vec2 t;
+    if (!volCrossings(bend, slope, y - uVolLightSlab.y, t)) return false;   // over it all the way
+    tNear = max(tNear, t.x);
+    tFar = min(tFar, t.y);
+    if (volCrossings(bend, slope, y - uVolLightSlab.x, t)) {
+        // Under it between the two.
+        if (tNear > t.x && tNear < t.y) tNear = t.y;
+        if (tFar > t.x && tFar < t.y) tFar = t.x;
+    }
+    return tNear < tFar;
+}
+
 void main() {
     // The buffer pixel this fragment marches.
     ivec2 pixel = min(ivec2(gl_FragCoord.xy) * uVolInterleave.x + uVolInterleave.yz, ivec2(uVolBufferSize) - 1);
@@ -122,17 +162,9 @@ void main() {
     float tLimit = min(tReach, tScene);
 
     // Clip to the slab.
-    float tNear = 0.0, tFar = tReach;
-    bool slab = true;
-    if (abs(rd.y) < 1e-5) {
-        if (ro.y < uVolLightSlab.x || ro.y > uVolLightSlab.y) slab = false;
-    } else {
-        float ta = (uVolLightSlab.x - ro.y) / rd.y;
-        float tb = (uVolLightSlab.y - ro.y) / rd.y;
-        tNear = max(tNear, min(ta, tb));
-        tFar = min(tFar, max(ta, tb));
-    }
-    if (tNear >= tFar) slab = false;
+    float bend = uVolLightSlab.w * across * across;
+    float tNear, tFar;
+    bool slab = volSlabSpan(ro.y, rd.y, bend, tReach, tNear, tFar);
     if (tLimit <= tNear) slab = false;
     tFar = min(tFar, tLimit);
 
@@ -141,7 +173,7 @@ void main() {
 
     float rayDither = volDitherAt(vec2(pixel) + 0.5);
     gVolDither = rayDither;
-    VolRay ray = VolRay(ro, rd, across, pixelAngle, rayDither, tScene, tLimit, entry);
+    VolRay ray = VolRay(ro, rd, across, bend, pixelAngle, rayDither, tScene, tLimit, entry);
     VolHostRay host = volRayBegin(ray);
     VolGathered g = VolGathered(1.0, vec3(0.0), 0.0, 0.0);
 
@@ -161,6 +193,17 @@ void main() {
         int quality = volQuality(t, footprint, rayDither);
         float ds = scale * volStepAt(t) * (quality == VOL_QUALITY_LOW ? uVolMarch.z : 1.0);
         vec3 p = ro + rd * t;
+        p.y += bend * t * t;
+#ifdef VOL_MODULE_CLEAR
+        float clear = volClear(p, vec3(rd.x, rd.y + 2.0 * bend * t, rd.z), bend);
+        if (clear > ds) {
+            // Lands a dithered part of a step past the empty stretch, or every ray would sample
+            // the medium at the same depths from its edge and the steps would show as bands.
+            t += clear + scale * volStepAt(t + clear) * rayDither;
+            overshoot = 0.0;
+            continue;
+        }
+#endif
         VolSite site = volSite(p);
         bool covered;
         VolSample s = volSample(site, p, footprint, quality, covered);
@@ -173,7 +216,8 @@ void main() {
             continue;
         }
         if (s.extinction > 0.0) {
-            ds = min(ds, max(uVolMarch.x / s.extinction, uVolStep.x * 0.25));
+            // A sample counts for as much as still shows of it: the deeper it lies, the more it may stand for.
+            ds = min(ds, max(uVolMarch.x / (s.extinction * max(g.transmittance, VOL_DEEPEST_SHARE)), uVolStep.x * 0.25));
             // The sample's light: the light volume, plus (near the eye) the medium right next
             // to the sample, read at the pixel's own detail: one step toward light 0 and one
             // straight up. The volume's texels are blocks across; these two keep the lit rims
@@ -211,6 +255,7 @@ void main() {
                             VOL_QUALITY_LIGHT, aboveCovered).sky * reach;
                 }
             }
+            gVolTransmittance = g.transmittance;
             vec3 lit = volShade(ray, host, site, s, p, t, lightDepth, quality);
             // The medium thins out toward the fade distance instead of ending in a wall.
             float fade = 1.0 - smoothstep(uVolFade.x, uVolFade.y, t * across);

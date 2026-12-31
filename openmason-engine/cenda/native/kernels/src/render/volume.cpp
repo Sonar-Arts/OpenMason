@@ -382,7 +382,7 @@ void update_light_frame(cx_volume* v, const cx_volume_frame& f) {
     v->slab[0] = f.slab_bottom;
     v->slab[1] = f.slab_top;
     v->slab[2] = 1.0f / (f.slab_top - f.slab_bottom);
-    v->slab[3] = 0.0f;
+    v->slab[3] = f.curve;
     v->eye[0] = f.camera[0];
     v->eye[1] = f.camera[2];
     v->light_count = f.light_count;
@@ -526,12 +526,19 @@ void harvest_timers(cx_volume* v) {
 }
 
 void mark_time(cx_volume* v, int mark) {
-    if (v->profile) gl::api().glQueryCounter(v->timers[v->timer_slot][mark], gl::TIMESTAMP);
+    // A slot not read back yet (a GPU more than kTimerSlots frames behind) sits this frame out.
+    if (v->profile && !v->timer_issued[v->timer_slot]) {
+        gl::api().glQueryCounter(v->timers[v->timer_slot][mark], gl::TIMESTAMP);
+    }
 }
 
 bool valid_frame(const cx_volume* v, const cx_volume_frame& f) {
     if (!(f.slab_top > f.slab_bottom) || !(f.fade_end > f.fade_start) || f.fade_start < 0.0f) {
         set_error("the slab and the fade need bottom < top and 0 <= start < end");
+        return false;
+    }
+    if (!std::isfinite(f.curve) || f.curve < 0.0f) {
+        set_error("the slab's curve must be finite and not negative");
         return false;
     }
     if (f.light_count < 1 || f.light_count > CX_VOLUME_MAX_LIGHTS) {

@@ -113,7 +113,11 @@ class VolumePassGlTest {
         probeProgram.link();
 
         volume = CendaRender.createVolume(VolumeSources.sample());
-        // The sample medium's own uniforms, on the march and on the light bake (the same module).
+        setSampleUniforms();
+    }
+
+    /** The sample medium's own uniforms, on the march and on the light bake (the same module). */
+    private void setSampleUniforms() {
         for (int program : new int[] {volume.marchProgram(0), volume.lightProgram()}) {
             ShaderProgram p = ShaderProgram.adopt(program);
             p.bind();
@@ -261,6 +265,81 @@ class VolumePassGlTest {
             if (full[i] > 0.2f && quarter[i] < 0.02f) holes++;
         }
         assertEquals(0, holes, "pixels the interleaved march never filled");
+    }
+
+    /**
+     * A module that says where its slab is empty is drawn as it was without saying so: the puffs fill the lowest
+     * quarter of a slab four times as tall, seen from below it and from high up inside it.
+     */
+    @Test
+    void jumpingEmptyAirDrawsTheSamePicture() {
+        String low = VolumeSources.sample().module()
+            .replace("float h = (p.y - uVolLightSlab.x) * uVolLightSlab.z;",
+                "float h = (p.y - uVolLightSlab.x) * uVolLightSlab.z * 4.0;");
+        assertNotEquals(VolumeSources.sample().module(), low, "the sample module's height line");
+        String clear = low + """
+
+            #define VOL_MODULE_CLEAR 1
+            float volClear(vec3 p, vec3 dir, float bend) {
+                float above = p.y - (uVolLightSlab.x + 0.25 / uVolLightSlab.z);
+                if (above <= 0.0) return 0.0;
+                return dir.y < -1e-4 ? above / -dir.y : 1e5;
+            }
+            """;
+        for (boolean fromAbove : new boolean[] {false, true}) {
+            float[] stepped = settleModule(low, fromAbove), jumped = settleModule(clear, fromAbove);
+            double difference = 0, light = 0;
+            for (int i = 0; i < stepped.length; i++) {
+                if (i % 4 == 3) continue;
+                difference += Math.abs(stepped[i] - jumped[i]);
+                light += stepped[i];
+            }
+            assertTrue(light / (SIZE * SIZE) > 0.05, "the puffs are drawn, from above: " + fromAbove);
+            assertTrue(difference < 0.06 * light, "mean difference " + difference / light + " of the picture's light, "
+                + "from above: " + fromAbove);
+        }
+    }
+
+    /**
+     * A curved slab comes down to the horizon: looking level from under it, a flat one leaves the rows just over
+     * the horizon empty, and one that sinks by its own height in 1,500 blocks fills them, and none far below.
+     */
+    @Test
+    void aCurvedSlabReachesTheHorizon() {
+        ShaderProgram march = ShaderProgram.adopt(volume.marchProgram(0));
+        march.bind();
+        march.setVec3("uVolSamplePuff", new Vector3f(PUFF_SPACING, 0.3f, 1f));
+        glUseProgram(0);
+        float[] light = new float[2], below = new float[2];
+        for (int curved = 0; curved < 2; curved++) {
+            VolumeFrame f = frame();
+            f.view.identity();
+            f.curve = curved * SLAB_BOTTOM / (1500f * 1500f);
+            float[] pixels = settle(f, 1);
+            // Row 0 is the lowest: the horizon lies between rows SIZE / 2 - 1 and SIZE / 2.
+            for (int x = 0; x < SIZE; x++) {
+                light[curved] += pixels[4 * ((SIZE / 2) * SIZE + x)];
+                below[curved] += pixels[4 * ((SIZE / 4) * SIZE + x)];
+            }
+        }
+        assertTrue(light[0] < 0.01f * SIZE, "level: nothing at the horizon, but " + light[0] / SIZE);
+        assertTrue(light[1] > 0.05f * SIZE, "curved: medium at the horizon, but " + light[1] / SIZE);
+        assertTrue(below[1] < 0.01f * SIZE, "and none on the ground, but " + below[1] / SIZE);
+    }
+
+    /** {@link #settle}'s picture of `module` in a slab four times as tall, from the ground or from its upper part. */
+    private float[] settleModule(String module, boolean fromAbove) {
+        volume.close();
+        volume = CendaRender.createVolume(new VolumeSources(module, VolumeSources.sample().entryModule(),
+            java.util.List.of(""), ""));
+        setSampleUniforms();
+        VolumeFrame f = frame();
+        f.slabTop = SLAB_BOTTOM + 4f * (SLAB_TOP - SLAB_BOTTOM);
+        if (fromAbove) {
+            f.camera.set(0f, f.slabTop - 20f, 0f);
+            f.view.identity().rotateX((float) Math.toRadians(50)).translate(0f, -f.camera.y, 0f);
+        }
+        return settle(f, 1);
     }
 
     /**

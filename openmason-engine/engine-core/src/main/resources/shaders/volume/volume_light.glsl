@@ -17,7 +17,7 @@ uniform sampler3D uVolLight1;       // far cascade
 uniform int uVolLightCascades;      // 0 = no volume: everything is unshadowed
 // Per cascade: xy = render-space xz + this = cascade-space xz, z = 1 / span, w = half span.
 uniform vec4 uVolLightGrid[2];
-uniform vec4 uVolLightSlab;         // bottom, top (render space), 1 / (top - bottom), unused
+uniform vec4 uVolLightSlab;         // bottom, top (render space), 1 / (top - bottom), curve (volume_common.glsl)
 uniform vec2 uVolLightEye;          // the cascades' centre, render-space xz
 uniform vec3 uVolLightDir[2];       // toward each light, as the volume was baked (slope-limited)
 uniform int uVolLightCount;
