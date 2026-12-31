@@ -1516,7 +1516,14 @@ void abi_omt_composite() {
 }
 }  // namespace
 
-int main() {
+// With --data only what walks every fixture and golden file (half a thousand models), which is not for CI.
+int main(int argc, char** argv) {
+    if (argc > 1 && std::string(argv[1]) == "--data") {
+        fixtures();
+        golden();
+        if (failures == 0) std::printf("omo: every file passed\n");
+        return failures == 0 ? 0 : 1;
+    }
     java_numbers();
     synthetic_round_trips();
     exact_layout();
@@ -1530,8 +1537,6 @@ int main() {
     abi_omt();
     abi_omt_composite();
     omt_flatten();
-    fixtures();
-    golden();
     if (failures != 0) {
         std::fprintf(stderr, "omo: %d check(s) failed\n", failures);
         return 1;

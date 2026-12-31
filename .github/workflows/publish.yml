@@ -104,6 +104,12 @@ jobs:
           cpack --preset release-editor -B "$RUNNER_TEMP/editor"
           rm -rf "$RUNNER_TEMP/editor/_CPack_Packages"
           ls -la "$RUNNER_TEMP/editor"
+          # package.cmake leaves out what it has no tool for: say so here, not to the person who looks for it.
+          case "${{ runner.os }}" in
+            Linux) ls "$RUNNER_TEMP"/editor/*.tar.gz "$RUNNER_TEMP"/editor/*.deb ;;
+            Windows) ls "$RUNNER_TEMP"/editor/*.zip "$RUNNER_TEMP"/editor/*.exe ;;
+            macOS) ls "$RUNNER_TEMP"/editor/*.dmg ;;
+          esac
 
       - uses: actions/upload-artifact@v7
         if: startsWith(github.ref, 'refs/tags/v')

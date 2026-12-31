@@ -162,8 +162,9 @@ if(CENDA_BUILD_KERNELS)
 
     # Each test finishes in well under a second; a hang should fail fast, not stall CI.
     set_tests_properties(omformat_smoke ${_kernel_tests} PROPERTIES TIMEOUT 120)
-    # omo walks ~500 fixture + golden OMOs (16 s release, ~2 min under ASan alone).
-    set_tests_properties(omo PROPERTIES TIMEOUT 900)
+    # Every fixture and golden model (~500; 13 s release, ~2 min under ASan alone): data-intensive, not on CI.
+    add_test(NAME omo_fixtures COMMAND omo --data)
+    set_tests_properties(omo_fixtures PROPERTIES TIMEOUT 900 LABELS data)
 endif()
 
 # Region store (cv_store_*, #120): links the store's object files directly (not the shared lib) so the

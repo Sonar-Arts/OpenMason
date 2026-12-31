@@ -98,6 +98,12 @@ jobs:
           cpack --preset release-editor -B "$RUNNER_TEMP/editor"
           rm -rf "$RUNNER_TEMP/editor/_CPack_Packages"
           ls -la "$RUNNER_TEMP/editor"
+          # package.cmake leaves out what it has no tool for: say so here, not to the person who looks for it.
+          case "${{ runner.os }}" in
+            Linux) ls "$RUNNER_TEMP"/editor/*.tar.gz "$RUNNER_TEMP"/editor/*.deb ;;
+            Windows) ls "$RUNNER_TEMP"/editor/*.zip "$RUNNER_TEMP"/editor/*.exe ;;
+            macOS) ls "$RUNNER_TEMP"/editor/*.dmg ;;
+          esac
 
       - name: The packaged editor starts
         # What it says about itself needs no window; that it answers proves the libraries beside it are found.
@@ -106,6 +112,19 @@ jobs:
           case "${{ runner.os }}" in
             Linux) tar xzf "$RUNNER_TEMP"/editor/*.tar.gz && ./*/bin/openmason --help ;;
             Windows) 7z x -bso0 "$RUNNER_TEMP"/editor/*.zip && ./*/openmason.exe --help ;;
+          esac
+
+      - name: The installed editor starts
+        # From where its menu entry looks for it. A silent installer returns before it is done, so it is waited for.
+        run: |
+          case "${{ runner.os }}" in
+            Linux)
+              dpkg-deb -x "$RUNNER_TEMP"/editor/*.deb "$RUNNER_TEMP/installed"
+              "$RUNNER_TEMP/installed/usr/bin/openmason" --help > /dev/null ;;
+            Windows)
+              setup=$(cygpath -w "$RUNNER_TEMP"/editor/*.exe)
+              powershell -Command "exit (Start-Process -Wait -PassThru -FilePath '$setup' -ArgumentList '/S').ExitCode"
+              "/c/Program Files/Open Mason/openmason.exe" --help > /dev/null ;;
           esac
 
       - uses: actions/upload-artifact@v7
