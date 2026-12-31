@@ -156,6 +156,11 @@ int32_t mas_release(mas_registry* registry, int64_t asset);
 /* The number of an asset that exists, without a reference; 0 when there is none. */
 int64_t mas_find(mas_registry* registry, int32_t type, const char* id);
 
+/* The id the asset was asked for by: a host that shares the registry with another one learns so what a job or an event of its
+ * own type is about when the other host asked for the asset. Copied into `out` as mas_error does; returns the full length in
+ * bytes, or an error. */
+int32_t mas_id(mas_registry* registry, int64_t asset, char* out, int32_t capacity);
+
 /* MAS_STATE_*, or an error. */
 int32_t mas_state(mas_registry* registry, int64_t asset);
 

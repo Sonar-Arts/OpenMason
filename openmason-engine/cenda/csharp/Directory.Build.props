@@ -1,0 +1,15 @@
+<Project>
+  <PropertyGroup>
+    <!-- What these projects make goes beside the native build, not between the sources: build/csharp here and in the unpacked SDK. -->
+    <MasonBuild>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)../build/csharp'))</MasonBuild>
+    <BaseIntermediateOutputPath>$(MasonBuild)obj/$(MSBuildProjectName)/</BaseIntermediateOutputPath>
+    <BaseOutputPath>$(MasonBuild)bin/$(MSBuildProjectName)/</BaseOutputPath>
+    <TargetFramework>net11.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+</Project>

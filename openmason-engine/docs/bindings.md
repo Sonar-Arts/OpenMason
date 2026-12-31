@@ -1,5 +1,7 @@
 # Java bindings
 
+(C# has its own generator and page: `sdk.md`.)
+
 Every call from Java into the engine's native libraries goes through classes that are generated from the C headers when the modules are built (#222).
 Nothing in Java repeats what a header says: no descriptor, no struct offset or size, no constant, no version. A signature that changes in a header breaks what
 calls it in the Java build.

@@ -1,0 +1,18 @@
+<!-- A C# program on Open Mason's SDK (#224):
+     dotnet run -p:OpenMasonSdk=<the unpacked SDK, or openmason-engine/cenda> - - <folder of the libraries> -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <OpenMasonSdk Condition="'$(OpenMasonSdk)' == ''">$(MSBuildThisFileDirectory)../../cenda</OpenMasonSdk>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="$(OpenMasonSdk)/csharp/OpenMason.Native/OpenMason.Native.csproj" />
+  </ItemGroup>
+</Project>

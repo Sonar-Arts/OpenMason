@@ -4,6 +4,7 @@ target/
 build/
 out/
 bin/
+obj/
 *.class
 *.log
 hs_err_pid*

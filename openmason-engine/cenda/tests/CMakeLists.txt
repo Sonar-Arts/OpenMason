@@ -53,6 +53,15 @@ if(CENDA_BUILD_KERNELS)
         add_test(NAME ${_test} COMMAND ${_test})
     endforeach()
 
+    # The C++ helpers a game gets in the SDK (native/host, #224).
+    foreach(_test host_settings host_assets)
+        add_executable(${_test} ${_test}_test.cpp)
+        target_include_directories(${_test} PRIVATE ${CMAKE_SOURCE_DIR}/native/host/include)
+        target_link_libraries(${_test} PRIVATE cenda_kernels cenda_warnings)
+        add_test(NAME ${_test} COMMAND ${_test})
+        set_tests_properties(${_test} PROPERTIES TIMEOUT 60)
+    endforeach()
+
     # net (mnt_*, #221): its hostile peers write to plain sockets. Never on CI: networking is tested on a developer's machine (release-data).
     set_tests_properties(net PROPERTIES LABELS data)
     target_sources(net PRIVATE ${CMAKE_SOURCE_DIR}/native/kernels/src/net/socket.cpp)

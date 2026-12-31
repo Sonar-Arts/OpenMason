@@ -252,6 +252,14 @@ jobs:
           done
           exit $status
 
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Programs outside this repository build on the SDK
+        # A C++ and a C# one (samples/sdk-*); drawing is left out, a runner has no display.
+        run: bash openmason-engine/cenda/sdk/check.sh "$(ls openmason-engine/cenda/target/openmason-cenda-*-sdk.zip)" --no-window
+
       - name: Upload test reports on failure
         if: failure()
         uses: actions/upload-artifact@v7

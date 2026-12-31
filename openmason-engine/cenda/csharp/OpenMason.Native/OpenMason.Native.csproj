@@ -1,0 +1,13 @@
+<!-- Open Mason's C headers for C#: typed calls, structs and constants, generated when this is built (docs/sdk.md).
+     A game references this project, from the SDK or from a checkout. -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- Structs are passed as they are and no call sets an error code: nothing for the runtime to convert. -->
+    <DisableRuntimeMarshalling>true</DisableRuntimeMarshalling>
+    <IsAotCompatible>true</IsAotCompatible>
+  </PropertyGroup>
+  <ItemGroup>
+    <MasonBindings Include="bindings.txt" />
+  </ItemGroup>
+  <Import Project="../OpenMason.Bindings.targets" />
+</Project>

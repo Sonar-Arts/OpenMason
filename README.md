@@ -20,4 +20,6 @@ apps/editor/run.sh
 
 It builds what changed, then starts the editor. The Java engine modules are for games on Open Mason; the editor does not need them.
 
+A game on the engine, in C++ or C#, needs its [SDK](openmason-engine/docs/sdk.md).
+
 Engine artifacts are published to [GitHub Packages](https://github.com/orgs/Sonar-Arts/packages?repo_name=OpenMason).

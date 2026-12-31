@@ -269,8 +269,14 @@ if(MSVC)
     # The C ABI is plain extern "C"; export it from the DLL without
     # per-function __declspec.
     set_target_properties(cenda_kernels PROPERTIES WINDOWS_EXPORT_ALL_SYMBOLS ON)
+    include(MasonImportLibrary)
+    mason_import_library(cenda_kernels ${CMAKE_CURRENT_SOURCE_DIR}/include)
 else()
     target_compile_options(cenda_kernels PRIVATE -ffp-contract=off)
+    if(NOT APPLE)
+        # A program that links this library (the SDK, #224) may have a zstd or yyjson of its own: neither gets the other's.
+        target_link_options(cenda_kernels PRIVATE -Wl,--exclude-libs,ALL -Wl,-Bsymbolic-functions)
+    endif()
     # Lets loops with float comparisons run on several particles at once. It is about the exception flags nobody
     # reads; results stay the same bits.
     set_source_files_properties(src/particles/particle_system.cpp PROPERTIES COMPILE_OPTIONS -fno-trapping-math)

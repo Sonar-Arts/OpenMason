@@ -237,6 +237,11 @@ void test_arguments() {
     CHECK(mas_release(h.registry, 99) == MAS_ERR_ARG);
     CHECK(mas_job_end(h.registry, 99, nullptr) == MAS_ERR_ARG);
     CHECK(mas_find(h.registry, 0, "a") == 0);
+    char id[4] = "xyz";
+    CHECK(mas_id(h.registry, 99, id, 4) == MAS_ERR_ARG);
+    const int64_t named = mas_acquire(h.registry, 0, "/a.txt");
+    CHECK(mas_id(h.registry, named, nullptr, 0) == 6 && mas_id(h.registry, named, id, 4) == 6 && std::strcmp(id, "/a.") == 0);
+    CHECK(mas_release(h.registry, named) == MAS_OK);
     CHECK(mas_changed(h.registry, "a", 9) == MAS_ERR_ARG);
     CHECK(mas_watch(h.registry, "/no/such/folder", "/", 50) == MAS_ERR_IO);
     CHECK(mas_watch(h.registry, ".", "/", 1) == MAS_ERR_ARG);
