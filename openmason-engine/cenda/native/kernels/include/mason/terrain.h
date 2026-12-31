@@ -142,7 +142,8 @@ enum { MTR_LAYER_SOLID = 0, MTR_LAYER_WATER = 1, MTR_LAYER_STAMP = 2, MTR_LAYER_
 /* The view's cubes with this layer (MTR_LAYER_WATER, MTR_LAYER_TRANSLUCENT), farthest first. */
 int32_t mtr_cubes_draw_layer(mtr_cubes* cubes, int32_t layer);
 
-/* Opaque terrain a light sees, whatever the camera does. `view_projection` as in mtr_view. */
+/* Opaque terrain a parallel light sees, whatever the camera does. `view_projection` as in mtr_view. Also draws what lies
+ * before its near plane, which still casts into the view: the caller turns GL_DEPTH_CLAMP on (msd_sun_draw does). */
 int32_t mtr_cubes_draw_light(mtr_cubes* cubes, const float view_projection[16], const int64_t origin[3]);
 
 /* Point-light shadows: plans the lights' faces over the cubes that may draw (mlt_pshadow_plan) and the host's

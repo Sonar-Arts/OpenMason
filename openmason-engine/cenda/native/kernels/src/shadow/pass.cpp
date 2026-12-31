@@ -302,6 +302,7 @@ int32_t msd_sun_plan(msd_pass* pass, const int64_t origin[3], const msd_sun_view
             seen.casters.clear();
             Frustum frustum{};
             frustum.set(v.view_projection);
+            frustum.open_near();  // however far toward the sun it stands, it casts
             const std::vector<Casters::Caster>& all = pass->casters.all();
             for (size_t c = 0; c < all.size(); c++) {
                 const msd_caster& caster = all[c].given;
@@ -347,7 +348,7 @@ int32_t msd_sun_draw(msd_pass* pass, mtr_cubes* cubes, uint32_t block_textures) 
         if (result == MSD_OK && !pass->make_programs()) result = MSD_ERR_GL;
         if (result == MSD_OK) {
             pass->uploaded += pass->casters.upload();
-            set_depth_state(pass->sun.offset_factor, pass->sun.offset_units);
+            set_depth_state(pass->sun.offset_factor, pass->sun.offset_units, true);
         }
         for (size_t i = 0; result == MSD_OK && i < pass->cascades.size(); i++) {
             const msd_sun_view& v = pass->cascades[i];

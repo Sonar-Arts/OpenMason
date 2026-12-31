@@ -21,6 +21,15 @@ float csmSampleCascade(int idx, vec3 worldPos) {
     return sum / (side * side);
 }
 
+// How much of a cascade's range, at its far end, fades into the next cascade.
+const float CSM_BLEND = 0.2;
+
+// Normal-offset bias: slide the receiver along its normal by ~1 texel,
+// growing at grazing angles where acne is worst.
+float csmCascadeVisibility(int idx, vec3 worldPos, vec3 normal, float grazing) {
+    return csmSampleCascade(idx, worldPos + normal * (u_shadowTexelWorld[idx] * (1.0 + 2.5 * grazing)));
+}
+
 // Sun visibility in [1 - u_shadowStrength, 1]. Multiply into diffuse and
 // specular only; ambient must stay untouched or shadows read as blackness.
 float csmShadowFactor(vec3 worldPos, vec3 normal, float viewDepth) {
@@ -31,11 +40,16 @@ float csmShadowFactor(vec3 worldPos, vec3 normal, float viewDepth) {
     if (ndl <= 0.0) return 1.0;
     int idx = viewDepth < u_cascadeSplits.x ? 0
             : (viewDepth < u_cascadeSplits.y ? 1 : 2);
-    // Normal-offset bias: slide the receiver along its normal by ~1 texel,
-    // growing at grazing angles where acne is worst.
     float grazing = clamp(1.0 - ndl, 0.0, 1.0);
-    vec3 offsetPos = worldPos + normal * (u_shadowTexelWorld[idx] * (1.0 + 2.5 * grazing));
-    float vis = csmSampleCascade(idx, offsetPos);
+    float vis = csmCascadeVisibility(idx, worldPos, normal, grazing);
+    // Neighbouring cascades differ in texel size and offset, so their shadow edges don't meet: a hard switch
+    // draws a line that travels with the camera. Cross-fade into the next one before this one ends.
+    if (idx < 2) {
+        float end = u_cascadeSplits[idx];
+        float band = end * CSM_BLEND;
+        float next = (viewDepth - (end - band)) / band;
+        if (next > 0.0) vis = mix(vis, csmCascadeVisibility(idx + 1, worldPos, normal, grazing), next);
+    }
     // Fade over the last 15% of range so the shadow boundary never pops.
     float fade = clamp((u_cascadeSplits.z - viewDepth)
             / max(u_cascadeSplits.z * 0.15, 0.001), 0.0, 1.0);

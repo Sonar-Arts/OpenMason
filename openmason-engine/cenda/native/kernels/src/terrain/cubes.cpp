@@ -556,7 +556,9 @@ bool mtr_cubes::ensure_culler() {
 // Opaque terrain in a frustum. `draws` says which cubes.
 template <typename Draws>
 void mtr_cubes::draw_solid(const float projection[16], const Origin& from, bool camera, Draws draws) {
-    const Frustum frustum(projection);
+    Frustum frustum(projection);
+    // Parallel light: what stands before the view still shades it, however far (the shadow pass clamps its depth).
+    if (!camera) frustum.open_near();
     const float lo[3] = {-desc.mesh_reach, -desc.mesh_reach, -desc.mesh_reach};
     const float hi = static_cast<float>(kRegionBlocks) + desc.mesh_reach;
     const float high[3] = {hi, hi, hi};

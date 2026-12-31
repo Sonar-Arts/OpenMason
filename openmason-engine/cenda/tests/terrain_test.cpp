@@ -463,6 +463,27 @@ void test_cubes() {
     CHECK(drawn_tags().size() == 5 && drawn_tags()[0] == tag_of(-20, 2, 0, 0));
     CHECK(fake.draws[0].origin[0] == static_cast<float>(-24 * 32 + 1024));  // relative to the light's own origin
 
+    // Parallel light along +x, x 320 .. 448 of it in view: the cubes before that cast too, what lies beyond does not.
+    float sun[16] = {};
+    sun[2] = 1 / 64.0F;   // clip z = (x - 384) / 64
+    sun[14] = -6;
+    sun[8] = 1 / 128.0F;  // clip x = z / 128
+    sun[5] = 1 / 128.0F;  // clip y = (y - 64) / 128
+    sun[13] = -0.5F;
+    sun[15] = 1;
+    const int64_t zero[3] = {0, 0, 0};
+    reset_draws();
+    CHECK(mtr_cubes_draw_light(cubes, sun, zero) == MTR_OK);
+    std::vector<uint32_t> lit = drawn_tags();
+    CHECK(std::count(lit.begin(), lit.end(), tag_of(-20, 2, 0, 0)) == 1);
+    CHECK(std::count(lit.begin(), lit.end(), tag_of(4, 2, 0, 0)) == 1);
+    CHECK(std::count(lit.begin(), lit.end(), tag_of(12, 2, 0, 0)) == 1);
+    sun[14] = 2;  // x -192 .. -64
+    reset_draws();
+    CHECK(mtr_cubes_draw_light(cubes, sun, zero) == MTR_OK);
+    lit = drawn_tags();
+    CHECK(std::count(lit.begin(), lit.end(), tag_of(-20, 2, 0, 0)) == 1 && std::count(lit.begin(), lit.end(), tag_of(4, 2, 0, 0)) == 0);
+
     // A mesh that goes, or comes anew, between the view and a draw is simply not there.
     CHECK(mtr_cubes_drop(cubes, 7, 2, 1) == 1 && mtr_cubes_drop(cubes, 7, 2, 1) == 0);
     CHECK(accept(cubes, CubeMesh(3, 2, 0, {0, 0, 0, 1, 0})) == 1);  // takes the freed slot

@@ -76,6 +76,7 @@ void SavedPassState::save() {
     blend = g.glIsEnabled(gl::BLEND) != 0;
     cull = g.glIsEnabled(gl::CULL_FACE) != 0;
     offset = g.glIsEnabled(gl::POLYGON_OFFSET_FILL) != 0;
+    clamp = g.glIsEnabled(gl::DEPTH_CLAMP) != 0;
     g.glGetFloatv(gl::POLYGON_OFFSET_FACTOR, &offset_factor);
     g.glGetFloatv(gl::POLYGON_OFFSET_UNITS, &offset_units);
     g.glGetIntegerv(gl::VIEWPORT, viewport);
@@ -104,13 +105,14 @@ void SavedPassState::restore() const {
     set(gl::BLEND, blend);
     set(gl::CULL_FACE, cull);
     set(gl::POLYGON_OFFSET_FILL, offset);
+    set(gl::DEPTH_CLAMP, clamp);
     g.glPolygonOffset(offset_factor, offset_units);
     g.glUseProgram(static_cast<gl::GLuint>(program));
     g.glBindVertexArray(static_cast<gl::GLuint>(vao));
     g.glActiveTexture(static_cast<gl::GLenum>(active_texture));
 }
 
-void set_depth_state(float offset_factor, float offset_units) {
+void set_depth_state(float offset_factor, float offset_units, bool clamp) {
     const gl::Api& g = gl::api();
     g.glEnable(gl::DEPTH_TEST);
     g.glDepthFunc(gl::LESS);
@@ -119,6 +121,7 @@ void set_depth_state(float offset_factor, float offset_units) {
     g.glDisable(gl::CULL_FACE);
     g.glEnable(gl::POLYGON_OFFSET_FILL);
     g.glPolygonOffset(offset_factor, offset_units);
+    set(gl::DEPTH_CLAMP, clamp);
 }
 
 }  // namespace mason::shadow

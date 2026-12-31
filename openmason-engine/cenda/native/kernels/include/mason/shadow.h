@@ -107,7 +107,9 @@ typedef struct msd_sun_settings {
 /* The map: a depth array for sampler2DArrayShadow. A new size loses what every layer holds: plan them all. */
 int32_t msd_sun_set(msd_pass* pass, const msd_sun_settings* settings);
 
-/* A cascade that is drawn again. The others keep their depth. */
+/* A cascade that is drawn again. The others keep their depth. Casters and terrain nearer to the light than the view's
+ * near plane still cast (flattened onto it), however far off: a low sun throws the shadow of a tree a long way, and every
+ * cascade has to agree on it. */
 typedef struct msd_sun_view {
     float view_projection[16]; /* render space */
     float center[3];           /* of the cascade's bounding sphere, render space */

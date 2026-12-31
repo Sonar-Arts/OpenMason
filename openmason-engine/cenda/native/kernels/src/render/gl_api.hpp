@@ -65,6 +65,7 @@ inline constexpr GLenum STENCIL_ATTACHMENT = 0x8D20;
 inline constexpr GLenum CULL_FACE = 0x0B44;
 inline constexpr GLenum SCISSOR_TEST = 0x0C11;
 inline constexpr GLenum DEPTH_TEST = 0x0B71;
+inline constexpr GLenum DEPTH_CLAMP = 0x864F;
 inline constexpr GLenum BLEND = 0x0BE2;
 inline constexpr GLenum VIEWPORT = 0x0BA2;
 inline constexpr GLenum TEXTURE_2D = 0x0DE1;

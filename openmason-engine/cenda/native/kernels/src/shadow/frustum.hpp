@@ -25,6 +25,12 @@ struct Frustum {
         plane(5, m03 - m02, m13 - m12, m23 - m22, m33 - m32);
     }
 
+    // Lets through whatever lies before the near plane: for parallel light, all that can still cast into the view.
+    void open_near() {
+        p[4][0] = p[4][1] = p[4][2] = 0.0f;
+        p[4][3] = 1.0f;
+    }
+
     void plane(int i, float x, float y, float z, float w) {
         float invl = invsqrt(x * x + y * y + z * z);
         p[i][0] = x * invl;
