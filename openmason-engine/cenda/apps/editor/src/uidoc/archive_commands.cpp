@@ -1,6 +1,9 @@
 #include "uidoc/archive_commands.hpp"
 
 #include "core/files.hpp"
+#include "core/log.hpp"
+#include "plugin/host.hpp"
+#include "uidoc/game_ui.hpp"
 #include "uidoc/ui_document.hpp"
 
 #include "assets.hpp"
@@ -145,14 +148,41 @@ Command command(const std::string& name) {
     return it == std::end(kCommands) ? nullptr : it->second;
 }
 
+bool has_unknown_widget(const ui::Findings& findings) {
+    return std::ranges::any_of(findings.list, [](const ui::Finding& f) { return f.code == "UNSUPPORTED_WIDGET_VERSION"; });
+}
+
+// The widgets of the installed plugins become known, as when the editor starts. What is wrong with a plugin is only told.
+void learn_widgets(const Plugins& plugins) {
+    Log::instance().print_from(Level::warning);
+    Contributions known;
+    known.add_core_file_types();
+    GameTargets targets(known.targets);
+    PluginHost host(known, targets, plugins.settings);
+    try {
+        host.load(plugins.folders);
+        GameWidgets::of(known).publish();
+    } catch (const std::exception& e) {
+        log_warning("The widgets of the plugins are left out: {}", e.what());
+    }
+    Log::instance().print_from(Level::info);
+}
+
 }  // namespace
 
 bool wants_archives(std::span<const std::string> arguments) { return !arguments.empty() && command(arguments[0]) != nullptr; }
 
-int run_archives(std::span<const std::string> arguments, std::ostream& out, std::ostream& err) {
+int run_archives(std::span<const std::string> arguments, const Plugins& plugins, std::ostream& out, std::ostream& err) {
     try {
         expect(wants_archives(arguments));
-        command(arguments[0])(arguments.subspan(1), out);
+        const auto run = [&] { command(arguments[0])(arguments.subspan(1), out); };
+        try {
+            run();
+        } catch (const ui::FormatError& e) {  // nothing was written or said before
+            if (!has_unknown_widget(e.findings)) throw;
+            learn_widgets(plugins);
+            run();
+        }
         return 0;
     } catch (const Usage&) {
         err << kUsage;

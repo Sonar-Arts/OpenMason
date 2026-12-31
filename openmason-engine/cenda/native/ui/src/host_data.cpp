@@ -134,7 +134,7 @@ void HostSource::deliver() {
     if (!collection_) return replace(std::move(next), {});
     bytes_.clear();
     state_ = std::move(next);
-    fire(state_, {});
+    fire({});
 }
 
 void HostSource::replace(DataState next, Bytes bytes) {
@@ -142,7 +142,7 @@ void HostSource::replace(DataState next, Bytes bytes) {
     if (!collection_) {
         if (next == state_) return;
         state_ = std::move(next);
-        return fire(state_, {});
+        return fire({});
     }
     const ListChanges changes = diff_lists(items_, *next.value.array(), type_.identity).value_or(ListChanges());
     items_ = *next.value.array();
@@ -153,7 +153,7 @@ void HostSource::replace(DataState next, Bytes bytes) {
 void HostSource::changed(const ListChanges& changes) {
     const bool was_ready = state_.is_ready();
     state_ = DataState::ready(items_);
-    fire(state_, was_ready ? changes : ListChanges());
+    fire(was_ready ? changes : ListChanges());
 }
 
 void HostSource::changed(ListChange change) {
@@ -162,21 +162,30 @@ void HostSource::changed(ListChange change) {
     changed(one);
 }
 
-// Both are the caller's to keep: a document that reacts may change this source again before the next one hears of it.
-void HostSource::fire(const DataState& state, const ListChanges& changes) {
+// A document that reacts may change this source again. It sees its own change at once, but not before every document has
+// heard the ones made before it: each call delivers from the oldest change on until its own has reached everybody.
+void HostSource::fire(const ListChanges& changes) {
     if (observers_.empty()) return;
-    const DataState now = state;
-    const auto round = observers_;
-    for (const auto& o : round) {
-        if (std::ranges::find(observers_, o) == observers_.end()) continue;  // left because of what an earlier one did
-        const auto document = o->document.lock();
-        if (document == nullptr || document->scope == nullptr) continue;
-        try {
-            if (changes.empty()) document->scope->changed(o->root, now);
-            else document->scope->changed(o->root, changes);
-        } catch (const std::exception& e) {
-            document->host->callbacks_.log(Severity::kError, std::string("UI data listener failed: ") + e.what());
-        }
+    const auto alive = shared_from_this();
+    const auto mine = std::make_shared<Round>(Round{state_, changes, observers_});
+    rounds_.push_back(mine);
+    while (true) {
+        while (!rounds_.empty() && rounds_.front()->told_all()) rounds_.pop_front();
+        if (mine->told_all()) return;
+        const std::shared_ptr<Round> oldest = rounds_.front();
+        tell(oldest->observers[oldest->next++], *oldest);
+    }
+}
+
+void HostSource::tell(const std::shared_ptr<const Observer>& observer, const Round& round) {
+    if (std::ranges::find(observers_, observer) == observers_.end()) return;  // it left meanwhile
+    const auto document = observer->document.lock();
+    if (document == nullptr || document->scope == nullptr) return;
+    try {
+        if (round.changes.empty()) document->scope->changed(observer->root, round.state);
+        else document->scope->changed(observer->root, round.changes);
+    } catch (const std::exception& e) {
+        document->host->callbacks_.log(Severity::kError, std::string("UI data listener failed: ") + e.what());
     }
 }
 
@@ -234,11 +243,9 @@ void HostSource::move(int from, int to) {
     edit();
     if (from == to) return;
     const int size = static_cast<int>(items_.size());
-    if (from < 0 || from >= size) throw std::out_of_range("Index " + std::to_string(from) + " out of bounds for length " + std::to_string(size));
+    for (const int i : {from, to}) if (i < 0 || i >= size) throw std::out_of_range("Index " + std::to_string(i) + " out of bounds for length " + std::to_string(size));
     Value item = std::move(items_[static_cast<std::size_t>(from)]);
     items_.erase(items_.begin() + from);
-    // As it always was: with a bad target the item is gone, and nobody is told.
-    if (to < 0 || to >= size) throw std::out_of_range("Index: " + std::to_string(to) + ", Size: " + std::to_string(size - 1));
     items_.insert(items_.begin() + to, std::move(item));
     changed(ListChange{ListChange::Kind::kMove, from, to, {}});
 }

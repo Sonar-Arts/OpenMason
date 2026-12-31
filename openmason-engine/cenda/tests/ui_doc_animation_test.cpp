@@ -248,6 +248,59 @@ CASE(scale_and_rotate_turn_about_the_transform_origin_or_the_sprite_pivot) {
     CHECK_EQ(origin_expected, card_element.paint_bounds(), "an explicit origin beats the pivot: (150, 50)");
 }
 
+// --- Curves that go past their ends -----------------------------------------------------------------
+
+// Half way up at 1.0875 and beyond: "back out". Its mirror image winds up below 0 first.
+static const Array PAST = arr(0.34, 1.56, 0.64, 1), WIND_UP = arr(0.36, 0, 0.66, -0.56);
+
+static Ui tweened(const Object& from, const Object& to, const Array& bezier, double at) {
+    Ui ui = run(screen("t:ui/past", box("root").kids(box("panel"))));
+    ui.tween("panel", to, 1, "linear", {.from = from, .bezier = bezier});
+    frame(ui, at);
+    return ui;
+}
+
+// What `property` shows then.
+static Value midway(const std::string& property, const Value& from, const Value& to, const Array& bezier, double at) {
+    Ui ui = tweened(obj(property, from), obj(property, to), bezier, at);
+    return shown(ui, "panel", property);
+}
+
+CASE(a_curve_may_go_past_the_end_and_lands_on_it) {
+    Ui ui = tweened(obj("translate-x", 0), obj("translate-x", 100), PAST, 0.6);
+    CHECK(num(ui, "panel", "translate-x") > 105, "was " + show(num(ui, "panel", "translate-x")));
+    frame(ui, 0.4);
+    CHECK_EQ(100.0, num(ui, "panel", "translate-x"));
+    Ui back = tweened(obj("translate-x", 0), obj("translate-x", 100), WIND_UP, 0.4);
+    CHECK(num(back, "panel", "translate-x") < -5, "was " + show(num(back, "panel", "translate-x")));
+    Ui percent = tweened(obj("translate-x", "0%"), obj("translate-x", "50%"), PAST, 0.6);
+    CHECK(text(shown(percent, "panel", "translate-x")).starts_with("5"), show(shown(percent, "panel", "translate-x")));
+    CHECK(!(shown(percent, "panel", "translate-x") == Value("50%")));
+}
+
+CASE(key_tracks_and_transitions_go_past_their_ends_too) {
+    Ui ui = run(screen("t:ui/past", box("root").kids(box("panel").name("panel").cls("p")),
+        sheet("t", rule("#panel.moved", {tr("translate-y", 1, "linear", 0, PAST)}, "translate-y", 100))));
+    ui.play(clip_keys(key(0, 0, "linear", PAST), key(1, 100)));
+    ui.find("panel").add_class("moved");
+    ui.resolve_styles();
+    frame(ui, 0.6);
+    CHECK(num(ui, "panel", "translate-x") > 105);
+    CHECK(num(ui, "panel", "translate-y") > 105);
+    frame(ui, 0.5);
+    CHECK_EQ(100.0, num(ui, "panel", "translate-x"));
+    CHECK_EQ(100.0, num(ui, "panel", "translate-y"));
+}
+
+CASE(what_has_limits_stays_inside_them) {
+    CHECK_EQ(1.0, midway("opacity", 0, 1, PAST, 0.6));
+    CHECK_EQ(0.0, midway("opacity", 0, 1, WIND_UP, 0.4));
+    CHECK(number(midway("opacity", 0, 0.5, PAST, 0.6)) > 0.52, "there is room above");
+    CHECK_EQ(0.0, midway("width", 100, 0, PAST, 0.6), "no size is negative");
+    CHECK_EQ("#FF0000FF", midway("background-color", "#000000FF", "#FF0000FF", PAST, 0.6));
+    CHECK_EQ("#000000FF", midway("background-color", "#000000FF", "#FF0000FF", WIND_UP, 0.4));
+}
+
 // --- Clocks ---------------------------------------------------------------------------------------
 
 static Clip slide(const std::string& id, const std::string& target) {

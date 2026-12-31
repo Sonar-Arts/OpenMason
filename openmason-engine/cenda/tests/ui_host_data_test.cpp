@@ -4,7 +4,9 @@
 //   ui_host_data [recording]      another, larger one
 #include "host_data.hpp"
 
+#include <array>
 #include <cstdio>
+#include <cstdlib>
 #include <fstream>
 #include <iterator>
 #include <set>
@@ -107,11 +109,20 @@ struct World {
         }
     }
 
-    void event(Array rest, const char* kind) {
-        rest.insert(rest.begin(), kind);
-        events.emplace_back(std::move(rest));
+    void event(const Array& rest, const char* kind) {
+        Array all;  // built from the front: GCC 13 takes an insert there for one past the end
+        all.reserve(rest.size() + 1);
+        all.emplace_back(kind);
+        for (const Value& v : rest) all.push_back(v);
+        events.emplace_back(std::move(all));
     }
-    void nested(const Value& ops) { for (const Value& o : items(ops)) event({run(o)}, "nested"); }
+    void nested(const Value& ops) {
+        for (const Value& o : items(ops)) {
+            Array answer;
+            answer.push_back(run(o));
+            event(answer, "nested");
+        }
+    }
 
     Value run(const Value& op) {
         const auto failed = [](const char* kind, const std::exception& e) { return Array{kind, e.what()}; };
@@ -223,7 +234,9 @@ struct World {
             const auto origin = std::ranges::find(kOrigins, str(at(op, 5))) - std::begin(kOrigins);
             return called(op, doc(op).scope->invoke(str(at(op, 2)), at(op, 3), {str(at(op, 4)), static_cast<CallSite::Origin>(origin)}));
         } else if (what == "complete") {
-            const auto call = std::exchange(started[static_cast<std::size_t>(num(at(op, 1)))], std::nullopt);
+            const auto index = static_cast<std::size_t>(num(at(op, 1)));
+            if (index >= started.size()) return {};  // its handler was never run
+            const auto call = std::exchange(started[index], std::nullopt);
             if (!call) return {};
             const std::string failed = str(at(op, 2));
             completions[++last_completion] = {*call, failed.empty() ? Value(Object{{"ok", at(op, 3)}}) : Value(Object{{"failed", "java.lang.IllegalStateException: " + failed}, {"message", failed}})};
@@ -322,6 +335,7 @@ struct World {
     }
 };
 
+// With MASON_UI_REFREEZE=<file> every step that differs is listed, and the recording is written there with what the host does now.
 void replay(const std::string& path) {
     std::ifstream in(path, std::ios::binary);
     const std::vector<char> raw((std::istreambuf_iterator<char>(in)), {});
@@ -329,33 +343,44 @@ void replay(const std::string& path) {
     if (raw.empty()) return;
     std::size_t read = 0;
     const Value recording = decode({reinterpret_cast<const uint8_t*>(raw.data()), raw.size()}, read, kDocumentDepth);
-    const Array& scenarios = items(at(recording, 3));
+    const char* refrozen = std::getenv("MASON_UI_REFREEZE");
+    Array now;
     std::size_t steps = 0, wrong = 0;
-    for (std::size_t n = 0; n < scenarios.size() && wrong < 5; n++) {
-        World w(recording, at(scenarios[n], 0));
-        const Array& log = items(at(scenarios[n], 1));
-        for (std::size_t i = 0; i < log.size(); i++) {
+    for (const Value& scenario : items(at(recording, 3))) {
+        World w(recording, at(scenario, 0));
+        Array answers;
+        for (const Value& step : items(at(scenario, 1))) {
             w.events.clear();
-            Array got{w.run(at(log[i], 0))};
+            Array got;
+            got.push_back(at(step, 0));
+            got.push_back(w.run(at(step, 0)));
             got.emplace_back(std::move(w.events));
             got.push_back(w.all_problems());
             got.push_back(w.changes());
-            bool same = true;
-            for (std::size_t part = 0; part < got.size(); part++) {
-                const std::string want = show(at(log[i], part + 1)), have = show(got[part]);
-                if (want == have) continue;
-                static constexpr const char* kParts[] = {"answer", "events", "problems", "sources"};
-                std::fprintf(stderr, "FAIL scenario %zu step %zu %s: %s\n  want %s\n  got  %s\n", n, i, show(at(log[i], 0)).c_str(), kParts[part], want.c_str(), have.c_str());
-                same = false;
+            std::string differs;
+            for (std::size_t part = 1; part < got.size(); part++) {
+                const std::string want = show(at(step, part)), have = show(got[part]);
+                static constexpr const char* kParts[] = {"", "answer", "events", "problems", "sources"};
+                if (want != have) differs += std::string("\n  ") + kParts[part] + "\n    want " + want + "\n    got  " + have;
             }
             steps++;
-            if (same) continue;
-            wrong++;
-            failures++;
-            break;  // what follows is wrong for the same reason
+            if (!differs.empty()) {
+                wrong++;
+                std::printf("%s scenario %zu step %zu %s%s\n", refrozen == nullptr ? "FAIL" : "CHANGED", now.size(), answers.size(), show(got[0]).c_str(), differs.c_str());
+            }
+            answers.emplace_back(std::move(got));
+            if (!differs.empty() && refrozen == nullptr) break;  // what follows is wrong for the same reason
         }
+        now.emplace_back(Array{at(scenario, 0), std::move(answers)});
+        if (refrozen == nullptr && wrong >= 5) break;
     }
-    std::printf("%zu scenarios, %zu steps\n", scenarios.size(), steps);
+    std::printf("%zu scenarios, %zu steps, %zu differ\n", now.size(), steps, wrong);
+    if (refrozen == nullptr) {
+        failures += static_cast<int>(wrong);
+        return;
+    }
+    const std::vector<uint8_t> out = bytes_of(Array{at(recording, 0), at(recording, 1), at(recording, 2), std::move(now)});
+    std::ofstream(refrozen, std::ios::binary).write(reinterpret_cast<const char*>(out.data()), static_cast<std::streamsize>(out.size()));
 }
 
 std::shared_ptr<HostData> plain_host(std::vector<std::string>* log = nullptr) {
@@ -424,6 +449,140 @@ void lifetimes() {
     CHECK(log.empty());
 }
 
+Value ready(Value v) { return Object{{"ready", std::move(v)}}; }
+
+// Documents that watch the root "n" of one host and react to what they hear.
+struct Watchers {
+    struct One {
+        std::unique_ptr<Scope> scope;
+        WatchPtr watch;
+        Array items;                                    // of a list: the edits it heard, applied one by one
+        std::function<void(const Value& state)> react;  // after it was written down
+    };
+
+    std::vector<std::string> log;
+    std::shared_ptr<HostData> host = plain_host(&log);
+    std::shared_ptr<HostSource> source;
+    std::map<std::string, One> all;
+    std::string heard;  // "A1 B1 ": who heard what, over all documents
+
+    explicit Watchers(std::shared_ptr<HostSource> s) : source(std::move(s)) {
+        host->add_root("n", source, "t:one", 1, {});
+        for (const char* name : {"A", "B", "C"}) join(name);
+    }
+    void join(const std::string& name) {
+        One& one = all[name];
+        if (one.scope == nullptr) one.scope = std::make_unique<Scope>("t:" + name, std::nullopt, data_host(host, one.scope), [](const Problem&) {});
+        one.watch = one.scope->watch(DataPath::parse("n"), [this, &one, name](const DataState& state, const ListChanges& edits) {
+            if (state.value.array() == nullptr) {
+                heard += name + java_text(*state.value.number()).substr(0, 1) + " ";
+            } else {
+                CHECK(apply_changes(one.items, edits));
+                CHECK(Value(one.items) == state.value);  // each edit against the list it was made on
+                heard += name + std::to_string(one.items.size()) + " ";
+            }
+            if (one.react) one.react(state.value);
+        });
+        one.items = one.watch->last.value.array() == nullptr ? Array() : *one.watch->last.value.array();
+    }
+    void leave(const std::string& name) { all[name].scope->unwatch(all[name].watch); }
+    Value read(const std::string& name) { return all[name].scope->read(DataPath::parse("n")).value; }
+    void set(int n) { source->set(bytes_of(ready(n))); }
+    std::string take() { return std::exchange(heard, {}); }
+};
+
+std::shared_ptr<HostSource> number_cell() { return std::make_shared<HostSource>("int", DataState::ready(0)); }
+
+// A document that changes what it hears of: everybody hears every change, in the order they were made.
+void changes_made_while_hearing() {
+    {
+        Watchers w(number_cell());
+        w.all["A"].react = [&](const Value& v) {
+            if (!(v == Value(1))) return;
+            w.set(2);
+            CHECK(w.read("A") == w.source->state().value);  // who sets and then reads sees the new value
+        };
+        w.set(1);
+        CHECK(w.take() == "A1 B1 C1 A2 B2 C2 ");
+        w.all["B"].react = [&](const Value& v) {
+            if (!(v == Value(1))) return;
+            w.set(3);
+            CHECK(w.read("B") == w.source->state().value);
+        };
+        w.set(1);
+        CHECK(w.take() == "A1 B1 C1 A2 B2 C2 A3 B3 C3 ");
+        CHECK(w.source->state().value == Value(3));
+        w.set(4);
+        CHECK(w.take() == "A4 B4 C4 ");  // nothing is left over
+    }
+    {  // one that fails does not stop the others, whichever change it is
+        Watchers w(number_cell());
+        w.all["A"].react = [&](const Value& v) { if (v == Value(1)) w.set(2); };
+        w.all["B"].react = [](const Value&) { throw std::runtime_error("no"); };
+        w.set(1);
+        CHECK(w.take() == "A1 B1 C1 A2 B2 C2 ");
+        CHECK(w.log.size() == 2 && w.log[0] == "UI data listener failed: no");
+    }
+    {  // a list, edited twice while the first edit is on its way
+        const auto item = [](const char* id) { return Value(Object{{"id", id}}); };
+        const Value type = Object{{"item", Object{{"fields", Object{{"id", "string"}}}, {"nullable", false}}}, {"identity", "id"}, {"nullable", false}};
+        Watchers w(std::make_shared<HostSource>(type, std::nullopt));
+        w.all["A"].react = [&, once = false](const Value&) mutable { if (!std::exchange(once, true)) w.source->insert(0, item("y")); };
+        w.all["B"].react = [&, once = false](const Value&) mutable {
+            if (std::exchange(once, true)) return;
+            w.source->remove("x");
+            w.source->insert({}, item("z"));
+            w.source->move(0, 1);
+        };
+        w.source->insert(0, item("x"));
+        CHECK(w.take() == "A1 B1 C1 A2 B2 C2 A1 B1 C1 A2 B2 C2 A2 B2 C2 ");
+        CHECK(w.log.empty());
+        for (const char* name : {"A", "B", "C"}) CHECK(Value(w.all[name].items) == w.source->state().value);
+    }
+}
+
+// Who leaves hears nothing more; who comes hears what is made after the state it was given.
+void leaving_and_joining_while_hearing() {
+    Watchers w(number_cell());
+    w.all["A"].react = [&](const Value& v) { if (v == Value(1)) w.set(2); };
+    w.all["B"].react = [&](const Value& v) {
+        if (!(v == Value(1))) return;
+        w.leave("C");
+        w.join("D");
+        CHECK(w.read("D") == Value(2));  // the change B itself has not heard of yet
+    };
+    w.set(1);
+    CHECK(w.take() == "A1 B1 A2 B2 ");
+    w.set(3);
+    CHECK(w.take() == "A3 B3 D3 ");
+    w.join("C");
+    w.all["B"].react = [&](const Value& v) { if (v == Value(1)) w.leave("C"), w.join("C"); };  // gone and back is new
+    w.set(1);
+    CHECK(w.take() == "A1 B1 D1 A2 B2 D2 ");
+    w.set(3);
+    CHECK(w.take() == "A3 B3 D3 C3 ");
+}
+
+void a_move_that_does_not_fit() {
+    const auto host = plain_host();
+    const Value type = Object{{"item", Object{{"fields", Object{{"id", "int"}}}, {"nullable", false}}}, {"identity", "id"}, {"nullable", false}};
+    const auto list = std::make_shared<HostSource>(type, std::nullopt);
+    host->add_root("n", list, "t:one", 1, {});
+    for (int i = 0; i < 3; i++) list->insert({}, Object{{"id", i}});
+    const Value before = list->state().value;
+    for (const auto& [from, to, wrong] : {std::array{0, 3, 3}, std::array{1, -1, -1}, std::array{3, 0, 3}}) {
+        std::string message;
+        try {
+            list->move(from, to);
+        } catch (const std::out_of_range& e) {
+            message = e.what();
+        }
+        CHECK(message == "Index " + std::to_string(wrong) + " out of bounds for length 3");
+        CHECK(Value(list->items()) == before);
+        CHECK(list->state().value == before);
+    }
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -431,6 +590,9 @@ int main(int argc, char** argv) {
     replay(argc > 1 ? argv[1] : here.substr(0, here.find_last_of("/\\") + 1) + "fixtures/ui/host_data/trace.bin");
     posts_from_threads();
     lifetimes();
+    changes_made_while_hearing();
+    leaving_and_joining_while_hearing();
+    a_move_that_does_not_fit();
     if (failures == 0) std::printf("ui_host_data: OK\n");
     return failures == 0 ? 0 : 1;
 }

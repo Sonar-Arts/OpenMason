@@ -5,7 +5,8 @@
 //  - `changed` takes the changes in the order they were made and finishes each one, watchers included, before the
 //    next. Watchers run in registration order, only when their value differs from the last one they saw; one that was
 //    dropped by an earlier one in the same round is not called.
-//  - The host pushes a change the moment it is made (host_data.hpp), also from inside `start` or `cancel`.
+//  - The host pushes a change the moment it is made (host_data.hpp), also from inside `start` or `cancel`. A change made
+//    while a document hears of an earlier one of the same source comes after it for every document.
 //  - `advance_epoch` cancels the pending calls first; the host resets its data after it.
 #pragma once
 

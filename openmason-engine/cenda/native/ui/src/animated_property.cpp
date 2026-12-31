@@ -66,6 +66,12 @@ Interp style_interp(std::string_view name, PropertyKind kind) {
 constexpr std::string_view kMotion[] = {"translate-x", "translate-y", "scale", "rotate", "left", "top", "right", "bottom", "width", "height",
     "margin-left", "margin-top", "margin-right", "margin-bottom", "flex-basis", "flex-grow"};
 
+// Sizes: a curve that goes past its end does not make one negative.
+constexpr std::string_view kSizes[] = {"width", "height", "min-width", "min-height", "max-width", "max-height", "font-size", "line-height", "row-gap", "column-gap"};
+bool is_size(std::string_view name) {
+    return std::ranges::find(kSizes, name) != std::end(kSizes) || name.starts_with("padding") || name.starts_with("border-") || name.starts_with("flex-");
+}
+
 // fn of two numbers or lengths of one unit, byte_fn of every byte of two colours; else `a`: auto and mixed units
 // would need the layout.
 template <typename Fn, typename ByteFn>
@@ -115,14 +121,23 @@ Value AnimatedProperty::neutral(const Value* other) const {
 Value AnimatedProperty::mix(const std::optional<Value>& start, const std::optional<Value>& end, float f) const {
     const Value from = start ? *start : neutral(pointer(end));
     const Value to = end ? *end : neutral(&from);
-    if (f >= 1.0f) return to;
-    if (f <= 0.0f || interp == Interp::kDiscrete) return from;
+    constexpr float kRounding = 1e-6f;  // of a curve that only just reaches its ends
+    if (f >= 1.0f && f <= 1.0f + kRounding) return to;
+    if (f <= 0.0f && f >= -kRounding) return from;
+    if (interp == Interp::kDiscrete) return f > 1.0f ? to : from;
     if (interp == Interp::kVisibility) {  // visible all the way when either end is
+        if (f > 1.0f) return to;
         const std::string *x = from.string(), *y = to.string();
-        return x == nullptr || y == nullptr || *x == "visible" || *y == "visible" ? Value("visible") : from;
+        return f < 0.0f || !(x == nullptr || y == nullptr || *x == "visible" || *y == "visible") ? from : Value("visible");
     }
-    return combined(interp, from, to, [f](double x, double y) { return x + (y - x) * static_cast<double>(f); }, [f](int x, int y) {
-        return static_cast<int>(round_half_up(static_cast<double>(static_cast<float>(x) + static_cast<float>(y - x) * f)));
+    // A curve may go past its ends (f below 0, above 1); what has limits stays inside them, or as far outside as its ends are.
+    const bool unit = interp == Interp::kOpacity, size = style && is_size(name);
+    return combined(interp, from, to, [f, unit, size](double x, double y) {
+        double v = x + (y - x) * static_cast<double>(f);
+        if (unit || size) v = std::max(v, std::min({0.0, x, y}));
+        return unit ? std::min(v, std::max({1.0, x, y})) : v;
+    }, [f](int x, int y) {
+        return std::clamp(static_cast<int>(round_half_up(static_cast<double>(static_cast<float>(x) + static_cast<float>(y - x) * f))), 0, 255);
     });
 }
 

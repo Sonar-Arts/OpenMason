@@ -56,6 +56,13 @@ private:
         std::weak_ptr<HostDocument> document;
         std::string root;
     };
+    struct Round {  // one change on its way to the documents that watched when it was made
+        DataState state;
+        ListChanges changes;  // that led to it; empty: it was replaced
+        std::vector<std::shared_ptr<const Observer>> observers;
+        std::size_t next = 0;
+        bool told_all() const { return next == observers.size(); }
+    };
 
     std::shared_ptr<HostData> host() const;
     void check_owner() const;
@@ -67,7 +74,8 @@ private:
     void replace(DataState state, Bytes bytes);
     void changed(const ListChanges& changes);
     void changed(ListChange change);
-    void fire(const DataState& state, const ListChanges& changes);
+    void fire(const ListChanges& changes);
+    void tell(const std::shared_ptr<const Observer>& observer, const Round& round);
     std::string item_key(const Value& item) const;  // throws std::invalid_argument for an unfit item
     std::optional<std::size_t> index_of(const std::string& key) const;
 
@@ -78,6 +86,7 @@ private:
     Array items_;  // of a collection, also while it is failed
     std::vector<uint8_t> bytes_;  // that led to the state; empty: something else did
     std::vector<std::shared_ptr<const Observer>> observers_;
+    std::deque<std::shared_ptr<Round>> rounds_;  // under way, the oldest first
 
     mutable std::mutex mutex_;  // guards what is below
     std::weak_ptr<HostData> host_;

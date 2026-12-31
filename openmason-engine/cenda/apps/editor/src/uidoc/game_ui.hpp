@@ -10,6 +10,17 @@
 
 namespace mason::editor::uidoc {
 
+// The widgets of games, by every plugin. publish() puts them in place of those before (widgets.hpp), from the thread of the window.
+struct GameWidgets {
+    std::vector<Widget> widgets = {};
+    WidgetAliases aliases = {};
+    std::vector<std::string> provider_widgets = {};  // types whose `provider` names a draw provider
+
+    // What cannot be read is logged and left out.
+    static GameWidgets of(const Contributions& known);
+    void publish() const { set_game_widgets(widgets, aliases); }
+};
+
 class GameUi {
 public:
     // Of the active target. Widgets, surfaces, symbols and texture files are those of every plugin, whatever the target is. What cannot
@@ -29,18 +40,15 @@ public:
     // What a picker offers for -sb-surface and -sb-symbol, sorted; empty for any other property.
     std::vector<std::string> theme_names(std::string_view property) const;
 
-    // The widgets of games. publish() puts them in place of those of the game before (widgets.hpp), from the thread of the window.
-    const std::vector<Widget>& widgets() const { return widgets_; }
-    const WidgetAliases& widget_aliases() const { return aliases_; }
-    void publish() const { set_game_widgets(widgets_, aliases_); }
+    const std::vector<Widget>& widgets() const { return widgets_.widgets; }
+    const WidgetAliases& widget_aliases() const { return widgets_.aliases; }
+    void publish() const { widgets_.publish(); }
 
 private:
     Game game_;
     std::string font_;
     std::optional<StageGame::Fixture> fixture_;
-    std::vector<Widget> widgets_;
-    WidgetAliases aliases_;
-    std::vector<std::string> provider_widgets_;
+    GameWidgets widgets_;
     struct Painters {
         std::vector<std::shared_ptr<Looks>> all;
         std::shared_ptr<Looks> own;  // of the active target: only its draw providers are asked

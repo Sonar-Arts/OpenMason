@@ -113,6 +113,8 @@ facade, and so did every `*DocumentGateTest` of the game, at 0 px.
 An intended change of behaviour goes into the recordings of `ui_anim` and `ui_paint` with `fixtures/ui/refreeze.py`; read
 the list it prints. Two were made right after the port (2026-12-27): a one-shot clip of a state keeps its pose under
 reduced motion, and text with an emoji has a width.
+A third on 2026-12-30: a curve with overshoot goes past its ends (`AnimatedProperty::mix`), where the old runtime cut it off; opacity,
+colours and sizes stay inside what they can be.
 
 Not checked: macOS. The Skia archives are built without RTTI and bring their own `typeinfo` of the standard exceptions;
 where those are compared by address (Mach-O), a `catch (const std::exception&)` of ours may not match.

@@ -143,7 +143,9 @@ CASE(labels_are_measured_and_placed_by_the_shared_font_metrics) {
             const Element el = host.ui.find(key);
             HouseFont font(el, scale);
             const Rect r = el.rect();
-            CHECK_NEAR(font.width(el.text("text")), r.width, 0.51, key + " width is its advance");
+            // The layout takes a text outward to whole pixels, at both ends; not every platform's letters have whole widths.
+            const float advance = font.width(el.text("text"));
+            CHECK(r.width > advance - 0.01f && r.width < advance + 2, key + " is " + show(r.width) + " wide for an advance of " + show(advance));
             int inside = 0, outside = 0;
             const float shadow = 2.0f;  // house-style text shadow offset
             for (int y = 0; y < host.height; y++) {

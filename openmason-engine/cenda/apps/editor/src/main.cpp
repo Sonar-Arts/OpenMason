@@ -266,7 +266,10 @@ int run(const Options& o) {
 
 int main(int argc, char** argv) {
     const std::vector<std::string> given(argv + 1, argv + argc);
-    if (uidoc::wants_archives(given)) return uidoc::run_archives(given, std::cout, std::cerr);
+    if (uidoc::wants_archives(given)) {
+        const AppPaths paths = AppPaths::of_system();
+        return uidoc::run_archives(given, {PluginHost::plugin_folders(paths.plugins()), paths.plugin_settings()}, std::cout, std::cerr);
+    }
     if (script::wants_headless(given)) return script::run_headless(given, std::cout, std::cerr);
     Options options;
     try {

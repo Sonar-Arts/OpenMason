@@ -525,8 +525,11 @@ export   <in.omui> <out.sbui> [--asset-id <id>]    a plain shared export
 import   <in.sbui> <out.omui> [--portable]
 ```
 
-Exit codes: 0 ok, 1 invalid input (diagnostics on stderr), 2 usage. No game is known here: a document that uses a
-game's widgets by their bare names (`ItemSlot`) is refused as having unknown widget types.
+Exit codes: 0 ok, 1 invalid input (diagnostics on stderr), 2 usage. A game's widgets and
+their old bare names (`ItemSlot`) are known from the installed plugins (`uiHosts`, `widgets` in
+[plugins.md](../plugins.md)), as in the editor: they are looked for where the editor looks (`OPENMASON_PLUGINS_DIR`, else
+its data folder), once a document has a widget type that is not the engine's. When no plugin has it either, the document
+is refused as having an unknown widget type. A plugin that cannot be read is a warning on stderr.
 
 ## Conformance fixtures
 

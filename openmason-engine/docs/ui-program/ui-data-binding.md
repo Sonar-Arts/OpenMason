@@ -21,7 +21,8 @@ A `UiHost` holds three things:
 - a **queue** (`queue()`) of tasks and posted data in one order, drained once per frame on the UI thread.
 
 A document connects with `mui_call "bind_host"`, given the host's address. From then on a change goes from the source straight
-into every document that watches it, in the order they began to, while the call that made it is still running. The bytes of the last
+into every document that watches it, in the order they began to, while the call that made it is still running. A change made while a document hears
+of an earlier one of the same source comes after it for every document. The bytes of the last
 value again cost a comparison and nothing else.
 
 Each root and each action belongs to a versioned `HostContract` (`stonebreak:session` v1); the activation gate (section 6) reads

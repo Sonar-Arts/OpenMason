@@ -62,7 +62,8 @@ An unset end animates from or to a neutral value: opacity 1, scale 1, other numb
 transparent version of the other colour, `visible`. Key easing (`linear`, `ease-in`, `ease-out`,
 `ease-in-out`, `step`) shapes the segment from a key to the next, with the engine's `format.oma.Easing`
 curves, or a custom `cubic-bezier` curve (`UiBezier`: a key's or transition's `bezier`, or the easing string
-`"cubic-bezier(x1, y1, x2, y2)"` of a Lua tween) that overrides the name; y may overshoot (back/bounce-like).
+`"cubic-bezier(x1, y1, x2, y2)"` of a Lua tween) that overrides the name; y may overshoot (back/bounce-like):
+the value goes past its end and lands on it. Opacity stays in 0..1, colours in their range, sizes at 0 or above.
 `var(--token)` key values resolve against the element when a clip or tween starts.
 
 **Motion** properties (translate, scale, rotate, insets, sizes, margins, `flex-basis/grow`) are what reduced

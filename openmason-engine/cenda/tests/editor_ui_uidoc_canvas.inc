@@ -10,7 +10,7 @@ namespace uiwork = mason::editor::uiwork;
 class DesignerRig {
 public:
     DesignerRig(const fs::path& folder, Window& window)
-        : window_(window.handle()), ui_(window.handle(), {}), project([folder] { return folder; }), open(project, folder / "recovery"), shared(open, {}),
+        : app_window_(window), window_(window.handle()), ui_(window.handle(), {}), project([folder] { return folder; }), open(project, folder / "recovery"), shared(open, {}),
           panel(shared, {.create = [this](uidoc::Template t) { created = t; }, .open = [this] { asked += "open "; }, .graphs = [this] { asked += "graphs "; },
                          .open_file = [this](const fs::path& f) { opened = f; }, .close = [this](const std::vector<uidoc::UiDocumentPtr>& d) { closing = d; },
                          .errors = [this] { return errors; }}) {
@@ -20,6 +20,7 @@ public:
     }
     void frames(int n = 2) {
         for (int i = 0; i < n; ++i) {
+            app_window_.poll();  // hands typed keys on, as in the program
             ui_.begin_frame();
             shared.begin_frame();
             const ImGuiViewport* const v = ImGui::GetMainViewport();
@@ -159,6 +160,7 @@ public:
     }
 
 private:
+    Window& app_window_;
     GLFWwindow* window_;
     Ui ui_;
 
