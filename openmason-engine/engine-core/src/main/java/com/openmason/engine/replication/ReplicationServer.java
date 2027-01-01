@@ -21,7 +21,7 @@ import static com.openmason.engine.replication.MasonReplication.check;
  *
  * <p>Once per tick: {@link #viewer} for every player, {@link #states()} filled with every entity, {@link #tick},
  * {@link #flush}. Between ticks {@link #track}, {@link #untrack}, {@link #resetViewer}, {@link #resendTo} and
- * {@link #resendFields} say what happened; the {@code flush} after them sends it at once.
+ * {@link #resendField} say what happened; the {@code flush} after them sends it at once.
  *
  * <p><b>Threads.</b> Any thread, but a filled {@link States} and the call it is for belong together: hosts that use
  * several threads hold their own lock around such a pair. Freed once unreachable.

@@ -251,8 +251,8 @@ public final class CendaRender {
      * drawWaterMeshes();                            // exactly one water layer is shaded
      * water.end();                                  // GL state restored
      * }</pre>
-     * The program is the host's: {@link WaterShaderSource#fragment} linked with the vertex stage of its water
-     * meshes. Between {@code begin} and {@code end} it is current, so the host may set its hooks' uniforms.
+     * The program is the host's: {@link com.openmason.engine.rendering.water.WaterShaderSource#fragment}
+     * linked with the vertex stage of its water meshes. Between {@code begin} and {@code end} it is current, so the host may set its hooks' uniforms.
      */
     public static final class Water implements AutoCloseable {
 

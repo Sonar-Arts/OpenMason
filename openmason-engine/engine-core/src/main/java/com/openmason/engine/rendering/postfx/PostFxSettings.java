@@ -4,7 +4,6 @@ import com.openmason.engine.abi.RenderAbi;
 import com.openmason.engine.abi.RenderAbi.cx_post_settings;
 
 import java.lang.foreign.MemorySegment;
-import java.lang.foreign.ValueLayout;
 
 /**
  * The post stack's values (#127): the Java mirror of {@code cx_post_settings} ({@code cenda/render.h}, where every
@@ -29,7 +28,7 @@ public final class PostFxSettings {
     public static final int AA_SMAA = RenderAbi.CX_AA_SMAA;
     /**
      * {@code CX_AA_TAA}: temporal; the host jitters its projection
-     * ({@link com.openmason.engine.rendering.postfx.PostProcessingPipeline#jitterProjection}).
+     * ({@link com.openmason.engine.rendering.postfx.PostProcessingPipeline#taaJitter}).
      */
     public static final int AA_TAA = RenderAbi.CX_AA_TAA;
 
@@ -65,9 +64,6 @@ public final class PostFxSettings {
     public float fxaaSubpixel;
     public float taaFeedback;
     public float taaNear;
-
-    private static final ValueLayout.OfInt I32 = ValueLayout.JAVA_INT;
-    private static final ValueLayout.OfFloat F32 = ValueLayout.JAVA_FLOAT;
 
     /** A copy of this. */
     public PostFxSettings copy() {
