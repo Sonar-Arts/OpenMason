@@ -10,13 +10,15 @@
 set -euo pipefail
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 samples=$here/../samples
-work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
+# A build server of .NET may still hold files on Windows: what cannot be removed is no failed check.
+work=$(mktemp -d); trap 'rm -rf "$work" || true' EXIT
 
 sdk=$here; window=()
 for word in "$@"; do
   case $word in
     --no-window) window=(--no-window) ;;
-    *.zip) mkdir "$work/sdk"; unzip -q "$word" -d "$work/sdk"; sdk=$work/sdk ;;
+    *.zip) zip=$(cd "$(dirname "$word")" && pwd)/$(basename "$word"); sdk=$work/sdk; mkdir "$sdk"
+      (cd "$sdk" && cmake -E tar xf "$zip") ;;  # not unzip: Git Bash on the Windows runners has none
     *) sdk=$(cd "$word" && pwd) ;;
   esac
 done
