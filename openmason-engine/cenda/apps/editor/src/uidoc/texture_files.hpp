@@ -6,24 +6,18 @@
 #include "assets.hpp"
 #include "core/files.hpp"
 #include "plugin/contributions.hpp"
+#include "ui_host/texture_container.hpp"
 
 #include <map>
 #include <span>
 
 namespace mason::editor::uidoc {
 
-using Containers = std::vector<TextureContainer>;
+using ui::host::Containers, ui::host::TextureContainer, ui::host::extensions_of, ui::host::plain_texture, ui::host::texture_sizes, ui::host::unwrap_texture;
 
 const TextureContainer* container_of(std::string_view file_name, const Containers& known);  // by its extension; null: none
-// The .omt in it. None when it is not such a container.
-std::optional<std::string> unwrap_texture(const TextureContainer& c, const std::string& file);
 // The container with another .omt in it. None when it cannot be written.
 std::optional<std::string> rewrap_texture(const TextureContainer& c, const std::string& file, const std::string& omt);
-// The .omt in the bytes of any of them, or the bytes themselves.
-std::string plain_texture(std::string bytes, const Containers& known);
-
-std::vector<std::string> extensions_of(const Containers& known);
-mason::ui::author::SizeOf texture_sizes(const Containers& known);  // for texture_size() and exports
 
 // The source of a container's layers, written from the container when there is none. One that is older than the container and differs
 // from it is written anew, and what it was is kept as "<name>.omt.stale". Throws std::runtime_error.

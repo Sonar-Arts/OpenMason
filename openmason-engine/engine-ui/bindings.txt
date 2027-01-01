@@ -1,0 +1,8 @@
+# What Bindgen makes of libmason_paint's headers (openmason-engine/bindgen/Bindgen.java, OpenMason #222).
+package com.openmason.engine.ui.abi
+library PaintLibrary.SPEC
+include ../cenda/native/paint/include
+include ../cenda/native/ui/include
+include ../cenda/native/ui_author/include
+
+header mason/paint.h mason/ui.h mason/ui_data.h mason/ui_author.h

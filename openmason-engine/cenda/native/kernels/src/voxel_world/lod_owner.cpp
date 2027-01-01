@@ -191,6 +191,12 @@ bool o_apply_commit(cv_lod* L, const Commit& c, std::vector<FootKey>& touched) {
         std::vector<FootKey> old(rf->second.begin(), rf->second.end());
         for (const FootKey& f : old) o_remove_foot(L, f);
     }
+    // Made for an earlier view, and this one no longer reaches the root: drawn now, nobody would take it away again (the planner
+    // forgets a root the owner cleared). It is told, in case its next view reaches there.
+    if (c.view_version < L->o_view_version && foot_dmin(c.root, L->o_viewers) > static_cast<double>(L->o_policy.radius)) {
+        touched.push_back(c.root);
+        return true;
+    }
     // Nodes grouped per stack footprint (nodes are sorted by (level, x, y, z), so the same x interleaves z).
     std::vector<size_t> idx(c.g.nodes.size());
     for (size_t i = 0; i < idx.size(); ++i) idx[i] = i;
@@ -353,8 +359,9 @@ void fill_stats(cv_lod* L, int64_t tick_us) {
         std::lock_guard<std::mutex> g(L->m);
         for (int lv = 1; lv < kLevels; ++lv) st.nodes_dirty += static_cast<int64_t>(L->dirty[lv].size());
         st.nodes_dirty += L->held_cubes;
+        st.grids_failing = grids_failing_locked(L);
         st.jobs_queued = static_cast<int64_t>(L->prep_q.size() + L->col_q.size() + L->commits.size() + L->pending.size() + L->wanted.size()) -
-                         std::min(L->grids_failing.load(), static_cast<int64_t>(L->wanted.size()));
+                         st.grids_failing;
         st.jobs_running = static_cast<int64_t>(L->running.size()) + L->prep_running + L->col_running;
         if (L->plan_busy || L->plan_wake || !L->done.empty() || !L->changed.empty() || !L->ready_in.empty() ||
             !L->owner_touched.empty()) {
@@ -376,7 +383,6 @@ void fill_stats(cv_lod* L, int64_t tick_us) {
     st.tick_us_max = L->tick_us_max;
     st.errors_total = L->errors_total.load();
     st.grids_sampled_total = L->grids_total.load();
-    st.grids_failing = L->grids_failing.load();
     st.corrupt_total = L->corrupt_total.load();
     st.resident_mesh_bytes = L->p_resident_bytes.load();
     st.planner_states = L->p_states.load();

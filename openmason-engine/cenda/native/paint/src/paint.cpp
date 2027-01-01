@@ -2,16 +2,8 @@
 #include "paint_internal.hpp"
 
 #include "include/core/SkColor.h"
-#include "include/core/SkColorSpace.h"
 #include "include/core/SkImageInfo.h"
 #include "include/core/SkMilestone.h"
-#include "include/gpu/ganesh/GrBackendSurface.h"
-#include "include/gpu/ganesh/SkSurfaceGanesh.h"
-#include "include/gpu/ganesh/gl/GrGLAssembleInterface.h"
-#include "include/gpu/ganesh/gl/GrGLBackendSurface.h"
-#include "include/gpu/ganesh/gl/GrGLDirectContext.h"
-#include "include/gpu/ganesh/gl/GrGLInterface.h"
-#include "include/gpu/ganesh/gl/GrGLTypes.h"
 
 #include <cstddef>
 
@@ -19,19 +11,7 @@
 #  error "MASON_SKIA_RELEASE is set by native/paint/CMakeLists.txt from cmake/MasonSkia.cmake"
 #endif
 
-namespace {
-
-constexpr int32_t kMaxSide = 16384;
-constexpr GrGLenum kGlRgba8 = 0x8058;  // GL_RGBA8
-
-GrGLFuncPtr resolve_gl(void* ctx, const char name[]) {
-    // Function pointers do not convert to void*: the host's getter travels behind a pointer to it.
-    const mp_gl_get_proc get = *static_cast<const mp_gl_get_proc*>(ctx);
-    return static_cast<GrGLFuncPtr>(get(name));
-}
-
-}  // namespace
-
+using mason::paint::kMaxSide;
 using mason::paint::fail;
 using mason::paint::fail_null;
 using mason::paint::g_error;
@@ -112,58 +92,4 @@ void* mp_surface_pixels(mp_surface* surface) {
 uint32_t mp_surface_color_at(const mp_surface* surface, int32_t x, int32_t y) {
     if (surface == nullptr || surface->gpu || x < 0 || y < 0 || x >= surface->width || y >= surface->height) return 0;
     return surface->bitmap.getColor(x, y);
-}
-
-mp_gl_context* mp_gl_context_create(mp_gl_get_proc get_proc) {
-    if (get_proc == nullptr) return fail_null<mp_gl_context>("mp_gl_context_create: null proc getter");
-    return guarded([&]() -> mp_gl_context* {
-        mp_gl_get_proc get = get_proc;
-        const sk_sp<const GrGLInterface> gl = GrGLMakeAssembledInterface(&get, resolve_gl);
-        if (!gl) return fail_null<mp_gl_context>("mp_gl_context_create: no usable GL context is current");
-        sk_sp<GrDirectContext> context = GrDirectContexts::MakeGL(gl);
-        if (!context) return fail_null<mp_gl_context>("mp_gl_context_create: Skia refused the GL context");
-        g_error.clear();
-        return new mp_gl_context{std::move(context)};
-    }, nullptr);
-}
-
-void mp_gl_context_destroy(mp_gl_context* context) { delete context; }
-
-void mp_gl_context_abandon(mp_gl_context* context) {
-    if (context != nullptr) context->context->abandonContext();
-}
-
-int32_t mp_gl_context_reset(mp_gl_context* context) {
-    if (context == nullptr) return fail(MP_ERR_ARG, "mp_gl_context_reset: null context");
-    context->context->resetContext();
-    return MP_OK;
-}
-
-mp_surface* mp_gl_surface_wrap(mp_gl_context* context, int32_t width, int32_t height, uint32_t framebuffer,
-                               int32_t top_left) {
-    if (context == nullptr) return fail_null<mp_surface>("mp_gl_surface_wrap: null context");
-    if (width <= 0 || height <= 0 || width > kMaxSide || height > kMaxSide) {
-        return fail_null<mp_surface>("mp_gl_surface_wrap: bad size " + std::to_string(width) + "x" + std::to_string(height));
-    }
-    return guarded([&]() -> mp_surface* {
-        GrGLFramebufferInfo fbo;
-        fbo.fFBOID = framebuffer;
-        fbo.fFormat = kGlRgba8;
-        // No MSAA, 8 stencil bits, RGBA8 tagged sRGB: what SkiaGlRenderer wraps.
-        const GrBackendRenderTarget target = GrBackendRenderTargets::MakeGL(width, height, 0, 8, fbo);
-        sk_sp<SkSurface> gpu = SkSurfaces::WrapBackendRenderTarget(
-                context->context.get(), target, top_left != 0 ? kTopLeft_GrSurfaceOrigin : kBottomLeft_GrSurfaceOrigin,
-                kRGBA_8888_SkColorType, SkColorSpace::MakeSRGB(), nullptr);
-        if (!gpu) {
-            g_error = "mp_gl_surface_wrap: Skia cannot wrap framebuffer " + std::to_string(framebuffer);
-            return nullptr;
-        }
-        auto surface = std::make_unique<mp_surface>();
-        surface->width = width;
-        surface->height = height;
-        surface->gpu = std::move(gpu);
-        surface->gpu_context = context->context;
-        g_error.clear();
-        return surface.release();
-    }, nullptr);
 }

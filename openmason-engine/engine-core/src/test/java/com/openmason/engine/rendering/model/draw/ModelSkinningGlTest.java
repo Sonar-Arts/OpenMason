@@ -1,17 +1,12 @@
 package com.openmason.engine.rendering.model.draw;
 
+import com.openmason.engine.rig.RigClip;
+import com.openmason.engine.testing.ModelInCode;
 import com.openmason.engine.testing.GlWindow;
-import com.openmason.engine.entity.model.EntityFace;
 import com.openmason.engine.entity.model.EntityGeometry;
-import com.openmason.engine.entity.model.EntityPart;
-import com.openmason.engine.format.oma.ParsedAnimClip;
-import com.openmason.engine.format.oma.ParsedAnimTrack;
-import com.openmason.engine.format.oma.ParsedKeyframe;
 import com.openmason.engine.rendering.gl.NativePassCheck;
 import com.openmason.engine.rig.CendaRig;
 import com.openmason.engine.rig.JointPalette;
-import com.openmason.engine.rig.RigModel;
-import com.openmason.engine.rig.Skin;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
@@ -21,8 +16,6 @@ import org.junit.jupiter.api.Test;
 import org.lwjgl.opengl.GL;
 
 import java.nio.ByteBuffer;
-import java.util.List;
-import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -94,26 +87,12 @@ class ModelSkinningGlTest {
     }
 
     private static EntityGeometry geometry(boolean riderSkinnedToMover) {
-        float h = 0.15f;
-        float[] v = {
-                -0.5f - h, -h, -2, -0.5f + h, -h, -2, -0.5f + h, h, -2, -0.5f - h, h, -2,
-                0.5f - h, -h, -2, 0.5f + h, -h, -2, 0.5f + h, h, -2, 0.5f - h, h, -2};
-        int[] idx = {0, 1, 2, 0, 2, 3, 4, 5, 6, 4, 6, 7};
-        List<EntityPart> parts = List.of(
-                new EntityPart("m", "mover", null, new Vector3f(), new Vector3f(), new Vector3f(), new Vector3f(1),
-                        List.of(new EntityFace(0, 0, 0, 6))),
-                new EntityPart("r", "rider", null, new Vector3f(), new Vector3f(), new Vector3f(), new Vector3f(1),
-                        List.of(new EntityFace(1, 0, 6, 6))));
-        List<Skin.Influence> skin = new java.util.ArrayList<>();
-        for (int i = 4; riderSkinnedToMover && i < 8; i++) skin.add(new Skin.Influence(i, new int[]{0}, new float[]{1f}));
-        int[] partOf = EntityGeometry.partJointOfVertex(parts, idx, v);
-        RigModel rig = RigModel.build(EntityGeometry.partSpecs(parts), List.of(), skin, partOf, null);
-        return new EntityGeometry(v, new float[16], idx, parts, Map.of(), -h, List.of(), rig);
+        ModelInCode squares = new ModelInCode().part("mover").square(0, -0.5f, -2, 0.15f).part("rider").square(0, 0.5f, -2, 0.15f);
+        return (riderSkinnedToMover ? squares.skinnedTo("mover") : squares).load();
     }
 
-    private static ParsedAnimClip moveMover() {
-        return new ParsedAnimClip("move", 30f, 1f, true, List.of(new ParsedAnimTrack("m", "mover", List.of(
-                new ParsedKeyframe(0f, new Vector3f(1, 0, 0), new Vector3f(), new Vector3f(1), "LINEAR")))));
+    private static RigClip moveMover() {
+        return ModelInCode.pose("mover", new Vector3f(1, 0, 0), new Vector3f());
     }
 
     private int[] drawAndRead(EntityGeometry geometry, ClipLayers layers) {
@@ -164,24 +143,11 @@ class ModelSkinningGlTest {
      */
     @Test
     void sixInfluencesAllBlendOnTheGpu() {
-        float h = 0.15f;
-        float[] v = {0.5f - h, -h, -2, 0.5f + h, -h, -2, 0.5f + h, h, -2, 0.5f - h, h, -2};
-        int[] idx = {0, 1, 2, 0, 2, 3};
-        List<EntityPart> parts = new java.util.ArrayList<>();
-        for (int k = 0; k < 6; k++) {
-            parts.add(new EntityPart("d" + k, "d" + k, null, new Vector3f(), new Vector3f(), new Vector3f(),
-                    new Vector3f(1), List.of()));
-        }
-        parts.add(new EntityPart("r", "rider", null, new Vector3f(), new Vector3f(), new Vector3f(), new Vector3f(1),
-                List.of(new EntityFace(0, 0, 0, 6))));
-        List<Skin.Influence> skin = new java.util.ArrayList<>();
-        for (int i = 0; i < 4; i++) skin.add(new Skin.Influence(i, new int[]{0, 1, 2, 3, 4, 5}, new float[]{1, 1, 1, 1, 1, 1}));
-        int[] partOf = EntityGeometry.partJointOfVertex(parts, idx, v);
-        RigModel rig = RigModel.build(EntityGeometry.partSpecs(parts), List.of(), skin, partOf, null);
-        assertEquals(6, rig.packed().ranges()[1], "all six influences packed");
-        EntityGeometry g = new EntityGeometry(v, new float[8], idx, parts, Map.of(), -h, List.of(), rig);
-        ParsedAnimClip moveD5 = new ParsedAnimClip("move", 30f, 1f, true, List.of(new ParsedAnimTrack("d5", "d5",
-                List.of(new ParsedKeyframe(0f, new Vector3f(6, 0, 0), new Vector3f(), new Vector3f(1), "LINEAR")))));
+        ModelInCode model = new ModelInCode();
+        String[] joints = {"d0", "d1", "d2", "d3", "d4", "d5"};
+        for (String joint : joints) model.part(joint);
+        EntityGeometry g = model.part("rider").square(0, 0.5f, -2, 0.15f).skinnedTo(joints).load();
+        RigClip moveD5 = ModelInCode.pose("d5", new Vector3f(6, 0, 0), new Vector3f());
 
         int[] rest = drawAndRead(g, ClipLayers.REST);
         assertTrue(rest[40] > 0, "rider at pixel 40");
@@ -190,15 +156,13 @@ class ModelSkinningGlTest {
         assertTrue(row[56] > 0, "the six-way blend moved it +1 (16 px)");
     }
 
-    /** A white-textured square facing the camera at x = +0.5 (pixel 40), with the given corner normals. */
-    private static EntityGeometry litSquare(short[] normals, float[] baseColor) {
-        float h = 0.3f;
-        float[] v = {0.5f - h, -h, -2, 0.5f + h, -h, -2, 0.5f + h, h, -2, 0.5f - h, h, -2};
-        int[] idx = {0, 1, 2, 0, 2, 3};
-        List<EntityPart> parts = List.of(new EntityPart("s", "square", null, new Vector3f(), new Vector3f(),
-                new Vector3f(), new Vector3f(1), List.of(new EntityFace(0, 0, 0, 6))));
-        var white = new com.openmason.engine.entity.model.MaterialImage(1, 1, new byte[]{-1, -1, -1, -1}, baseColor);
-        return new EntityGeometry(v, new float[8], idx, parts, Map.of(0, white), -h, List.of(), null, normals);
+    /** A square of one colour facing the camera at x = +0.5 (pixel 40), its corners' normals {@code (x, y)} octahedral or flat. */
+    private static EntityGeometry litSquare(short[] normal, float... rgb) {
+        ModelInCode square = new ModelInCode().part("square").square(0, 0.5f, -2, 0.3f).color(0, rgb[0], rgb[1], rgb[2]);
+        if (normal != null) {
+            square.normals(new short[]{normal[0], normal[1], normal[0], normal[1], normal[0], normal[1], normal[0], normal[1]});
+        }
+        return square.load();
     }
 
     /** Lit pass, key light toward +Z (the camera), ambient 0.8; RGB of pixel (40, 32). */
@@ -218,34 +182,29 @@ class ModelSkinningGlTest {
         return new int[]{px.get(0) & 0xFF, px.get(1) & 0xFF, px.get(2) & 0xFF};
     }
 
-    private static short[] all(int vertices, short x, short y) {
-        short[] n = new short[vertices * 2];
-        for (int i = 0; i < vertices; i++) {
-            n[i * 2] = x;
-            n[i * 2 + 1] = y;
-        }
-        return n;
-    }
-
     @Test
     void cornerNormalsLightTheLitPassAndFlatCornersKeepTheFaceNormal() {
-        int[] none = drawLitPixel(litSquare(null, null));
+        int[] none = drawLitPixel(litSquare(null, 1, 1, 1));
         // Face normal +Z toward the light: 0.8 * (0.5 + 0.55) = 0.84.
         assertEquals(214, none[0], 2);
-        int[] flat = drawLitPixel(litSquare(all(4, ModelNormalGlsl.FLAT, ModelNormalGlsl.FLAT), null));
-        assertEquals(none[0], flat[0], "FLAT corners light exactly like a mesh without normals");
+        // Beside a tilted square out of sight, which gives the mesh normals, the corners of this one are marked flat.
+        EntityGeometry beside = new ModelInCode().color(0, 1, 1, 1).part("tilted").square(0, -20, -2, 0.3f)
+            .part("square").square(0, 0.5f, -2, 0.3f)
+            .normals(new short[]{16383, 0, 16383, 0, 16383, 0, 16383, 0}).load();
+        assertEquals(Short.MIN_VALUE, beside.normals()[4 * 2]);
+        assertEquals(none[0], drawLitPixel(beside)[0], "flat corners light exactly like a mesh without normals");
         // Oct (16383, 0) decodes to normalize(0.5, 0, 0.5): 45 degrees off the light -> 0.8 * (0.5 + 0.55 * 0.7071).
-        int[] tilted = drawLitPixel(litSquare(all(4, (short) 16383, (short) 0), null));
+        int[] tilted = drawLitPixel(litSquare(new short[]{16383, 0}, 1, 1, 1));
         assertEquals(Math.round(255 * 0.8f * (0.5f + 0.55f * 0.70711f)), tilted[0], 2);
         // A normal on the far side of the drawn face (oct (32767, 32767) = -Z) is flipped onto the viewer's side
         // (models draw double-sided, as the derivative normal always did): lit like +Z.
-        int[] backward = drawLitPixel(litSquare(all(4, (short) 32767, (short) 32767), null));
+        int[] backward = drawLitPixel(litSquare(new short[]{32767, 32767}, 1, 1, 1));
         assertEquals(none[0], backward[0], 2);
     }
 
     @Test
     void theMaterialBaseColourMultipliesTheTexture() {
-        int[] lit = drawLitPixel(litSquare(null, new float[]{0.5f, 1f, 0.25f, 1f}));
+        int[] lit = drawLitPixel(litSquare(null, 0.5f, 1f, 0.25f));
         assertEquals(Math.round(214 * 0.5f), lit[0], 2);
         assertEquals(214, lit[1], 2);
         assertEquals(Math.round(214 * 0.25f), lit[2], 2);

@@ -6,44 +6,38 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * A registered widget type: its descriptor version, typed properties (inspector order) and
- * structural traits. Documents record the version they were authored against in
- * {@code typeVersion}; a newer document version than the registered descriptor is refused.
+ * A widget type of a game's own. The engine's are native, and so are the properties every widget has (focus,
+ * navigation, tooltips, accessibility).
  *
- * @param acceptsChildren false for leaves ({@code Label}); children on a leaf are reported
- * @param measured        Yoga asks the host for this element's intrinsic size (text, images)
+ * @param type            as documents name it: {@code stonebreak:ItemSlot}
+ * @param version         highest {@code typeVersion} it understands
+ * @param acceptsChildren whether children lay out inside it
+ * @param measured        whether its size comes from its content (text, images) instead of children
  */
-public record WidgetDescriptor(String type, int version, Map<String, PropertyDescriptor> properties,
-                               boolean acceptsChildren, boolean measured, String description) {
+public record WidgetDescriptor(String type, int version, List<PropertyDescriptor> properties, boolean acceptsChildren,
+                               boolean measured, String description) {
 
     public WidgetDescriptor {
         Objects.requireNonNull(type, "type");
-        if (version < 1) {
-            throw new IllegalArgumentException("descriptor version must be >= 1");
-        }
-        properties = java.util.Collections.unmodifiableMap(new LinkedHashMap<>(properties));
+        properties = List.copyOf(properties);
         description = description == null ? "" : description;
     }
 
-    /**
-     * A descriptor with {@code properties} (inspector order) followed by the common input and
-     * accessibility properties ({@link InputProps}, #288) it does not declare itself.
-     */
     public static WidgetDescriptor of(String type, int version, boolean acceptsChildren, boolean measured,
                                       String description, List<PropertyDescriptor> properties) {
-        Map<String, PropertyDescriptor> map = new LinkedHashMap<>();
-        for (PropertyDescriptor p : properties) {
-            if (map.put(p.name(), p) != null) {
-                throw new IllegalArgumentException("duplicate property " + p.name() + " on " + type);
-            }
-        }
-        for (PropertyDescriptor p : InputProps.missingFrom(map)) {
-            map.put(p.name(), p);
-        }
-        return new WidgetDescriptor(type, version, map, acceptsChildren, measured, description);
+        return new WidgetDescriptor(type, version, properties, acceptsChildren, measured, description);
     }
 
-    public PropertyDescriptor property(String name) {
-        return properties.get(name);
+    /** As native code registers it (mui_set_widgets), which also checks it. */
+    public Map<String, Object> wire(String role) {
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("type", type);
+        out.put("version", version);
+        out.put("acceptsChildren", acceptsChildren);
+        out.put("measured", measured);
+        out.put("description", description);
+        out.put("properties", properties.stream().map(PropertyDescriptor::wire).toList());
+        out.put("role", role);
+        return out;
     }
 }

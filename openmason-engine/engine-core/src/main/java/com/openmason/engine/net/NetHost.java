@@ -1,12 +1,18 @@
 package com.openmason.engine.net;
 
+import com.openmason.engine.abi.NetAbi;
+import com.openmason.engine.abi.NetAbi.mnt_batch;
+import com.openmason.engine.abi.NetAbi.mnt_event;
+import com.openmason.engine.abi.NetAbi.mnt_options;
+import com.openmason.engine.abi.NetAbi.mnt_stats;
+import java.util.function.LongConsumer;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
 import java.lang.foreign.ValueLayout;
-import java.lang.invoke.MethodHandle;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
@@ -16,7 +22,6 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 
 import static com.openmason.engine.net.MasonNet.check;
-import static com.openmason.engine.net.MasonNet.rethrow;
 
 /** A native host ({@code mnt_open}) and the packets that go through it. */
 final class NetHost {
@@ -93,43 +98,35 @@ final class NetHost {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment o = arena.allocate(MasonNet.OPTIONS_BYTES, 8);
             if (limits != null) {
-                o.set(MasonNet.I32, 0, limits.maxConnections());
-                o.set(MasonNet.I32, 4, limits.maxConnectionsPerAddress());
-                o.set(MasonNet.I64, 16, limits.admissionTimeoutMillis());
-                o.set(MasonNet.I64, 24, limits.readIdleTimeoutSeconds() * 1000L);
-                o.set(MasonNet.I64, 32, limits.maxOutboundBytes());
-                o.set(ValueLayout.JAVA_DOUBLE, 40, limits.packetsPerSecond());
-                o.set(ValueLayout.JAVA_DOUBLE, 48, limits.packetBurst());
-                o.set(ValueLayout.JAVA_DOUBLE, 56, limits.bytesPerSecond());
-                o.set(ValueLayout.JAVA_DOUBLE, 64, limits.byteBurst());
+                mnt_options.set_max_connections(o, limits.maxConnections());
+                mnt_options.set_max_per_address(o, limits.maxConnectionsPerAddress());
+                mnt_options.set_admission_millis(o, limits.admissionTimeoutMillis());
+                mnt_options.set_idle_millis(o, limits.readIdleTimeoutSeconds() * 1000L);
+                mnt_options.set_max_outbound(o, limits.maxOutboundBytes());
+                mnt_options.set_packets_per_second(o, limits.packetsPerSecond());
+                mnt_options.set_packet_burst(o, limits.packetBurst());
+                mnt_options.set_bytes_per_second(o, limits.bytesPerSecond());
+                mnt_options.set_byte_burst(o, limits.byteBurst());
             }
-            o.set(MasonNet.I32, 8, admissionPacket);
-            o.set(MasonNet.I32, 12, maxFrame);
-            o.set(MasonNet.I32, 72, pauseDepth);
-            o.set(MasonNet.I32, 76, resumeDepth);
-            host = check((long) MasonNet.CREATE.invokeExact(o));
-        } catch (Throwable t) {
-            throw rethrow(t);
+            mnt_options.set_admission_packet(o, admissionPacket);
+            mnt_options.set_max_frame(o, maxFrame);
+            mnt_options.set_pause_depth(o, pauseDepth);
+            mnt_options.set_resume_depth(o, resumeDepth);
+            host = check(NetAbi.mnt_open(o));
         }
     }
 
     void close() {
         closed = true;
-        try {
-            MasonNet.CLOSE.invokeExact(host);
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        NetAbi.mnt_close(host);
         if (!draining && next < count) release(); // the rest of a batch nobody will ask for
     }
 
     int listen(NetAddress address) {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment name = address.name().isEmpty() ? MemorySegment.NULL : arena.allocateFrom(address.name());
-            return address.isLocal() ? (int) check((int) MasonNet.LISTEN_LOCAL.invokeExact(host, name))
-                : (int) check((int) MasonNet.LISTEN_TCP.invokeExact(host, name, address.port()));
-        } catch (Throwable t) {
-            throw rethrow(t);
+            return address.isLocal() ? (int) check(NetAbi.mnt_listen_local(host, name))
+                : (int) check(NetAbi.mnt_listen_tcp(host, name, address.port()));
         }
     }
 
@@ -137,15 +134,13 @@ final class NetHost {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment name = arena.allocateFrom(address.name());
             if (!address.isLocal()) {
-                return new Link(check((long) MasonNet.CONNECT_TCP.invokeExact(host, name, address.port(), timeoutMillis)), null);
+                return new Link(check(NetAbi.mnt_connect_tcp(host, name, address.port(), timeoutMillis)), null);
             }
             Loans loans = new Loans();
             Loans.CONNECTING.put(loans.tag, loans);
-            long connection = (long) MasonNet.CONNECT_LOCAL.invokeExact(host, name, loans.tag);
+            long connection = NetAbi.mnt_connect_local(host, name, loans.tag);
             if (connection < 0) Loans.CONNECTING.remove(loans.tag);
             return new Link(check(connection), loans);
-        } catch (Throwable t) {
-            throw rethrow(t);
         }
     }
 
@@ -207,61 +202,41 @@ final class NetHost {
     private int send(Writer writer, int count, Packet packet, int flags) {
         int blobAt = packet == null ? -1 : writer.body.rawBlobAt();
         MemorySegment body = writer.body.unread();
-        try {
-            if (blobAt >= 0) {
-                return (int) MasonNet.SEND_BLOB.invokeExact(host, writer.ids, count, registry.idOf(outbound, packet.getClass()), body,
-                    (int) body.byteSize(), blobAt, writer.body.peerMethods(), flags);
-            }
-            return (int) MasonNet.SEND.invokeExact(host, writer.ids, count, packet == null ? 0 : registry.idOf(outbound, packet.getClass()),
-                body, (int) body.byteSize(), flags);
-        } catch (Throwable t) {
-            throw rethrow(t);
+        if (blobAt >= 0) {
+            return NetAbi.mnt_send_blob(host, writer.ids, count, registry.idOf(outbound, packet.getClass()), body,
+                (int) body.byteSize(), blobAt, writer.body.peerMethods(), flags);
         }
+        return NetAbi.mnt_send(host, writer.ids, count, packet == null ? 0 : registry.idOf(outbound, packet.getClass()),
+            body, (int) body.byteSize(), flags);
     }
 
     /** What a connection gets before it is closed for sending too fast. */
     void setKick(Packet packet) {
         PacketBuffer body = new PacketBuffer();
         registry.encode(outbound, packet, body);
-        try {
-            check((int) MasonNet.SET_KICK.invokeExact(host, registry.idOf(outbound, packet.getClass()), body.unread(), body.readableBytes()));
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        check(NetAbi.mnt_set_kick(host, registry.idOf(outbound, packet.getClass()), body.unread(), body.readableBytes()));
     }
 
-    void batch(MethodHandle step) {
-        try {
-            step.invokeExact(host);
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+    void batch(LongConsumer step) {
+        step.accept(host);
     }
 
     int state(long connection) {
-        try {
-            return (int) MasonNet.STATE.invokeExact(host, connection);
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        return NetAbi.mnt_state(host, connection);
     }
 
     void disconnect(long connection, String why) {
         try (Arena arena = Arena.ofConfined()) {
-            MasonNet.DISCONNECT.invokeExact(host, connection, arena.allocateFrom(why));
-        } catch (Throwable t) {
-            throw rethrow(t);
+            NetAbi.mnt_disconnect(host, connection, arena.allocateFrom(why));
         }
     }
 
     NetStats stats() {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment s = arena.allocate(MasonNet.STATS_BYTES, 8);
-            if ((int) MasonNet.GET_STATS.invokeExact(host, s) < 0) return new NetStats(0, 0, 0, 0, 0);
-            return new NetStats(s.get(MasonNet.I64, 0), s.get(MasonNet.I64, 8), s.get(MasonNet.I64, 16), s.get(MasonNet.I64, 24),
-                s.get(MasonNet.I64, 32));
-        } catch (Throwable t) {
-            throw rethrow(t);
+            if (NetAbi.mnt_get_stats(host, s) < 0) return new NetStats(0, 0, 0, 0, 0);
+            return new NetStats(mnt_stats.get_packets_in(s), mnt_stats.get_bytes_in(s), mnt_stats.get_packets_out(s), mnt_stats.get_bytes_out(s),
+                mnt_stats.get_writes(s));
         }
     }
 
@@ -269,11 +244,7 @@ final class NetHost {
 
     /** Events that wait to be handled. */
     int waiting() {
-        try {
-            return count - next + (int) MasonNet.WAITING.invokeExact(host);
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        return count - next + NetAbi.mnt_waiting(host);
     }
 
     /**
@@ -290,7 +261,7 @@ final class NetHost {
                 try {
                     handle(event);
                 } catch (RuntimeException e) {
-                    log.error("Error handling an event of connection {}", events.get(MasonNet.I64, (long) event * MasonNet.EVENT_BYTES), e);
+                    log.error("Error handling an event of connection {}", mnt_event.get_connection(events, (long) event * mnt_event.BYTES), e);
                 }
                 if (next == count) release();
                 if (System.nanoTime() - start >= budgetNanos) return;
@@ -302,35 +273,27 @@ final class NetHost {
     }
 
     private boolean receive(int most) {
-        try {
-            receivedAt = System.nanoTime();
-            next = 0;
-            count = (int) MasonNet.RECEIVE.invokeExact(host, most, batch);
-            if (count == 0) return false;
-            events = batch.get(MasonNet.ADDR, 0).reinterpret((long) count * MasonNet.EVENT_BYTES);
-            bytes = batch.get(MasonNet.ADDR, 8).reinterpret(batch.get(MasonNet.I64, 16));
-            return true;
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        receivedAt = System.nanoTime();
+        next = 0;
+        count = NetAbi.mnt_receive(host, most, batch);
+        if (count == 0) return false;
+        events = mnt_batch.get_events(batch).reinterpret((long) count * MasonNet.EVENT_BYTES);
+        bytes = mnt_batch.get_bytes(batch).reinterpret(mnt_batch.get_byte_count(batch));
+        return true;
     }
 
     private void release() {
         next = count = 0;
-        try {
-            MasonNet.RELEASE.invokeExact(host);
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        NetAbi.mnt_release(host);
     }
 
     private void handle(int event) {
         long e = (long) event * MasonNet.EVENT_BYTES;
-        long connection = events.get(MasonNet.I64, e);
-        int packet = events.get(MasonNet.I32, e + 32), flags = events.get(MasonNet.I32, e + 36);
+        long connection = mnt_event.get_connection(events, e);
+        int packet = mnt_event.get_packet(events, e), flags = mnt_event.get_flags(events, e);
         boolean local = (flags & MasonNet.LOCAL) != 0;
-        reader.view(bytes, events.get(MasonNet.I64, e + 16), events.get(MasonNet.I32, e + 24));
-        switch (events.get(MasonNet.I32, e + 28)) {
+        reader.view(bytes, mnt_event.get_offset(events, e), mnt_event.get_length(events, e));
+        switch (mnt_event.get_kind(events, e)) {
             case MasonNet.CONNECTED -> handler.connected(connection,
                 local && inbound == PacketDirection.SERVERBOUND ? Loans.CONNECTING.remove(packet) : null);
             case MasonNet.PACKET -> {
@@ -347,7 +310,7 @@ final class NetHost {
                         return;
                     }
                 }
-                handler.packet(connection, p, receivedAt - events.get(MasonNet.I64, e + 8));
+                handler.packet(connection, p, receivedAt - mnt_event.get_age_nanos(events, e));
             }
             case MasonNet.DISCONNECTED -> handler.disconnected(connection, text());
             default -> log.info(text());

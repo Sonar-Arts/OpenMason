@@ -1,7 +1,10 @@
 package com.openmason.engine.ui.paint;
 
+import com.openmason.engine.ui.abi.PaintAbi;
+
 import java.lang.foreign.MemorySegment;
 import java.lang.ref.Reference;
+import java.util.function.Consumer;
 
 /**
  * Draws on a {@link MasonPaint.Surface}, immediately: every call is one native call under the canvas's current
@@ -30,7 +33,7 @@ public final class Canvas {
 
     /** @return the save count before the call, for {@link #restoreToCount} */
     public int save() {
-        return Mp.integer(() -> (int) Mp.SAVE.invokeExact(s()));
+        return PaintAbi.mp_save(s());
     }
 
     /**
@@ -41,7 +44,7 @@ public final class Canvas {
     public int saveLayer(Rect bounds, Paint paint) {
         MemorySegment b = bounds == null ? MemorySegment.NULL
             : scratch.four(0, bounds.left(), bounds.top(), bounds.right(), bounds.bottom());
-        int count = Mp.integer(() -> (int) Mp.SAVE_LAYER.invokeExact(s(), b, scratch.paint(paint)));
+        int count = PaintAbi.mp_save_layer(s(), b, scratch.paint(paint));
         Reference.reachabilityFence(paint);
         return count;
     }
@@ -52,7 +55,7 @@ public final class Canvas {
     }
 
     public int getSaveCount() {
-        return Mp.integer(() -> (int) Mp.SAVE_COUNT.invokeExact(s()));
+        return PaintAbi.mp_save_count(s());
     }
 
     public Canvas restore() {
@@ -60,24 +63,19 @@ public final class Canvas {
     }
 
     public Canvas restoreToCount(int count) {
-        return call(() -> { Mp.RESTORE_TO.invokeExact(s(), count); });
+        return call(() -> PaintAbi.mp_restore_to(s(), count));
     }
 
     public Canvas translate(float x, float y) {
-        return call(() -> { Mp.TRANSLATE.invokeExact(s(), x, y); });
+        return call(() -> PaintAbi.mp_translate(s(), x, y));
     }
 
     public Canvas scale(float x, float y) {
-        return call(() -> { Mp.SCALE.invokeExact(s(), x, y); });
+        return call(() -> PaintAbi.mp_scale(s(), x, y));
     }
 
     public Canvas rotate(float degrees) {
-        return call(() -> { Mp.ROTATE.invokeExact(s(), degrees); });
-    }
-
-    public Canvas concat(Matrix33 m) {
-        MemorySegment.copy(m.mat(), 0, scratch.floats, Mp.F32, 0, 9);
-        return call(() -> { Mp.CONCAT.invokeExact(s(), scratch.floats); });
+        return call(() -> PaintAbi.mp_rotate(s(), degrees));
     }
 
     public Canvas clipRect(Rect r) {
@@ -85,28 +83,23 @@ public final class Canvas {
     }
 
     public Canvas clipRect(Rect r, boolean antiAlias) {
-        return call(() -> { Mp.CLIP_RECT.invokeExact(s(), r.left(), r.top(), r.right(), r.bottom(), antiAlias ? 1 : 0); });
+        return call(() -> PaintAbi.mp_clip_rect(s(), r.left(), r.top(), r.right(), r.bottom(), antiAlias ? 1 : 0));
     }
 
     public Canvas clipRRect(RRect r, boolean antiAlias) {
-        return call(() -> { Mp.CLIP_RRECT.invokeExact(s(), rect(r), radii(r), antiAlias ? 1 : 0); });
+        return call(() -> PaintAbi.mp_clip_rrect(s(), rect(r), radii(r), antiAlias ? 1 : 0));
     }
 
     public Canvas clipPath(Path p, boolean antiAlias) {
-        call(() -> { Mp.CLIP_PATH.invokeExact(s(), p.address(), antiAlias ? 1 : 0); });
+        call(() -> PaintAbi.mp_clip_path(s(), p.address(), antiAlias ? 1 : 0));
         Reference.reachabilityFence(p);
         return this;
-    }
-
-    /** True when nothing drawn inside {@code r} could show. */
-    public boolean quickReject(Rect r) {
-        return Mp.integer(() -> (int) Mp.QUICK_REJECT.invokeExact(s(), r.left(), r.top(), r.right(), r.bottom())) != 0;
     }
 
     /** The clip in the current coordinates; empty when everything is clipped away. */
     public Rect getLocalClipBounds() {
         MemorySegment f = scratch.floats;
-        call(() -> { Mp.CLIP_BOUNDS.invokeExact(s(), f); });
+        call(() -> PaintAbi.mp_clip_bounds(s(), f));
         return new Rect(f.getAtIndex(Mp.F32, 0), f.getAtIndex(Mp.F32, 1), f.getAtIndex(Mp.F32, 2),
             f.getAtIndex(Mp.F32, 3));
     }
@@ -120,38 +113,26 @@ public final class Canvas {
     }
 
     public Canvas drawRect(Rect r, Paint paint) {
-        return paint(paint, p -> { Mp.DRAW_RECT.invokeExact(s(), r.left(), r.top(), r.right(), r.bottom(), p); });
+        return paint(paint, p -> PaintAbi.mp_draw_rect(s(), r.left(), r.top(), r.right(), r.bottom(), p));
     }
 
     public Canvas drawRRect(RRect r, Paint paint) {
-        return paint(paint, p -> { Mp.DRAW_RRECT.invokeExact(s(), rect(r), radii(r), p); });
+        return paint(paint, p -> PaintAbi.mp_draw_rrect(s(), rect(r), radii(r), p));
     }
 
     public Canvas drawCircle(float cx, float cy, float radius, Paint paint) {
-        return paint(paint, p -> { Mp.DRAW_CIRCLE.invokeExact(s(), cx, cy, radius, p); });
-    }
-
-    public Canvas drawLine(float x0, float y0, float x1, float y1, Paint paint) {
-        return paint(paint, p -> { Mp.DRAW_LINE.invokeExact(s(), x0, y0, x1, y1, p); });
+        return paint(paint, p -> PaintAbi.mp_draw_circle(s(), cx, cy, radius, p));
     }
 
     /** Part of the ellipse inside the box, from {@code start} over {@code sweep} degrees (0 = right, clockwise). */
     public Canvas drawArc(float l, float t, float r, float b, float start, float sweep, boolean includeCenter,
                           Paint paint) {
-        return paint(paint, p -> { Mp.DRAW_ARC.invokeExact(s(), l, t, r, b, start, sweep, includeCenter ? 1 : 0, p); });
+        return paint(paint, p -> PaintAbi.mp_draw_arc(s(), l, t, r, b, start, sweep, includeCenter ? 1 : 0, p));
     }
 
     public Canvas drawPath(Path path, Paint paint) {
-        paint(paint, p -> { Mp.DRAW_PATH.invokeExact(s(), path.address(), p); });
+        paint(paint, p -> PaintAbi.mp_draw_path(s(), path.address(), p));
         Reference.reachabilityFence(path);
-        return this;
-    }
-
-    /** One line of text; {@code (x, y)} is the start of its baseline. */
-    public Canvas drawString(String text, float x, float y, Font font, Paint paint) {
-        int length = scratch.text(text);
-        paint(paint, p -> { Mp.DRAW_TEXT.invokeExact(s(), scratch.text, length, x, y, font.address(), p); });
-        Reference.reachabilityFence(font);
         return this;
     }
 
@@ -167,9 +148,22 @@ public final class Canvas {
     public Canvas drawImageRect(Image image, Rect src, Rect dst, SamplingMode sampling, Paint paint) {
         MemorySegment from = scratch.four(0, src.left(), src.top(), src.right(), src.bottom());
         MemorySegment to = scratch.four(4, dst.left(), dst.top(), dst.right(), dst.bottom());
-        paint(paint, p -> { Mp.DRAW_IMAGE.invokeExact(s(), image.address(), from, to, sampling.ordinal(), p); });
+        paint(paint, p -> PaintAbi.mp_draw_image(s(), image.address(), from, to, sampling.ordinal(), p));
         Reference.reachabilityFence(image);
         return this;
+    }
+
+    /**
+     * The {@code src} part of a premultiplied RGBA8 {@code GL_TEXTURE_2D} of the host, stretched over {@code dst} without copying it. The
+     * texture must stay as it is until the frame ends. Draws nothing on a raster surface.
+     *
+     * @param bottomLeft the texture's first row is its lowest one: anything rendered through a GL framebuffer
+     */
+    public Canvas drawTexture(int texture, int width, int height, boolean bottomLeft, Rect src, Rect dst, SamplingMode sampling) {
+        MemorySegment from = scratch.four(0, src.left(), src.top(), src.right(), src.bottom());
+        MemorySegment to = scratch.four(4, dst.left(), dst.top(), dst.right(), dst.bottom());
+        return call(() -> PaintAbi.mp_draw_gl_texture(s(), texture, width, height, bottomLeft ? 1 : 0, from, to,
+            sampling.ordinal()));
     }
 
     private MemorySegment rect(RRect r) {
@@ -180,22 +174,13 @@ public final class Canvas {
         return scratch.four(4, r.topLeft(), r.topRight(), r.bottomRight(), r.bottomLeft());
     }
 
-    private Canvas call(Mp.VoidCall c) {
-        Mp.run(c);
+    private Canvas call(Runnable c) {
+        c.run();
         return this;
     }
 
-    @FunctionalInterface
-    private interface PaintCall {
-        void invoke(MemorySegment paint) throws Throwable;
-    }
-
-    private Canvas paint(Paint paint, PaintCall c) {
-        try {
-            c.invoke(scratch.paint(paint));
-        } catch (Throwable t) {
-            throw Mp.rethrow(t);
-        }
+    private Canvas paint(Paint paint, Consumer<MemorySegment> c) {
+        c.accept(scratch.paint(paint));
         Reference.reachabilityFence(paint);
         return this;
     }

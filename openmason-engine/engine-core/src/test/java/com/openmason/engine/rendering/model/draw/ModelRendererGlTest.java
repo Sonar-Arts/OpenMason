@@ -1,11 +1,8 @@
 package com.openmason.engine.rendering.model.draw;
 
+import com.openmason.engine.testing.ModelInCode;
 import com.openmason.engine.testing.GlWindow;
-import com.openmason.engine.entity.model.EntityFace;
 import com.openmason.engine.entity.model.EntityGeometry;
-import com.openmason.engine.entity.model.EntityPart;
-import com.openmason.engine.entity.model.MaterialImage;
-import com.openmason.engine.diagnostics.GpuMemoryTracker;
 import com.openmason.engine.rendering.lighting.MasonLights;
 import com.openmason.engine.rig.CendaRig;
 import com.openmason.engine.rig.JointPalette;
@@ -22,8 +19,6 @@ import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
 import java.lang.foreign.ValueLayout;
 import java.nio.ByteBuffer;
-import java.util.List;
-import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -84,24 +79,18 @@ class ModelRendererGlTest {
 
     /** Two parts, a red box on the left and a blue one on the right. */
     private static EntityGeometry twoBoxes() {
-        float[] v = new float[48];
-        int[] idx = new int[72];
         int[] box = {4, 5, 7, 4, 7, 6, 1, 0, 2, 1, 2, 3, 0, 4, 6, 0, 6, 2, 5, 1, 3, 5, 3, 7, 6, 7, 3, 6, 3, 2, 0, 1, 5, 0, 5, 4};
+        ModelInCode boxes = new ModelInCode().color(1, 1f, 0.08f, 0.08f).color(2, 0.08f, 0.08f, 1f);
         for (int p = 0; p < 2; p++) {
+            float[] corners = new float[24];
             for (int c = 0; c < 8; c++) {
-                v[(p * 8 + c) * 3] = (c & 1) * 0.6f - 0.3f + (p == 0 ? -0.5f : 0.5f);
-                v[(p * 8 + c) * 3 + 1] = (c >> 1 & 1) * 0.6f - 0.3f;
-                v[(p * 8 + c) * 3 + 2] = (c >> 2 & 1) * 0.6f - 0.3f;
+                corners[c * 3] = (c & 1) * 0.6f - 0.3f + (p == 0 ? -0.5f : 0.5f);
+                corners[c * 3 + 1] = (c >> 1 & 1) * 0.6f - 0.3f;
+                corners[c * 3 + 2] = (c >> 2 & 1) * 0.6f - 0.3f;
             }
-            for (int i = 0; i < 36; i++) idx[p * 36 + i] = p * 8 + box[i];
+            boxes.part(p == 0 ? "left" : "right").face(p + 1, corners, box);
         }
-        List<EntityPart> parts = List.of(part("left", new EntityFace(0, 1, 0, 36)), part("right", new EntityFace(1, 2, 36, 36)));
-        return new EntityGeometry(v, new float[32], idx, parts, Map.of(1, new MaterialImage(1, 1, new byte[] {-1, 20, 20, -1}),
-            2, new MaterialImage(1, 1, new byte[] {20, 20, -1, -1})), 0f, List.of());
-    }
-
-    private static EntityPart part(String name, EntityFace face) {
-        return new EntityPart(name, name, null, new Vector3f(), new Vector3f(), new Vector3f(), new Vector3f(1), List.of(face));
+        return boxes.load();
     }
 
     private static JointPalette posed(Matrix4f left, Matrix4f right) {
@@ -219,7 +208,7 @@ class ModelRendererGlTest {
         JointPalette pose = posed(up, turned);
         byte[] skinned = picture(() -> renderer.drawLit(model.mesh(), model.plan(), model, pose, VIEW, PROJECTION, light(1, 0), null));
         EntityGeometry g = twoBoxes();
-        try (ModelGpuMesh rigid = new ModelGpuMesh(false, GpuMemoryTracker.Category.ENTITY_MESH)) {
+        try (ModelGpuMesh rigid = new ModelGpuMesh()) {
             rigid.upload(g.vertices(), g.texCoords(), g.indices());
             assertArrayEquals(skinned, picture(() -> renderer.drawLit(rigid, model.plan(), model, pose, VIEW, PROJECTION, light(1, 0),
                 null)));

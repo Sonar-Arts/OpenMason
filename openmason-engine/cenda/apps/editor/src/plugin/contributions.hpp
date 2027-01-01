@@ -4,8 +4,10 @@
 
 #include "core/keybinds.hpp"
 #include "core/theme.hpp"
+#include "omformat/container.hpp"
 #include "plugin/schema.hpp"
 #include "plugin/target.hpp"
+#include "ui_host/texture_container.hpp"
 
 #include <array>
 
@@ -72,43 +74,10 @@ struct AssetSection {
 
 // A game's asset container that can be made, opened and edited: a ZIP of a JSON manifest and what it names. src/asset reads and writes
 // it, src/app/asset has its windows. What Java's editors for SBO and SBE did, told apart by what is described here.
-struct AssetContainer {
+struct AssetContainer : cenda::omformat::container::Description {
     std::string id;    // the file type's
-    std::string name;  // "SBO": in titles and menus
     std::string noun = "Object";  // "Object ID", "Object Name"
-    std::string manifest = "manifest.json";
-    std::string model, texture;   // entries for what it is about, an .omo or an .omt; with both described a file has one of them
-    std::string mesh;             // of a texture: the entry with the model made of its picture; "" = none
-    std::string character;        // the entry for a character definition; "" = none
-    std::string sounds;           // the folder of its embedded sounds; "" = none
 
-    // Its fields in their order. A text that begins with '$' is one of the words below, with '?' at its end left out when there is
-    // nothing (else it is null); {"keep": x} is whatever stands there, x at first; anything else always says the same.
-    using Fields = std::vector<std::pair<std::string, Value>>;
-    Fields fields;
-    static constexpr std::string_view kWords[] = {"$id", "$name", "$type", "$pack", "$author", "$description", "$created", "$checksum", "$model",
-                                                  "$texture", "$mesh", "$meshChecksum", "$states", "$defaultState", "$variants", "$sounds", "$fx", "$character"};
-    struct Rows {
-        std::string folder;  // "states/": each has one below it, by its name
-        std::string model, texture, mesh, clip;  // the names of its entries there
-        Fields fields;       // of an element, with words of its own
-        bool choose_loop = false;  // whether a clip repeats is said here; else the clip says it
-        bool there() const { return !fields.empty(); }
-        // "$file": each has what it is about for itself, and the default one's is the container's. Else "$model": it may replace the model.
-        bool own() const;
-    };
-    static constexpr std::string_view kRowWords[] = {"$name", "$file", "$isModel", "$checksum", "$mesh", "$meshChecksum", "$model", "$clip"};
-    Rows states, variants;
-
-    // Fields that older files have at the top: read as if they were in this object, and moved into it with an edit, in this order.
-    std::string gather_into;            // a pointer: "/extensions/mygame:data"
-    std::vector<std::string> gathered;
-
-    struct Type {
-        std::string id, title;
-        bool needs_model = false;
-    };
-    std::vector<Type> types;     // what "$type" can be; empty = it has none
     std::string texture_type;    // of an export of a texture at first
     std::string folder_by;       // a pointer: the part of the target's folder key ("sbo" + "." + what stands there)
     std::string open_in;         // the subtype whose folder the dialogs for a file begin in
@@ -208,16 +177,7 @@ struct FxContainer {
     std::vector<std::pair<std::string, Value>> manifest;
 };
 
-// A game's own file for textures: a ZIP with a JSON manifest and an .omt in it. Everything that shows or measures textures reads the
-// .omt; the Texture Editor edits it as a file beside the container.
-struct TextureContainer {
-    std::string id;
-    std::string extension;                  // ".sbt"
-    std::string texture = "texture.omt";    // the entry
-    std::string manifest = "manifest.json";
-    // Fields to bring up to date when another .omt is put in, by pointer: the SHA-256 of it, and the time.
-    std::string checksum = {}, written = {};
-};
+using TextureContainer = mason::ui::host::TextureContainer;  // a game's own file for textures
 
 // What the UI documents of a game run on, as far as an editor needs it: data in place of the game's code, and a script that paints what
 // the game paints itself (uidoc/game_ui.hpp reads them).

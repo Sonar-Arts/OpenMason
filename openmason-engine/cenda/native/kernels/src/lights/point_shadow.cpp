@@ -401,7 +401,7 @@ int32_t mlt_pshadow_begin(mlt_pshadow* shadows) {
         shadows->still.assign(static_cast<size_t>(layers), 0);
         shadows->drawn = false;
     }
-    mason::shadow::set_depth_state(shadows->settings.offset_factor, shadows->settings.offset_units);
+    mason::shadow::set_depth_state(shadows->settings.offset_factor, shadows->settings.offset_units, false);
     shadows->open = true;
     return MLT_OK;
 }

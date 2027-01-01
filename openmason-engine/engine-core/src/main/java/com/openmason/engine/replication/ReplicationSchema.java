@@ -1,5 +1,8 @@
 package com.openmason.engine.replication;
 
+import com.openmason.engine.abi.ReplicationAbi;
+import com.openmason.engine.abi.ReplicationAbi.mrp_field;
+
 import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
 import java.util.HashMap;
@@ -37,7 +40,7 @@ public final class ReplicationSchema {
         }
     }
 
-    private static final long FIELD_BYTES = 24;
+    private static final long FIELD_BYTES = mrp_field.BYTES;
 
     private final Map<Integer, List<Field>> types;
 
@@ -77,31 +80,29 @@ public final class ReplicationSchema {
         MasonReplication.require();
         MemorySegment schema = null;
         try (Arena arena = Arena.ofConfined()) {
-            schema = MasonReplication.created((MemorySegment) MasonReplication.SCHEMA_CREATE.invokeExact());
+            schema = MasonReplication.created(ReplicationAbi.mrp_schema_create());
             for (Map.Entry<Integer, List<Field>> type : types.entrySet()) {
                 List<Field> fields = type.getValue();
                 MemorySegment out = arena.allocate(FIELD_BYTES * Math.max(1, fields.size()), 8);
                 for (int i = 0; i < fields.size(); i++) {
                     Field f = fields.get(i);
                     long at = i * FIELD_BYTES;
-                    out.set(MasonReplication.I32, at, f.isText() ? 1 : 0);
-                    out.set(MasonReplication.I32, at + 4, (f.resync() ? 1 : 0) | (f.common() ? 2 : 0));
-                    out.set(MasonReplication.I64, at + 8, f.defaultInteger());
-                    out.set(MasonReplication.ADDR, at + 16, arena.allocateFrom(f.defaultText()));
+                    mrp_field.set_kind(out, at, f.isText() ? 1 : 0);
+                    mrp_field.set_flags(out, at, (f.resync() ? 1 : 0) | (f.common() ? 2 : 0));
+                    mrp_field.set_default_int(out, at, f.defaultInteger());
+                    mrp_field.set_default_text(out, at, arena.allocateFrom(f.defaultText()));
                 }
-                MasonReplication.check((int) MasonReplication.SCHEMA_TYPE.invokeExact(schema, (int) type.getKey(), out,
+                MasonReplication.check(ReplicationAbi.mrp_schema_type(schema, (int) type.getKey(), out,
                     fields.size()));
             }
             return MasonReplication.created(use.create(schema, arena));
-        } catch (Throwable t) {
-            throw MasonReplication.rethrow(t);
         } finally {
-            if (schema != null) new MasonReplication.Destroy(MasonReplication.SCHEMA_DESTROY, schema).run();
+            if (schema != null) new MasonReplication.Destroy(ReplicationAbi::mrp_schema_destroy, schema).run();
         }
     }
 
     @FunctionalInterface
     interface NativeFactory {
-        MemorySegment create(MemorySegment schema, Arena arena) throws Throwable;
+        MemorySegment create(MemorySegment schema, Arena arena);
     }
 }

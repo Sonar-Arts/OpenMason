@@ -3,7 +3,6 @@
 
 #include "asset/fx_checks.hpp"
 #include "asset/asset_export.hpp"
-#include "asset/manifest_values.hpp"
 #include "asset/sprite_meshes.hpp"
 #include "editor_asset_game.hpp"
 

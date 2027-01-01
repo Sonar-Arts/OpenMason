@@ -657,7 +657,10 @@ int32_t mas_wait(mas_registry* registry, int64_t asset, int32_t timeout_ms) {
     });
 }
 
-int32_t mas_error(mas_registry* registry, int64_t asset, char* out, int32_t capacity) {
+namespace {
+
+// A text of the asset, into the caller's buffer.
+int32_t text_of(mas_registry* registry, int64_t asset, std::string Asset::* text, char* out, int32_t capacity) {
     return guarded([&]() -> int32_t {
         if (registry == nullptr || capacity < 0 || (out == nullptr && capacity > 0)) {
             return fail(MAS_ERR_ARG, "null registry or buffer");
@@ -665,13 +668,24 @@ int32_t mas_error(mas_registry* registry, int64_t asset, char* out, int32_t capa
         const std::lock_guard lock(registry->mutex);
         const Asset* a = registry->get(asset);
         if (a == nullptr) return unknown_asset(asset);
+        const std::string& from = a->*text;
         if (capacity > 0) {
-            const size_t n = std::min(a->error.size(), static_cast<size_t>(capacity) - 1);
-            std::memcpy(out, a->error.data(), n);
+            const size_t n = std::min(from.size(), static_cast<size_t>(capacity) - 1);
+            std::memcpy(out, from.data(), n);
             out[n] = '\0';
         }
-        return static_cast<int32_t>(a->error.size());
+        return static_cast<int32_t>(from.size());
     });
+}
+
+}  // namespace
+
+int32_t mas_error(mas_registry* registry, int64_t asset, char* out, int32_t capacity) {
+    return text_of(registry, asset, &Asset::error, out, capacity);
+}
+
+int32_t mas_id(mas_registry* registry, int64_t asset, char* out, int32_t capacity) {
+    return text_of(registry, asset, &Asset::id, out, capacity);
 }
 
 int32_t mas_job_next(mas_registry* registry, int32_t timeout_ms, mas_job* out) {

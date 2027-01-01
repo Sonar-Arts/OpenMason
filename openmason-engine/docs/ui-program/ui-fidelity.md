@@ -79,7 +79,7 @@ dependency and throws `AssertionError`.
 | Check | Rule |
 | --- | --- |
 | Geometry, float-math screens (pause) | `FLOAT_EXACT`: ≤0.001 px |
-| Geometry, integer-centred screens (furnace) | `INTEGER_CENTRED`: ≤1 px on an axis whose framebuffer size is odd, 0 px otherwise. Verified on every committed furnace case (`LegacyGeometryGateTest`). |
+| Geometry, integer-centred screens (furnace) | `INTEGER_CENTRED`: ≤1 px on an axis whose framebuffer size is odd, 0 px otherwise. |
 | Pixels, document vs legacy, integer asset scale | `EXACT` |
 | Pixels, document vs legacy, fractional asset scale | `assetScale`: ±1 texel (`ceil(scale)` px) inside asset rects, exact elsewhere |
 | Pixels, a renderer vs its own baseline | `RASTER_DRIFT`: 2 levels per channel, at most 0.1 % of pixels beyond, none of those more than 96 levels off and no 8-connected clump over 12 px. Glyph coverage moves between Skia releases; a dropped icon or label is one solid clump and fails however small a share of the frame it is. |
@@ -139,12 +139,12 @@ is checked there by `UiMigrationLedgerCoverageTest`. The allowed statuses are
 The pause rows (offline, online, over-battle) and the furnace row are `baselined`.
 
 The other gates in #282 are checked by the suites of their own issues: interaction replay (#288
-`InputReplayTest`), host and action behaviour (#289), and save, open and export (#293 and #285). For each
+ctest `ui_doc_input_regressions`), host and action behaviour (#289), and save, open and export (#293 and #285). For each
 migration, the screen's issue states the evidence it attached.
 
-## 5. Runtime budgets: `com.openmason.engine.ui.diag`
+## 5. Runtime budgets: `native/ui/src/budgets.hpp`
 
-| Budget | Menu (`UiBudgets.MENU`) | HUD (`HUD`) | Minigame (`MINIGAME`, any `ui-canvas` document) | Kind |
+| Budget | Menu | HUD | Minigame (any `ui-canvas` document) | Kind |
 | --- | --- | --- | --- | --- |
 | Lua heap | 4 MiB | 2 MiB | 32 MiB | hard: Lua state allocator cap |
 | Watchdog | 50 ms per call | 16 ms per call | 50 ms per call | hard: the call ends with `DEADLINE` |
@@ -152,32 +152,31 @@ migration, the screen's issue states the evidence it attached.
 | Lua time in one frame (spike) | 4 ms | 2 ms | 16 ms | soft: diagnostic, 3 spikes per window |
 | Relayout per invalidation | 0.25 ms per 100 elements (scales linearly above) | 0.15 ms per 100 | 0.25 ms per 100 | soft: diagnostic |
 
-`UiBudgets.forDocument(doc)` picks menu or minigame; `forDocument(doc, true)` is for documents the host draws on
-every gameplay frame (hotbar, vitals, chat feed: #300/#301), which get `HUD` unless they are a canvas minigame. `scriptOptions()` turns it into the Lua state's hard limits. The
-game (`GameUiDocuments.scripts`) and the Open Mason preview open code-behind with these limits.
+`Budgets::for_document(features, every_gameplay_frame)` picks them; the second is for documents the host draws on
+every gameplay frame (hotbar, vitals, chat feed: #300/#301), which get the HUD's unless they are a canvas minigame.
+Memory and watchdog become the Lua state's hard limits.
 `UiScriptOptions.DEFAULTS` (16 MiB / 100 ms) stays the permissive default for tests and tools.
 
-`UiFrameMonitor.attach(view)` is a view extension, so it closes with the view. Per host frame it charges the
-Lua wall time since the previous frame (handlers, deliveries, `update(dt)`; load and `on_open` are excluded)
-and reads the Lua heap. It also observes every `UiDocumentInstance.update()` that ran Yoga:
-`UpdateStats.nanos` is new, and so is `addUpdateObserver`. `UiBudgetTracker` holds the rules, and it is pure:
+A running document measures itself from the operation `monitor` on (Java: `UiFrameMonitor.attach(instance)`). At the
+end of a host frame it notes the Lua wall time since the previous one (handlers, deliveries, `update(dt)`; load and
+`on_open` are excluded) and the Lua heap, and it times every layout that ran Yoga. `FrameMonitor` holds the rules, and
+it is pure:
 
 - **Script time** is over when the mean over a 120-frame window exceeds the budget. It is judged from frame
   30, and it clears below 80 %.
-- **Memory** is over above 80 % of the cap (`memoryWarnBytes`; the cap is the Lua state's hard limit, so the
+- **Memory** is over above 80 % of the cap (the cap is the Lua state's hard limit, so the
   warning comes before the out-of-memory error), and it clears below 90 % of that.
-- **Script spikes** (`SCRIPT_SPIKE`): a frame spikes when its Lua time exceeds `scriptSpikeMillis()` (8× the
+- **Script spikes** (`SCRIPT_SPIKE`): a frame spikes when its Lua time exceeds the spike limit (8× the
   per-frame budget, at least 1 ms). Over when 3 frames of the window spiked, clear when none has; judged from
   frame 30. A mean hides a handler that stalls one frame in twenty.
 - **Layout** is over when 3 of the last 16 warm invalidations exceed the budget, and it clears when at most one
-  does. The cold first layout is recorded but not judged, and so is the first layout after each reload
-  (`UiFrameMonitor` sees the instance's document change and calls `coldStart()`).
+  does. The cold first layout is recorded but not judged, and so is the first layout after each reload.
 - Every metric reports on its rising edge, at most once per window.
 
-Overruns go to a short recent list and a host listener. The first overrun of each metric also becomes a
+Hosts read the figures and the overruns since the last reading (`monitor_state`, Java `snapshot()`). The first overrun of each metric also becomes a
 `BUDGET_SCRIPT_FRAME`, `BUDGET_SCRIPT_SPIKE`, `BUDGET_MEMORY` or `BUDGET_LAYOUT` warning on the instance.
 
-**Leaks.** `ui.script.DocumentLifecycleLeakTest` opens and closes, and reloads, a screen that watches host
+**Leaks.** ctest `ui_doc_script_samples` opens and closes, and reloads, a screen that watches host
 data, awaits an action, sleeps and tweens, 40 times each: afterwards no scope stays open on the host, no data
 subscription survives, no call or timer is pending, every Lua state and native layout tree is freed, and the
 heap of the reloaded screen stays flat.
@@ -185,22 +184,21 @@ heap of the reloaded screen stays flat.
 Where the numbers show up:
 
 - **Game:** `GameUiDocuments.monitor(view, name)` registers the document in `GameUiDiagnostics`. The F3
-  overlay shows a "UI Documents" card under VRAM, and overruns are logged as `[ui-budget]`. The dev overlay
+  overlay shows a "UI Documents" card under VRAM, and overruns are logged as `[ui-budget]` (read once a second). The dev overlay
   (`-Dstonebreak.uidoc`) is monitored, and migrated screens will be.
 - **Open Mason preview:** the budget lines appear under Scripts, red when over. Preview frames include
   graph-debug tracing, so script time reads slightly high there.
 
 ### Re-measuring on the slowest machine
 
-The #283 numbers were measured on the dev machine. Run this on the slowest supported machine:
+The numbers below are from the Java bench that is gone (#220). Today Stonebreak's `ScreenFrameCostTest` (data-intensive, so by name only)
+writes what a frame of every shipped screen costs to `target/ui-frame-cost.tsv`; run it on the slowest supported machine:
 
 ```
-mvn test -pl openmason-engine/engine-ui -am -Dtest=UiBudgetBenchTest -Dsurefire.failIfNoSpecifiedTests=false -Dui.bench=true
+mvn test -pl stonebreak-game -am -Dtest=ScreenFrameCostTest -Dsurefire.failIfNoSpecifiedTests=false
 ```
 
-It prints relayout time for a 100-element menu and Lua time per frame for the scripted pause and the
-1k-sprite minigame samples, all through `UiFrameMonitor`. It fails when a p95 is over budget. Dev machine,
-2026-10-06 (28 cores, JDK 25.0.3):
+Dev machine, 2026-10-06 (28 cores, JDK 25.0.3), a 100-element menu, the scripted pause and the 1k-sprite minigame sample:
 
 | Measure | p50 ms | p95 ms | Budget ms |
 | --- | --- | --- | --- |

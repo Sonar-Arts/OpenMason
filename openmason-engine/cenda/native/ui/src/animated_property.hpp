@@ -21,6 +21,7 @@ struct AnimatedProperty {
     bool motion() const;                         // reduced motion takes it away
     bool eased_by(const Transition* t) const;    // the cascade's own change: "all" leaves out what would relayout every frame
     Value neutral(const Value* other) const;     // what an unset end animates from or to
+    // f: how far, eased. A curve may go below 0 and above 1; opacity, colours and sizes stay inside what they can be.
     Value mix(const std::optional<Value>& start, const std::optional<Value>& end, float f) const;
     // A key track at clip time `t`: held before the first key and after the last, each segment eased by its first key.
     Value sample(const std::vector<AnimKey>& keys, double t) const;

@@ -1,14 +1,20 @@
 package com.openmason.engine.physics;
 
+import com.openmason.engine.abi.PhysicsAbi;
+import com.openmason.engine.abi.PhysicsAbi.cp_aabb;
+import com.openmason.engine.abi.PhysicsAbi.cp_body;
+import com.openmason.engine.abi.PhysicsAbi.cp_fluid;
+import com.openmason.engine.abi.PhysicsAbi.cp_fluid_sample;
+import com.openmason.engine.abi.PhysicsAbi.cp_hit;
+import com.openmason.engine.abi.PhysicsAbi.cp_integrator;
+import com.openmason.engine.abi.PhysicsAbi.cp_stats;
+import com.openmason.engine.abi.PhysicsAbi.cp_world_desc;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.lang.foreign.Arena;
-import java.lang.foreign.Linker;
 import java.lang.foreign.MemorySegment;
-import java.lang.invoke.MethodHandle;
-import java.lang.invoke.MethodHandles;
-import java.lang.invoke.MethodType;
 import java.lang.ref.Cleaner;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 
@@ -18,7 +24,6 @@ import static com.openmason.engine.physics.CendaPhysics.BOX_BYTES;
 import static com.openmason.engine.physics.CendaPhysics.DESC_BYTES;
 import static com.openmason.engine.physics.CendaPhysics.F32;
 import static com.openmason.engine.physics.CendaPhysics.F64;
-import static com.openmason.engine.physics.CendaPhysics.FLUID_BYTES;
 import static com.openmason.engine.physics.CendaPhysics.HIT_BYTES;
 import static com.openmason.engine.physics.CendaPhysics.I16;
 import static com.openmason.engine.physics.CendaPhysics.I32;
@@ -26,7 +31,6 @@ import static com.openmason.engine.physics.CendaPhysics.I64;
 import static com.openmason.engine.physics.CendaPhysics.INTEGRATOR_BYTES;
 import static com.openmason.engine.physics.CendaPhysics.SAMPLE_BYTES;
 import static com.openmason.engine.physics.CendaPhysics.STATS_BYTES;
-import static com.openmason.engine.physics.CendaPhysics.rethrow;
 
 /**
  * One native physics world ({@code cp_world}, OpenMason #117): voxel collision over a brick cache
@@ -63,24 +67,13 @@ public final class PhysicsWorld implements AutoCloseable {
     private static final Logger LOGGER = LoggerFactory.getLogger(PhysicsWorld.class);
 
     /** A body may step onto this shape with its partial step height (snow layers, stair treads). */
-    public static final int SHAPE_PARTIAL = 1;
+    public static final int SHAPE_PARTIAL = PhysicsAbi.CP_SHAPE_PARTIAL;
     /** Shapes/fluids per table. Id 0 is reserved (empty / none). */
-    public static final int MAX_SHAPES = 65536;
-    public static final int MAX_FLUIDS = 65536;
-    public static final int SHAPE_MAX_BOXES = 16;
+    public static final int MAX_SHAPES = PhysicsAbi.CP_MAX_SHAPES;
+    public static final int MAX_FLUIDS = PhysicsAbi.CP_MAX_FLUIDS;
+    public static final int SHAPE_MAX_BOXES = PhysicsAbi.CP_SHAPE_MAX_BOXES;
 
     private static final Cleaner CLEANER = Cleaner.create();
-    private static final MethodHandle FILL_TARGET;
-
-    static {
-        try {
-            FILL_TARGET = MethodHandles.lookup().findVirtual(PhysicsWorld.class, "fillUpcall",
-                MethodType.methodType(int.class, MemorySegment.class, long.class, long.class, long.class, int.class,
-                    int.class, int.class, MemorySegment.class, MemorySegment.class));
-        } catch (ReflectiveOperationException e) {
-            throw new ExceptionInInitializerError(e);
-        }
-    }
 
     private final ReentrantReadWriteLock lifetime = new ReentrantReadWriteLock();
     private final Cleaner.Cleanable cleanable;
@@ -107,7 +100,7 @@ public final class PhysicsWorld implements AutoCloseable {
     private final MemorySegment originOut;
     private long originX, originY, originZ;
 
-    private PhysicsWorld(VoxelPhysicsSource source, int brickShift, int cacheBricks, int unloadedShape) {
+    private PhysicsWorld(VoxelPhysicsSource source, MemorySegment fill, MemorySegment user, int brickShift, int cacheBricks, int unloadedShape) {
         this.source = source;
         int edge = 1 << brickShift;
         this.fillShapes = new short[edge * edge * edge];
@@ -125,24 +118,20 @@ public final class PhysicsWorld implements AutoCloseable {
         this.statsOut = arena.allocate(STATS_BYTES, 8);
         this.originOut = arena.allocate(I64, 3);
 
-        MemorySegment stub = Linker.nativeLinker().upcallStub(FILL_TARGET.bindTo(this), CendaPhysics.FILL_FN, arena);
+        MemorySegment stub = fill != null ? fill : PhysicsAbi.cp_fill_fn.pointer(this::fillUpcall, arena);
         MemorySegment desc = arena.allocate(DESC_BYTES, 8);
-        desc.set(CendaPhysics.ADDR, 0, stub);
-        desc.set(CendaPhysics.ADDR, 8, MemorySegment.NULL);
-        desc.set(I32, 16, brickShift);
-        desc.set(I32, 20, cacheBricks);
-        desc.set(I16, 24, (short) unloadedShape);
-        desc.set(I16, 26, (short) 0);
-        desc.set(I32, 28, 0);
-        try {
-            MemorySegment w = (MemorySegment) CendaPhysics.WORLD_CREATE.invokeExact(desc);
-            if (w.equals(MemorySegment.NULL)) {
-                throw new IllegalStateException("cp_world_create failed: " + CendaPhysics.lastError());
-            }
-            this.world = w;
-        } catch (Throwable t) {
-            throw rethrow(t);
+        cp_world_desc.set_fill(desc, stub);
+        cp_world_desc.set_user(desc, user);
+        cp_world_desc.set_brick_shift(desc, brickShift);
+        cp_world_desc.set_cache_bricks(desc, cacheBricks);
+        cp_world_desc.set_unloaded_shape(desc, (char) unloadedShape);
+        cp_world_desc.set_reserved0(desc, (char) 0);
+        cp_world_desc.set_reserved1(desc, 0);
+        MemorySegment w = PhysicsAbi.cp_world_create(desc);
+        if (w.equals(MemorySegment.NULL)) {
+            throw new IllegalStateException("cp_world_create failed: " + CendaPhysics.lastError());
         }
+        this.world = w;
         // The cleaner action must not reach this object; it holds the native pointer only. The
         // upcall stub lives in this object's arena, which stays alive as long as it is reachable —
         // and an unreachable world receives no calls, so the stub is never used after it is gone.
@@ -169,14 +158,31 @@ public final class PhysicsWorld implements AutoCloseable {
         if (brickShift < 3 || brickShift > 5) {
             throw new IllegalArgumentException("brickShift must be 3..5, was " + brickShift);
         }
-        return new PhysicsWorld(source, brickShift, cacheBricks, unloadedShape);
+        return new PhysicsWorld(source, null, MemorySegment.NULL, brickShift, cacheBricks, unloadedShape);
+    }
+
+    /**
+     * {@link #create(VoxelPhysicsSource, int, int, int)} with a native source: {@code fill} is a {@code cp_fill_fn} and {@code user} what it is
+     * called with. Both outlive the world.
+     */
+    public static PhysicsWorld create(MemorySegment fill, MemorySegment user, int brickShift, int cacheBricks, int unloadedShape) {
+        if (!CendaPhysics.isAvailable()) {
+            throw new IllegalStateException("Cenda physics unavailable: " + CendaPhysics.unavailableReason());
+        }
+        if (fill == null || fill.equals(MemorySegment.NULL)) {
+            throw new IllegalArgumentException("fill");
+        }
+        if (brickShift < 3 || brickShift > 5) {
+            throw new IllegalArgumentException("brickShift must be 3..5, was " + brickShift);
+        }
+        return new PhysicsWorld(null, fill, user, brickShift, cacheBricks, unloadedShape);
     }
 
     private record Destroy(MemorySegment world) implements Runnable {
         @Override
         public void run() {
             try {
-                CendaPhysics.WORLD_DESTROY.invokeExact(world);
+                PhysicsAbi.cp_world_destroy(world);
             } catch (Throwable ignored) {
                 // nothing to do: the process is releasing the world
             }
@@ -253,13 +259,9 @@ public final class PhysicsWorld implements AutoCloseable {
      * coordinates shift by old - new). Owner thread.
      */
     public void setOrigin(long ox, long oy, long oz) {
-        try {
-            int rc = (int) CendaPhysics.SET_ORIGIN.invokeExact(w(), ox, oy, oz);
-            if (rc != 0) {
-                throw new IllegalStateException("cp_set_origin: " + CendaPhysics.lastError());
-            }
-        } catch (Throwable t) {
-            throw rethrow(t);
+        int rc = PhysicsAbi.cp_set_origin(w(), ox, oy, oz);
+        if (rc != 0) {
+            throw new IllegalStateException("cp_set_origin: " + CendaPhysics.lastError());
         }
         originX = ox;
         originY = oy;
@@ -281,13 +283,9 @@ public final class PhysicsWorld implements AutoCloseable {
 
     /** The native origin, read back (for checks; {@link #originX} etc. mirror it). */
     long[] nativeOrigin() {
-        try {
-            int rc = (int) CendaPhysics.GET_ORIGIN.invokeExact(w(), originOut);
-            if (rc != 0) {
-                throw new IllegalStateException("cp_get_origin: " + CendaPhysics.lastError());
-            }
-        } catch (Throwable t) {
-            throw rethrow(t);
+        int rc = PhysicsAbi.cp_get_origin(w(), originOut);
+        if (rc != 0) {
+            throw new IllegalStateException("cp_get_origin: " + CendaPhysics.lastError());
         }
         return new long[] {originOut.get(I64, 0), originOut.get(I64, 8), originOut.get(I64, 16)};
     }
@@ -310,13 +308,9 @@ public final class PhysicsWorld implements AutoCloseable {
         if (count > 0) {
             MemorySegment.copy(boxes, 0, this.shapeBoxes, F32, 0, count * 6);
         }
-        try {
-            int rc = (int) CendaPhysics.SHAPE_DEFINE.invokeExact(w(), id, this.shapeBoxes, count, category, flags);
-            if (rc != 0) {
-                throw new IllegalArgumentException("cp_shape_define(" + id + "): " + CendaPhysics.lastError());
-            }
-        } catch (Throwable t) {
-            throw rethrow(t);
+        int rc = PhysicsAbi.cp_shape_define(w(), id, this.shapeBoxes, count, category, flags);
+        if (rc != 0) {
+            throw new IllegalArgumentException("cp_shape_define(" + id + "): " + CendaPhysics.lastError());
         }
     }
 
@@ -326,19 +320,15 @@ public final class PhysicsWorld implements AutoCloseable {
      */
     public void defineFluid(int id, float surface, float flowX, float flowY, float flowZ, int category) {
         MemorySegment f = sample; // 24 bytes, same size as cp_fluid
-        f.set(F32, 0, surface);
-        f.set(F32, 4, flowX);
-        f.set(F32, 8, flowY);
-        f.set(F32, 12, flowZ);
-        f.set(I32, 16, category);
-        f.set(I32, 20, 0);
-        try {
-            int rc = (int) CendaPhysics.FLUID_DEFINE.invokeExact(w(), id, f);
-            if (rc != 0) {
-                throw new IllegalArgumentException("cp_fluid_define(" + id + "): " + CendaPhysics.lastError());
-            }
-        } catch (Throwable t) {
-            throw rethrow(t);
+        cp_fluid.set_surface(f, surface);
+        cp_fluid.set_flow_x(f, flowX);
+        cp_fluid.set_flow_y(f, flowY);
+        cp_fluid.set_flow_z(f, flowZ);
+        cp_fluid.set_category(f, category);
+        cp_fluid.set_reserved(f, 0);
+        int rc = PhysicsAbi.cp_fluid_define(w(), id, f);
+        if (rc != 0) {
+            throw new IllegalArgumentException("cp_fluid_define(" + id + "): " + CendaPhysics.lastError());
         }
     }
 
@@ -350,10 +340,8 @@ public final class PhysicsWorld implements AutoCloseable {
         try {
             MemorySegment current = world;
             if (current != null) {
-                CendaPhysics.INVALIDATE_CELL.invokeExact(current, x, y, z);
+                PhysicsAbi.cp_invalidate_cell(current, x, y, z);
             }
-        } catch (Throwable t) {
-            throw rethrow(t);
         } finally {
             lifetime.readLock().unlock();
         }
@@ -365,10 +353,8 @@ public final class PhysicsWorld implements AutoCloseable {
         try {
             MemorySegment current = world;
             if (current != null) {
-                CendaPhysics.INVALIDATE_BOX.invokeExact(current, x0, y0, z0, x1, y1, z1);
+                PhysicsAbi.cp_invalidate_box(current, x0, y0, z0, x1, y1, z1);
             }
-        } catch (Throwable t) {
-            throw rethrow(t);
         } finally {
             lifetime.readLock().unlock();
         }
@@ -380,10 +366,8 @@ public final class PhysicsWorld implements AutoCloseable {
         try {
             MemorySegment current = world;
             if (current != null) {
-                CendaPhysics.INVALIDATE_ALL.invokeExact(current);
+                PhysicsAbi.cp_invalidate_all(current);
             }
-        } catch (Throwable t) {
-            throw rethrow(t);
         } finally {
             lifetime.readLock().unlock();
         }
@@ -402,25 +386,17 @@ public final class PhysicsWorld implements AutoCloseable {
     }
 
     private void readCell(long x, long y, long z) {
-        try {
-            int rc = (int) CendaPhysics.CELL_GET.invokeExact(w(), x, y, z, cellOut, cellOut.asSlice(2));
-            if (rc != 0) {
-                throw new IllegalStateException(CendaPhysics.lastError());
-            }
-        } catch (Throwable t) {
-            throw rethrow(t);
+        int rc = PhysicsAbi.cp_cell_get(w(), x, y, z, cellOut, cellOut.asSlice(2));
+        if (rc != 0) {
+            throw new IllegalStateException(CendaPhysics.lastError());
         }
     }
 
     public PhysicsStats stats() {
         MemorySegment s = statsOut;
-        try {
-            CendaPhysics.STATS_GET.invokeExact(w(), s);
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
-        return new PhysicsStats(s.get(I64, 0), s.get(I64, 8), s.get(I64, 16), s.get(I32, 24), s.get(I32, 28),
-            s.get(I32, 32));
+        PhysicsAbi.cp_stats_get(w(), s);
+        return new PhysicsStats(cp_stats.get_fills(s), cp_stats.get_filled_cells(s), cp_stats.get_unloaded_fills(s), cp_stats.get_bricks(s), cp_stats.get_dense_bricks(s),
+            cp_stats.get_dynamic_boxes(s));
     }
 
     // ---- dynamic boxes -------------------------------------------------------------------------------
@@ -429,55 +405,39 @@ public final class PhysicsWorld implements AutoCloseable {
     public int addBox(double minX, double minY, double minZ, double maxX, double maxY, double maxZ,
                       int category, int flags, long user) {
         putBox(vec, minX, minY, minZ, maxX, maxY, maxZ);
-        try {
-            int id = (int) CendaPhysics.BOX_ADD.invokeExact(w(), vec, category, flags, user);
-            if (id <= 0) {
-                throw new IllegalArgumentException("cp_box_add: " + CendaPhysics.lastError());
-            }
-            return id;
-        } catch (Throwable t) {
-            throw rethrow(t);
+        int id = PhysicsAbi.cp_box_add(w(), vec, category, flags, user);
+        if (id <= 0) {
+            throw new IllegalArgumentException("cp_box_add: " + CendaPhysics.lastError());
         }
+        return id;
     }
 
     public void setBox(int id, double minX, double minY, double minZ, double maxX, double maxY, double maxZ,
                        int category, int flags) {
         putBox(vec, minX, minY, minZ, maxX, maxY, maxZ);
-        try {
-            int rc = (int) CendaPhysics.BOX_SET.invokeExact(w(), id, vec, category, flags);
-            if (rc != 0) {
-                throw new IllegalArgumentException("cp_box_set(" + id + "): " + CendaPhysics.lastError());
-            }
-        } catch (Throwable t) {
-            throw rethrow(t);
+        int rc = PhysicsAbi.cp_box_set(w(), id, vec, category, flags);
+        if (rc != 0) {
+            throw new IllegalArgumentException("cp_box_set(" + id + "): " + CendaPhysics.lastError());
         }
     }
 
     /** Removes a box; false when the id names no live box. */
     public boolean removeBox(int id) {
-        try {
-            return (int) CendaPhysics.BOX_REMOVE.invokeExact(w(), id) == 0;
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        return PhysicsAbi.cp_box_remove(w(), id) == 0;
     }
 
     public void clearBoxes() {
-        try {
-            CendaPhysics.BOX_CLEAR.invokeExact(w());
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        PhysicsAbi.cp_box_clear(w());
     }
 
     private static void putBox(MemorySegment s, double minX, double minY, double minZ, double maxX, double maxY,
                                double maxZ) {
-        s.set(F64, 0, minX);
-        s.set(F64, 8, minY);
-        s.set(F64, 16, minZ);
-        s.set(F64, 24, maxX);
-        s.set(F64, 32, maxY);
-        s.set(F64, 40, maxZ);
+        cp_aabb.set_min_x(s, minX);
+        cp_aabb.set_min_y(s, minY);
+        cp_aabb.set_min_z(s, minZ);
+        cp_aabb.set_max_x(s, maxX);
+        cp_aabb.set_max_y(s, maxY);
+        cp_aabb.set_max_z(s, maxZ);
     }
 
     // ---- cell and point queries ----------------------------------------------------------------------
@@ -488,11 +448,7 @@ public final class PhysicsWorld implements AutoCloseable {
      * none does.
      */
     public float cellTop(long x, long y, long z, double minX, double minZ, double maxX, double maxZ, int mask) {
-        try {
-            return (float) CendaPhysics.CELL_TOP.invokeExact(w(), x, y, z, minX, minZ, maxX, maxZ, mask);
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        return PhysicsAbi.cp_cell_top(w(), x, y, z, minX, minZ, maxX, maxZ, mask);
     }
 
     /** {@link #cellTop} over the whole (absolute) cell. */
@@ -504,11 +460,7 @@ public final class PhysicsWorld implements AutoCloseable {
     /** Whether any collider in {@code mask} overlaps the box (frame coordinates) by more than the contact tolerance. */
     public boolean overlaps(double minX, double minY, double minZ, double maxX, double maxY, double maxZ, int mask) {
         putBox(vec, minX, minY, minZ, maxX, maxY, maxZ);
-        try {
-            return (int) CendaPhysics.OVERLAPS.invokeExact(w(), vec, mask) == 1;
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        return PhysicsAbi.cp_overlaps(w(), vec, mask) == 1;
     }
 
     /**
@@ -524,16 +476,12 @@ public final class PhysicsWorld implements AutoCloseable {
         MemorySegment.copy(cellsXyz, 0, cells, I64, 0, count * 3);
         MemorySegment pref = MemorySegment.NULL;
         if (preferenceGiven) {
-            vec.set(F64, 0, px);
-            vec.set(F64, 8, py);
-            vec.set(F64, 16, pz);
+            cp_aabb.set_min_x(vec, px);
+            cp_aabb.set_min_y(vec, py);
+            cp_aabb.set_min_z(vec, pz);
             pref = vec;
         }
-        try {
-            return (int) CendaPhysics.NEAREST_OPEN_CELL.invokeExact(w(), cells, count, pref, mask);
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        return PhysicsAbi.cp_nearest_open_cell(w(), cells, count, pref, mask);
     }
 
     // ---- bodies --------------------------------------------------------------------------------------
@@ -541,13 +489,9 @@ public final class PhysicsWorld implements AutoCloseable {
     /** Moves the body by its velocity times {@code dt} (see {@code cp_move}). Updates it in place. */
     public void move(PhysicsBody b, float dt) {
         writeBody(b);
-        try {
-            int rc = (int) CendaPhysics.MOVE.invokeExact(w(), body, dt);
-            if (rc != 0) {
-                throw new IllegalArgumentException("cp_move: " + CendaPhysics.lastError());
-            }
-        } catch (Throwable t) {
-            throw rethrow(t);
+        int rc = PhysicsAbi.cp_move(w(), body, dt);
+        if (rc != 0) {
+            throw new IllegalArgumentException("cp_move: " + CendaPhysics.lastError());
         }
         readBody(b);
     }
@@ -559,13 +503,9 @@ public final class PhysicsWorld implements AutoCloseable {
     public void step(PhysicsBody b, float dt, PhysicsIntegrator params, FluidSample out) {
         writeBody(b);
         writeIntegrator(params);
-        try {
-            int n = (int) CendaPhysics.STEP.invokeExact(w(), body, 1, dt, integrator, sample);
-            if (n != 1) {
-                throw new IllegalArgumentException("cp_step: " + CendaPhysics.lastError());
-            }
-        } catch (Throwable t) {
-            throw rethrow(t);
+        int n = PhysicsAbi.cp_step(w(), body, 1, dt, integrator, sample);
+        if (n != 1) {
+            throw new IllegalArgumentException("cp_step: " + CendaPhysics.lastError());
         }
         readBody(b);
         if (out != null) readSample(out);
@@ -574,14 +514,10 @@ public final class PhysicsWorld implements AutoCloseable {
     /** Measures fluid around a body (frame positions; see {@code cp_fluid_measure}) into {@code out}. */
     public FluidSample measureFluid(double x, double feetY, double z, float height, float halfX,
                                     double flowBaseY, float flowHeight, int mask, FluidSample out) {
-        try {
-            int rc = (int) CendaPhysics.FLUID_MEASURE.invokeExact(w(), x, feetY, z, height, halfX, flowBaseY,
-                flowHeight, mask, sample);
-            if (rc != 0) {
-                throw new IllegalArgumentException("cp_fluid_measure: " + CendaPhysics.lastError());
-            }
-        } catch (Throwable t) {
-            throw rethrow(t);
+        int rc = PhysicsAbi.cp_fluid_measure(w(), x, feetY, z, height, halfX, flowBaseY,
+            flowHeight, mask, sample);
+        if (rc != 0) {
+            throw new IllegalArgumentException("cp_fluid_measure: " + CendaPhysics.lastError());
         }
         readSample(out);
         return out;
@@ -598,9 +534,7 @@ public final class PhysicsWorld implements AutoCloseable {
         try (Arena call = Arena.ofConfined()) {
             MemorySegment p = call.allocate(INTEGRATOR_BYTES, 8);
             putIntegrator(p, params);
-            return (float) CendaPhysics.BUOYANCY_VY.invokeExact(vy, submersion, dt, p);
-        } catch (Throwable t) {
-            throw rethrow(t);
+            return PhysicsAbi.cp_buoyancy_vy(vy, submersion, dt, p);
         }
     }
 
@@ -608,35 +542,35 @@ public final class PhysicsWorld implements AutoCloseable {
     // partial step; uint32 mask, flags, contacts, reserved[2].
     private void writeBody(PhysicsBody b) {
         MemorySegment s = body;
-        s.set(F64, 0, b.x);
-        s.set(F64, 8, b.y);
-        s.set(F64, 16, b.z);
-        s.set(F32, 24, b.vx);
-        s.set(F32, 28, b.vy);
-        s.set(F32, 32, b.vz);
-        s.set(F32, 36, b.halfX);
-        s.set(F32, 40, b.halfZ);
-        s.set(F32, 44, b.below);
-        s.set(F32, 48, b.above);
-        s.set(F32, 52, b.stepHeight);
-        s.set(F32, 56, b.partialStepHeight);
-        s.set(I32, 60, b.mask);
-        s.set(I32, 64, b.flags);
-        s.set(I32, 68, 0);
-        s.set(I32, 72, 0);
-        s.set(I32, 76, 0);
+        cp_body.set_x(s, b.x);
+        cp_body.set_y(s, b.y);
+        cp_body.set_z(s, b.z);
+        cp_body.set_vx(s, b.vx);
+        cp_body.set_vy(s, b.vy);
+        cp_body.set_vz(s, b.vz);
+        cp_body.set_half_x(s, b.halfX);
+        cp_body.set_half_z(s, b.halfZ);
+        cp_body.set_below(s, b.below);
+        cp_body.set_above(s, b.above);
+        cp_body.set_step_height(s, b.stepHeight);
+        cp_body.set_partial_step_height(s, b.partialStepHeight);
+        cp_body.set_mask(s, b.mask);
+        cp_body.set_flags(s, b.flags);
+        cp_body.set_contacts(s, 0);
+        cp_body.set_reserved(s, 0, 0);
+        cp_body.set_reserved(s, 1, 0);
     }
 
     private void readBody(PhysicsBody b) {
         MemorySegment s = body;
-        b.x = s.get(F64, 0);
-        b.y = s.get(F64, 8);
-        b.z = s.get(F64, 16);
-        b.vx = s.get(F32, 24);
-        b.vy = s.get(F32, 28);
-        b.vz = s.get(F32, 32);
-        b.flags = s.get(I32, 64);
-        b.contacts = s.get(I32, 68);
+        b.x = cp_body.get_x(s);
+        b.y = cp_body.get_y(s);
+        b.z = cp_body.get_z(s);
+        b.vx = cp_body.get_vx(s);
+        b.vy = cp_body.get_vy(s);
+        b.vz = cp_body.get_vz(s);
+        b.flags = cp_body.get_flags(s);
+        b.contacts = cp_body.get_contacts(s);
     }
 
     private void writeIntegrator(PhysicsIntegrator p) {
@@ -644,24 +578,24 @@ public final class PhysicsWorld implements AutoCloseable {
     }
 
     private static void putIntegrator(MemorySegment s, PhysicsIntegrator p) {
-        s.set(F32, 0, p.gravity());
-        s.set(F32, 4, p.groundFriction());
-        s.set(F32, 8, p.floatSubmersion());
-        s.set(F32, 12, p.driftSpeed());
-        s.set(F32, 16, p.fluidDrag());
-        s.set(I32, 20, p.fluidMask());
-        s.set(I32, 24, 0);
-        s.set(I32, 28, 0);
+        cp_integrator.set_gravity(s, p.gravity());
+        cp_integrator.set_ground_friction(s, p.groundFriction());
+        cp_integrator.set_float_submersion(s, p.floatSubmersion());
+        cp_integrator.set_drift_speed(s, p.driftSpeed());
+        cp_integrator.set_fluid_drag(s, p.fluidDrag());
+        cp_integrator.set_fluid_mask(s, p.fluidMask());
+        cp_integrator.set_flags(s, 0);
+        cp_integrator.set_reserved(s, 0);
     }
 
     // cp_fluid_sample (32 bytes): double surface_y; float submersion, flow xyz; int32 samples, reserved.
     private void readSample(FluidSample out) {
-        out.surfaceY = sample.get(F64, 0);
-        out.submersion = sample.get(F32, 8);
-        out.flowX = sample.get(F32, 12);
-        out.flowY = sample.get(F32, 16);
-        out.flowZ = sample.get(F32, 20);
-        out.flowSamples = sample.get(I32, 24);
+        out.surfaceY = cp_fluid_sample.get_surface_y(sample);
+        out.submersion = cp_fluid_sample.get_submersion(sample);
+        out.flowX = cp_fluid_sample.get_flow_x(sample);
+        out.flowY = cp_fluid_sample.get_flow_y(sample);
+        out.flowZ = cp_fluid_sample.get_flow_z(sample);
+        out.flowSamples = cp_fluid_sample.get_flow_samples(sample);
     }
 
     // ---- rays and sweeps -----------------------------------------------------------------------------
@@ -674,13 +608,9 @@ public final class PhysicsWorld implements AutoCloseable {
     public boolean raycast(double ox, double oy, double oz, double dx, double dy, double dz, double maxDistance,
                            int mask, int fluidMask, RayHit out) {
         put6(ox, oy, oz, dx, dy, dz);
-        try {
-            int r = (int) CendaPhysics.RAYCAST.invokeExact(w(), vec, vec.asSlice(24), maxDistance, mask, fluidMask, hit);
-            readHit(out);
-            return r == 1;
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        int r = PhysicsAbi.cp_raycast(w(), vec, vec.asSlice(24), maxDistance, mask, fluidMask, hit);
+        readHit(out);
+        return r == 1;
     }
 
     /**
@@ -690,38 +620,34 @@ public final class PhysicsWorld implements AutoCloseable {
     public boolean sweep(double fromX, double fromY, double fromZ, double toX, double toY, double toZ,
                          float hx, float hy, float hz, int mask, RayHit out) {
         put6(fromX, fromY, fromZ, toX, toY, toZ);
-        try {
-            int r = (int) CendaPhysics.SWEEP.invokeExact(w(), vec, vec.asSlice(24), hx, hy, hz, mask, hit);
-            readHit(out);
-            return r == 1;
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        int r = PhysicsAbi.cp_sweep(w(), vec, vec.asSlice(24), hx, hy, hz, mask, hit);
+        readHit(out);
+        return r == 1;
     }
 
     private void put6(double a, double b, double c, double d, double e, double f) {
-        vec.set(F64, 0, a);
-        vec.set(F64, 8, b);
-        vec.set(F64, 16, c);
-        vec.set(F64, 24, d);
-        vec.set(F64, 32, e);
-        vec.set(F64, 40, f);
+        cp_aabb.set_min_x(vec, a);
+        cp_aabb.set_min_y(vec, b);
+        cp_aabb.set_min_z(vec, c);
+        cp_aabb.set_max_x(vec, d);
+        cp_aabb.set_max_y(vec, e);
+        cp_aabb.set_max_z(vec, f);
     }
 
     // cp_hit (80 bytes): int32 kind, face; int64 x, y, z; int32 id, reserved; double distance, px, py,
     // pz; uint64 user.
     private void readHit(RayHit out) {
-        out.kind = hit.get(I32, 0);
-        out.face = hit.get(I32, 4);
-        out.x = hit.get(I64, 8);
-        out.y = hit.get(I64, 16);
-        out.z = hit.get(I64, 24);
-        out.id = hit.get(I32, 32);
-        out.distance = hit.get(F64, 40);
-        out.px = hit.get(F64, 48);
-        out.py = hit.get(F64, 56);
-        out.pz = hit.get(F64, 64);
-        out.user = hit.get(I64, 72);
+        out.kind = cp_hit.get_kind(hit);
+        out.face = cp_hit.get_face(hit);
+        out.x = cp_hit.get_x(hit);
+        out.y = cp_hit.get_y(hit);
+        out.z = cp_hit.get_z(hit);
+        out.id = cp_hit.get_id(hit);
+        out.distance = cp_hit.get_distance(hit);
+        out.px = cp_hit.get_px(hit);
+        out.py = cp_hit.get_py(hit);
+        out.pz = cp_hit.get_pz(hit);
+        out.user = cp_hit.get_user(hit);
     }
 
     /**
@@ -743,15 +669,11 @@ public final class PhysicsWorld implements AutoCloseable {
         }
         MemorySegment.copy(boxesXyz, 0, boxes, F64, 0, count * 6);
         put6(ox, oy, oz, dx, dy, dz);
-        try {
-            MemorySegment tOut = outT == null ? MemorySegment.NULL : doubles;
-            int best = (int) CendaPhysics.RAY_BOXES.invokeExact(vec, vec.asSlice(24), maxT, boxes, count, margin, tOut);
-            if (outT != null) {
-                MemorySegment.copy(doubles, F64, 0, outT, 0, count);
-            }
-            return best;
-        } catch (Throwable t) {
-            throw rethrow(t);
+        MemorySegment tOut = outT == null ? MemorySegment.NULL : doubles;
+        int best = PhysicsAbi.cp_ray_boxes(vec, vec.asSlice(24), maxT, boxes, count, margin, tOut);
+        if (outT != null) {
+            MemorySegment.copy(doubles, F64, 0, outT, 0, count);
         }
+        return best;
     }
 }

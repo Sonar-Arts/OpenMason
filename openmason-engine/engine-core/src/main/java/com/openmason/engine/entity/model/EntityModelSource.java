@@ -1,7 +1,9 @@
 package com.openmason.engine.entity.model;
 
+import com.openmason.engine.format.container.AssetFile;
 import com.openmason.engine.format.fx.FxData;
 import com.openmason.engine.format.sound.SoundData;
+import com.openmason.engine.format.sound.SoundDef;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -9,9 +11,8 @@ import java.util.Objects;
 
 /**
  * The neutral input of an entity model (#88): generic engine pieces only — OMO model bytes, OMANIM
- * clip bytes, shared sound and FX data — so the engine never parses a game's container format.
- * A game's {@link EntityModelImporter} unpacks its container into one of these; the engine's
- * {@link EntityModelLoader} turns it into a render-ready {@link EntityAsset}.
+ * clip bytes, shared sound and FX data - so the engine knows no game's container format. {@link #of} takes it from a file
+ * the game describes; {@link EntityModelLoader} turns it into a render-ready {@link EntityAsset}.
  *
  * @param objectId      the asset's id ({@code mygame:cow}); also the {@link EntityAsset#objectId()}
  * @param displayName   human name, for logs (may equal the id)
@@ -21,9 +22,9 @@ import java.util.Objects;
  * @param sounds        sound bindings, or null
  * @param soundBytes    embedded sound samples keyed by entry filename
  * @param fx            FX bindings, or null
- * @param character     the container's character definition ({@code .omchar} bytes, #153; Stonebreak SBE 1.7), or
- *                      null - kept as bytes: the engine reads it with {@code character.CharacterDefinition.read} when a
- *                      system (graph, IK, first person) needs it
+ * @param character     the container's character definition ({@code .omchar} bytes, #153), or null - kept as bytes: the
+ *                      engine reads it with {@code character.CharacterDefinition.read} when a system (graph, IK, first
+ *                      person) needs it
  */
 public record EntityModelSource(String objectId,
                                 String displayName,
@@ -48,6 +49,22 @@ public record EntityModelSource(String objectId,
         variantModels = variantModels == null ? Map.of() : java.util.Collections.unmodifiableMap(new LinkedHashMap<>(variantModels));
         stateClips = stateClips == null ? Map.of() : java.util.Collections.unmodifiableMap(new LinkedHashMap<>(stateClips));
         soundBytes = soundBytes == null ? Map.of() : Map.copyOf(soundBytes);
+    }
+
+    /** Everything a game's file for an entity has of it. A model for a state of its own is left out: states move the one model. */
+    public static EntityModelSource of(AssetFile file) {
+        Map<String, byte[]> variants = new LinkedHashMap<>(), clips = new LinkedHashMap<>(), samples = new LinkedHashMap<>();
+        file.variants().forEach((name, model) -> variants.put(name, model.bytes()));
+        for (AssetFile.State state : file.states()) {
+            if (state.clip() != null) clips.put(state.name(), state.clip().bytes());
+        }
+        if (file.sounds() != null) {
+            for (SoundDef sound : file.sounds().sounds()) {
+                if (sound.isEmbedded()) samples.put(sound.filename(), file.sample(sound.filename()));
+            }
+        }
+        return new EntityModelSource(file.id(), file.name(), file.content().bytes(), variants, clips, file.sounds(), samples,
+                file.fx(), file.character() == null ? null : file.character().bytes());
     }
 
     /** A bare model: one variant, no clips, sounds or FX (an attachable accessory). */

@@ -129,7 +129,7 @@ with backtracking. Namespaced host types never match a type selector.
 **Rule index**: each compiled sheet files every selector under its subject compound's most selective token
 (`#name`, else the first `.class`, else the type, else universal). An element only tests the selectors filed under
 its name, its classes, its type and the universal bucket (`CompiledSheet.candidates`), never every rule of every
-sheet. Results are identical to testing everything (`StyleInvalidationTest`).
+sheet. Results are identical to testing everything (ctest `ui_doc_style`).
 
 **Variables**: custom properties inherit. At each element they resolve as the parent's customs, overlaid with the
 `variables` of sheets attached at that element, overlaid with the element's own `--name` declarations.
@@ -160,7 +160,7 @@ defaults (column, shrink 0, align-items stretch, align-content flex-start, borde
 | viewport | the root's available size |
 | `uiScale` | multiplies every logical length |
 | `pixelRatio` (DPI) | multiplies every logical length, independently of `uiScale` |
-| editor zoom | not an input: a view transform after layout (`PreviewMapping`) |
+| editor zoom | not an input: a view transform after layout |
 
 A scale change re-pushes every record. A viewport change only relayouts.
 
@@ -362,7 +362,7 @@ More of the house look as style (#299, all `ui-masonry` unless noted):
 - **`-sb-sampling: nearest-raw`**: Skia's own nearest sampling and exact patch geometry, as a legacy
   `drawImageRect` call, without the #328 tie bias (so game and preview may break pixel-centre ties apart). Plain
   PNG textures decode premultiplied by the codec, as `Image.makeFromEncoded` does, so translucent edges round the
-  same as legacy draws (`MTexturePngDecodeTest`).
+  same as legacy draws (ctest `ui_paint`).
 - **`font-size: Ndpx`**: text the UI scale never enlarges (the loading screen draws in device pixels).
 - **Text fields** (#299): `-sb-baseline` places a single-line `TextField`'s baseline too; `-sb-caret: underscore`
   draws the legacy "_" caret after the text instead of the bar; `-sb-border-align: center` strokes a uniform border
@@ -416,12 +416,9 @@ magenta placeholder with a warning symbol and reports `MISSING_DRAW_PROVIDER` on
 throws in `prepare` or `draw` reports `DRAW_PROVIDER_FAILED` and shows the placeholder. An `ItemSlot` with no
 `provider` is an empty slot and draws only its frame.
 
-**Hosts.** `paint/ResolvedUiAssets` serves components, shared sheets and textures through #285 asset resolution:
-- textures decode once per content hash in the shared `MTextureCache`;
-- PNG dependencies use `MTexture.fromImage`.
-
-`com.stonebreak.ui.runtime.GameUiDocuments` builds the one runtime context every host uses: built-in widgets,
-`ResolvedUiAssets` over the game's packaged root and packs, the game texture cache, and `MasonryContentMeasurer`.
+**Hosts.** A document finds its components, shared sheets, textures and fonts itself (`native/ui_host/assets_in_use`, #285
+asset resolution); textures decode once per content hash. `com.stonebreak.ui.runtime.GameUiDocuments` opens them over
+the game's packaged root ([ui-native.md](ui-native.md) section 6).
 
 | Host | How it hosts documents |
 | --- | --- |
@@ -494,14 +491,9 @@ specified in [ui-scripting.md](ui-scripting.md) (#292).
 | Test | Covers |
 | --- | --- |
 | `cenda/tests/ui_{value,style,layout,session,paint}_test.cpp` | values, selectors, cascade, layout, placement, painting: what the Java runtime did, replayed |
-| `StyleCascadeTest` | rank/specificity/order, layers, states, variables, inheritance, transitions, ownership, undeclared states |
-| `ComponentInstanceTest` | isolation, golden pause expansion, overrides, slots, recursion, source edits, rename/reparent, sheet scope, descriptors |
-| `UiLayoutTest` | legacy pause geometry through documents and components (both grids, all cases); wrap/grow/shrink/justify/align/absolute/percent; scale and DPI; narrow and wide windows; visibility states; clipping; collapse reflow; invalidation; layout diagnostics |
-| `StyleInvalidationTest` | class/state reach (none/self/subtree, `:disabled`), inherited values without the cascade, custom-property changes, rule index = brute force |
-| `UiInstanceLifecycleTest` | repeated duplicate inserts, close before first layout, layout findings refreshed through parent changes, sub-pixel animated translation |
-| `RenderHitAgreementTest` | painted pixels vs hits at 0.75×/1×/1.25×/1.5× with translation, rotation, scale and nested transforms |
-| `UiDynamicTreeTest` | scroll extents, clamping, visual-only scrolling, `scrollIntoView`, the `ui-scroll` feature, overlays, insert/remove, live reload with state carry-over, identity references after rename/reparent, rename impact |
-| `UiPaintTest` | every painted pixel equals the hit element's colour at 1×, 1.5× and 2× (overlays, scroll, clip, translate); label width = advance; glyphs inside their rect; baseline alignment; pseudo-state visuals; two hosts give identical pixels; click semantics; textures, tint, scale modes |
-| `UiPaintLayersTest` | wrapped label height/baseline/containment, `pointer-events`, the cursor layer (position, on top, never hit, hidden outside), overlay opacity, missing-provider placeholder, provider `prepare` only for painted elements and before `draw`, one update per steady frame, `ui-text`/`ui-cursor` inference |
+| ctest `ui_doc_style` | rank/specificity/order, layers, states, variables, inheritance, transitions, ownership, undeclared states; class/state reach (none/self/subtree, `:disabled`), inherited values without the cascade, custom-property changes, rule index = brute force |
+| ctest `ui_doc_tree` | isolation, golden pause expansion, overrides, slots, recursion, source edits, rename/reparent, sheet scope, descriptors; scroll extents, clamping, visual-only scrolling, `scrollIntoView`, the `ui-scroll` feature, overlays, insert/remove, live reload with state carry-over, identity references after rename/reparent, rename impact |
+| ctest `ui_doc_layout` | legacy pause geometry through documents and components (both grids, all cases); wrap/grow/shrink/justify/align/absolute/percent; scale and DPI; narrow and wide windows; visibility states; clipping; collapse reflow; invalidation; layout diagnostics; repeated duplicate inserts, close before first layout, layout findings refreshed through parent changes, sub-pixel animated translation |
+| ctest `ui_doc_paint` | painted pixels vs hits at 0.75×/1×/1.25×/1.5× with translation, rotation, scale and nested transforms; every painted pixel equals the hit element's colour at 1×, 1.5× and 2× (overlays, scroll, clip, translate); label width = advance; glyphs inside their rect; baseline alignment; pseudo-state visuals; two hosts give identical pixels; click semantics; textures, tint, scale modes; wrapped label height/baseline/containment, `pointer-events`, the cursor layer (position, on top, never hit, hidden outside), overlay opacity, missing-provider placeholder, provider `prepare` only for painted elements and before `draw`, one update per steady frame, `ui-text`/`ui-cursor` inference |
 | ctest `editor_uidoc_pictures` | committed PNGs (`src/test/resources/ui/runtime/visual/`): a menu at 1× and 1.5×, text metrics, sprites and a clip at fixed times |
 | `UiDocumentGlTest` (game, GL-gated) | game window vs preview FBO, 0 px, across state changes |

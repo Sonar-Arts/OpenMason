@@ -1,16 +1,17 @@
 package com.openmason.engine.rig;
 
+import java.lang.foreign.MemorySegment;
+import java.lang.foreign.Arena;
+import com.openmason.engine.entity.model.EntityModelLoader;
+import com.openmason.engine.entity.model.EntityGeometry;
+import com.openmason.engine.anim.AnimClipDocument;
+import com.openmason.engine.abi.RigAbi.cr_layer;
+import com.openmason.engine.abi.RigAbi;
 import com.openmason.engine.format.oma.AnimLayerMeta;
-import com.openmason.engine.format.oma.OMAReader;
-import com.openmason.engine.format.oma.ParsedAnimClip;
-import com.openmason.engine.format.omo.OMOFormat;
-import com.openmason.engine.format.omo.OMOReader;
 import org.joml.Matrix4f;
-import org.joml.Vector3f;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -40,8 +41,7 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
  * float is compared with {@code rig/abi1-parity.txt}, frozen from the ABI 1 library before the ABI 2 work began
  * (2026-11-24). Re-freezing is a reviewed act: {@code -Dopenmason.rig.parity.freeze=true}.
  *
- * <p>The frozen digests come from Linux x86-64 (glibc libm); other platforms only run the same-platform checks
- * (the ABI 1 entry point against the ABI 2 pose program), since sin/cos may round differently there.
+ * <p>The frozen digests come from Linux x86-64 (glibc libm); elsewhere sin/cos may round differently, and the test is skipped.
  */
 class RigAbiParityTest {
 
@@ -64,8 +64,8 @@ class RigAbiParityTest {
         assumeTrue(Files.isDirectory(SBE_ROOT), "Stonebreak fixtures missing at " + SBE_ROOT.toAbsolutePath());
     }
 
-    /** One fixture: its rig and its clips by entry name (sorted). */
-    record Fixture(String name, RigModel model, Map<String, ParsedAnimClip> clips) {}
+    /** One fixture: its model and its clips ({@code .omanim}) by entry name (sorted). */
+    record Fixture(String name, EntityGeometry model, Map<String, byte[]> clips) {}
 
     static List<Fixture> fixtures() throws IOException {
         List<Path> files;
@@ -84,31 +84,38 @@ class RigAbiParityTest {
 
     /** One SBE's rig and clips (null when it has no model). */
     static Fixture load(Path file, String name) throws IOException {
-        byte[] omo = null;
-        Map<String, ParsedAnimClip> clips = new TreeMap<>();
+        EntityGeometry model = null;
+        Map<String, byte[]> clips = new TreeMap<>();
         try (ZipInputStream in = new ZipInputStream(Files.newInputStream(file))) {
             ZipEntry e;
             while ((e = in.getNextEntry()) != null) {
-                if (e.getName().equals("model.omo")) omo = in.readAllBytes();
-                else if (e.getName().endsWith(".omanim")) clips.put(e.getName(), new OMAReader().read(in.readAllBytes()));
+                if (e.getName().equals("model.omo")) model = EntityModelLoader.geometry(in.readAllBytes());
+                else if (e.getName().endsWith(".omanim")) clips.put(e.getName(), in.readAllBytes());
             }
         }
-        if (omo == null) return null;
-        OMOReader.ReadResult read = new OMOReader().read(new ByteArrayInputStream(omo));
-        List<RigModel.PartSpec> parts = new ArrayList<>();
-        for (OMOFormat.PartEntry p : read.parts()) {
-            parts.add(new RigModel.PartSpec(p.id(), p.name(), p.parentId(), p.vertexCount() > 0,
-                new Vector3f(p.originX(), p.originY(), p.originZ()), new Vector3f(p.posX(), p.posY(), p.posZ()),
-                new Vector3f(p.rotX(), p.rotY(), p.rotZ()), new Vector3f(p.scaleX(), p.scaleY(), p.scaleZ())));
+        return model == null ? null : new Fixture(name, model, clips);
+    }
+
+    static RigClip clip(byte[] omanim) {
+        try {
+            return RigClip.read(omanim);
+        } catch (IOException e) {
+            throw new java.io.UncheckedIOException(e);
         }
-        return new Fixture(name, RigModel.build(parts, read.bones(), null, null, null), clips);
     }
 
     /** A copy of {@code clip} as an OVERLAY layer. */
-    static ParsedAnimClip asOverlay(ParsedAnimClip clip, List<String> mask, float fadeIn, float fadeOut, int priority,
-                                    boolean loop) {
-        return new ParsedAnimClip(clip.name() + "#overlay", clip.fps(), clip.duration(), loop, clip.tracks(),
-            new AnimLayerMeta(AnimLayerMeta.LayerType.OVERLAY, mask, fadeIn, fadeOut, priority));
+    static RigClip asOverlay(byte[] omanim, List<String> mask, float fadeIn, float fadeOut, int priority, boolean loop) {
+        try {
+            AnimClipDocument doc = AnimClipDocument.read(omanim);
+            doc.setLayerType(AnimLayerMeta.LayerType.OVERLAY);
+            doc.setMask(mask);
+            AnimClipDocument.Header h = doc.header();
+            doc.setHeader(new AnimClipDocument.Header(h.fps(), h.duration(), loop, true, fadeIn, fadeOut, priority));
+            return RigClip.of(doc);
+        } catch (IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
     }
 
     static float[] times(float duration) {
@@ -170,91 +177,57 @@ class RigAbiParityTest {
     }
 
     /** A pose request: base clip + overlays (+ the head extra). */
-    record Frame(ParsedAnimClip base, float baseTime, List<RigPoser.Overlay> overlays) {}
+    record Frame(RigClip base, float baseTime, List<RigPoser.Overlay> overlays) {}
 
-    /** Poses one frame through the path under test into {@code digest}. */
-    @FunctionalInterface
-    interface PosePath {
-        void pose(Rig rig, Frame frame, int head, Matrix4f base, JointPalette palette, float[] locals);
-    }
-
-    /** The ABI 1 entry points: cr_rig_pose + cr_rig_local_pose. */
-    static final PosePath LEGACY = (rig, frame, head, base, palette, locals) -> {
+    /** {@code cr_rig_pose} into {@code palette} and {@code cr_rig_local_pose} into {@code locals}. */
+    static void pose(Rig rig, Frame frame, int head, Matrix4f base, JointPalette palette, float[] locals) {
         RigPoser poser = RigPoser.local().clearExtras();
         if (head >= 0) poser.extra(head, 23f, -11f, 0f, 0f, 0f);
         poser.pose(rig, frame.base(), frame.baseTime(), frame.overlays(), base, palette);
         poser.clearExtras();
-        poser.localPose(rig, frame.base(), frame.baseTime(), frame.overlays(), locals);
-    };
-
-    /**
-     * The same frame as an ABI 2 pose program: sample the base (or rest), then per overlay in ascending priority
-     * (stable) a clip-masked sample and an override layer at the overlay's weight x fade envelope; one
-     * {@code cr_poses_evaluate}.
-     */
-    static final class ProgramPath implements PosePath {
-        private Rig rig;
-        private PoseWorkspace workspace;
-        private final PoseProgram program = new PoseProgram();
-        private final List<RigPoser.Overlay> sorted = new ArrayList<>();
-
-        @Override
-        public void pose(Rig rig, Frame frame, int head, Matrix4f base, JointPalette palette, float[] locals) {
-            if (this.rig != rig) {
-                if (workspace != null) workspace.close();
-                this.rig = rig;
-                this.workspace = PoseWorkspace.create(rig, 2);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment layers = cr_layer.allocate(arena, Math.max(1, frame.overlays().size()));
+            long o = 0;
+            for (RigPoser.Overlay overlay : frame.overlays()) {
+                cr_layer.set_clip(layers, o, overlay.clip().handle());
+                cr_layer.set_time(layers, o, overlay.time());
+                cr_layer.set_weight(layers, o, overlay.weight());
+                o += cr_layer.BYTES;
             }
-            program.clear();
-            if (frame.base() != null) program.sample(0, frame.base(), frame.baseTime(), 0);
-            else program.rest(0);
-            sorted.clear();
-            for (RigPoser.Overlay o : frame.overlays()) {
-                if (o != null && o.clip() != null) sorted.add(o);
-            }
-            sorted.sort(java.util.Comparator.comparingInt(o -> o.clip().layer().priority()));  // stable
-            for (RigPoser.Overlay o : sorted) {
-                RigClip clip = RigClip.of(o.clip());
-                float w = o.weight() * clip.weightAt(o.time());
-                if (w <= 0f) continue;
-                program.sample(1, clip, o.time(), PoseProgram.CLIP_MASK);
-                program.layer(0, 1, null, w, PoseProgram.OVERRIDE, 0);
-            }
-            RigPoser poser = RigPoser.local().clearExtras();
-            if (head >= 0) poser.extra(head, 23f, -11f, 0f, 0f, 0f);
-            poser.evaluate(workspace, program, 0, base, palette);
-            poser.clearExtras();
-            workspace.get(0, locals, null);
+            MemorySegment out = arena.allocate(CendaRig.F32, locals.length);
+            RigAbi.cr_rig_local_pose(rig.handle(), frame.base() == null ? MemorySegment.NULL : frame.base().handle(), frame.baseTime(),
+                layers, frame.overlays().size(), out);
+            MemorySegment.copy(out, CendaRig.F32, 0, locals, 0, locals.length);
         }
     }
 
     /** Every scenario of every fixture: name -> frames. */
     static Map<String, List<Frame>> scenarios(Fixture f) {
         Map<String, List<Frame>> out = new LinkedHashMap<>();
-        List<ParsedAnimClip> clips = new ArrayList<>(f.clips().values());
+        List<byte[]> files = new ArrayList<>(f.clips().values());
+        List<RigClip> clips = files.stream().map(RigAbiParityTest::clip).toList();
         List<String> names = new ArrayList<>(f.clips().keySet());
         out.put("rest", List.of(new Frame(null, 0f, List.of())));
         for (int c = 0; c < clips.size(); c++) {
-            ParsedAnimClip clip = clips.get(c);
+            RigClip clip = clips.get(c);
             List<Frame> frames = new ArrayList<>();
             for (float t : times(clip.duration())) frames.add(new Frame(clip, t, List.of()));
             out.put("base " + names.get(c), frames);
         }
         if (clips.isEmpty()) return out;
         // Overlay stacks: each clip over the next one (cyclic), masked to a third of the joints by name.
-        List<RigJoint> joints = f.model().joints();
+        List<RigJoint> joints = f.model().rig().joints();
         List<String> third = new ArrayList<>();
         for (int j = 0; j < joints.size(); j += 3) {
             String n = joints.get(j).name();
             if (n != null && !n.isEmpty()) third.add(j % 2 == 0 ? n.toUpperCase(Locale.ROOT) : n);
         }
         for (int c = 0; c < clips.size(); c++) {
-            ParsedAnimClip base = clips.get(c);
-            ParsedAnimClip over = clips.get((c + 1) % clips.size());
-            ParsedAnimClip third2 = clips.get((c + 2) % clips.size());
-            ParsedAnimClip masked = asOverlay(over, third, 0.2f, 0.3f, 2, false);
-            ParsedAnimClip full = asOverlay(third2, List.of(), 0f, 0f, 1, true);
-            ParsedAnimClip faded = asOverlay(over, List.of(), 0.15f, 0.25f, 0, over.loop());
+            RigClip base = clips.get(c);
+            int over = (c + 1) % clips.size(), after = (c + 2) % clips.size();
+            RigClip masked = asOverlay(files.get(over), third, 0.2f, 0.3f, 2, false);
+            RigClip full = asOverlay(files.get(after), List.of(), 0f, 0f, 1, true);
+            RigClip faded = asOverlay(files.get(over), List.of(), 0.15f, 0.25f, 0, clips.get(over).loop());
             List<Frame> frames = new ArrayList<>();
             float[] ts = times(Math.max(base.duration(), 0.5f));
             for (int i = 0; i < ts.length; i++) {
@@ -272,25 +245,24 @@ class RigAbiParityTest {
         return out;
     }
 
-    /** name -> digest for every fixture scenario through {@code path}. */
-    static Map<String, String> digests(PosePath path) throws IOException {
+    /** name -> digest for every fixture scenario. */
+    static Map<String, String> digests() throws IOException {
         Map<String, String> out = new LinkedHashMap<>();
         Matrix4f base = baseMatrix();
         JointPalette palette = new JointPalette();
         for (Fixture f : fixtures()) {
-            try (Rig rig = Rig.create(f.model().joints())) {
-                int n = rig.jointCount();
-                float[] locals = new float[n * 9];
-                int head = rig.headJoint();
-                for (Map.Entry<String, List<Frame>> s : scenarios(f).entrySet()) {
-                    Digest d = new Digest();
-                    for (Frame frame : s.getValue()) {
-                        path.pose(rig, frame, head, base, palette, locals);
-                        d.add(palette, n);
-                        d.add(locals);
-                    }
-                    out.put(f.name() + " | " + s.getKey(), d.hex());
+            Rig rig = f.model().rig();
+            int n = rig.jointCount();
+            float[] locals = new float[n * 9];
+            int head = rig.headJoint();
+            for (Map.Entry<String, List<Frame>> s : scenarios(f).entrySet()) {
+                Digest d = new Digest();
+                for (Frame frame : s.getValue()) {
+                    pose(rig, frame, head, base, palette, locals);
+                    d.add(palette, n);
+                    d.add(locals);
                 }
+                out.put(f.name() + " | " + s.getKey(), d.hex());
             }
         }
         return out;
@@ -313,17 +285,8 @@ class RigAbiParityTest {
     }
 
     @Test
-    void poseProgramsReproduceTheAbi1Output() throws IOException {
-        Map<String, String> legacy = digests(LEGACY);
-        Map<String, String> program = digests(new ProgramPath());
-        assertEquals(legacy, program, "the pose program differs from cr_rig_pose");
-        assumeTrue(goldenPlatform(), "frozen digests are Linux x86-64 only");
-        assertEquals(readGolden(), program, "the pose program differs from the frozen ABI 1 output");
-    }
-
-    @Test
     void abi1EntryPointsMatchTheFrozenAbi1Output() throws IOException {
-        Map<String, String> now = digests(LEGACY);
+        Map<String, String> now = digests();
         assertTrue(now.size() > 16, "expected scenarios for every fixture, got " + now.size());
         if (Boolean.getBoolean("openmason.rig.parity.freeze")) {
             StringBuilder sb = new StringBuilder();

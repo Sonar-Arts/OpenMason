@@ -1,10 +1,12 @@
 package com.openmason.engine.replication;
 
+import com.openmason.engine.abi.ReplicationAbi;
+import com.openmason.engine.abi.ReplicationAbi.mrp_interp_config;
+
 import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
 
 import static com.openmason.engine.replication.MasonReplication.check;
-import static com.openmason.engine.replication.MasonReplication.rethrow;
 
 /**
  * Plays one entity's network snapshots back as smooth motion ({@code mrp_interp_*}, OpenMason #135): each as a segment of
@@ -30,25 +32,19 @@ public final class Interpolator {
     public Interpolator(Settings settings) {
         MasonReplication.require();
         try (Arena arena = Arena.ofConfined()) {
-            state = MemorySegment.ofArray(new long[((int) MasonReplication.INTERP_SIZE.invokeExact() + 7) / 8]);
+            state = MemorySegment.ofArray(new long[(ReplicationAbi.mrp_interp_size() + 7) / 8]);
             MemorySegment config = arena.allocate(24, 8);
-            config.set(MasonReplication.I64, 0, settings.periodNanos());
-            config.set(MasonReplication.F32, 8, settings.overshoot());
-            config.set(MasonReplication.I32, 12, settings.catchUp());
-            config.set(MasonReplication.F64, 16, settings.snapDistance());
-            check((int) MasonReplication.INTERP_INIT.invokeExact(state, config));
-        } catch (Throwable t) {
-            throw rethrow(t);
+            mrp_interp_config.set_period_ns(config, settings.periodNanos());
+            mrp_interp_config.set_overshoot(config, settings.overshoot());
+            mrp_interp_config.set_catch_up(config, settings.catchUp());
+            mrp_interp_config.set_snap_distance(config, settings.snapDistance());
+            check(ReplicationAbi.mrp_interp_init(state, config));
         }
     }
 
     /** Starts over at rest here. */
     public void seed(double x, double y, double z, float yaw, float pitch, long now) {
-        try {
-            check((int) MasonReplication.INTERP_SEED.invokeExact(state, x, y, z, yaw, pitch, now));
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        check(ReplicationAbi.mrp_interp_seed(state, x, y, z, yaw, pitch, now));
     }
 
     /**
@@ -61,30 +57,18 @@ public final class Interpolator {
      */
     public boolean receive(double x, double y, double z, float yaw, float pitch, double shownX, double shownY,
                            double shownZ, float shownYaw, boolean absolute, long now) {
-        try {
-            return check((int) MasonReplication.INTERP_RECEIVE.invokeExact(state, x, y, z, yaw, pitch, shownX, shownY,
-                shownZ, shownYaw, absolute ? 1 : 0, now)) == 1;
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        return check(ReplicationAbi.mrp_interp_receive(state, x, y, z, yaw, pitch, shownX, shownY,
+            shownZ, shownYaw, absolute ? 1 : 0, now)) == 1;
     }
 
     /** Works out where the copy is at {@code now}, for {@link #x} and the others; false before the first snapshot. */
     public boolean sample(long now) {
-        try {
-            return check((int) MasonReplication.INTERP_SAMPLE.invokeExact(state, now, outSegment)) == 1;
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        return check(ReplicationAbi.mrp_interp_sample(state, now, outSegment)) == 1;
     }
 
     /** Makes {@link #x} and the others the newest snapshot received, played or not; false before the first. */
     public boolean latest() {
-        try {
-            return check((int) MasonReplication.INTERP_LATEST.invokeExact(state, outSegment)) == 1;
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        return check(ReplicationAbi.mrp_interp_latest(state, outSegment)) == 1;
     }
 
     public double x() {

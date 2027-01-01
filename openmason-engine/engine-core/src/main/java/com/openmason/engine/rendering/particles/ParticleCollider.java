@@ -1,7 +1,7 @@
 package com.openmason.engine.rendering.particles;
 
 /**
- * Answers "what in this world cell blocks particles?" for effects with {@link ParticleEffect#collides()} set.
+ * Answers "what in this world cell blocks particles?" for effects that collide.
  * A voxel host implements it over its block store. It is called a few times per colliding particle per
  * update (once per axis per sub-step), so it must be cheap and allocation-free. Called on the thread that
  * runs {@link ParticleSystem#update}.

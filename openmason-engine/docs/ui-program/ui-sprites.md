@@ -6,9 +6,9 @@ pixels or the pixel/layer editor.
 
 | Part | Where |
 | --- | --- |
-| Wire shape | `format/omui/UiSpriteSheet`, `UiSpriteRef`, `UiSpriteSheets` (geometry checks), `io/SpriteSheetCodec` |
-| Resolution and export | `ui/assets/SpriteBinding`, `TextureSizes`, `export/SpriteChecks` |
-| Runtime | `ui/runtime/paint/UiImage`, `SpriteSlices` (geometry), `SpriteFrames` (timing) for the editor, `ResolvedUiAssets.image`; painting is native (`ui_sprite.cpp`) |
+| Wire shape | `native/ui_author/src/sprites.*` (reading, geometry checks), `SpriteRef` (`vocabulary.hpp`) |
+| Resolution and export | `assets.hpp` (`sprite_binding`, `texture_size`), `export_plan.cpp` (`check_sprite_use`) |
+| Runtime | `AssetsInUse::image` (`native/ui_host`), painting `ui_sprite.cpp` |
 | Editor | `cenda/apps/editor` `src/uidoc/{images,sheet_draft,texture_files}`, `src/app/uidoc/{sprites_*,image_field}` |
 
 ## 1. Sheets on the wire
@@ -49,7 +49,7 @@ keyboard focus (`:focus-visible`) > normal — the stone button's own order.
 
 Structural errors (duplicate or invalid names, a skin naming no sprite, a bad colour, `edges: hidden`, a
 zero-length frame) refuse the sheet. Conformance fixture: `src/test/resources/ui/omui/stone.sprites.json`
-(`UiSpriteSheetTest`, regenerate with `-Dui.fixtures.write=true`).
+(ctest `ui_doc_format_parts`, regenerate with `-Dui.fixtures.write=true`).
 
 ## 2. References and binding
 
@@ -82,7 +82,7 @@ new size once the regions are fixed.
 
 ## 4. Painting
 
-`ResolvedUiAssets.image(ref)` returns a `UiImage`: a whole texture, a `Region` or a `Skinned` set; the painter
+`AssetsInUse::image` answers with a whole texture, a region or a skin's regions by state; the painter
 draws `background-image` and `Image` through `SpritePainter`, the measurer sizes `Image` by the region's
 logical size (a skin: its normal region).
 
@@ -126,12 +126,10 @@ pixels from the same bytes. A layer whose PNG is not canvas-sized is scaled to t
 Skia path before it did; nothing visible gives a transparent canvas-sized texture. `MTexture.decode` and the
 headless `TextureSizes` recognise SBT, OMT and PNG through one probe (`format.omt.TextureBytes`).
 
-**Lifetime**: decoded textures are shared by content hash (`MTextureCache`), parsed sheets and their checks
+**Lifetime**: decoded textures are shared by content hash, parsed sheets and their checks
 are cached per content hash, and every reference resolves once (`image(ref)` is a map lookup, no per-frame
 allocation); a frame never re-reads or re-decodes a source. Resolved bytes are remembered per id.
-`ResolvedUiAssets.refresh()` re-resolves them and replaces only what changed, returning the superseded texture
-keys; `forget(keys)` releases those from the shared cache (`MTextureCache.release`: closed after a 500 ms
-grace, deterministically rather than by the GC; a stale holder of a closed texture draws nothing). The editor refreshes every open document on a Texture Editor save or sheet
+`AssetsInUse::refresh()` re-resolves them and replaces only what changed. The editor refreshes every open document on a Texture Editor save or sheet
 Apply, rebuilds views whose bytes changed (layout re-measures), evicts revisions no open document draws, and
 notices edits made outside the editor by polling the modification time and size of the project files a view
 resolved, once a second, without reading them.
@@ -153,7 +151,7 @@ resolves as at runtime: through the host's table when that lists the sheet, else
 the component embeds itself, which is checked against the textures the component can reach. **Warnings**: a resized
 texture, problems in regions nothing references, a sheet bound only through its authored id. Collect-all
 carries sheets and their textures like any other rows; SBUI round trips and portable or project imports keep
-references, sheets and bindings intact (`SpriteExportTest`).
+references, sheets and bindings intact (ctest `ui_author_assets`, ctest `ui_doc_assets`).
 
 ## 6. Editor
 
@@ -183,12 +181,12 @@ references, sheets and bindings intact (`SpriteExportTest`).
 
 ## 7. Tests
 
-`UiSpriteSheetTest` (wire shape, pinned fixture, structural errors, resize revalidation, references, feature
+ctest `ui_doc_format_parts` (wire shape, pinned fixture, structural errors, resize revalidation, references, feature
 gate, rename), `SpriteGeometryTest` (nine-slice coverage, snapping, minimum size, modes, frame timing),
-`SpritePaintTest` (corners at 1/1.25/2× and three sizes, below-minimum, preview vs exported game pixel for
+ctest `ui_doc_paint_looks` (corners at 1/1.25/2× and three sizes, below-minimum, preview vs exported game pixel for
 pixel, straight-alpha layer compositing, skins, animation + dirty regions + reduced motion, invalid regions,
 logical size, invalidate after a save, no re-read/re-decode, sub-image ownership), ctest `editor_uidoc_pictures`
-(golden PNGs at 1× and 1.25×), `SpriteExportTest` (round trip into a fresh project,
+(golden PNGs at 1× and 1.25×), ctest `ui_author_assets`, ctest `ui_doc_assets` (round trip into a fresh project,
 blocking findings, binding rules, import remap, embedded snapshots vs shared propagation), tool
 `UiImageAssetsTest` (project ids, sheets bring textures, a Texture Editor save repaints two documents, sheet
 apply/undo writes the file, new sheets, Edit Texture resolution, SBT re-wrap, draft undo).

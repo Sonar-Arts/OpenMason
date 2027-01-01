@@ -3,6 +3,8 @@ package com.openmason.engine.settings;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.openmason.engine.abi.SettingsAbi;
+import com.openmason.engine.abi.SettingsAbi.mst_setting;
 import com.openmason.engine.cenda.NativeApi;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -10,10 +12,8 @@ import org.slf4j.LoggerFactory;
 import java.io.IOException;
 import java.lang.foreign.AddressLayout;
 import java.lang.foreign.Arena;
-import java.lang.foreign.FunctionDescriptor;
 import java.lang.foreign.MemorySegment;
 import java.lang.foreign.ValueLayout;
-import java.lang.invoke.MethodHandle;
 import java.lang.ref.Cleaner;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
@@ -36,41 +36,16 @@ public final class SettingsStore {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(SettingsStore.class);
 
-    /** Must equal {@code MST_ABI_VERSION} in settings.h (build-kernels.sh greps this spelling). */
-    static final int EXPECTED_ABI = 1;
-
-    private static final int CHANGED = 1, ADJUSTED = 2;
-    private static final int ERR_VALUE = -2, ERR_MISSING = -3, ERR_IO = -4, ERR_DATA = -5;
-    private static final long SETTING_BYTES = 72;
+    private static final int CHANGED = SettingsAbi.MST_CHANGED, ADJUSTED = SettingsAbi.MST_ADJUSTED;
+    private static final int ERR_VALUE = SettingsAbi.MST_ERR_VALUE, ERR_MISSING = SettingsAbi.MST_ERR_MISSING,
+        ERR_IO = SettingsAbi.MST_ERR_IO, ERR_DATA = SettingsAbi.MST_ERR_DATA;
+    private static final long SETTING_BYTES = mst_setting.BYTES;
 
     private static final ValueLayout.OfInt I32 = ValueLayout.JAVA_INT;
-    private static final ValueLayout.OfLong I64 = ValueLayout.JAVA_LONG;
     private static final ValueLayout.OfDouble F64 = ValueLayout.JAVA_DOUBLE;
     private static final AddressLayout ADDR = ValueLayout.ADDRESS;
 
-    private static final NativeApi API = NativeApi.open("Mason settings", "mst_abi_version", EXPECTED_ABI);
-    private static final MethodHandle LAST_ERROR = API.function("mst_last_error", FunctionDescriptor.of(ADDR));
-    private static final MethodHandle CREATE = API.function("mst_create", FunctionDescriptor.of(ADDR));
-    private static final MethodHandle DESTROY = API.function("mst_destroy", FunctionDescriptor.ofVoid(ADDR));
-    private static final MethodHandle ADD = API.function("mst_add", FunctionDescriptor.of(I32, ADDR, ADDR));
-    private static final MethodHandle NUMBER = API.function("mst_number", FunctionDescriptor.of(F64, ADDR, I32));
-    private static final MethodHandle TEXT = API.function("mst_text", FunctionDescriptor.of(ADDR, ADDR, I32));
-    private static final MethodHandle SET_NUMBER = API.function("mst_set_number",
-        FunctionDescriptor.of(I32, ADDR, I32, F64));
-    private static final MethodHandle SET_TEXT = API.function("mst_set_text", FunctionDescriptor.of(I32, ADDR, I32, ADDR));
-    private static final MethodHandle RESET = API.function("mst_reset", FunctionDescriptor.of(I32, ADDR, I32));
-    private static final MethodHandle CHECK_NUMBER = API.function("mst_check_number",
-        FunctionDescriptor.of(I32, ADDR, I32, F64));
-    private static final MethodHandle CHECK_TEXT = API.function("mst_check_text",
-        FunctionDescriptor.of(I32, ADDR, I32, ADDR));
-    private static final MethodHandle REVISION = API.function("mst_revision", FunctionDescriptor.of(I64, ADDR));
-    private static final MethodHandle CHANGES = API.function("mst_changed",
-        FunctionDescriptor.of(I32, ADDR, I64, ADDR, I32));
-    private static final MethodHandle READ = API.function("mst_read", FunctionDescriptor.of(I32, ADDR, ADDR, I64));
-    private static final MethodHandle LOAD = API.function("mst_load", FunctionDescriptor.of(I32, ADDR, ADDR));
-    private static final MethodHandle PROBLEMS = API.function("mst_problems", FunctionDescriptor.of(ADDR, ADDR));
-    private static final MethodHandle WRITE = API.function("mst_write", FunctionDescriptor.of(ADDR, ADDR));
-    private static final MethodHandle SAVE = API.function("mst_save", FunctionDescriptor.of(I32, ADDR, ADDR));
+    private static final NativeApi API = SettingsAbi.API;
 
     private static final Cleaner CLEANER = Cleaner.create();
     private static final ObjectMapper JSON = new ObjectMapper();
@@ -81,11 +56,7 @@ public final class SettingsStore {
     private record Destroy(MemorySegment store) implements Runnable {
         @Override
         public void run() {
-            try {
-                DESTROY.invokeExact(store);
-            } catch (Throwable t) {
-                throw NativeApi.rethrow(t);
-            }
+            SettingsAbi.mst_destroy(store);
         }
     }
 
@@ -98,11 +69,7 @@ public final class SettingsStore {
     /** @throws IllegalStateException when the engine's native library is unavailable */
     public SettingsStore() {
         API.require();
-        try {
-            store = (MemorySegment) CREATE.invokeExact();
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        store = SettingsAbi.mst_create();
         if (store.equals(MemorySegment.NULL)) throw new OutOfMemoryError("settings store");
         CLEANER.register(this, new Destroy(store));
     }
@@ -124,32 +91,30 @@ public final class SettingsStore {
     public synchronized <T> Setting<T> add(SettingSpec<T> spec) {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment d = arena.allocate(SETTING_BYTES, 8);
-            d.set(ADDR, 0, arena.allocateFrom(spec.name()));
-            d.set(I32, 8, spec.type().ordinal());
-            d.set(I32, 12, spec.flags());
-            d.set(F64, 16, spec.min());
-            d.set(F64, 24, spec.max());
-            d.set(F64, 32, spec.step());
+            mst_setting.set_name(d, arena.allocateFrom(spec.name()));
+            mst_setting.set_type(d, spec.type().ordinal());
+            mst_setting.set_flags(d, spec.flags());
+            mst_setting.set_min(d, spec.min());
+            mst_setting.set_max(d, spec.max());
+            mst_setting.set_step(d, spec.step());
             if (isText(spec)) {
-                d.set(ADDR, 48, arena.allocateFrom(text(spec, spec.initial())));
+                mst_setting.set_text(d, arena.allocateFrom(text(spec, spec.initial())));
             } else {
-                d.set(F64, 40, number(spec.initial()));
+                mst_setting.set_number(d, number(spec.initial()));
             }
             List<String> choices = spec.choices();
             if (!choices.isEmpty()) {
                 MemorySegment texts = arena.allocate(ADDR, choices.size());
                 for (int i = 0; i < choices.size(); i++) texts.setAtIndex(ADDR, i, arena.allocateFrom(choices.get(i)));
-                d.set(ADDR, 56, texts);
-                d.set(I32, 64, choices.size());
+                mst_setting.set_choices(d, texts);
+                mst_setting.set_choice_count(d, choices.size());
             }
-            int index = (int) ADD.invokeExact(store, d);
+            int index = SettingsAbi.mst_add(store, d);
             if (index < 0) throw new IllegalArgumentException(lastError());
             Setting<T> setting = new Setting<>(this, spec, index);
             settings.add(setting);
             byName.put(spec.name(), setting);
             return setting;
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
         }
     }
 
@@ -165,7 +130,7 @@ public final class SettingsStore {
      * @throws IOException when it cannot be read or is not a JSON object; nothing has changed then
      */
     public boolean load(Path file) throws IOException {
-        int result = read(arena -> (int) LOAD.invokeExact(store, arena.allocateFrom(file.toAbsolutePath().toString())),
+        int result = read(arena -> SettingsAbi.mst_load(store, arena.allocateFrom(file.toAbsolutePath().toString())),
             file.toString());
         return result != ERR_MISSING;
     }
@@ -173,7 +138,7 @@ public final class SettingsStore {
     /** {@link #load} from JSON text. */
     public void loadJson(String json) throws IOException {
         byte[] utf8 = json.getBytes(StandardCharsets.UTF_8);
-        read(arena -> (int) READ.invokeExact(store, arena.allocateFrom(ValueLayout.JAVA_BYTE, utf8), (long) utf8.length),
+        read(arena -> SettingsAbi.mst_read(store, arena.allocateFrom(ValueLayout.JAVA_BYTE, utf8), (long) utf8.length),
             "settings");
     }
 
@@ -186,10 +151,8 @@ public final class SettingsStore {
         String failure = null;
         synchronized (this) {
             try (Arena arena = Arena.ofConfined()) {
-                int result = (int) SAVE.invokeExact(store, arena.allocateFrom(file.toAbsolutePath().toString()));
+                int result = SettingsAbi.mst_save(store, arena.allocateFrom(file.toAbsolutePath().toString()));
                 if (result < 0) failure = file + ": " + lastError();
-            } catch (Throwable t) {
-                throw NativeApi.rethrow(t);
             }
         }
         for (Runnable listener : saveListeners) listener.run();
@@ -198,13 +161,9 @@ public final class SettingsStore {
 
     /** What {@link #save} writes. */
     public synchronized String toJson() {
-        try {
-            String json = NativeApi.text((MemorySegment) WRITE.invokeExact(store));
-            if (json == null) throw new OutOfMemoryError("settings");
-            return json;
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        String json = NativeApi.text(SettingsAbi.mst_write(store));
+        if (json == null) throw new OutOfMemoryError("settings");
+        return json;
     }
 
     /** Calls {@code listener} after every {@link #save}, on the thread that saved. */
@@ -219,10 +178,8 @@ public final class SettingsStore {
             int result;
             try (Arena arena = Arena.ofConfined()) {
                 result = isText(setting.spec())
-                    ? (int) SET_TEXT.invokeExact(store, setting.index, arena.allocateFrom(text(setting.spec(), value)))
-                    : (int) SET_NUMBER.invokeExact(store, setting.index, number(value));
-            } catch (Throwable t) {
-                throw NativeApi.rethrow(t);
+                    ? SettingsAbi.mst_set_text(store, setting.index, arena.allocateFrom(text(setting.spec(), value)))
+                    : SettingsAbi.mst_set_number(store, setting.index, number(value));
             }
             if (result < 0) {
                 String why = lastError();
@@ -243,11 +200,7 @@ public final class SettingsStore {
 
     boolean reset(Setting<?> setting) {
         synchronized (this) {
-            try {
-                if (((int) RESET.invokeExact(store, setting.index) & CHANGED) == 0) return false;
-            } catch (Throwable t) {
-                throw NativeApi.rethrow(t);
-            }
+            if ((SettingsAbi.mst_reset(store, setting.index) & CHANGED) == 0) return false;
             setting.refresh();
         }
         setting.changed();
@@ -257,38 +210,32 @@ public final class SettingsStore {
     synchronized <T> String problem(Setting<T> setting, T value) {
         try (Arena arena = Arena.ofConfined()) {
             int result = isText(setting.spec())
-                ? (int) CHECK_TEXT.invokeExact(store, setting.index, arena.allocateFrom(text(setting.spec(), value)))
-                : (int) CHECK_NUMBER.invokeExact(store, setting.index, number(value));
+                ? SettingsAbi.mst_check_text(store, setting.index, arena.allocateFrom(text(setting.spec(), value)))
+                : SettingsAbi.mst_check_number(store, setting.index, number(value));
             return result < 0 ? lastError() : null;
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
         }
     }
 
     /** The native value of a setting, as the Java type of its spec. */
     synchronized Object read(SettingSpec<?> spec, int index) {
-        try {
-            if (isText(spec)) {
-                String text = NativeApi.text((MemorySegment) TEXT.invokeExact(store, index));
-                if (spec.type() == SettingSpec.Type.LISTS) return lists(text);
-                return text.isEmpty() && (spec.flags() & SettingSpec.OPTIONAL) != 0 ? null : text;
-            }
-            double number = (double) NUMBER.invokeExact(store, index);
-            return switch (spec.type()) {
-                case BOOL -> number != 0;
-                case INT -> (int) number;
-                default -> (float) number;
-            };
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
+        if (isText(spec)) {
+            String text = NativeApi.text(SettingsAbi.mst_text(store, index));
+            if (spec.type() == SettingSpec.Type.LISTS) return lists(text);
+            return text.isEmpty() && (spec.flags() & SettingSpec.OPTIONAL) != 0 ? null : text;
         }
+        double number = SettingsAbi.mst_number(store, index);
+        return switch (spec.type()) {
+            case BOOL -> number != 0;
+            case INT -> (int) number;
+            default -> (float) number;
+        };
     }
 
     // ── Marshalling ────────────────────────────────────────────────────────────
 
     @FunctionalInterface
     private interface Reading {
-        int run(Arena arena) throws Throwable;
+        int run(Arena arena);
     }
 
     private int read(Reading reading, String what) throws IOException {
@@ -296,16 +243,16 @@ public final class SettingsStore {
         int result;
         synchronized (this) {
             try (Arena arena = Arena.ofConfined()) {
-                long before = (long) REVISION.invokeExact(store);
+                long before = SettingsAbi.mst_revision(store);
                 result = reading.run(arena);
                 if (result == ERR_IO || result == ERR_DATA) throw new IOException(what + ": " + lastError());
                 if (result < 0 && result != ERR_MISSING) throw new IllegalStateException(what + ": " + lastError());
                 if (result > 0) {
-                    NativeApi.text((MemorySegment) PROBLEMS.invokeExact(store)).lines()
+                    NativeApi.text(SettingsAbi.mst_problems(store)).lines()
                         .forEach(line -> LOGGER.warn("{}: {}", what, line));
                 }
                 MemorySegment out = arena.allocate(I32, Math.max(1, settings.size()));
-                int count = (int) CHANGES.invokeExact(store, before, out, settings.size());
+                int count = SettingsAbi.mst_changed(store, before, out, settings.size());
                 for (int i = 0; i < count; i++) changed.add(settings.get(out.getAtIndex(I32, i)));
                 changed.forEach(Setting::refresh);
             } catch (IOException e) {
@@ -336,17 +283,17 @@ public final class SettingsStore {
         }
     }
 
-    private static Map<String, List<String>> lists(String json) throws JsonProcessingException {
-        Map<String, List<String>> read = JSON.readValue(json, LISTS);
-        read.replaceAll((name, list) -> List.copyOf(list));
-        return Collections.unmodifiableMap(read);
+    private static Map<String, List<String>> lists(String json) {
+        try {
+            Map<String, List<String>> read = JSON.readValue(json, LISTS);
+            read.replaceAll((name, list) -> List.copyOf(list));
+            return Collections.unmodifiableMap(read);
+        } catch (JsonProcessingException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     private static String lastError() {
-        try {
-            return NativeApi.text((MemorySegment) LAST_ERROR.invokeExact());
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        return NativeApi.text(SettingsAbi.mst_last_error());
     }
 }

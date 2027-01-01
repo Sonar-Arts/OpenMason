@@ -5,14 +5,13 @@ import com.openmason.engine.diagnostics.GpuMemoryTracker;
 import com.openmason.engine.rendering.CendaRender;
 import com.openmason.engine.rendering.RenderOrigin;
 import com.openmason.engine.util.EngineProperties;
+import com.openmason.engine.voxel.abi.TerrainAbi;
 import org.joml.Matrix4fc;
 
 import java.lang.foreign.AddressLayout;
 import java.lang.foreign.Arena;
-import java.lang.foreign.FunctionDescriptor;
 import java.lang.foreign.MemorySegment;
 import java.lang.foreign.ValueLayout;
-import java.lang.invoke.MethodHandle;
 
 /**
  * The context of the native terrain pass: the upload ring, the shared quad indices and the memory account of the
@@ -27,9 +26,6 @@ import java.lang.invoke.MethodHandle;
  */
 public final class MasonTerrain implements AutoCloseable {
 
-    /** Must equal {@code MTR_ABI_VERSION} in terrain.h (build-kernels.sh greps this spelling). */
-    static final int EXPECTED_ABI = 4;
-
     /** Texture unit of the buffer the shaders pull quads from: their sampler {@link #QUADS_UNIFORM} reads it. */
     public static final int QUAD_TEXTURE_UNIT = 7;
     /** The {@code usamplerBuffer} in the vertex stages that draw this package's meshes. */
@@ -41,13 +37,9 @@ public final class MasonTerrain implements AutoCloseable {
     static final ValueLayout.OfDouble F64 = ValueLayout.JAVA_DOUBLE;
     static final AddressLayout ADDR = ValueLayout.ADDRESS;
 
-    static final NativeApi API = NativeApi.open("Mason terrain", "mtr_abi_version", EXPECTED_ABI);
-    private static final MethodHandle LAST_ERROR = API.function("mtr_last_error", FunctionDescriptor.of(ADDR));
-    private static final MethodHandle CREATE = API.function("mtr_context_create", FunctionDescriptor.of(ADDR, I32, I32));
-    private static final MethodHandle DESTROY = API.function("mtr_context_destroy", FunctionDescriptor.ofVoid(ADDR));
-    private static final MethodHandle BYTES = API.function("mtr_context_bytes", FunctionDescriptor.of(I32, ADDR, ADDR));
+    static final NativeApi API = TerrainAbi.API;
 
-    private static final int SPARSE = 1, STAGING = 2, DRY = 4;
+    private static final int SPARSE = TerrainAbi.MTR_SPARSE, STAGING = TerrainAbi.MTR_STAGING, DRY = TerrainAbi.MTR_DRY;
 
     private static MasonTerrain shared;
 
@@ -90,11 +82,7 @@ public final class MasonTerrain implements AutoCloseable {
     private MasonTerrain(int flags) {
         API.require();
         dry = (flags & DRY) != 0;
-        try {
-            ptr = made((MemorySegment) CREATE.invokeExact(flags, QUAD_TEXTURE_UNIT));
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        ptr = made(TerrainAbi.mtr_context_create(flags, QUAD_TEXTURE_UNIT));
     }
 
     public TerrainCubes createCubes(TerrainCubes.Settings settings) {
@@ -117,9 +105,7 @@ public final class MasonTerrain implements AutoCloseable {
     public void close() {
         if (ptr == null) return;
         try {
-            DESTROY.invokeExact(ptr);
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
+            TerrainAbi.mtr_context_destroy(ptr);
         } finally {
             ptr = null;
             GpuMemoryTracker tracker = GpuMemoryTracker.getInstance();
@@ -167,11 +153,7 @@ public final class MasonTerrain implements AutoCloseable {
     }
 
     private void measure() {
-        try {
-            check((int) BYTES.invokeExact(pointer(), bytes));
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        check(TerrainAbi.mtr_context_bytes(pointer(), bytes));
     }
 
     /** Column-major, as GL takes it. */
@@ -193,7 +175,7 @@ public final class MasonTerrain implements AutoCloseable {
 
     static String lastError() {
         try {
-            return NativeApi.text((MemorySegment) LAST_ERROR.invokeExact());
+            return NativeApi.text(TerrainAbi.mtr_last_error());
         } catch (Throwable t) {
             return "unknown error";
         }

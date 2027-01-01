@@ -1,5 +1,7 @@
 package com.openmason.engine.voxel.world;
 
+import com.openmason.engine.voxel.abi.VoxelWorldAbi.cv_stream_stats;
+
 import java.lang.foreign.MemorySegment;
 
 import static com.openmason.engine.voxel.world.CendaVoxelWorld.I64;
@@ -46,10 +48,17 @@ public record StreamStats(long cubesLoaded, long cubesGenerating, long cubesMesh
                           long staleMeshesTotal, long errorsTotal, long levelChangesTotal) {
 
     static StreamStats read(MemorySegment s) {
-        long[] v = new long[28];
-        for (int i = 0; i < v.length; i++) v[i] = s.get(I64, i * 8L);
-        return new StreamStats(v[0], v[1], v[2], v[3], v[4], v[5], v[6], v[7], v[8], v[9], v[10], v[11], v[12],
-            v[13], v[14], v[15], v[16], v[17], v[18], v[19], v[20], v[21], v[22], v[23], v[24], v[25], v[26], v[27]);
+        return new StreamStats(cv_stream_stats.get_cubes_loaded(s), cv_stream_stats.get_cubes_generating(s),
+            cv_stream_stats.get_cubes_meshing(s), cv_stream_stats.get_cubes_queued(s), cv_stream_stats.get_generated_total(s),
+            cv_stream_stats.get_loaded_total(s), cv_stream_stats.get_saved_total(s), cv_stream_stats.get_meshed_total(s),
+            cv_stream_stats.get_mesh_bytes_pending(s), cv_stream_stats.get_cubes_wanted(s), cv_stream_stats.get_cubes_needed(s),
+            cv_stream_stats.get_populating(s), cv_stream_stats.get_populated_total(s), cv_stream_stats.get_installs_pending(s),
+            cv_stream_stats.get_meshes_pending(s), cv_stream_stats.get_unloads_pending(s),
+            cv_stream_stats.get_unloaded_total(s), cv_stream_stats.get_columns_tracked(s), cv_stream_stats.get_columns_ready(s),
+            cv_stream_stats.get_walk_cubes(s), cv_stream_stats.get_plans_total(s), cv_stream_stats.get_plan_pending(s),
+            cv_stream_stats.get_plan_us_last(s), cv_stream_stats.get_tick_us_last(s), cv_stream_stats.get_tick_us_max(s),
+            cv_stream_stats.get_stale_meshes_total(s), cv_stream_stats.get_errors_total(s),
+            cv_stream_stats.get_level_changes_total(s));
     }
 
     /** No work in flight or waiting (plans aside). */

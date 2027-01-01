@@ -1,12 +1,12 @@
 package com.openmason.engine.net;
 
+import com.openmason.engine.abi.NetAbi;
+
 import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
 import java.lang.foreign.ValueLayout;
 import java.nio.ByteOrder;
 import java.nio.charset.StandardCharsets;
-
-import static com.openmason.engine.net.MasonNet.rethrow;
 
 /**
  * The body of a packet in native memory, written at its end and read from its start; numbers are big endian. Every read checks
@@ -199,15 +199,11 @@ public final class PacketBuffer {
             full = true;
             return;
         }
-        try {
-            long bound = MasonNet.check((long) MasonNet.BLOB_BOUND.invokeExact(length));
-            long to = grow(bound);
-            end = to + MasonNet.check((long) MasonNet.BLOB_WRITE.invokeExact(memory.asSlice(to), bound, raw.unread(), length,
-                peerMethods));
-            full = true;
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        long bound = MasonNet.check(NetAbi.mnt_blob_bound(length));
+        long to = grow(bound);
+        end = to + MasonNet.check(NetAbi.mnt_blob_write(memory.asSlice(to), bound, raw.unread(), length,
+            peerMethods));
+        full = true;
     }
 
     // ---- reading
@@ -285,17 +281,15 @@ public final class PacketBuffer {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment lengths = arena.allocate(16);
             MemorySegment in = unread();
-            if ((int) MasonNet.BLOB_MEASURE.invokeExact(in, in.byteSize(), (long) maxRawBytes, lengths, lengths.asSlice(8)) < 0) {
+            if (NetAbi.mnt_blob_measure(in, in.byteSize(), (long) maxRawBytes, lengths, lengths.asSlice(8)) < 0) {
                 throw new PacketException("Not a blob of up to " + maxRawBytes + " bytes");
             }
             long length = lengths.get(ValueLayout.JAVA_LONG, 0), rawLength = lengths.get(ValueLayout.JAVA_LONG, 8);
             PacketBuffer raw = new PacketBuffer(rawLength);
-            if ((int) MasonNet.BLOB_READ.invokeExact(in, length, raw.memory, rawLength) < 0) throw new PacketException("Corrupt blob");
+            if (NetAbi.mnt_blob_read(in, length, raw.memory, rawLength) < 0) throw new PacketException("Corrupt blob");
             raw.end = rawLength;
             at += length;
             return raw;
-        } catch (Throwable t) {
-            throw rethrow(t);
         }
     }
 

@@ -1,5 +1,7 @@
 package com.openmason.engine.replication;
 
+import com.openmason.engine.abi.ReplicationAbi;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -9,7 +11,6 @@ import java.lang.foreign.ValueLayout;
 import java.nio.charset.StandardCharsets;
 
 import static com.openmason.engine.replication.MasonReplication.check;
-import static com.openmason.engine.replication.MasonReplication.rethrow;
 
 /**
  * A client's mirror of what a {@link ReplicationServer} tells it ({@code mrp_client_*}, OpenMason #135). It turns
@@ -57,9 +58,9 @@ public final class ReplicationClient {
 
     public ReplicationClient(ReplicationSchema schema) {
         client = schema.create((nativeSchema, scratch) ->
-            (MemorySegment) MasonReplication.CLIENT_CREATE.invokeExact(nativeSchema));
+            ReplicationAbi.mrp_client_create(nativeSchema));
         MasonReplication.CLEANER.register(this,
-            new MasonReplication.Destroy(MasonReplication.CLIENT_DESTROY, client));
+            new MasonReplication.Destroy(ReplicationAbi::mrp_client_destroy, client));
     }
 
     /**
@@ -76,11 +77,7 @@ public final class ReplicationClient {
     }
 
     private synchronized int ingest(byte[] data) {
-        try {
-            return (int) MasonReplication.INGEST.invokeExact(client, MemorySegment.ofArray(data), data.length);
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        return ReplicationAbi.mrp_client_ingest(client, MemorySegment.ofArray(data), data.length);
     }
 
     /** Offers the entities that waited for {@code listener} to be ready. */
@@ -93,12 +90,8 @@ public final class ReplicationClient {
     }
 
     private synchronized int list(boolean spawns) {
-        try {
-            return check((int) MasonReplication.EVENTS.invokeExact(client, spawns ? 1 : 0, events,
-                MasonReplication.MAX_RECORD));
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        return check(ReplicationAbi.mrp_client_events(client, spawns ? 1 : 0, events,
+            MasonReplication.MAX_RECORD));
     }
 
     /** Hands on the next event; false when it was a spawn that was refused. */
@@ -153,29 +146,17 @@ public final class ReplicationClient {
     }
 
     private synchronized void defer(int id) {
-        try {
-            check((int) MasonReplication.DEFER.invokeExact(client, id));
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        check(ReplicationAbi.mrp_client_defer(client, id));
     }
 
     /** Forgets everything: the session ended. The listener is not told. */
     public synchronized void clear() {
-        try {
-            check((int) MasonReplication.CLIENT_CLEAR.invokeExact(client));
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        check(ReplicationAbi.mrp_client_clear(client));
     }
 
     /** Moves received so far for entities this client was never told of; many mean it lost track. */
     public synchronized long unknownMoves() {
-        try {
-            return (long) MasonReplication.UNKNOWN_MOVES.invokeExact(client);
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        return ReplicationAbi.mrp_client_unknown_moves(client);
     }
 
     private int readInt() {

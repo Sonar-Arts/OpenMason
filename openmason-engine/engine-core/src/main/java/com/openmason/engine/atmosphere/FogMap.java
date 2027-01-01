@@ -1,5 +1,8 @@
 package com.openmason.engine.atmosphere;
 
+import com.openmason.engine.abi.AtmosphereAbi;
+import com.openmason.engine.abi.AtmosphereAbi.matm_fog_map_fill;
+
 import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
 import java.lang.foreign.ValueLayout;
@@ -21,7 +24,7 @@ public final class FogMap implements AutoCloseable {
     public static final float REACH = 15f / 32f;
 
     private static final int MAX_FILLS = 2;
-    private static final long FILL_BYTES = 32;
+    private static final long FILL_BYTES = matm_fog_map_fill.BYTES;
 
     /** Cells to write, {@code width * height} of them from ({@code x}, {@code z}) on, x fastest. */
     public static final class Cells {
@@ -32,11 +35,11 @@ public final class FogMap implements AutoCloseable {
         private final FloatBuffer data;
 
         private Cells(MemorySegment fill) {
-            x = fill.get(ValueLayout.JAVA_LONG, 0);
-            z = fill.get(ValueLayout.JAVA_LONG, 8);
-            width = fill.get(ValueLayout.JAVA_INT, 16);
-            height = fill.get(ValueLayout.JAVA_INT, 20);
-            data = fill.get(ValueLayout.ADDRESS, 24).reinterpret(8L * width * height).asByteBuffer()
+            x = matm_fog_map_fill.get_x(fill);
+            z = matm_fog_map_fill.get_z(fill);
+            width = matm_fog_map_fill.get_width(fill);
+            height = matm_fog_map_fill.get_height(fill);
+            data = matm_fog_map_fill.get_data(fill).reinterpret(8L * width * height).asByteBuffer()
                 .order(ByteOrder.nativeOrder()).asFloatBuffer();
         }
 
@@ -83,11 +86,7 @@ public final class FogMap implements AutoCloseable {
         MasonAtmosphere.requireAvailable();
         this.cells = cells;
         this.cellSize = cellSize;
-        try {
-            map = (MemorySegment) MasonAtmosphere.FOG_MAP_CREATE.invokeExact(cells, cellSize);
-        } catch (Throwable t) {
-            throw MasonAtmosphere.rethrow(t);
-        }
+        map = AtmosphereAbi.matm_fog_map_create(cells, cellSize);
         if (map.equals(MemorySegment.NULL)) {
             arena.close();
             throw new IllegalArgumentException(MasonAtmosphere.lastError());
@@ -114,14 +113,10 @@ public final class FogMap implements AutoCloseable {
     }
 
     private void place(long x, long z, boolean refill, Fill fill) {
-        try {
-            int count = (int) MasonAtmosphere.FOG_MAP_MOVE.invokeExact(live(), x, z, refill ? 1 : 0, fills);
-            MasonAtmosphere.check(Math.min(count, 0), "matm_fog_map_move");
-            for (int i = 0; i < count; i++) fill.fill(new Cells(fills.asSlice(i * FILL_BYTES, FILL_BYTES)));
-            MasonAtmosphere.check((int) MasonAtmosphere.FOG_MAP_COMMIT.invokeExact(map), "matm_fog_map_commit");
-        } catch (Throwable t) {
-            throw MasonAtmosphere.rethrow(t);
-        }
+        int count = AtmosphereAbi.matm_fog_map_move(live(), x, z, refill ? 1 : 0, fills);
+        MasonAtmosphere.check(Math.min(count, 0), "matm_fog_map_move");
+        for (int i = 0; i < count; i++) fill.fill(new Cells(fills.asSlice(i * FILL_BYTES, FILL_BYTES)));
+        MasonAtmosphere.check(AtmosphereAbi.matm_fog_map_commit(map), "matm_fog_map_commit");
     }
 
     /** How far, in blocks, the eye may be from the window's centre along either axis. */
@@ -133,9 +128,7 @@ public final class FogMap implements AutoCloseable {
     public void close() {
         if (map == null) return;
         try {
-            MasonAtmosphere.FOG_MAP_DESTROY.invokeExact(map);
-        } catch (Throwable t) {
-            throw MasonAtmosphere.rethrow(t);
+            AtmosphereAbi.matm_fog_map_destroy(map);
         } finally {
             map = null;
             arena.close();

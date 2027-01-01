@@ -1,15 +1,12 @@
 package com.openmason.engine.rendering.particles;
 
-import com.openmason.engine.rendering.particles.wire.ParticleApi;
+import com.openmason.engine.abi.ParticlesAbi;
+import com.openmason.engine.abi.ParticlesAbi.mfx_instance;
 
 import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
-import java.util.List;
-import java.util.Objects;
+import java.lang.foreign.ValueLayout;
 
-import static com.openmason.engine.rendering.particles.wire.ParticleApi.F32;
-import static com.openmason.engine.rendering.particles.wire.ParticleApi.F64;
-import static com.openmason.engine.rendering.particles.wire.ParticleApi.I32;
 
 /**
  * One playing {@link FxSystem}: a pooled handle from {@link FxWorld#play}. Move it, drive its exposed parameters,
@@ -24,14 +21,14 @@ import static com.openmason.engine.rendering.particles.wire.ParticleApi.I32;
  */
 public final class FxInstance {
 
-    private static final int IN_USE = 1, ALIVE = 2, STOPPING = 4;
+    private static final int IN_USE = ParticlesAbi.MFX_INSTANCE_IN_USE, ALIVE = ParticlesAbi.MFX_INSTANCE_ALIVE,
+        STOPPING = ParticlesAbi.MFX_INSTANCE_STOPPING;
 
     private final FxWorld world;
     final int slot;
     /** What it plays; the world sets it. */
     FxSystem fx;
-    /** mfx_instance */
-    private final MemorySegment state = Arena.ofAuto().allocate(40, 8);
+    private final MemorySegment state = mfx_instance.allocate(Arena.ofAuto());
 
     FxInstance(FxWorld world, int slot) {
         this.world = world;
@@ -39,16 +36,12 @@ public final class FxInstance {
     }
 
     private MemorySegment state() {
-        try {
-            ParticleApi.check((int) ParticleApi.INSTANCE_GET.invokeExact(world.open(), slot, state));
-            return state;
-        } catch (Throwable t) {
-            throw ParticleApi.rethrow(t);
-        }
+        ParticleApi.check(ParticlesAbi.mfx_instance_get(world.open(), slot, state));
+        return state;
     }
 
     private boolean is(int flag) {
-        return !world.isClosed() && (state().get(I32, 36) & flag) != 0;
+        return !world.isClosed() && (mfx_instance.get_flags(state()) & flag) != 0;
     }
 
     private void check() {
@@ -67,32 +60,22 @@ public final class FxInstance {
     /** True once {@link #stop} was called. */
     public boolean isStopping() { return is(STOPPING); }
     /** Seconds since it started (advances with {@link FxWorld#update}). */
-    public double time() { return state().get(F64, 24); }
+    public double time() { return mfx_instance.get_time(state()); }
     /** Live particles spawned by it (including its particles' sub-emitter children). */
-    public int liveParticles() { return state().get(I32, 32); }
-    public double x() { return state().get(F64, 0); }
-    public double y() { return state().get(F64, 8); }
-    public double z() { return state().get(F64, 16); }
+    public int liveParticles() { return mfx_instance.get_live(state()); }
+    public double x() { return mfx_instance.get_x(state()); }
+    public double y() { return mfx_instance.get_y(state()); }
+    public double z() { return mfx_instance.get_z(state()); }
 
     /** Moves the instance; emitters follow, particles already spawned stay where they are. */
     public FxInstance move(double px, double py, double pz) {
-        try {
-            ParticleApi.check((int) ParticleApi.INSTANCE_MOVE.invokeExact(world.open(), slot, px, py, pz));
-            return this;
-        } catch (Throwable t) {
-            throw ParticleApi.rethrow(t);
-        }
+        ParticleApi.check(ParticlesAbi.mfx_instance_move(world.open(), slot, px, py, pz));
+        return this;
     }
 
     /** Index of parameter {@code name} for the fast setters, or -1. */
     public int paramIndex(String name) {
-        List<FxParameter> parameters = fx.parameters();
-        for (int p = 0, n = parameters.size(); p < n; p++) {
-            if (parameters.get(p).name().equals(name)) {
-                return p;
-            }
-        }
-        return -1;
+        return fx.parameterIndex(name);
     }
 
     /** Sets a {@link FxParameter.Type#FLOAT} parameter. */
@@ -122,33 +105,20 @@ public final class FxInstance {
     /** The first component of parameter {@code name} (the value of a float parameter). */
     public float param(String name) {
         int index = index(name);
-        try {
-            ParticleApi.check((int) ParticleApi.INSTANCE_VALUE.invokeExact(world.open(), slot, index, state));
-            return state.get(F32, 0);
-        } catch (Throwable t) {
-            throw ParticleApi.rethrow(t);
-        }
+        ParticleApi.check(ParticlesAbi.mfx_instance_value(world.open(), slot, index, state));
+        return state.get(ValueLayout.JAVA_FLOAT, 0);
     }
 
     /**
-     * Raises the custom event {@code name}: its {@link FxEventHandler}s run on the next {@link FxWorld#update}, at
+     * Raises the custom event {@code name}: its handlers run on the next {@link FxWorld#update}, at
      * the instance (plus the target emitter's offset). Returns false when no handler listens to it.
      */
     public boolean raise(String name) {
         check();
-        List<FxEventHandler> handlers = fx.handlers();
-        for (int h = 0, n = handlers.size(); h < n; h++) {
-            FxEventHandler handler = handlers.get(h);
-            if (handler.trigger() == FxEventHandler.Trigger.CUSTOM && handler.source().equals(name)) {
-                try {
-                    ParticleApi.check((int) ParticleApi.INSTANCE_RAISE.invokeExact(world.open(), slot, h));
-                    return true;
-                } catch (Throwable t) {
-                    throw ParticleApi.rethrow(t);
-                }
-            }
-        }
-        return false;
+        int handler = fx.customHandler(name);
+        if (handler < 0) return false;
+        ParticleApi.check(ParticlesAbi.mfx_instance_raise(world.open(), slot, handler));
+        return true;
     }
 
     /**
@@ -156,26 +126,7 @@ public final class FxInstance {
      * (0 = at once). Particles already alive finish their lives. Calling it again can only shorten the fade.
      */
     public void stop(float fadeSeconds) {
-        try {
-            ParticleApi.check((int) ParticleApi.INSTANCE_STOP.invokeExact(world.open(), slot, fadeSeconds));
-        } catch (Throwable t) {
-            throw ParticleApi.rethrow(t);
-        }
-    }
-
-    /**
-     * Switches this running instance to {@code next} (an editor changing the system live) without restarting it:
-     * the clock, the position and every live particle stay. Emitters are matched by name - a kept emitter keeps
-     * its timeline state (current cycle, accumulated emission) under its new settings, a new emitter joins as if it
-     * had been there from the start (only the cycle due now fires, not every cycle it missed), and the particles
-     * of a removed emitter finish their lives without firing its handlers. Parameters are matched by name and
-     * type (values set on this instance are kept, others start at their defaults). Changed effects are the
-     * particle system's business: replace them there ({@link ParticleSystem#replace}) before retargeting.
-     */
-    public FxInstance retarget(FxSystem next) {
-        check();
-        world.retarget(this, Objects.requireNonNull(next, "next"));
-        return this;
+        ParticleApi.check(ParticlesAbi.mfx_instance_stop(world.open(), slot, fadeSeconds));
     }
 
     /**
@@ -183,18 +134,14 @@ public final class FxInstance {
      * should end. Do not use this object afterwards.
      */
     public void release() {
-        try {
-            ParticleApi.check((int) ParticleApi.INSTANCE_RELEASE.invokeExact(world.open(), slot));
-        } catch (Throwable t) {
-            throw ParticleApi.rethrow(t);
-        }
+        ParticleApi.check(ParticlesAbi.mfx_instance_release(world.open(), slot));
     }
 
     private int index(String name) {
         check();
         int index = paramIndex(name);
         if (index < 0) {
-            throw new IllegalArgumentException(fx.name() + " has no parameter '" + name + "'");
+            throw new IllegalArgumentException(fx.id() + " has no parameter '" + name + "'");
         }
         return index;
     }
@@ -204,11 +151,7 @@ public final class FxInstance {
             FxParameter p = fx.parameters().get(index);
             throw new IllegalArgumentException("parameter '" + p.name() + "' is " + p.type() + ", not " + type);
         }
-        try {
-            ParticleApi.check((int) ParticleApi.INSTANCE_SET.invokeExact(world.open(), slot, index, a, b, c, d));
-            return this;
-        } catch (Throwable t) {
-            throw ParticleApi.rethrow(t);
-        }
+        ParticleApi.check(ParticlesAbi.mfx_instance_set(world.open(), slot, index, a, b, c, d));
+        return this;
     }
 }

@@ -1,5 +1,7 @@
 package com.openmason.engine.ui.paint;
 
+import com.openmason.engine.ui.abi.PaintAbi.mp_paint;
+
 import java.lang.foreign.MemorySegment;
 
 /**
@@ -9,7 +11,7 @@ import java.lang.foreign.MemorySegment;
 public final class Paint implements AutoCloseable {
 
     /** Size of {@code mp_paint}. */
-    static final long BYTES = 40;
+    static final long BYTES = mp_paint.BYTES;
 
     private int argb = 0xFF000000;
     private float alpha = 1f;
@@ -19,8 +21,6 @@ public final class Paint implements AutoCloseable {
     private PaintStrokeCap cap = PaintStrokeCap.BUTT;
     private PaintStrokeJoin join = PaintStrokeJoin.MITER;
     private Shader shader;
-    private ColorFilter colorFilter;
-    private ImageFilter imageFilter;
 
     /** Unpremultiplied {@code 0xAARRGGBB}; replaces the alpha too. */
     public Paint setColor(int color) {
@@ -70,25 +70,14 @@ public final class Paint implements AutoCloseable {
         return this;
     }
 
-    public Paint setColorFilter(ColorFilter f) {
-        colorFilter = f;
-        return this;
-    }
-
-    public Paint setImageFilter(ImageFilter f) {
-        imageFilter = f;
-        return this;
-    }
-
     MemorySegment write(MemorySegment to) {
-        to.set(Mp.I32, 0, argb);
-        to.set(Mp.F32, 4, alpha);
-        to.set(Mp.F32, 8, strokeWidth);
-        to.set(Mp.I32, 12, (antiAlias ? 1 : 0) | (mode == PaintMode.STROKE ? 2 : 0) | cap.ordinal() << 4
+        mp_paint.set_argb(to, argb);
+        mp_paint.set_alpha(to, alpha);
+        mp_paint.set_stroke_width(to, strokeWidth);
+        mp_paint.set_flags(to, (antiAlias ? 1 : 0) | (mode == PaintMode.STROKE ? 2 : 0) | cap.ordinal() << 4
             | join.ordinal() << 6);
-        to.set(Mp.ADDR, 16, NativeObject.addressOf(shader));
-        to.set(Mp.ADDR, 24, NativeObject.addressOf(colorFilter));
-        to.set(Mp.ADDR, 32, NativeObject.addressOf(imageFilter));
+        mp_paint.set_shader(to, NativeObject.addressOf(shader));
+        mp_paint.set_color_filter(to, MemorySegment.NULL); // no colour filter
         return to;
     }
 

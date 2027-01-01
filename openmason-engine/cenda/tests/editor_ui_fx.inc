@@ -275,6 +275,10 @@ void particles(const AppPaths& paths, Window& window) {
     CHECK(effect().priority == omfx::Priority::critical && effect().lod_distance == 12 && effect().simulation == omfx::Simulation::gpu);
     s.frames(20, 0.05f);  // on the graphics card, where that can
     CHECK(h.fx().error.empty());
+    const mfx_renderer_info card = h.fx().picture->stats();
+    h.fill(stack, {"softness (blocks)"}, "2");  // a changed effect gets another pool, which takes over the buffers of the old one
+    s.frames(10, 0.05f);
+    CHECK(h.fx().picture->stats().gpu_bytes == card.gpu_bytes && h.fx().picture->stats().gpu_pools == card.gpu_pools);
     h.pick(h.in(stack, {"simulation"}), 0, "cpu");
     // A picture: without any there is a note and a dialog; from files dropped on the window; in order, by name, away.
     h.pick(h.in(stack, {"sprite"}), 2, "texture");

@@ -1,11 +1,10 @@
 package com.openmason.engine.entity;
 
+import com.openmason.engine.abi.BehaviorAbi;
+import com.openmason.engine.abi.BehaviorAbi.cb_behavior_desc;
+
 import java.lang.foreign.Arena;
-import java.lang.foreign.Linker;
 import java.lang.foreign.MemorySegment;
-import java.lang.invoke.MethodHandle;
-import java.lang.invoke.MethodHandles;
-import java.lang.invoke.MethodType;
 import java.lang.ref.Cleaner;
 import java.util.List;
 
@@ -31,23 +30,8 @@ public final class BehaviorScheduler implements AutoCloseable {
 
     private static final Cleaner CLEANER = Cleaner.create();
     /** One upcall stub for every scheduler: the host of the current call is a per-thread frame. */
-    private static final MemorySegment HOST_STUB;
+    private static final MemorySegment HOST_STUB = BehaviorAbi.cb_host_fn.pointer(BehaviorScheduler::hostUpcall, Arena.global());
     private static final ThreadLocal<Frame> FRAME = new ThreadLocal<>();
-
-    static {
-        MemorySegment stub = MemorySegment.NULL;
-        if (CendaBehaviors.isAvailable()) {
-            try {
-                MethodHandle target = MethodHandles.lookup().findStatic(BehaviorScheduler.class, "hostUpcall",
-                    MethodType.methodType(int.class, MemorySegment.class, int.class, int.class, float.class,
-                        MemorySegment.class));
-                stub = Linker.nativeLinker().upcallStub(target, CendaBehaviors.HOST_FN, Arena.global());
-            } catch (ReflectiveOperationException e) {
-                throw new ExceptionInInitializerError(e);
-            }
-        }
-        HOST_STUB = stub;
-    }
 
     /** The host of the scheduler call in progress on this thread, and what it threw. */
     private static final class Frame {
@@ -89,18 +73,16 @@ public final class BehaviorScheduler implements AutoCloseable {
             for (int i = 0; i < n; i++) {
                 Desc d = behaviors.get(i);
                 long o = i * CendaBehaviors.DESC_BYTES;
-                descs.set(I32, o, d.priority());
-                descs.set(F32, o + 4, d.weight());
-                descs.set(I32, o + 8, d.flags());
-                descs.set(I32, o + 12, 0);
+                cb_behavior_desc.set_priority(descs, o, d.priority());
+                cb_behavior_desc.set_weight(descs, o, d.weight());
+                cb_behavior_desc.set_flags(descs, o, d.flags());
+                cb_behavior_desc.set_reserved(descs, o, 0);
             }
-            MemorySegment s = (MemorySegment) CendaBehaviors.CREATE.invokeExact(descs, n);
+            MemorySegment s = BehaviorAbi.cb_scheduler_create(descs, n);
             if (s.equals(MemorySegment.NULL)) {
                 throw new IllegalArgumentException("cb_scheduler_create: " + CendaBehaviors.lastError());
             }
             return new BehaviorScheduler(s, n);
-        } catch (Throwable t) {
-            throw rethrow(t);
         }
     }
 
@@ -108,7 +90,7 @@ public final class BehaviorScheduler implements AutoCloseable {
         @Override
         public void run() {
             try {
-                CendaBehaviors.DESTROY.invokeExact(scheduler);
+                BehaviorAbi.cb_scheduler_destroy(scheduler);
             } catch (Throwable ignored) {
                 // the process is releasing the scheduler
             }
@@ -167,9 +149,7 @@ public final class BehaviorScheduler implements AutoCloseable {
         FRAME.set(frame);
         int rc;
         try {
-            rc = (int) CendaBehaviors.TICK.invokeExact(s, HOST_STUB, MemorySegment.NULL, deltaTime);
-        } catch (Throwable t) {
-            throw rethrow(t);
+            rc = BehaviorAbi.cb_scheduler_tick(s, HOST_STUB, MemorySegment.NULL, deltaTime);
         } finally {
             restore(frame);
         }
@@ -183,9 +163,7 @@ public final class BehaviorScheduler implements AutoCloseable {
         FRAME.set(frame);
         int rc;
         try {
-            rc = (int) CendaBehaviors.STOP_ALL.invokeExact(s, HOST_STUB, MemorySegment.NULL);
-        } catch (Throwable t) {
-            throw rethrow(t);
+            rc = BehaviorAbi.cb_scheduler_stop_all(s, HOST_STUB, MemorySegment.NULL);
         } finally {
             restore(frame);
         }
@@ -211,34 +189,22 @@ public final class BehaviorScheduler implements AutoCloseable {
 
     /** The most urgent running behaviour (the oldest among equals), or -1 when none runs. */
     public int leader() {
-        try {
-            return (int) CendaBehaviors.LEADER.invokeExact(live());
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        return BehaviorAbi.cb_scheduler_leader(live());
     }
 
     public boolean isRunning(int index) {
         if (index < 0 || index >= count) {
             return false;
         }
-        try {
-            return (int) CendaBehaviors.IS_RUNNING.invokeExact(live(), index) == 1;
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        return BehaviorAbi.cb_scheduler_is_running(live(), index) == 1;
     }
 
     /** The running behaviours, oldest first. */
     public int[] running() {
-        try {
-            int n = (int) CendaBehaviors.RUNNING.invokeExact(live(), runningOut, count);
-            int[] out = new int[n];
-            MemorySegment.copy(runningOut, I32, 0, out, 0, Math.min(n, count));
-            return out;
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        int n = BehaviorAbi.cb_scheduler_running(live(), runningOut, count);
+        int[] out = new int[n];
+        MemorySegment.copy(runningOut, I32, 0, out, 0, Math.min(n, count));
+        return out;
     }
 
     public int size() {

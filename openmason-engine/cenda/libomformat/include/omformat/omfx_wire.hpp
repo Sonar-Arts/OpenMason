@@ -55,9 +55,6 @@ template <class A> void fields(A& a, EmbeddedSprite& v) { a(v.name, v.bytes); }
 template <class A> void fields(A& a, Document& v) {
     a(v.author, v.system, v.effects, v.sprites, v.sounds, v.extensions, v.foreign_fields, v.extra);
 }
-template <class A> void fields(A& a, Atlas& v) { a(v.image, v.columns, v.rows); }
-template <class A> void fields(A& a, Image& v) { a(v.state, v.bytes, v.why); }
-template <class A> void fields(A& a, Migration& v) { a(v.documents, v.warnings); }
 // clang-format on
 
 class Writer {

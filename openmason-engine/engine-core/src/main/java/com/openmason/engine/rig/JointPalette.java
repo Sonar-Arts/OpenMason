@@ -1,5 +1,7 @@
 package com.openmason.engine.rig;
 
+import com.openmason.engine.abi.RigAbi;
+
 import org.joml.Matrix4f;
 
 import java.lang.foreign.Arena;
@@ -130,11 +132,7 @@ public final class JointPalette {
         }
         CendaRig.requireAvailable();
         int rc;
-        try {
-            rc = (int) CendaRig.PALETTE_HIDE.invokeExact(rig.handle(), visible.handle(), world, skin);
-        } catch (Throwable t) {
-            throw CendaRig.rethrow(t);
-        }
+        rc = RigAbi.cr_palette_hide(rig.handle(), visible.handle(), world, skin);
         if (rc != CendaRig.OK) throw new IllegalArgumentException("cr_palette_hide: " + CendaRig.lastError());
         return this;
     }

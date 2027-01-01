@@ -1,8 +1,10 @@
 package com.openmason.engine.atmosphere;
 
+import com.openmason.engine.abi.AtmosphereAbi.matm_track;
+import com.openmason.engine.abi.AtmosphereAbi.matm_track_key;
+
 import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
-import java.lang.foreign.ValueLayout;
 import java.util.List;
 
 /**
@@ -13,7 +15,7 @@ import java.util.List;
 public final class SkyTrack {
 
     /** {@code sizeof(matm_track)}. */
-    public static final long BYTES = 244;
+    public static final long BYTES = matm_track.BYTES;
     /** {@code MATM_TRACK_MAX_KEYS}. */
     public static final int MAX_KEYS = 12;
 
@@ -70,15 +72,15 @@ public final class SkyTrack {
 
     /** Writes the struct into {@code out} (at least {@link #BYTES}). */
     public void writeTo(MemorySegment out) {
-        out.set(ValueLayout.JAVA_INT, 0, keys.size());
+        matm_track.set_key_count(out, keys.size());
         for (int i = 0; i < keys.size(); i++) {
             Key k = keys.get(i);
-            long at = 4 + 20L * i;
-            out.set(ValueLayout.JAVA_FLOAT, at, k.x());
-            out.set(ValueLayout.JAVA_FLOAT, at + 4, k.r());
-            out.set(ValueLayout.JAVA_FLOAT, at + 8, k.g());
-            out.set(ValueLayout.JAVA_FLOAT, at + 12, k.b());
-            out.set(ValueLayout.JAVA_INT, at + 16, k.ease().ordinal());
+            long at = matm_track.keys + i * matm_track_key.BYTES;
+            matm_track_key.set_x(out, at, k.x());
+            matm_track_key.set_value(out, at, 0, k.r());
+            matm_track_key.set_value(out, at, 1, k.g());
+            matm_track_key.set_value(out, at, 2, k.b());
+            matm_track_key.set_ease(out, at, k.ease().ordinal());
         }
     }
 

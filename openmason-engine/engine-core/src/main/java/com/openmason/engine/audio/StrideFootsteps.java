@@ -1,5 +1,7 @@
 package com.openmason.engine.audio;
 
+import com.openmason.engine.abi.SoundAbi;
+
 import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
 
@@ -22,40 +24,24 @@ public final class StrideFootsteps {
     /** The stride of a body this long. */
     public static float strideFor(float bodyLength) {
         if (!MasonSound.isAvailable()) return bodyLength;
-        try {
-            return (float) MasonSound.STRIDE_LENGTH.invokeExact(bodyLength);
-        } catch (Throwable t) {
-            throw MasonSound.rethrow(t);
-        }
+        return SoundAbi.msnd_stride_length(bodyLength);
     }
 
     /** How loud a body this tall steps. */
     public static float volumeFor(float standingHeight) {
         if (!MasonSound.isAvailable()) return 0;
-        try {
-            return (float) MasonSound.STRIDE_VOLUME.invokeExact(standingHeight);
-        } catch (Throwable t) {
-            throw MasonSound.rethrow(t);
-        }
+        return SoundAbi.msnd_stride_volume(standingHeight);
     }
 
     /** Moves the walker to ({@code x}, {@code z}); call once per update. Returns whether a footstep fell. */
     public boolean update(float x, float z, boolean grounded, boolean swimming) {
         if (state == null) return false;
-        try {
-            return (int) MasonSound.STRIDE_UPDATE.invokeExact(state, x, z, grounded ? 1 : 0, swimming ? 1 : 0) == 1;
-        } catch (Throwable t) {
-            throw MasonSound.rethrow(t);
-        }
+        return SoundAbi.msnd_stride_update(state, x, z, grounded ? 1 : 0, swimming ? 1 : 0) == 1;
     }
 
     /** Forgets position and progress; call on spawn or teleport. */
     public void reset() {
         if (state == null) return;
-        try {
-            int ignored = (int) MasonSound.STRIDE_INIT.invokeExact(state, strideLength);
-        } catch (Throwable t) {
-            throw MasonSound.rethrow(t);
-        }
+        SoundAbi.msnd_stride_init(state, strideLength);
     }
 }

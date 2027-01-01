@@ -4,9 +4,8 @@ import com.openmason.engine.entity.model.EntityFace;
 import com.openmason.engine.entity.model.EntityGeometry;
 import com.openmason.engine.entity.model.EntityModelLoader;
 import com.openmason.engine.entity.model.MaterialImage;
-import com.openmason.engine.format.omo.OMOFormat;
+import com.openmason.engine.format.mesh.ParsedFaceMapping;
 import com.openmason.engine.format.omo.OMOReader;
-import com.openmason.engine.format.omo.OmoDocument;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -25,8 +24,8 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /**
  * The native sprite mesher binding ({@code co_sprite_mesh_*}) and the sprite mesh OMO: the item layout, merge
- * vs per-pixel quads, and a round trip through {@link OmoDocument} / {@link OMOReader} /
- * {@link EntityModelLoader#buildGeometry}. Native-gated: skipped when the Cenda library is unavailable.
+ * vs per-pixel quads, and a round trip through {@link OMOReader} /
+ * {@link EntityModelLoader#geometry}. Native-gated: skipped when the Cenda library is unavailable.
  */
 class SpriteMesherTest {
 
@@ -136,37 +135,31 @@ class SpriteMesherTest {
         byte[] png = SpriteMeshOmo.png(lSprite(), 4, 3);
         byte[] omo = SpriteMeshOmo.build(mesh, png, "test_sprite");
 
-        try (OmoDocument doc = OmoDocument.read(omo)) {
-            assertEquals("test_sprite", doc.objectName());
-            OMOFormat.MeshData data = doc.mesh();
-            assertArrayEquals(mesh.positions(), data.vertices());
-            assertArrayEquals(mesh.uvs(), data.texCoords());
-            assertArrayEquals(mesh.indices(), data.indices());
-            assertArrayEquals(mesh.triangleFaceIds(), data.triangleToFaceId());
-            assertTrue(doc.parts().isEmpty());
-            assertNull(doc.shading(), "no shading section: every face flat");
-            List<OMOFormat.FaceMappingEntry> mappings = doc.faceMappings();
-            assertEquals(mesh.quadCount(), mappings.size());
-            for (OMOFormat.FaceMappingEntry m : mappings) {
-                assertEquals(SpriteMeshOmo.MATERIAL_ID, m.materialId());
-                int[] texels = java.util.Arrays.copyOfRange(mesh.quadTexels(), 4 * m.faceId(), 4 * m.faceId() + 4);
-                assertArrayEquals(new float[]{texels[0] / 4f, texels[1] / 3f, texels[2] / 4f, texels[3] / 3f},
-                    new float[]{m.u0(), m.v0(), m.u1(), m.v1()});
-                assertFalse(m.autoResize());
-            }
-            assertEquals(1, doc.materials().size());
-            assertArrayEquals(png, doc.materialImages().get(SpriteMeshOmo.MATERIAL_IMAGE));
-        }
-
         OMOReader.ReadResult read = new OMOReader().read(omo);
-        EntityGeometry geometry = EntityModelLoader.buildGeometry(read);
-        assertEquals(mesh.vertexCount(), geometry.vertices().length / 3);
-        assertEquals(mesh.triangleCount(), geometry.indices().length / 3);
+        assertArrayEquals(mesh.positions(), read.meshData().vertices());
+        assertArrayEquals(mesh.uvs(), read.meshData().texCoords());
+        assertArrayEquals(mesh.indices(), read.meshData().indices());
+        assertArrayEquals(mesh.triangleFaceIds(), read.meshData().triangleToFaceId());
+        assertEquals(mesh.quadCount(), read.faceMappings().size());
+        for (ParsedFaceMapping m : read.faceMappings()) {
+            assertEquals(SpriteMeshOmo.MATERIAL_ID, m.materialId());
+            int[] texels = java.util.Arrays.copyOfRange(mesh.quadTexels(), 4 * m.faceId(), 4 * m.faceId() + 4);
+            assertArrayEquals(new float[]{texels[0] / 4f, texels[1] / 3f, texels[2] / 4f, texels[3] / 3f},
+                new float[]{m.u0(), m.v0(), m.u1(), m.v1()});
+            assertFalse(m.autoResize());
+        }
+        assertEquals(1, read.materials().size());
+        assertArrayEquals(png, read.materials().getFirst().texturePng());
+        assertEquals(SpriteMeshOmo.MATERIAL_IMAGE, read.materials().getFirst().textureFile());
+
+        EntityGeometry geometry = EntityModelLoader.geometry(omo);
+        assertEquals(mesh.vertexCount(), geometry.vertexCount());
+        assertEquals(mesh.triangleCount(), geometry.indexCount() / 3);
         assertArrayEquals(mesh.uvs(), geometry.texCoords());
         assertNull(geometry.normals(), "flat shading: no corner normals");
         assertEquals(1, geometry.parts().size());
         assertEquals("synthetic:root", geometry.parts().get(0).id());
-        List<EntityFace> faces = geometry.parts().get(0).faces();
+        List<EntityFace> faces = geometry.faces(0);
         assertEquals(mesh.quadCount(), faces.size());
         for (EntityFace f : faces) {
             assertEquals(SpriteMeshOmo.MATERIAL_ID, f.materialId());

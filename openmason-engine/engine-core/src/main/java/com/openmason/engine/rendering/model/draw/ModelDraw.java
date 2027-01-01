@@ -1,22 +1,17 @@
 package com.openmason.engine.rendering.model.draw;
 
+import com.openmason.engine.abi.ModelDrawAbi;
 import com.openmason.engine.cenda.NativeApi;
 import com.openmason.engine.rendering.CendaRender;
 import org.joml.Matrix4fc;
 import org.joml.Vector3fc;
 
 import java.lang.foreign.AddressLayout;
-import java.lang.foreign.FunctionDescriptor;
-import java.lang.foreign.MemoryLayout;
 import java.lang.foreign.MemorySegment;
 import java.lang.foreign.ValueLayout;
-import java.lang.invoke.MethodHandle;
 
 /** The native model drawing API ({@code mason/model_draw.h}, {@code mmd_*}) as this package's classes call it. */
 final class ModelDraw {
-
-    /** Must equal {@code MMD_ABI_VERSION} in model_draw.h (build-kernels.sh greps this spelling). */
-    static final int EXPECTED_ABI = 2;
 
     static final ValueLayout.OfInt I32 = ValueLayout.JAVA_INT;
     static final ValueLayout.OfLong I64 = ValueLayout.JAVA_LONG;
@@ -24,25 +19,11 @@ final class ModelDraw {
     static final ValueLayout.OfShort I16 = ValueLayout.JAVA_SHORT;
     static final AddressLayout ADDR = ValueLayout.ADDRESS;
 
-    static final NativeApi API = NativeApi.open("Mason model drawing", "mmd_abi_version", EXPECTED_ABI);
-    private static final MethodHandle LAST_ERROR = API.function("mmd_last_error", FunctionDescriptor.of(ADDR));
+    static final NativeApi API = ModelDrawAbi.API;
 
     private static boolean glReady;
 
     private ModelDraw() {
-    }
-
-    /** A function that returns a status or a count. */
-    static MethodHandle status(String name, MemoryLayout... parameters) {
-        return API.function(name, FunctionDescriptor.of(I32, parameters));
-    }
-
-    static MethodHandle maker(String name, MemoryLayout... parameters) {
-        return API.function(name, FunctionDescriptor.of(ADDR, parameters));
-    }
-
-    static MethodHandle destroyer(String name) {
-        return API.function(name, FunctionDescriptor.ofVoid(ADDR));
     }
 
     /** Before the first call that uses GL; a context must be current. */
@@ -65,11 +46,7 @@ final class ModelDraw {
     }
 
     static String lastError() {
-        try {
-            return NativeApi.text((MemorySegment) LAST_ERROR.invokeExact());
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        return NativeApi.text(ModelDrawAbi.mmd_last_error());
     }
 
     /** Column-major, as GL takes it. */

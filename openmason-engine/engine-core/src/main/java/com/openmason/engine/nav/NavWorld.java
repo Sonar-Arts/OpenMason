@@ -1,5 +1,13 @@
 package com.openmason.engine.nav;
 
+import com.openmason.engine.abi.NavAbi;
+import com.openmason.engine.abi.NavAbi.cn_air_query;
+import com.openmason.engine.abi.NavAbi.cn_ground_query;
+import com.openmason.engine.abi.NavAbi.cn_reach_cell;
+import com.openmason.engine.abi.NavAbi.cn_reach_query;
+import com.openmason.engine.abi.NavAbi.cn_search_info;
+import com.openmason.engine.abi.NavAbi.cn_stats;
+import com.openmason.engine.abi.NavAbi.cn_world_desc;
 import com.openmason.engine.physics.PhysicsWorld;
 
 import java.lang.foreign.Arena;
@@ -11,7 +19,6 @@ import static com.openmason.engine.nav.CendaNav.F32;
 import static com.openmason.engine.nav.CendaNav.F64;
 import static com.openmason.engine.nav.CendaNav.I32;
 import static com.openmason.engine.nav.CendaNav.I64;
-import static com.openmason.engine.nav.CendaNav.rethrow;
 
 /**
  * Navigation over one physics world (native {@code cn_world}, OpenMason #116): the cells routes are
@@ -37,18 +44,18 @@ import static com.openmason.engine.nav.CendaNav.rethrow;
 public final class NavWorld implements AutoCloseable {
 
     /** Cell flags ({@link #cell}). Open is 0. */
-    public static final int CELL_UNKNOWN = 1;
-    public static final int CELL_SOLID = 2;
-    public static final int CELL_LIQUID = 4;
-    public static final int CELL_HAZARD = 8;
+    public static final int CELL_UNKNOWN = NavAbi.CN_CELL_UNKNOWN;
+    public static final int CELL_SOLID = NavAbi.CN_CELL_SOLID;
+    public static final int CELL_LIQUID = NavAbi.CN_CELL_LIQUID;
+    public static final int CELL_HAZARD = NavAbi.CN_CELL_HAZARD;
 
     /** Search outcomes. */
-    public static final int SEARCH_FOUND = 0;
-    public static final int SEARCH_PARTIAL_BUDGET = 1;
-    public static final int SEARCH_PARTIAL_UNREACHABLE = 2;
-    public static final int SEARCH_NO_PATH = 3;
-    public static final int SEARCH_CANCELLED = 4;
-    public static final int SEARCH_OUT_OF_RANGE = 5;
+    public static final int SEARCH_FOUND = NavAbi.CN_SEARCH_FOUND;
+    public static final int SEARCH_PARTIAL_BUDGET = NavAbi.CN_SEARCH_PARTIAL_BUDGET;
+    public static final int SEARCH_PARTIAL_UNREACHABLE = NavAbi.CN_SEARCH_PARTIAL_UNREACHABLE;
+    public static final int SEARCH_NO_PATH = NavAbi.CN_SEARCH_NO_PATH;
+    public static final int SEARCH_CANCELLED = NavAbi.CN_SEARCH_CANCELLED;
+    public static final int SEARCH_OUT_OF_RANGE = NavAbi.CN_SEARCH_OUT_OF_RANGE;
 
     /** No lower Y bound ({@link #create}, {@link AirProfile}, {@link NavFlood}). */
     public static final long Y_UNBOUNDED_MIN = Long.MIN_VALUE;
@@ -154,20 +161,18 @@ public final class NavWorld implements AutoCloseable {
         }
         try (Arena a = Arena.ofConfined()) {
             MemorySegment desc = a.allocate(CendaNav.WORLD_DESC_BYTES, 8);
-            desc.set(CendaNav.ADDR, 0, physics.nativeHandle());
-            desc.set(I32, 8, solidMask);
-            desc.set(I32, 12, hazardMask);
-            desc.set(I32, 16, fluidMask);
-            desc.set(I32, 20, maxInFlight);
-            desc.set(I64, 24, minY);
-            desc.set(I64, 32, maxY);
-            MemorySegment w = (MemorySegment) CendaNav.WORLD_CREATE.invokeExact(desc);
+            cn_world_desc.set_physics(desc, physics.nativeHandle());
+            cn_world_desc.set_solid_mask(desc, solidMask);
+            cn_world_desc.set_hazard_mask(desc, hazardMask);
+            cn_world_desc.set_fluid_mask(desc, fluidMask);
+            cn_world_desc.set_max_in_flight(desc, maxInFlight);
+            cn_world_desc.set_min_y(desc, minY);
+            cn_world_desc.set_max_y(desc, maxY);
+            MemorySegment w = NavAbi.cn_world_create(desc);
             if (w.equals(MemorySegment.NULL)) {
                 throw new IllegalArgumentException("cn_world_create: " + CendaNav.lastError());
             }
             return new NavWorld(physics, w);
-        } catch (Throwable t) {
-            throw rethrow(t);
         }
     }
 
@@ -175,7 +180,7 @@ public final class NavWorld implements AutoCloseable {
         @Override
         public void run() {
             try {
-                CendaNav.WORLD_DESTROY.invokeExact(world);
+                NavAbi.cn_world_destroy(world);
             } catch (Throwable ignored) {
                 // the process is releasing the world
             }
@@ -228,13 +233,9 @@ public final class NavWorld implements AutoCloseable {
      * and finished results stay valid. Owner thread.
      */
     public void setOrigin(long ox, long oy, long oz) {
-        try {
-            int rc = (int) CendaNav.WORLD_SET_ORIGIN.invokeExact(w(), ox, oy, oz);
-            if (rc != 0) {
-                throw new IllegalStateException("cn_world_set_origin: " + CendaNav.lastError());
-            }
-        } catch (Throwable t) {
-            throw rethrow(t);
+        int rc = NavAbi.cn_world_set_origin(w(), ox, oy, oz);
+        if (rc != 0) {
+            throw new IllegalStateException("cn_world_set_origin: " + CendaNav.lastError());
         }
         originX = ox;
         originY = oy;
@@ -257,11 +258,7 @@ public final class NavWorld implements AutoCloseable {
 
     /** The (absolute) cell's flags ({@code CELL_*}), as a search classifies it. */
     public int cell(long x, long y, long z) {
-        try {
-            return (int) CendaNav.CELL.invokeExact(w(), x, y, z, topOut);
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        return NavAbi.cn_cell(w(), x, y, z, topOut);
     }
 
     /** The cell's top as a search sees it (quantised to 1/1024): solid height or liquid surface, else 0. */
@@ -275,11 +272,7 @@ public final class NavWorld implements AutoCloseable {
      * search always finishes). Call once per simulation tick. Returns how many ran.
      */
     public int step(int expansionBudget) {
-        try {
-            return (int) CendaNav.WORLD_STEP.invokeExact(w(), expansionBudget);
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        return NavAbi.cn_world_step(w(), expansionBudget);
     }
 
     /** Service counters. Any thread; zeros once closed. */
@@ -291,14 +284,12 @@ public final class NavWorld implements AutoCloseable {
                 return new Stats(0, 0, 0, 0, 0, 0, 0);
             }
             synchronized (statsOut) {
-                CendaNav.STATS_GET.invokeExact(current, statsOut);
-                long completed = statsOut.get(I64, 16);
-                long nanos = statsOut.get(I64, 40);
-                return new Stats(statsOut.get(I64, 0), statsOut.get(I64, 8), completed, statsOut.get(I64, 24),
-                    statsOut.get(I64, 32), statsOut.get(I32, 48), completed == 0 ? 0 : nanos / completed / 1000L);
+                NavAbi.cn_stats_get(current, statsOut);
+                long completed = cn_stats.get_completed(statsOut);
+                long nanos = cn_stats.get_search_nanos(statsOut);
+                return new Stats(cn_stats.get_submitted(statsOut), cn_stats.get_rejected(statsOut), completed, cn_stats.get_failed(statsOut),
+                    cn_stats.get_partial(statsOut), cn_stats.get_in_flight(statsOut), completed == 0 ? 0 : nanos / completed / 1000L);
             }
-        } catch (Throwable t) {
-            throw rethrow(t);
         } finally {
             lifetime.readLock().unlock();
         }
@@ -317,18 +308,18 @@ public final class NavWorld implements AutoCloseable {
             // cn_reach_query (96 bytes): double feet[3]; int32 snap_down, snap_up, radius, max_cells;
             // float max_cost; int32 reserved; profile (48).
             MemorySegment q = a.allocate(CendaNav.REACH_QUERY_BYTES, 8);
-            q.set(F64, 0, feetX);
-            q.set(F64, 8, feetY);
-            q.set(F64, 16, feetZ);
-            q.set(I32, 24, snapDown);
-            q.set(I32, 28, snapUp);
-            q.set(I32, 32, radius);
-            q.set(I32, 36, maxCells);
-            q.set(F32, 40, maxCost);
-            q.set(I32, 44, 0);
+            cn_reach_query.set_feet(q, 0, feetX);
+            cn_reach_query.set_feet(q, 1, feetY);
+            cn_reach_query.set_feet(q, 2, feetZ);
+            cn_reach_query.set_snap_down(q, snapDown);
+            cn_reach_query.set_snap_up(q, snapUp);
+            cn_reach_query.set_radius(q, radius);
+            cn_reach_query.set_max_cells(q, maxCells);
+            cn_reach_query.set_max_cost(q, maxCost);
+            cn_reach_query.set_reserved(q, 0);
             CendaNav.writeGroundProfile(q, 48, profile);
             MemorySegment out = a.allocate(CendaNav.REACH_CELL_BYTES * Math.max(1, maxCells), 8);
-            int n = (int) CendaNav.REACH_GROUND.invokeExact(w(), q, out, maxCells);
+            int n = NavAbi.cn_reach_ground(w(), q, out, maxCells);
             if (n < 0) {
                 throw new IllegalArgumentException("cn_reach_ground: " + CendaNav.lastError());
             }
@@ -339,16 +330,14 @@ public final class NavWorld implements AutoCloseable {
             // cn_reach_cell (40 bytes): int64 x, y, z; int32 parent; float cost; double surface.
             for (int i = 0; i < n; i++) {
                 long o = i * CendaNav.REACH_CELL_BYTES;
-                cells[i * 3] = out.get(I64, o);
-                cells[i * 3 + 1] = out.get(I64, o + 8);
-                cells[i * 3 + 2] = out.get(I64, o + 16);
-                parents[i] = out.get(I32, o + 24);
-                costs[i] = out.get(F32, o + 28);
-                surfaces[i] = out.get(F64, o + 32);
+                cells[i * 3] = cn_reach_cell.get_x(out, o);
+                cells[i * 3 + 1] = cn_reach_cell.get_y(out, o);
+                cells[i * 3 + 2] = cn_reach_cell.get_z(out, o);
+                parents[i] = cn_reach_cell.get_parent(out, o);
+                costs[i] = cn_reach_cell.get_cost(out, o);
+                surfaces[i] = cn_reach_cell.get_surface(out, o);
             }
             return new Reach(n, cells, parents, surfaces, costs);
-        } catch (Throwable t) {
-            throw rethrow(t);
         }
     }
 
@@ -359,23 +348,19 @@ public final class NavWorld implements AutoCloseable {
         // cn_ground_query (128 bytes): double feet[3], goal[3]; float goal_radius; int32 snap_down,
         // snap_up, reserved; profile (48); limits (16).
         MemorySegment s = query;
-        s.set(F64, 0, q.feetX());
-        s.set(F64, 8, q.feetY());
-        s.set(F64, 16, q.feetZ());
-        s.set(F64, 24, q.goalX());
-        s.set(F64, 32, q.goalY());
-        s.set(F64, 40, q.goalZ());
-        s.set(F32, 48, q.goalRadius());
-        s.set(I32, 52, q.snapDown());
-        s.set(I32, 56, q.snapUp());
-        s.set(I32, 60, 0);
+        cn_ground_query.set_feet(s, 0, q.feetX());
+        cn_ground_query.set_feet(s, 1, q.feetY());
+        cn_ground_query.set_feet(s, 2, q.feetZ());
+        cn_ground_query.set_goal(s, 0, q.goalX());
+        cn_ground_query.set_goal(s, 1, q.goalY());
+        cn_ground_query.set_goal(s, 2, q.goalZ());
+        cn_ground_query.set_goal_radius(s, q.goalRadius());
+        cn_ground_query.set_snap_down(s, q.snapDown());
+        cn_ground_query.set_snap_up(s, q.snapUp());
+        cn_ground_query.set_reserved(s, 0);
         CendaNav.writeGroundProfile(s, 64, q.profile());
         CendaNav.writeLimits(s, 112, q.limits());
-        try {
-            return (long) CendaNav.SEARCH_GROUND.invokeExact(w(), s);
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        return NavAbi.cn_search_ground(w(), s);
     }
 
     /** Queues an air search. Returns its id, or 0 when the queue is full. */
@@ -383,56 +368,44 @@ public final class NavWorld implements AutoCloseable {
         // cn_air_query (120 bytes): double from[3], goal[3]; float goal_radius; int32 goal_snap_cells;
         // profile (48); limits (16).
         MemorySegment s = query;
-        s.set(F64, 0, q.fromX());
-        s.set(F64, 8, q.fromY());
-        s.set(F64, 16, q.fromZ());
-        s.set(F64, 24, q.goalX());
-        s.set(F64, 32, q.goalY());
-        s.set(F64, 40, q.goalZ());
-        s.set(F32, 48, q.goalRadius());
-        s.set(I32, 52, q.goalSnapCells());
+        cn_air_query.set_from(s, 0, q.fromX());
+        cn_air_query.set_from(s, 1, q.fromY());
+        cn_air_query.set_from(s, 2, q.fromZ());
+        cn_air_query.set_goal(s, 0, q.goalX());
+        cn_air_query.set_goal(s, 1, q.goalY());
+        cn_air_query.set_goal(s, 2, q.goalZ());
+        cn_air_query.set_goal_radius(s, q.goalRadius());
+        cn_air_query.set_goal_snap_cells(s, q.goalSnapCells());
         CendaNav.writeAirProfile(s, 56, q.profile());
         CendaNav.writeLimits(s, 104, q.limits());
-        try {
-            return (long) CendaNav.SEARCH_AIR.invokeExact(w(), s);
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        return NavAbi.cn_search_air(w(), s);
     }
 
     /** The finished search, or null while it is queued. */
     public Outcome poll(long id) {
-        try {
-            int rc = (int) CendaNav.SEARCH_POLL.invokeExact(w(), id, info);
-            if (rc < 0) {
-                throw new IllegalArgumentException("unknown search " + id);
-            }
-            if (rc == 0) {
-                return null;
-            }
-            int status = info.get(I32, 0);
-            int n = info.get(I32, 4);
-            boolean complete = info.get(I32, 8) != 0;
-            int expansions = info.get(I32, 12);
-            float cost = info.get(F32, 16);
-            if (points.byteSize() < (long) n * 24L) {
-                points = arena.allocate(F64, (long) n * 3L);
-            }
-            int got = (int) CendaNav.SEARCH_POINTS.invokeExact(w(), id, points, n);
-            double[] xyz = new double[got * 3];
-            MemorySegment.copy(points, F64, 0, xyz, 0, xyz.length);
-            return new Outcome(status, xyz.length == 0 ? NavPath.EMPTY : new NavPath(xyz, complete), expansions, cost);
-        } catch (Throwable t) {
-            throw rethrow(t);
+        int rc = NavAbi.cn_search_poll(w(), id, info);
+        if (rc < 0) {
+            throw new IllegalArgumentException("unknown search " + id);
         }
+        if (rc == 0) {
+            return null;
+        }
+        int status = cn_search_info.get_status(info);
+        int n = cn_search_info.get_points(info);
+        boolean complete = cn_search_info.get_complete(info) != 0;
+        int expansions = cn_search_info.get_expansions(info);
+        float cost = cn_search_info.get_cost(info);
+        if (points.byteSize() < (long) n * 24L) {
+            points = arena.allocate(F64, (long) n * 3L);
+        }
+        int got = NavAbi.cn_search_points(w(), id, points, n);
+        double[] xyz = new double[got * 3];
+        MemorySegment.copy(points, F64, 0, xyz, 0, xyz.length);
+        return new Outcome(status, xyz.length == 0 ? NavPath.EMPTY : new NavPath(xyz, complete), expansions, cost);
     }
 
     /** Cancels a queued search or forgets a finished one. */
     public void release(long id) {
-        try {
-            CendaNav.SEARCH_RELEASE.invokeExact(w(), id);
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        NavAbi.cn_search_release(w(), id);
     }
 }

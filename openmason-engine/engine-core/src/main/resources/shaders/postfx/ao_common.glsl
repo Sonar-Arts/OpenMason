@@ -18,8 +18,10 @@ float aoViewDepth(ivec2 p) {
     return depthParams.y / (d * 2.0 - 1.0 + depthParams.x);
 }
 
-// The view-space position (camera at the origin looking down -Z) at texel p.
+// The view-space position (camera at the origin looking down -Z) at texel p; off the screen, that of the nearest
+// texel on it (its depth at a place outside would be a surface that isn't there: a dark band along the edge).
 vec3 aoViewPosition(ivec2 p) {
+    p = clamp(p, ivec2(0), fullSize - 1);
     float d = aoViewDepth(p);
     vec2 ndc = (vec2(p) + 0.5) / vec2(fullSize) * 2.0 - 1.0;
     return vec3(d * (ndc.x + projInfo.z) * projInfo.x, d * (ndc.y + projInfo.w) * projInfo.y, -d);

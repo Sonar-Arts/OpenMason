@@ -1,6 +1,7 @@
 // The editor's log: standard error, and the last lines for the Log panel.
 #pragma once
 
+#include <atomic>
 #include <deque>
 #include <format>
 #include <mutex>
@@ -19,11 +20,13 @@ class Log {
 public:
     static Log& instance();
     void write(Level level, std::string text);
+    void print_from(Level least) { least_ = least; }  // on standard error; all of it is kept
     std::deque<LogLine> lines() const;
 
 private:
     mutable std::mutex mutex_;
     std::deque<LogLine> lines_;
+    std::atomic<Level> least_ = Level::info;
 };
 
 template <typename... Args>

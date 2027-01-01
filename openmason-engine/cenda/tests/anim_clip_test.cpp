@@ -15,6 +15,7 @@
 #include <filesystem>
 #include <fstream>
 #include <iterator>
+#include <map>
 #include <string>
 #include <vector>
 
@@ -135,7 +136,7 @@ void test_every_fixture_clip() {
             cm_clip* a = read(original, &rc);
             CHECK(a != nullptr);
             if (a == nullptr) {
-                std::fprintf(stderr, "  %s/%s: %s\n", file.path().filename().c_str(), e.name.c_str(), cm_last_error());
+                std::fprintf(stderr, "  %s/%s: %s\n", file.path().filename().string().c_str(), e.name.c_str(), cm_last_error());
                 continue;
             }
             const auto once = written(a);
@@ -303,7 +304,7 @@ void test_sections_round_trip() {
     CHECK(cm_clip_track_set(c, nullptr, nullptr, "upper_arm_l", 1, &key, 1) == 0);  // replaced, not added
     CHECK(cm_clip_notify_add(c, "footstep", 0.5f, 0.f, R"({"foot":"left","volume":0.8})") == 0);
     CHECK(cm_clip_notify_add(c, "swing", 0.2f, 0.3f, nullptr) == 0);  // sorted by time
-    CHECK(cm_clip_notify_add(c, "bad", 0.1f, 0.f, "[1]") == CM_ERR_ARG);
+    CHECK(cm_clip_notify_add(c, "bad", 0.1f, 0.f, "[1]") == CM_ERR_ARG && cm_clip_notify_add(c, "bad", 0.f, -1.f, nullptr) == CM_ERR_ARG);
     cm_curve_key ck[2] = {{0.f, 0.f, 0.f, 2.f, CM_INTERP_CUBIC}, {1.f, 1.f, 0.f, 0.f, CM_INTERP_LINEAR}};
     CHECK(cm_clip_curve_set(c, "foot_lock_l", ck, 2) == 0);
     CHECK(cm_clip_marker_add(c, "foot_down_r", 0.6f) == 0);
@@ -357,6 +358,18 @@ void test_sections_round_trip() {
         CHECK(png);
         cm_clip_destroy(f);
     }
+}
+
+// A curve's name in any case; one nobody knows is LINEAR.
+void test_easing_names() {
+    const std::string track = R"({"partId":"p","keyframes":[{"time":0,"easing":"step"},{"time":1,"easing":"Ease_Out"},{"time":2,"easing":"bounce"},{"time":3}]})";
+    cm_clip* const c = read(archive({entry("manifest.json", R"({"tracks":[{"partId":"p","dataFile":"track_p.json"}]})"), entry("track_p.json", track)}));
+    CHECK(c != nullptr);
+    if (c == nullptr) return;
+    cr_key k[4]{};
+    CHECK(cm_clip_track_keys(c, 0, k, 4) == 4);
+    CHECK(k[0].easing == CR_EASE_STEP && k[1].easing == CR_EASE_OUT && k[2].easing == CR_EASE_LINEAR && k[3].easing == CR_EASE_LINEAR);
+    cm_clip_destroy(c);
 }
 
 void test_refusals() {
@@ -601,14 +614,143 @@ void test_sync_groups() {
     cm_clip_destroy(walk);
 }
 
+// What a clip plays on a rig: its header and its tracks as FNV-1a over what the Java it replaced (ParsedAnimClip and what made a
+// cr_clip of it) said and sampled in 2026-12: fixtures/anim_clip/clips.txt.
+struct Fnv {
+    std::uint64_t h = 0xCBF29CE484222325u;
+    void bytes(const void* data, std::size_t n) {
+        for (const auto* p = static_cast<const unsigned char*>(data); n-- > 0; ++p) h = (h ^ *p) * 0x100000001B3u;
+    }
+    template <typename T>
+    void add(T value) {
+        bytes(&value, sizeof value);
+    }
+    void text(const char* s) { bytes(s, std::strlen(s) + 1); }
+};
+
+std::string as_played(const cm_clip* c) {
+    cm_header h{};
+    cm_clip_header_get(c, &h);
+    const bool layered = h.has_layer != 0;
+    Fnv said, played;
+    said.text(cm_clip_get_string(c, CM_FIELD_NAME));
+    said.add(h.fps);
+    said.add(h.duration);
+    said.add(h.loop);
+    said.add(layered && std::string(cm_clip_get_string(c, CM_FIELD_LAYER_TYPE)) == "OVERLAY" ? 1 : 0);
+    said.add(layered ? h.fade_in : 0.1f);
+    said.add(layered ? h.fade_out : 0.1f);
+    said.add(layered ? h.priority : 0);
+    for (int32_t i = 0; layered && i < cm_clip_mask_count(c); ++i) said.text(cm_clip_mask_get(c, i));
+    const int32_t tracks = cm_clip_track_count(c);
+    for (int32_t t = 0; t < tracks; ++t) {
+        const char* id = nullptr;
+        cm_clip_track_get(c, t, &id, nullptr, nullptr, nullptr, nullptr);
+        said.text(id);
+    }
+    cr_clip* const clip = cm_clip_to_rig(c, -1);
+    if (clip == nullptr) return cm_last_error();
+    for (const float at : {0.f, 0.13f, 0.5f, 0.9f, 1.f, 1.7f}) {
+        const float time = h.duration * at;
+        played.add(cr_clip_weight(clip, time));
+        for (int32_t t = 0; t < tracks; ++t) {
+            float v[9];
+            cr_clip_sample_track(clip, t, time, v, v + 3, v + 6);
+            played.bytes(v, sizeof v);
+        }
+    }
+    char out[80];
+    std::snprintf(out, sizeof out, "%016llx %016llx %d %d", static_cast<unsigned long long>(said.h),
+                  static_cast<unsigned long long>(played.h), tracks, cr_clip_morph_track_count(clip));
+    cr_clip_destroy(clip);
+    return out;
+}
+
+void test_played_as_recorded() {
+    const std::filesystem::path root = std::filesystem::path(CENDA_FIXTURES_DIR).parent_path();
+    std::map<std::string, std::string> then;
+    std::ifstream kept(MASON_CLIP_ANSWERS);
+    for (std::string line; std::getline(kept, line);) {
+        if (const auto at = line.find('='); at != std::string::npos) then[line.substr(0, at)] = line.substr(at + 1);
+    }
+    CHECK(then.size() > 60);
+    std::size_t seen = 0;
+    for (const auto& file : std::filesystem::recursive_directory_iterator(root)) {
+        if (file.path().extension() != ".sbe" && file.path().extension() != ".sbo") continue;
+        std::ifstream in(file.path(), std::ios::binary);
+        const std::vector<char> raw((std::istreambuf_iterator<char>(in)), {});
+        for (const om::ZipEntry& e : om::read_zip(std::as_bytes(std::span(raw)))) {
+            if (!e.name.ends_with(".omanim")) continue;
+            const std::string name = file.path().lexically_relative(root).generic_string() + "!" + e.name;
+            cm_clip* const c = read(bytes_of(e.data));
+            const std::string now = c != nullptr ? as_played(c) : cm_last_error();
+            cm_clip_destroy(c);
+            ++seen;
+            const std::string& was = then[name];
+#if !defined(__linux__) || !defined(__x86_64__)
+            // A sampled value may round differently elsewhere: the header, and how many tracks there are.
+            if (now.substr(0, 16) == was.substr(0, 16) && now.substr(33) == was.substr(33)) continue;
+#endif
+            if (now == was) continue;
+            std::fprintf(stderr, "%s: %s, was %s\n", name.c_str(), now.c_str(), was.c_str());
+            ++failures;
+        }
+    }
+    CHECK(seen == then.size());
+}
+
+void test_on_a_rig() {
+    cr_joint_desc joints[2]{};
+    for (cr_joint_desc& j : joints) {
+        j.parent = -1;
+        for (float& s : j.scale) s = 1;
+    }
+    const char *ids[] = {"id-body", "id-arm"}, *names[] = {"body", "Arm"};
+    cr_rig* const rig = cr_rig_create(joints, 2, ids, names);
+    cm_clip* const c = cm_clip_create();
+    const cm_header header{30, 2, 1, 1, 0.5f, 0.25f, 3};
+    cm_clip_header_set(c, &header);
+    cm_clip_set_string(c, CM_FIELD_LAYER_TYPE, "OVERLAY");
+    cr_key keys[2]{};
+    keys[1].time = 2;
+    keys[1].pos[0] = 4;
+    cm_clip_track_set(c, "id-body", "x", nullptr, 0, keys, 2);  // by id
+    cm_clip_track_set(c, "other", "arm", nullptr, 0, keys, 2);  // by name
+    cm_clip_track_set(c, "tail", "tail", nullptr, 0, keys, 2);
+    cm_clip_track_set(c, nullptr, nullptr, "hand_l", 0, keys, 2);
+    const cm_curve_key open{0, 0.5f, 0, 0, CM_INTERP_LINEAR};
+    cm_clip_morph_set(c, "blink", &open, 1);
+
+    const char* missing[4]{};
+    CHECK(cm_clip_unbound(c, rig, missing, 4) == 1 && std::string(missing[0]) == "tail");
+    CHECK(cm_clip_unbound(c, rig, nullptr, 0) == 1 && cm_clip_unbound(c, nullptr, nullptr, 0) == CM_ERR_ARG);
+
+    cr_clip* const clip = cm_clip_to_rig(c, -1);
+    CHECK(clip != nullptr && cr_clip_track_for(clip, rig, 0) == 0 && cr_clip_track_for(clip, rig, 1) == 1);
+    CHECK(cr_clip_morph_track_count(clip) == 1 && cr_clip_sample_morph(clip, 0, 0) == 0.5f);
+    float at[9];
+    CHECK(cr_clip_sample_track(clip, 0, 1, at, at + 3, at + 6) == CR_OK && at[0] == 2);
+    CHECK(near(cr_clip_weight(clip, 0.25f), 0.5f) && cr_clip_weight(clip, 1.9f) == 1);  // a loop does not fade out
+    cr_clip* const once = cm_clip_to_rig(c, 0);
+    CHECK(once != nullptr && cr_clip_weight(once, 1.9f) < 1);
+    CHECK(cm_clip_to_rig(nullptr, -1) == nullptr);
+    cr_clip_destroy(once);
+    cr_clip_destroy(clip);
+    cm_clip_destroy(c);
+    cr_rig_destroy(rig);
+}
+
 }  // namespace
 
 int main() {
     CHECK(cm_abi_version() == CM_ABI_VERSION);
+    test_played_as_recorded();
+    test_on_a_rig();
     test_every_fixture_clip();
     test_morph_tracks();
     test_v11_to_v12();
     test_sections_round_trip();
+    test_easing_names();
     test_refusals();
     test_notify_firing();
     test_curves_and_markers();

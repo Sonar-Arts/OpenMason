@@ -1,34 +1,29 @@
-# Shared Masonry rendering (#286)
+# Shared Masonry rendering (#286, #220)
 
-Masonry, Stonebreak's Skia widget library, is now engine code, and one widget drawing path serves:
-- the game window,
-- an offscreen editor preview framebuffer,
-- the CPU raster reference path.
+One set of native looks (`libmason_paint`, Skia) serves the game window, offscreen framebuffers and the CPU raster surface: documents paint
+with them, and a game that paints on a canvas itself calls the same ones. Java holds bindings only (#220): no Java draws what the library can.
 
-The engine never imports `com.stonebreak` or tool classes. Host-specific pieces are injected.
-
-| Package | Contents |
+| Where | Contents |
 | --- | --- |
-| `com.openmason.engine.ui.masonry` | widgets (`MButton`, `MDropdown`, ...), `MPainter`, `MStyle`, `MFonts`, `MasonryUI`, `MasonryEnvironment`, `MKeys`, `MClipboard` |
-| `com.openmason.engine.ui.masonry.textures` | `MTexture` (SBT/OMT/PNG → one image composited with the engine's `OmtCompositor`, straight alpha; owns cached sprite sub-images, #294), `MTextureCache` (shared owner) |
-| `com.openmason.engine.ui.rendering` | `UiRenderTarget`, `GlStatePolicy`, `GlStateSnapshot`, `GlBaseline`, `SkiaGlRenderer`, `MasonryBackend`, `GpuMasonryBackend`, `RasterMasonryBackend` |
+| `mason/paint.h`, "Looks" (`native/paint/src/ui_looks`, `looks_abi.cpp`) | stone, HUD frame and veil, symbols, house texts, badge, button, stat row, vignettes, letterbox |
+| `mason/paint.h`, "GL" (`gl_frame.cpp`, `gl_state`) | `mp_gl_context`, `mp_gl_frame` (a frame on a framebuffer), `mp_gl_state` (GL state kept around other work), `mp_draw_gl_texture` |
+| `com.openmason.engine.ui.paint` | `Canvas`, `Looks`, `Image`, `Font`, ...: one native call each |
+| `com.openmason.engine.ui.masonry` | `MPainter`, `MSymbol`, `MScreenFx` (names of the looks), `MStyle`, `MColor`, `MFonts`, `MasonryUI`, `MasonryEnvironment`, `MKeys`, `MClipboard` |
+| `com.openmason.engine.ui.masonry.textures` | `MTexture` (SBT/OMT a game draws itself, composited natively), `MTextureCache` (their owner) |
+| `com.openmason.engine.ui.rendering` | `GpuMasonryBackend`, `MasonryBackend`, `UiRenderTarget`, `GlStatePolicy`, `GlStateSnapshot` |
 
-These game classes stay as facades, so the 136 game files that import Masonry kept their behaviour:
-- `SkijaUIBackend` is now a `GpuMasonryBackend` that adds the menu assets.
-- `MTextureRegistry` reads game classpath SBTs and SBO item icons into the engine cache.
-
-Tests moved with the code: 332 widget tests now run in the engine (`ui-program` system) with a pinned font,
-`openmason-engine/engine-ui/src/test/resources/fonts/Minecraft.ttf`.
+Widgets are document widgets. What a game's HUD still draws by hand (badges, buttons, gauges) are classes of the game over these looks.
+`ctest -R 'ui_looks|^paint$'` holds the looks to calls recorded with the Java painters they replaced, and the kept GL state to a GL that only remembers.
 
 ## 1. Host services
 
-| Seam | Game | Tool / headless default |
+| Seam | Game | Default |
 | --- | --- | --- |
-| UI scale `MasonryEnvironment.installUiScale` | `Settings.getInstance()` binds itself on creation | 1, or the preview panel's slider |
-| Clipboard `MasonryEnvironment.installClipboard` | `GlfwClipboard` (game window), installed by `Renderer` | process-local |
+| UI scale `MasonryEnvironment.installUiScale` | `Settings.getInstance()` binds itself on creation | 1 |
+| Clipboard `MasonryEnvironment.installClipboard` | the game window's, installed by `Renderer` | process-local |
 | Key codes `MKeys` | GLFW values, passed through unchanged | same |
-| Resources `MTexture.loadFromResource(path, opener)` | `MTextureRegistry` passes `Class::getResourceAsStream` (JPMS: only the owning module can read its resources) | `GameUiResources` exported from `com.stonebreak.ui.runtime` |
-| Typeface `MasonryBackend.typeface()` | game font, owned by `SkijaUIBackend` | `GameUiResources.loadTypeface()` (caller-owned) |
+| Resources `MTexture.loadFromResource(path, opener)` | `MTextureRegistry` passes `Class::getResourceAsStream` (JPMS: only the owning module can read its resources) | - |
+| Typeface `MasonryBackend.typeface()` | game font, owned by `SkijaUIBackend` | caller-owned |
 
 ## 2. Render target contract (`UiRenderTarget`)
 
@@ -37,27 +32,24 @@ Tests moved with the code: 332 widget tests now run in the engine (`ui-program` 
 - **Color.** RGBA8, sRGB, **premultiplied** alpha.
 - **Origin.** The origin describes how rows are stored:
   - `BOTTOM_LEFT` is the default framebuffer, and a sampler must flip V.
-  - `TOP_LEFT` stores rows top-down, exactly like the raster path. Previews therefore use UVs
-    `(0,0)`–`(uvMax)` on both paths.
+  - `TOP_LEFT` stores rows top-down, exactly like the raster surface: UVs `(0,0)`–`(uvMax)`.
 - **Ownership.** A target describes a framebuffer; it does not own it. Whoever creates the framebuffer deletes it,
-  after calling the renderer's `releaseTargetSurface()`.
+  after calling the backend's `releaseTargetSurface()`.
 - **Constructors.**
   - `gameWindow(w, h, ratio)`: framebuffer 0, `BOTTOM_LEFT`, `RESET_TO_BASELINE`.
   - `offscreen(fbo, w, h, ratio)`: `TOP_LEFT`, `RESTORE`.
 
-## 3. Frames, flush and GL state (`SkiaGlRenderer`)
+## 3. Frames, flush and GL state (`mp_gl_frame`)
 
 Each frame runs in this order:
-1. `begin(target)`:
+1. `mp_gl_frame_begin(target)`:
    - captures GL state under the `RESTORE` policy,
    - rebuilds the Skia surface only if the framebuffer, size or origin changed,
-   - calls `resetAll()`,
-   - returns the canvas.
-2. The draws run. The host clears first; the renderer never clears.
-3. Widgets register overlays (open dropdowns, tooltips). `MasonryUI.renderOverlays()` draws them after the other
-   widgets, inside the same clip stack.
-4. `end()` calls `flushAndSubmit` and `resetAll()`, then applies the target's policy:
-   - `RESTORE` puts back everything `GlStateSnapshot` holds:
+   - tells Skia that others used GL since,
+   - returns the surface.
+2. The draws run. The host clears first; a frame never clears.
+3. `mp_gl_frame_end()` flushes, drops the host textures drawn in the frame, then applies the target's policy:
+   - `RESTORE` puts back everything `mp_gl_state` holds:
      - program, VAO and buffers, including the element buffer of the caller's VAO (a bind that landed in that
        VAO while it was still current is undone),
      - draw and read framebuffers,
@@ -73,40 +65,30 @@ Each frame runs in this order:
      It never binds framebuffer 0 unless the caller had it bound. Use this policy when ImGui or a viewport pass
      owns the frame.
    - `RESET_TO_BASELINE` is the historical game behaviour that NanoVG and the world pass after the UI rely on
-     (`GlBaseline`). It binds the target's framebuffer, sets the viewport to the target's size and clears
+     (`reset_to_baseline` in `gl_state.cpp`). It binds the target's framebuffer, sets the viewport to the target's size and clears
      samplers and 2D bindings on 16 units (the terrain-smear fix), with blend `FUNC_ADD` +
      `SRC_ALPHA/ONE_MINUS_SRC_ALPHA` (constant colour 0), polygon mode `FILL`, and depth, scissor, stencil, cull,
      polygon offset, `FRAMEBUFFER_SRGB` and logic op off; no pixel buffers bound, default pixel-store.
-- **Pixel buffers.** `OffscreenFramebuffer` and `RasterTextureUpload` (in Stonebreak's tests since 2026-12-30) unbind `GL_PIXEL_UNPACK_BUFFER` before
-  allocating their textures (and restore it): with a caller's buffer bound, the null data pointer would read from
-  it or fail with `GL_INVALID_OPERATION`.
 - **Nesting.** `beginFrame`/`endFrame` nest; only the outermost pair opens and flushes. A resize applies only at
   the outermost frame, and a non-positive size (a minimized window) keeps the last size.
 - **Exceptions.** Hosts call `endFrame()` in `finally`, so state is restored even when a widget throws. `begin`
   throws before touching GL when uninitialized or already painting.
 - **Skia context lifetime.** Skia changes GL state while it creates and destroys its context: in testing it turned
-  off a caller's depth test. `init()`, `releaseSurface()` and `close()` are therefore bracketed by a snapshot and
-  restore.
+  off a caller's depth test. Creating and destroying a context or frame therefore keeps the caller's state, too.
 - **Context loss.** When a GL context is destroyed, call `abandonContext()` first (Skia must not free through a
   dead context), then `initialize(target)` on the new context.
 - **Threading.** Everything runs on the thread that owns the GL context. `MTextureCache` lookups are thread-safe.
 
-## 4. Host GL textures in a document (`GlTextureImages`, #282 C1)
+## 4. Host GL textures in a document (`Canvas.drawTexture`, #282 C1)
 
 Item icons and 3D previews are GL work that must still follow a document's transforms, clips, opacity and paint
-order. A host draw provider renders into its own texture in `UiDrawProvider.prepare` (before the frame opens),
-then paints it in `draw` with `GlTextureImages.borrow(canvas, texture, w, h, bottomLeftOrigin)`:
+order. A host draw provider renders into its own texture in `prepare` (before the frame opens, inside a `GlStateSnapshot`),
+then paints it in `draw` with `canvas.drawTexture(texture, w, h, bottomLeftOrigin, src, dst, sampling)`:
 
-- **GPU frames.** `SkiaGlRenderer.begin` announces its `DirectContext` for the thread; `borrow` wraps the texture
-  with `Image.borrowTextureFrom` (no copy; Skia never deletes it). The texture must be `GL_TEXTURE_2D` RGBA8.
-- **Raster frames.** Without a GPU frame the texture is read back with `glGetTexImage` (needs a current GL
-  context, else null). Slow: tests and the raster editor preview only.
-- **Lifetime.** Images are cached per (texture, size, origin) within the frame and closed when the outermost
-  frame ends, after Skia flushed. Never keep one across frames.
+- The texture (`GL_TEXTURE_2D`, RGBA8, premultiplied) is wrapped without a copy, once a frame however often it is drawn. Skia never deletes it.
+- It must stay as it is until the outermost frame has ended.
+- On a raster surface nothing is drawn: there is no GL behind it.
 - `bottomLeftOrigin` is true for anything rendered through a GL framebuffer (first row at the bottom).
-
-Checked by `MasonryRenderTargetGlTest` (`-Dstonebreak.ui.gl=true`): orientation both ways, one wrap per frame,
-the texture stays the caller's, and the raster read-back.
 
 ## 5. Resource lifetime
 
@@ -114,12 +96,9 @@ the texture stays the caller's, and the raster read-back.
 - **Fonts.** `MFonts` is per `MasonryUI` (per screen). `MasonryUI.dispose()` closes only that screen's `Font`
   objects, never the typeface.
 - **Textures.** `MTextureCache` is the single owner: one decode per key, failures remembered and not retried per
-  frame, `forget(key)` for reloads. Screens borrow textures and never close them. `disposeAll()` runs on the
+  frame, `release(key)` for reloads. Screens borrow textures and never close them. `disposeAll()` runs on the
   render thread at shutdown.
-- **Previews.** `OffscreenFramebuffer` and `RasterTextureUpload` allocate in 32 px steps, so dragging a dock
-  splitter does not reallocate every frame. `close()` deletes every GL name; the GL test asserts
-  `glIsFramebuffer`/`glIsTexture` are false afterwards.
-- **Stone noise.** `MPainter.stoneSurface` speckles are placed on whole pixels (#287). A non-antialiased rect on a
+- **Stone noise.** The stone's speckles are placed on whole pixels (#287). A non-antialiased rect on a
   half-pixel edge rounds one way on a bottom-left target (the game window) and the other way on a top-left one (the
   preview framebuffer). Before the fix, a document's buttons differed by 16 px between the two targets.
   `UiDocumentGlTest` now checks 0 px.
@@ -131,7 +110,7 @@ the texture stays the caller's, and the raster read-back.
 ## 6. Editor preview (`cenda/apps/editor` `src/view/ui_surface`)
 
 Two paths:
-- **GPU**: drawn into an offscreen framebuffer. The output is pixel-identical to the game window, and state is restored around the paint.
+- **GPU**: an `mp_gl_frame` on an offscreen framebuffer, `RESTORE`, as the game's. The output is pixel-identical to the game window.
 - **Raster** (the panel default): painted on the CPU and uploaded. Use it when the window may be popped out: Mesa/XWayland flickers
   FBO-rendered textures sampled from a shared context, but not uploaded ones.
 

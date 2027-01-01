@@ -1,8 +1,10 @@
 package com.openmason.engine.voxel.world;
 
+import com.openmason.engine.voxel.abi.VoxelWorldAbi;
+import com.openmason.engine.voxel.abi.VoxelWorldAbi.cv_mesh_out;
+
 import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
-import java.lang.invoke.MethodHandle;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 
@@ -10,11 +12,9 @@ import static com.openmason.engine.voxel.world.CendaVoxelWorld.ADDR;
 import static com.openmason.engine.voxel.world.CendaVoxelWorld.ERR_MISSING;
 import static com.openmason.engine.voxel.world.CendaVoxelWorld.HOST_CELL_BYTES;
 import static com.openmason.engine.voxel.world.CendaVoxelWorld.I16;
-import static com.openmason.engine.voxel.world.CendaVoxelWorld.I32;
 import static com.openmason.engine.voxel.world.CendaVoxelWorld.QUAD_BYTES;
 import static com.openmason.engine.voxel.world.CendaVoxelWorld.failure;
 import static com.openmason.engine.voxel.world.CendaVoxelWorld.isNeed;
-import static com.openmason.engine.voxel.world.CendaVoxelWorld.rethrow;
 
 /**
  * The result of {@link CubeWorld#meshCube} ({@code cv_mesh_out}): cube-local {@code cv_quad} lists (12 bytes
@@ -32,14 +32,11 @@ public final class CubeMesh {
     public static final int GREEDY = 2;
 
     private static final int OPAQUE = 0, CUTOUT = 1, TRANSLUCENT = 2, HOST = 3;
-    private static final long[] PTR = {0, 16, 32, 48};
-    private static final long[] CAP = {8, 24, 40, 56};
-    private static final long[] COUNT = {12, 28, 44, 60};
     private static final long[] UNIT = {QUAD_BYTES, QUAD_BYTES, QUAD_BYTES, HOST_CELL_BYTES};
 
     private static final ThreadLocal<CubeMesh> PER_THREAD = ThreadLocal.withInitial(CubeMesh::new);
 
-    private final MemorySegment out = Arena.ofAuto().allocate(CendaVoxelWorld.MESH_OUT_BYTES, 8);
+    private final MemorySegment out = cv_mesh_out.allocate(Arena.ofAuto());
     private final MemorySegment[] lists = new MemorySegment[4];
     private final int[] caps = {4096, 1024, 1024, 1024};
     private final int[] counts = new int[4];
@@ -50,39 +47,59 @@ public final class CubeMesh {
         for (int k = 0; k < 4; k++) lists[k] = Arena.ofAuto().allocate(caps[k] * UNIT[k], 8);
     }
 
+    private static void resetOut(MemorySegment out, int k, MemorySegment pointer, int cap) {
+        if (k == OPAQUE) {
+            cv_mesh_out.set_opaque(out, pointer);
+            cv_mesh_out.set_opaque_cap(out, cap);
+            cv_mesh_out.set_opaque_count(out, 0);
+        } else if (k == CUTOUT) {
+            cv_mesh_out.set_cutout(out, pointer);
+            cv_mesh_out.set_cutout_cap(out, cap);
+            cv_mesh_out.set_cutout_count(out, 0);
+        } else if (k == TRANSLUCENT) {
+            cv_mesh_out.set_translucent(out, pointer);
+            cv_mesh_out.set_translucent_cap(out, cap);
+            cv_mesh_out.set_translucent_count(out, 0);
+        } else {
+            cv_mesh_out.set_host_cells(out, pointer);
+            cv_mesh_out.set_host_cap(out, cap);
+            cv_mesh_out.set_host_count(out, 0);
+        }
+    }
+
+    private static int countOut(MemorySegment out, int k) {
+        if (k == OPAQUE) return cv_mesh_out.get_opaque_count(out);
+        if (k == CUTOUT) return cv_mesh_out.get_cutout_count(out);
+        if (k == TRANSLUCENT) return cv_mesh_out.get_translucent_count(out);
+        return cv_mesh_out.get_host_count(out);
+    }
+
     static CubeMesh forThread() {
         return PER_THREAD.get();
     }
 
     boolean mesh(MemorySegment world, long cx, long cy, long cz, int flags) {
-        MethodHandle h = CendaVoxelWorld.require(CendaVoxelWorld.MESH_CUBE, "cv_mesh_cube");
-        try {
-            for (int attempt = 0; ; attempt++) {
-                for (int k = 0; k < 4; k++) {
-                    out.set(ADDR, PTR[k], lists[k]);
-                    out.set(I32, CAP[k], caps[k]);
-                    out.set(I32, COUNT[k], 0);
-                }
-                int r = (int) h.invokeExact(world, cx, cy, cz, flags, out);
-                if (r == ERR_MISSING) return false;
-                if (isNeed(r) && attempt < 4) {
-                    for (int k = 0; k < 4; k++) {
-                        int needed = out.get(I32, COUNT[k]);
-                        if (needed > caps[k]) {
-                            caps[k] = Math.max(needed, caps[k] * 2);
-                            lists[k] = Arena.ofAuto().allocate(caps[k] * UNIT[k], 8);
-                        }
-                    }
-                    continue;
-                }
-                if (r < 0) throw failure("cv_mesh_cube", r);
-                for (int k = 0; k < 4; k++) counts[k] = out.get(I32, COUNT[k]);
-                visibility = Short.toUnsignedInt(out.get(I16, 64));
-                flagsOut = out.get(I32, 68);
-                return true;
+        for (int attempt = 0; ; attempt++) {
+            for (int k = 0; k < 4; k++) {
+                resetOut(out, k, lists[k], caps[k]);
             }
-        } catch (Throwable t) {
-            throw rethrow(t);
+            int r = VoxelWorldAbi.cv_mesh_cube(world, cx, cy, cz, flags, out);
+            if (r == ERR_MISSING) return false;
+            if (isNeed(r) && attempt < 4) {
+                for (int k = 0; k < 4; k++) {
+                    int needed = countOut(out, k);
+                    if (needed > caps[k]) {
+                        caps[k] = Math.max(needed, caps[k] * 2);
+                        lists[k] = Arena.ofAuto().allocate(caps[k] * UNIT[k], 8);
+                    }
+                }
+                continue;
+            }
+            if (r < 0) throw failure("cv_mesh_cube", r);
+            for (int k = 0; k < 4; k++) counts[k] = countOut(out, k);
+            visibility = Short.toUnsignedInt((short) cv_mesh_out.get_visibility(out));
+            flagsOut = cv_mesh_out.get_flags_out(out);
+            return true;
         }
     }
 

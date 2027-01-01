@@ -1,5 +1,7 @@
 package com.openmason.engine.nav;
 
+import com.openmason.engine.abi.NavAbi.cn_apply;
+
 /**
  * What a {@link GroundAgent} call decided for its body ({@code cn_apply}). The host applies it in
  * this order: {@link #turn()} (yaw), {@link #jump()} / {@link #swimUp()}, then {@link #setVelocity()}
@@ -50,9 +52,9 @@ public final class AgentApply {
     }
 
     void read(java.lang.foreign.MemorySegment s) {
-        apply = s.get(CendaNav.I32, 0);
-        yaw = s.get(CendaNav.F32, 4);
-        vx = s.get(CendaNav.F32, 8);
-        vz = s.get(CendaNav.F32, 12);
+        apply = cn_apply.get_apply(s);
+        yaw = cn_apply.get_yaw(s);
+        vx = cn_apply.get_vx(s);
+        vz = cn_apply.get_vz(s);
     }
 }

@@ -10,7 +10,7 @@
 #
 # A no-op on Linux and macOS. Use right after checkout, before anything runs cmake.
 name: Native toolchain
-description: On Windows, select Ninja + MSVC for CMake; nothing elsewhere.
+description: On Windows, select Ninja + MSVC for CMake and have NSIS for the editor's installer; nothing elsewhere.
 
 runs:
   using: composite
@@ -26,3 +26,11 @@ runs:
         echo "CMAKE_GENERATOR=Ninja" >> "$GITHUB_ENV"
         echo "CC=cl" >> "$GITHUB_ENV"
         echo "CXX=cl" >> "$GITHUB_ENV"
+
+    - if: runner.os == 'Windows'
+      # Makes the editor's installer (apps/editor/package.cmake); the windows-2025 image has it no longer. Before configure,
+      # which looks for it.
+      shell: bash
+      run: |
+        [ -x "/c/Program Files (x86)/NSIS/makensis.exe" ] || choco install nsis --yes --no-progress
+        "/c/Program Files (x86)/NSIS/makensis.exe" -VERSION

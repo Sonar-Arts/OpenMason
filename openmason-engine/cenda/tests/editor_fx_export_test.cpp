@@ -1,7 +1,7 @@
 // Exporting FX without a window (apps/editor fx/; OpenMason #209): a game's own container, held to files the game's Java exporter
 // made, the rules of "Export FX", and the list of FX that assets can use.
 //
-// fixtures/editor/fx/export: documents, and beside each what Stonebreak's Java exporter (SbfxExport, over SbfxCodec) made of it. Names,
+// fixtures/editor/fx/export: documents, and beside each what the Java exporter Stonebreak had then made of it. Names,
 // order and contents of the entries are the same here to the byte. The archives are not: Java's ZIP writer deflates with another library.
 
 #include "fx/fx_catalog.hpp"
@@ -142,7 +142,7 @@ void containers_are_checked() {
     CHECK(changed("system.json", "spark", "sperk").contains("checksum mismatch"));
     CHECK(changed("manifest.json", "stonebreak.fx", "othergame.fx").contains("'format' must be \"stonebreak.fx\", not \"othergame.fx\""));
     CHECK(changed("manifest.json", "\"version\" : 1", "\"version\" : 2").contains("'version' must be 1, not 2"));
-    CHECK(changed("manifest.json", "\"engineVersion\" : 2", "\"engineVersion\" : 3").contains("newer than this editor reads"));
+    CHECK(changed("manifest.json", "\"engineVersion\" : 2", "\"engineVersion\" : 3").contains("newer than this engine reads"));
     CHECK(changed("manifest.json", "stonebreak:spark", " ").contains("'objectId' must be a non-blank string"));
     CHECK(refusal([&] { read_container(c, bytes_of(read(kFixtures / "fx/export/glint.omfx"))); }).contains("'format' must be"));
     CHECK(refusal([&] { read_container(c, bytes_of(std::string("not an archive"))); }) != "(nothing was refused)");

@@ -1,7 +1,7 @@
 package com.openmason.engine.rendering.particles;
 
 /**
- * The game's side of FX: named events an {@link FxSystem} forwards ({@link FxEventHandler#forward}) and sounds it
+ * The game's side of FX: named events an {@link FxSystem} forwards and sounds it
  * plays. Called on the thread running {@link FxWorld#update}, after the simulation step, never while particles are
  * being integrated. The {@code name} strings are the asset's own (no allocation per call); compare with
  * {@code equals} or switch on them. Positions are world coordinates.

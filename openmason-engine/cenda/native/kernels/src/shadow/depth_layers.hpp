@@ -25,7 +25,7 @@ struct DepthLayers {
     void destroy();
 };
 
-// Framebuffers, viewport, program, vertex array, active texture, depth, blend, culling and polygon offset.
+// Framebuffers, viewport, program, vertex array, active texture, depth, depth clamp, blend, culling and polygon offset.
 struct SavedPassState {
     void save();
     void restore() const;
@@ -34,12 +34,14 @@ private:
     gl::GLint draw_fbo = 0, read_fbo = 0, program = 0, vao = 0, active_texture = 0, depth_func = 0;
     gl::GLint viewport[4] = {};
     gl::GLboolean depth_mask = 0;
-    bool depth_test = false, blend = false, cull = false, offset = false;
+    bool depth_test = false, blend = false, cull = false, offset = false, clamp = false;
     gl::GLfloat offset_factor = 0.0f, offset_units = 0.0f;
 };
 
 // The state every shadow pass draws depth in: test LESS, writes on, no blending, both sides of a face (thin
 // foliage must occlude), pushed away from the light by the polygon offset.
-void set_depth_state(float offset_factor, float offset_units);
+// `clamp`: what lies nearer to the light than the view is flattened onto its near plane instead of cut away, so it
+// still casts. For parallel light only: a perspective view would also draw what lies behind the light.
+void set_depth_state(float offset_factor, float offset_units, bool clamp);
 
 }  // namespace mason::shadow

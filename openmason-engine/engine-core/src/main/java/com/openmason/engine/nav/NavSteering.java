@@ -1,12 +1,11 @@
 package com.openmason.engine.nav;
 
+import com.openmason.engine.abi.NavAbi;
 import com.openmason.engine.physics.PhysicsWorld;
 
 import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
 import java.lang.ref.Cleaner;
-
-import static com.openmason.engine.nav.CendaNav.rethrow;
 
 /**
  * How one body turns, hops and strokes (native {@code cn_steering}, OpenMason #116): the state its
@@ -42,13 +41,11 @@ public final class NavSteering implements AutoCloseable {
         try (Arena a = Arena.ofConfined()) {
             MemorySegment d = a.allocate(CendaNav.STEERING_DESC_BYTES, 8);
             desc.write(d);
-            MemorySegment st = (MemorySegment) CendaNav.STEERING_CREATE.invokeExact(d);
+            MemorySegment st = NavAbi.cn_steering_create(d);
             if (st.equals(MemorySegment.NULL)) {
                 throw new IllegalArgumentException("cn_steering_create: " + CendaNav.lastError());
             }
             return new NavSteering(desc, st);
-        } catch (Throwable t) {
-            throw rethrow(t);
         }
     }
 
@@ -56,7 +53,7 @@ public final class NavSteering implements AutoCloseable {
         @Override
         public void run() {
             try {
-                CendaNav.STEERING_DESTROY.invokeExact(steering);
+                NavAbi.cn_steering_destroy(steering);
             } catch (Throwable ignored) {
                 // the process is releasing it
             }
@@ -76,13 +73,9 @@ public final class NavSteering implements AutoCloseable {
 
     /** Advances the cooldowns; the hop boost ends when the body stands. Once per tick, before steering. */
     public void tick(boolean onGround, float deltaTime) {
-        try {
-            int rc = (int) CendaNav.STEERING_TICK.invokeExact(handle(), onGround ? 1 : 0, deltaTime);
-            if (rc != 0) {
-                throw new IllegalStateException("cn_steering_tick: " + CendaNav.lastError());
-            }
-        } catch (Throwable t) {
-            throw rethrow(t);
+        int rc = NavAbi.cn_steering_tick(handle(), onGround ? 1 : 0, deltaTime);
+        if (rc != 0) {
+            throw new IllegalStateException("cn_steering_tick: " + CendaNav.lastError());
         }
     }
 
@@ -97,14 +90,10 @@ public final class NavSteering implements AutoCloseable {
                            float deltaTime, boolean allowJump, AgentApply out) {
         CendaNav.writeBody(body, b);
         MemorySegment phys = physics == null || physics.isClosed() ? MemorySegment.NULL : physics.nativeHandle();
-        try {
-            int rc = (int) CendaNav.STEERING_STEER.invokeExact(handle(), phys, body, dirX, dirZ, speedMultiplier,
-                deltaTime, allowJump ? 1 : 0, apply);
-            if (rc != 0) {
-                throw new IllegalStateException("cn_steering_steer: " + CendaNav.lastError());
-            }
-        } catch (Throwable t) {
-            throw rethrow(t);
+        int rc = NavAbi.cn_steering_steer(handle(), phys, body, dirX, dirZ, speedMultiplier,
+            deltaTime, allowJump ? 1 : 0, apply);
+        if (rc != 0) {
+            throw new IllegalStateException("cn_steering_steer: " + CendaNav.lastError());
         }
         out.read(apply);
     }
@@ -116,13 +105,9 @@ public final class NavSteering implements AutoCloseable {
      */
     public boolean requestJump(AgentBody b, AgentApply out) {
         CendaNav.writeBody(body, b);
-        try {
-            int pushed = (int) CendaNav.STEERING_REQUEST_JUMP.invokeExact(handle(), body, apply);
-            out.read(apply);
-            return pushed == 1;
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        int pushed = NavAbi.cn_steering_request_jump(handle(), body, apply);
+        out.read(apply);
+        return pushed == 1;
     }
 
     @Override

@@ -1,14 +1,12 @@
 package com.openmason.engine.rendering.model.draw;
 
+import com.openmason.engine.rig.RigJoint;
+import com.openmason.engine.testing.ModelInCode;
 import com.openmason.engine.testing.GlWindow;
 import com.openmason.engine.character.CharacterDefinition;
 import com.openmason.engine.character.CharacterProfile;
 import com.openmason.engine.entity.model.EntityFace;
 import com.openmason.engine.entity.model.EntityGeometry;
-import com.openmason.engine.entity.model.EntityModelLoader;
-import com.openmason.engine.entity.model.EntityPart;
-import com.openmason.engine.entity.model.MaterialImage;
-import com.openmason.engine.format.omo.OMOReader;
 import com.openmason.engine.rendering.gl.NativePassCheck;
 import com.openmason.engine.rendering.lighting.MasonLights;
 import com.openmason.engine.rendering.shadow.CascadedShadowMap;
@@ -29,14 +27,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.lwjgl.opengl.GL;
 
-import java.io.ByteArrayInputStream;
 import java.nio.ByteBuffer;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.List;
-import java.util.Map;
-import java.util.zip.ZipEntry;
-import java.util.zip.ZipInputStream;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -103,9 +96,9 @@ class FirstPersonGlTest {
         renderer.initialize();
         assertTrue(renderer.isInitialized());
 
-        EntityGeometry geometry = EntityModelLoader.buildGeometry(new OMOReader().read(new ByteArrayInputStream(omo())));
+        EntityGeometry geometry = ModelInCode.model(GOBLIN);
         goblin = UploadedModel.upload(geometry);
-        rig = geometry.rig().rig();
+        rig = geometry.rig();
         humanoid = CharacterProfile.builtin("humanoid");
         character = CharacterDefinition.create();
         character.setSkeleton(rig);
@@ -116,14 +109,15 @@ class FirstPersonGlTest {
 
         // The eyes socket: the centre of the head box, rest model space (inside the head).
         int headPart = rig.find("head");
-        int[] partOf = geometry.rig().partJointOfVertex();
+        int[] indices = geometry.indices();
         Vector3f lo = new Vector3f(Float.MAX_VALUE), hi = new Vector3f(-Float.MAX_VALUE);
         float[] v = geometry.vertices();
-        for (int i = 0; i < partOf.length; i++) {
-            if (partOf[i] != headPart) continue;
-            Vector3f p = new Vector3f(v[i * 3], v[i * 3 + 1], v[i * 3 + 2]);
-            lo.min(p);
-            hi.max(p);
+        for (EntityFace face : geometry.faces(headPart)) {
+            for (int i = face.indexStart(); i < face.indexStart() + face.indexCount(); i++) {
+                Vector3f p = new Vector3f(v[indices[i] * 3], v[indices[i] * 3 + 1], v[indices[i] * 3 + 2]);
+                lo.min(p);
+                hi.max(p);
+            }
         }
         assertTrue(hi.x > lo.x, "head part has vertices");
         Vector3f centre = new Vector3f(lo).add(hi).mul(0.5f);
@@ -132,7 +126,15 @@ class FirstPersonGlTest {
             new CharacterDefinition.Vec3(1, 1, 1)));
 
         // Arms raised forward: turn each upper-arm role joint by +-90 about X, whichever points the hand ahead.
-        float[] rest = RigPoser.local().localPose(rig, null, 0f, List.of(), new float[rig.jointCount() * 9]);
+        float[] rest = new float[rig.jointCount() * 9];
+        for (int j = 0; j < rig.jointCount(); j++) {
+            RigJoint joint = rig.joints().get(j);
+            for (int c = 0; c < 3; c++) {
+                rest[j * 9 + c] = joint.pos().get(c);
+                rest[j * 9 + 3 + c] = joint.rotDeg().get(c);
+                rest[j * 9 + 6 + c] = joint.scale().get(c);
+            }
+        }
         armsForward = rest.clone();
         for (String side : new String[]{"l", "r"}) {
             int arm = joint("upper_arm_" + side), hand = joint("hand_" + side) >= 0 ? joint("hand_" + side) : joint("lower_arm_" + side);
@@ -171,16 +173,6 @@ class FirstPersonGlTest {
         window.close();
         assertEquals(GL_NO_ERROR, error, "GL error during the test");
         nativePasses.assertClean();
-    }
-
-    private static byte[] omo() throws Exception {
-        try (ZipInputStream in = new ZipInputStream(Files.newInputStream(GOBLIN))) {
-            ZipEntry e;
-            while ((e = in.getNextEntry()) != null) {
-                if (e.getName().equals("model.omo")) return in.readAllBytes();
-            }
-        }
-        throw new AssertionError("no model.omo in the goblin");
     }
 
     private int joint(String role) {
@@ -244,15 +236,9 @@ class FirstPersonGlTest {
 
     /** A quad (two triangles) as its own one-part model; textured white when {@code lit}. */
     private static UploadedModel quad(Vector3f a, Vector3f b, Vector3f c, Vector3f d, boolean lit) {
-        float[] v = {a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z, d.x, d.y, d.z};
-        float[] uv = {0, 0, 1, 0, 1, 1, 0, 1};
-        int[] idx = {0, 1, 2, 0, 2, 3};
-        List<EntityPart> parts = List.of(new EntityPart("q", "quad", null, new Vector3f(), new Vector3f(), new Vector3f(),
-            new Vector3f(1), List.of(new EntityFace(0, lit ? 1 : 0, 0, 6))));
-        Map<Integer, MaterialImage> materials = lit
-            ? Map.of(1, new MaterialImage(1, 1, new byte[]{(byte) 255, (byte) 255, (byte) 255, (byte) 255}))
-            : Map.of();
-        return UploadedModel.upload(new EntityGeometry(v, uv, idx, parts, materials, 0f, List.of()));
+        ModelInCode quad = new ModelInCode().part("quad").face(1, new float[]{a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z, d.x, d.y, d.z},
+            0, 1, 2, 0, 2, 3);
+        return UploadedModel.upload((lit ? quad.color(1, 1, 1, 1) : quad).load());
     }
 
     private Matrix4f eyesView(JointPalette body, float pitchDeg, Vector3f outEye) {

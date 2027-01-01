@@ -1,5 +1,8 @@
 package com.openmason.engine.rig;
 
+import com.openmason.engine.abi.RigAbi;
+import com.openmason.engine.abi.RigAbi.cr_stabilizer_desc;
+
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
@@ -37,7 +40,7 @@ public final class HeadBobStabilizer implements AutoCloseable {
             handle = null;
             if (h != null && !h.equals(MemorySegment.NULL)) {
                 try {
-                    CendaRig.STABILIZER_DESTROY.invokeExact(h);
+                    RigAbi.cr_stabilizer_destroy(h);
                 } catch (Throwable ignored) {
                     // best effort
                 }
@@ -53,11 +56,11 @@ public final class HeadBobStabilizer implements AutoCloseable {
         CendaRig.requireAvailable();
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment d = arena.allocate(CendaRig.STABILIZER_DESC_BYTES, 4);
-            d.set(CendaRig.F32, 0, threshold);
-            d.set(CendaRig.F32, 4, maxOffset);
-            d.set(CendaRig.F32, 8, timeConstant);
-            d.set(CendaRig.F32, 12, snapDistance);
-            MemorySegment h = (MemorySegment) CendaRig.STABILIZER_CREATE.invokeExact(d);
+            cr_stabilizer_desc.set_threshold(d, threshold);
+            cr_stabilizer_desc.set_max_offset(d, maxOffset);
+            cr_stabilizer_desc.set_time_constant(d, timeConstant);
+            cr_stabilizer_desc.set_snap_distance(d, snapDistance);
+            MemorySegment h = RigAbi.cr_stabilizer_create(d);
             if (h.equals(MemorySegment.NULL)) throw new IllegalStateException("cr_stabilizer_create: " + CendaRig.lastError());
             this.state = new State(h);
         } catch (RuntimeException e) {
@@ -77,7 +80,7 @@ public final class HeadBobStabilizer implements AutoCloseable {
     /** The next update starts at its raw point (after a teleport, respawn or a view switch). */
     public void reset() {
         try {
-            int rc = (int) CendaRig.STABILIZER_RESET.invokeExact(handle());
+            int rc = RigAbi.cr_stabilizer_reset(handle());
             if (rc != CendaRig.OK) throw new IllegalStateException("cr_stabilizer_reset: " + CendaRig.lastError());
         } catch (RuntimeException e) {
             throw e;
@@ -101,11 +104,7 @@ public final class HeadBobStabilizer implements AutoCloseable {
             b = base;
         }
         int rc;
-        try {
-            rc = (int) CendaRig.STABILIZER_UPDATE.invokeExact(handle(), point, b, dt, point);
-        } catch (Throwable t) {
-            throw CendaRig.rethrow(t);
-        }
+        rc = RigAbi.cr_stabilizer_update(handle(), point, b, dt, point);
         if (rc != CendaRig.OK) throw new IllegalArgumentException("cr_stabilizer_update: " + CendaRig.lastError());
         return out.set(point.get(CendaRig.F32, 0), point.get(CendaRig.F32, 4), point.get(CendaRig.F32, 8));
     }

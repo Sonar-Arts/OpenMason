@@ -1,17 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- The Cenda native SDK (Stonebreak #388): the shared native build inputs game-owned native libraries
-     compile against, laid out exactly like this cenda/ directory so a consumer can point its CMake at
-     either an unpacked SDK or a full checkout (the cross-repo dev loop).
-       cmake/CendaFastNoise2.cmake              the ONE FastNoise2 pin (bit-identical noise)
+<!-- Open Mason's SDK (Stonebreak #388, OpenMason #224): what a program outside this repository builds against and ships. A C++ game
+     needs nothing else, and no Java. docs/sdk.md says how it is used. Laid out like this cenda/ directory, so that a build can be pointed
+     at the unpacked SDK or at a checkout.
+       cmake/OpenMasonConfig.cmake              find_package(OpenMason)
+       lib/<platform>/                          the engine's three libraries; for Windows their import libraries too
+       resources/                               the engine's shaders and textures, by the paths it asks for them
+       native/*/include/                        the C headers; native/host/include: C++ helpers over them
+       csharp/                                  OpenMason.Native, the C# bindings, and what generates them
+       bindgen/Bindgen.java                     what makes Java bindings from headers: the engine's or a game's own (#222)
+       cmake/CendaFastNoise2.cmake, native/kernels/include/cenda/noise_nodes.hpp
+                                                the ONE FastNoise2 pin and the engine's noise graphs (bit-identical noise)
        cmake/CendaDepsGuard.cmake               out-of-tree FetchContent guard
-       native/kernels/include/cenda/noise_nodes.hpp   the engine's noise node graphs
-       native/kernels/include/cenda/voxel_world.h     the cubic voxel runtime C ABI (cv_generator /
-                                                      cv_gen_api for game worldgen libs; needs only
-                                                      <stdint.h>)
-       native/kernels/include/cenda/infer.h           the inference engine C ABI (ci_*: models, compute API) that
-                                                      game libraries call through dlopen (Stonebreak's
-                                                      libstonebreak_terrain); types only, no CUDA toolkit
-       cenda-sdk.properties                     version + ABI numbers this SDK matches -->
+       cenda-sdk.properties                     its version
+     The libraries are the release preset's (local builds: this machine's platform) and those publish.yml staged. An SDK packed without
+     either has none, and find_package says so. -->
 <assembly xmlns="http://maven.apache.org/ASSEMBLY/2.2.0"
           xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
           xsi:schemaLocation="http://maven.apache.org/ASSEMBLY/2.2.0 https://maven.apache.org/xsd/assembly-2.2.0.xsd">
@@ -27,16 +29,136 @@
             <includes>
                 <include>CendaFastNoise2.cmake</include>
                 <include>CendaDepsGuard.cmake</include>
+                <include>OpenMasonConfig.cmake</include>
             </includes>
             <lineEnding>keep</lineEnding>
         </fileSet>
         <fileSet>
-            <directory>${project.basedir}/native/kernels/include/cenda</directory>
-            <outputDirectory>native/kernels/include/cenda</outputDirectory>
+            <directory>${project.basedir}/native</directory>
+            <outputDirectory>native</outputDirectory>
             <includes>
-                <include>noise_nodes.hpp</include>
-                <include>voxel_world.h</include>
-                <include>infer.h</include>
+                <include>*/include/**/*.h</include>
+                <include>host/include/**/*.hpp</include>
+                <include>kernels/include/cenda/noise_nodes.hpp</include>
+            </includes>
+            <lineEnding>keep</lineEnding>
+        </fileSet>
+        <fileSet>
+            <directory>${project.basedir}/csharp</directory>
+            <outputDirectory>csharp</outputDirectory>
+            <includes>
+                <include>**/*</include>
+            </includes>
+            <lineEnding>keep</lineEnding>
+        </fileSet>
+        <!-- One copy of each in the repository, where the Java modules package it from too. -->
+        <fileSet>
+            <directory>${project.basedir}/../engine-core/src/main/resources</directory>
+            <outputDirectory>resources</outputDirectory>
+            <includes>
+                <include>shaders/**</include>
+                <include>textures/**</include>
+            </includes>
+            <lineEnding>keep</lineEnding>
+        </fileSet>
+        <fileSet>
+            <directory>${project.basedir}/../engine-voxel/src/main/resources</directory>
+            <outputDirectory>resources</outputDirectory>
+            <includes>
+                <include>shaders/**</include>
+            </includes>
+            <lineEnding>keep</lineEnding>
+        </fileSet>
+        <!-- Every platform's libraries, as stage-natives laid them out ... -->
+        <fileSet>
+            <directory>${project.basedir}/build/natives-stage/natives</directory>
+            <outputDirectory>lib</outputDirectory>
+            <includes>
+                <include>*/*</include>
+            </includes>
+            <lineEnding>keep</lineEnding>
+        </fileSet>
+        <!-- ... or this machine's, with the folder that generators with several configs add. -->
+        <fileSet>
+            <directory>${project.basedir}/build/release/native/kernels</directory>
+            <outputDirectory>lib/${cenda.natives.dir}</outputDirectory>
+            <includes>
+                <include>libcenda_kernels.so</include>
+                <include>libcenda_kernels.dylib</include>
+                <include>cenda_kernels.dll</include>
+            </includes>
+            <lineEnding>keep</lineEnding>
+        </fileSet>
+        <fileSet>
+            <directory>${project.basedir}/build/release/native/kernels/Release</directory>
+            <outputDirectory>lib/${cenda.natives.dir}</outputDirectory>
+            <includes>
+                <include>libcenda_kernels.dylib</include>
+                <include>cenda_kernels.dll</include>
+            </includes>
+            <lineEnding>keep</lineEnding>
+        </fileSet>
+        <fileSet>
+            <directory>${project.basedir}/build/release/native/kernels/sdk</directory>
+            <outputDirectory>lib/${cenda.natives.dir}</outputDirectory>
+            <includes>
+                <include>cenda_kernels.lib</include>
+            </includes>
+            <lineEnding>keep</lineEnding>
+        </fileSet>
+        <fileSet>
+            <directory>${project.basedir}/build/release/native/paint</directory>
+            <outputDirectory>lib/${cenda.natives.dir}</outputDirectory>
+            <includes>
+                <include>libmason_paint.so</include>
+                <include>libmason_paint.dylib</include>
+                <include>mason_paint.dll</include>
+                <include>mason_paint.lib</include>
+            </includes>
+            <lineEnding>keep</lineEnding>
+        </fileSet>
+        <fileSet>
+            <directory>${project.basedir}/build/release/native/paint/Release</directory>
+            <outputDirectory>lib/${cenda.natives.dir}</outputDirectory>
+            <includes>
+                <include>libmason_paint.dylib</include>
+                <include>mason_paint.dll</include>
+                <include>mason_paint.lib</include>
+            </includes>
+            <lineEnding>keep</lineEnding>
+        </fileSet>
+        <fileSet>
+            <directory>${project.basedir}/build/release/native/platform</directory>
+            <outputDirectory>lib/${cenda.natives.dir}</outputDirectory>
+            <includes>
+                <include>libmason_platform.so</include>
+                <include>libmason_platform.dylib</include>
+                <include>mason_platform.dll</include>
+            </includes>
+            <lineEnding>keep</lineEnding>
+        </fileSet>
+        <fileSet>
+            <directory>${project.basedir}/build/release/native/platform/Release</directory>
+            <outputDirectory>lib/${cenda.natives.dir}</outputDirectory>
+            <includes>
+                <include>libmason_platform.dylib</include>
+                <include>mason_platform.dll</include>
+            </includes>
+            <lineEnding>keep</lineEnding>
+        </fileSet>
+        <fileSet>
+            <directory>${project.basedir}/build/release/native/platform/sdk</directory>
+            <outputDirectory>lib/${cenda.natives.dir}</outputDirectory>
+            <includes>
+                <include>mason_platform.lib</include>
+            </includes>
+            <lineEnding>keep</lineEnding>
+        </fileSet>
+        <fileSet>
+            <directory>${project.basedir}/../bindgen</directory>
+            <outputDirectory>bindgen</outputDirectory>
+            <includes>
+                <include>Bindgen.java</include>
             </includes>
             <lineEnding>keep</lineEnding>
         </fileSet>

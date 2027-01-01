@@ -1,8 +1,7 @@
 package com.openmason.engine.nav;
 
+import com.openmason.engine.abi.NavAbi;
 import com.openmason.engine.physics.PhysicsWorld;
-
-import static com.openmason.engine.nav.CendaNav.rethrow;
 
 /**
  * Small local questions about one column or one box, answered from the physics cache — for behaviours
@@ -24,12 +23,8 @@ public final class NavProbes {
     public static double groundLevel(PhysicsWorld physics, double x, double z, double startY, int scanUp,
                                      int scanDown, int mask) {
         CendaNav.requireAvailable();
-        try {
-            return (double) CendaNav.PROBE_GROUND_LEVEL.invokeExact(physics.nativeHandle(), x, z, startY, scanUp,
-                scanDown, mask);
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        return NavAbi.cn_probe_ground_level(physics.nativeHandle(), x, z, startY, scanUp,
+            scanDown, mask);
     }
 
     /**
@@ -39,22 +34,14 @@ public final class NavProbes {
     public static double fluidTop(PhysicsWorld physics, double x, double y, double z, int scanUp, int scanDown,
                                   int fluidMask) {
         CendaNav.requireAvailable();
-        try {
-            return (double) CendaNav.PROBE_FLUID_TOP.invokeExact(physics.nativeHandle(), x, y, z, scanUp, scanDown,
-                fluidMask);
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        return NavAbi.cn_probe_fluid_top(physics.nativeHandle(), x, y, z, scanUp, scanDown,
+            fluidMask);
     }
 
     /** Whether no blocking cell touches the cube of half extent {@code radius} around (x, y, z). */
     public static boolean isClear(PhysicsWorld physics, double x, double y, double z, float radius, int mask) {
         CendaNav.requireAvailable();
-        try {
-            return (int) CendaNav.PROBE_CLEAR.invokeExact(physics.nativeHandle(), x, y, z, radius, mask) != 0;
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        return NavAbi.cn_probe_clear(physics.nativeHandle(), x, y, z, radius, mask) != 0;
     }
 
     /**
@@ -63,10 +50,6 @@ public final class NavProbes {
      */
     public static double columnPeak(PhysicsWorld physics, double x, double z, double fromY, int range, int mask) {
         CendaNav.requireAvailable();
-        try {
-            return (double) CendaNav.PROBE_COLUMN_PEAK.invokeExact(physics.nativeHandle(), x, z, fromY, range, mask);
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        return NavAbi.cn_probe_column_peak(physics.nativeHandle(), x, z, fromY, range, mask);
     }
 }

@@ -38,7 +38,10 @@ constexpr std::string_view kSurfaces[] = {"container", "hud", "folder-tab", "fol
 constexpr std::string_view kSymbols[] = {"crafting-arrow", "smiley", "heart", "nav-left", "nav-right"};
 
 void box(mp_surface& s, const ui::Rect& r, std::uint32_t color) {
-    const mp_paint paint{color, static_cast<float>(color >> 24) / 255.f, 0, MP_PAINT_AA, nullptr, nullptr, nullptr};
+    mp_paint paint{};
+    paint.argb = color;
+    paint.alpha = static_cast<float>(color >> 24) / 255.f;
+    paint.flags = MP_PAINT_AA;
     mp_draw_rect(&s, r.x, r.y, r.right(), r.bottom(), &paint);
 }
 

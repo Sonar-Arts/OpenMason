@@ -103,6 +103,11 @@ public final class SettingSpec<T> {
         return with(RETIRED);
     }
 
+    /** All of the native flags at once ({@code MST_IGNORE_CASE} ...), for a declaration that comes from C++. */
+    public SettingSpec<T> withFlags(int flags) {
+        return new SettingSpec<>(name, type, initial, min, max, step, choices, flags);
+    }
+
     private SettingSpec<T> with(int flag) {
         return new SettingSpec<>(name, type, initial, min, max, step, choices, flags | flag);
     }

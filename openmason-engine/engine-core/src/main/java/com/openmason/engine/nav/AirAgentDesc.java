@@ -1,5 +1,7 @@
 package com.openmason.engine.nav;
 
+import com.openmason.engine.abi.NavAbi.cn_air_agent_desc;
+
 /**
  * Everything that tunes an {@link AirAgent} ({@code cn_air_agent_desc}).
  *
@@ -26,16 +28,18 @@ public record AirAgentDesc(
         float goalRadius,
         int goalSnapCells) {
 
-    // cn_air_agent_desc (104 bytes): profile (48), limits (16), 7 floats, goal_snap_cells, reserved[2].
     void write(java.lang.foreign.MemorySegment s) {
-        CendaNav.writeAirProfile(s, 0, profile);
-        CendaNav.writeLimits(s, 48, limits);
-        float[] f = {planRange, replanTravel, replanInterval, noPathRetry, saturatedRetry, waypointRadius, goalRadius};
-        for (int i = 0; i < f.length; i++) {
-            s.set(CendaNav.F32, 64 + 4L * i, f[i]);
-        }
-        s.set(CendaNav.I32, 92, goalSnapCells);
-        s.set(CendaNav.I32, 96, 0);
-        s.set(CendaNav.I32, 100, 0);
+        CendaNav.writeAirProfile(s, cn_air_agent_desc.profile, profile);
+        CendaNav.writeLimits(s, cn_air_agent_desc.limits, limits);
+        cn_air_agent_desc.set_plan_range(s, planRange);
+        cn_air_agent_desc.set_replan_travel(s, replanTravel);
+        cn_air_agent_desc.set_replan_interval(s, replanInterval);
+        cn_air_agent_desc.set_no_path_retry(s, noPathRetry);
+        cn_air_agent_desc.set_saturated_retry(s, saturatedRetry);
+        cn_air_agent_desc.set_waypoint_radius(s, waypointRadius);
+        cn_air_agent_desc.set_goal_radius(s, goalRadius);
+        cn_air_agent_desc.set_goal_snap_cells(s, goalSnapCells);
+        cn_air_agent_desc.set_reserved(s, 0, 0);
+        cn_air_agent_desc.set_reserved(s, 1, 0);
     }
 }

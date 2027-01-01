@@ -1,0 +1,31 @@
+<!-- C# bindings of C headers, made before each build: import this and name the configs (the format: csharp/Bindgen/Program.cs).
+
+       <ItemGroup><MasonBindings Include="bindings.txt" /></ItemGroup>
+       <Import Project="<the SDK, or openmason-engine/cenda>/csharp/OpenMason.Bindings.targets" />
+
+     A header of the game's own library is bound like the engine's; the project then references OpenMason.Native too. -->
+<Project>
+  <PropertyGroup>
+    <_MasonBindgenProject>$(MSBuildThisFileDirectory)Bindgen/Bindgen.csproj</_MasonBindgenProject>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Built first, not referenced. -->
+    <ProjectReference Include="$(_MasonBindgenProject)" ReferenceOutputAssembly="false" Private="false" PrivateAssets="all"
+                      OutputItemType="_MasonBindgenAssembly" SkipGetTargetFrameworkProperties="true" GlobalPropertiesToRemove="RuntimeIdentifier;SelfContained;PublishAot" />
+    <UpToDateCheckInput Include="@(MasonBindings)" />
+  </ItemGroup>
+  <!-- Every time: which headers a config reads only the generator knows. It takes a tenth of a second and leaves files alone that
+       come out the same. -->
+  <Target Name="MasonGenerateBindings" DependsOnTargets="ResolveProjectReferences" BeforeTargets="CoreCompile;GenerateMSBuildEditorConfigFileCore"
+          Condition="'@(MasonBindings)' != ''">
+    <Exec Command="&quot;$(DOTNET_HOST_PATH)&quot; &quot;@(_MasonBindgenAssembly)&quot; &quot;%(MasonBindings.FullPath)&quot; &quot;$(MSBuildProjectDirectory)/$(IntermediateOutputPath)bindings/%(MasonBindings.Filename)&quot;"
+          Condition="!$([System.IO.Path]::IsPathRooted('$(IntermediateOutputPath)'))" />
+    <Exec Command="&quot;$(DOTNET_HOST_PATH)&quot; &quot;@(_MasonBindgenAssembly)&quot; &quot;%(MasonBindings.FullPath)&quot; &quot;$(IntermediateOutputPath)bindings/%(MasonBindings.Filename)&quot;"
+          Condition="$([System.IO.Path]::IsPathRooted('$(IntermediateOutputPath)'))" />
+    <ItemGroup>
+      <Compile Include="$(IntermediateOutputPath)bindings/**/*.g.cs" />
+      <FileWrites Include="$(IntermediateOutputPath)bindings/**/*.g.cs" />
+    </ItemGroup>
+  </Target>
+</Project>

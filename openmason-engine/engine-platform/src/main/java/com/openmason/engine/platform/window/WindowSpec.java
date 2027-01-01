@@ -1,7 +1,8 @@
 package com.openmason.engine.platform.window;
 
-import com.openmason.engine.cenda.NativeApi;
 import com.openmason.engine.platform.MasonPlatform;
+import com.openmason.engine.platform.abi.PlatformAbi;
+import com.openmason.engine.platform.abi.PlatformAbi.mpl_window_desc;
 import com.openmason.engine.util.EngineProperties;
 
 import java.lang.foreign.Arena;
@@ -70,17 +71,15 @@ public final class WindowSpec {
         MasonPlatform.API.require();
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment d = arena.allocate(BYTES, 8);
-            d.set(ADDR, 0, arena.allocateFrom(title));
-            d.set(ADDR, 8, appId == null ? MemorySegment.NULL : arena.allocateFrom(appId));
-            d.set(I32, 16, width);
-            d.set(I32, 20, height);
-            d.set(I32, 40, glMajor);
-            d.set(I32, 44, glMinor);
-            d.set(I32, 48, flags);
-            d.set(I32, 52, swapInterval);
-            return (MemorySegment) MasonPlatform.WINDOW_CREATE.invokeExact(d);
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
+            mpl_window_desc.set_title(d, arena.allocateFrom(title));
+            mpl_window_desc.set_app_id(d, appId == null ? MemorySegment.NULL : arena.allocateFrom(appId));
+            mpl_window_desc.set_width(d, width);
+            mpl_window_desc.set_height(d, height);
+            mpl_window_desc.set_gl_major(d, glMajor);
+            mpl_window_desc.set_gl_minor(d, glMinor);
+            mpl_window_desc.set_flags(d, flags);
+            mpl_window_desc.set_swap_interval(d, swapInterval);
+            return PlatformAbi.mpl_window_create(d);
         }
     }
 }

@@ -27,9 +27,9 @@ std::string zip_error(mz_zip_archive& zip) {
     return mz_zip_get_error_string(mz_zip_get_last_error(&zip));
 }
 
-}  // namespace
-
-std::vector<ZipEntry> read_zip(std::span<const std::byte> archive) {
+// add(name, size, unpack): unpack(place) fills that many bytes and says whether it could.
+template <typename Add>
+void each_entry(std::span<const std::byte> archive, const Add& add) {
     mz_zip_archive zip{};
     if (!mz_zip_reader_init_mem(&zip, archive.data(), archive.size(), 0)) {
         throw format_error("not a zip archive: " + zip_error(zip));
@@ -37,8 +37,6 @@ std::vector<ZipEntry> read_zip(std::span<const std::byte> archive) {
     ReaderGuard guard{&zip};
 
     const mz_uint count = mz_zip_reader_get_num_files(&zip);
-    std::vector<ZipEntry> entries;
-    entries.reserve(count);
     for (mz_uint i = 0; i < count; ++i) {
         mz_zip_archive_file_stat stat{};
         if (!mz_zip_reader_file_stat(&zip, i, &stat)) {
@@ -50,16 +48,51 @@ std::vector<ZipEntry> read_zip(std::span<const std::byte> archive) {
         if (stat.m_uncomp_size > kMaxZipEntryBytes) {
             throw format_error(std::string("zip entry too large: ") + stat.m_filename);
         }
-        ZipEntry entry;
-        entry.name = stat.m_filename;
-        entry.data.resize(static_cast<std::size_t>(stat.m_uncomp_size));
-        if (stat.m_uncomp_size > 0 &&
-            !mz_zip_reader_extract_to_mem(&zip, i, entry.data.data(), entry.data.size(), 0)) {
-            throw format_error("zip entry " + entry.name + ": " + zip_error(zip));
-        }
-        entries.push_back(std::move(entry));
+        const auto size = static_cast<std::size_t>(stat.m_uncomp_size);
+        bool good = true;
+        add(stat.m_filename, size, [&](void* place) { good = size == 0 || mz_zip_reader_extract_to_mem(&zip, i, place, size, 0) != MZ_FALSE; });
+        if (!good) throw format_error(std::string("zip entry ") + stat.m_filename + ": " + zip_error(zip));
     }
+}
+
+}  // namespace
+
+std::vector<ZipEntry> read_zip(std::span<const std::byte> archive) {
+    std::vector<ZipEntry> entries;
+    each_entry(archive, [&](const char* name, std::size_t size, const auto& unpack) {
+        entries.push_back({name, std::vector<std::byte>(size)});
+        unpack(entries.back().data.data());
+    });
     return entries;
+}
+
+std::vector<std::pair<std::string, std::string>> read_zip_texts(std::span<const std::byte> archive) {
+    std::vector<std::pair<std::string, std::string>> entries;
+    each_entry(archive, [&](const char* name, std::size_t size, const auto& unpack) {
+        entries.emplace_back(name, std::string());
+        // Without zeros first: a model has megabytes. What a failed one leaves is thrown away with it.
+        entries.back().second.resize_and_overwrite(size, [&](char* place, std::size_t n) {
+            unpack(place);
+            return n;
+        });
+    });
+    return entries;
+}
+
+std::optional<std::string> read_zip_text(std::span<const std::byte> archive, const std::string& name) {
+    mz_zip_archive zip{};
+    if (!mz_zip_reader_init_mem(&zip, archive.data(), archive.size(), 0)) throw format_error("not a zip archive: " + zip_error(zip));
+    ReaderGuard guard{&zip};
+    const int at = mz_zip_reader_locate_file(&zip, name.c_str(), nullptr, MZ_ZIP_FLAG_CASE_SENSITIVE);
+    if (at < 0) return std::nullopt;
+    mz_zip_archive_file_stat stat{};
+    if (!mz_zip_reader_file_stat(&zip, static_cast<mz_uint>(at), &stat)) throw format_error("zip entry " + name + ": " + zip_error(zip));
+    if (stat.m_uncomp_size > kMaxZipEntryBytes) throw format_error("zip entry too large: " + name);
+    std::string content(static_cast<std::size_t>(stat.m_uncomp_size), '\0');
+    if (!content.empty() && !mz_zip_reader_extract_to_mem(&zip, static_cast<mz_uint>(at), content.data(), content.size(), 0)) {
+        throw format_error("zip entry " + name + ": " + zip_error(zip));
+    }
+    return content;
 }
 
 std::vector<std::byte> write_zip(const std::vector<ZipEntry>& entries) {

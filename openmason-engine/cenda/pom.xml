@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Two jobs. (1) Publishes the Cenda native SDK, com.openmason:openmason-cenda:<version>:zip:sdk (sdk/), the
-     shared native build inputs game-owned native libraries compile against (Stonebreak #388).
+<!-- Two jobs. (1) Publishes Open Mason's SDK, com.openmason:openmason-cenda:<version>:zip:sdk (sdk/): libraries,
+     headers, shaders and bindings for programs and native libraries of a game (Stonebreak #388, #224; docs/sdk.md).
      (2) Launch glue for the Cenda native library: the IDE run configurations' before-launch step
      (exec:exec@cenda-kernels on this file) rebuilds it from the checked-out sources. Its own POM since the
      engine split (#387): the engine parent is now an aggregator whose modules depend on each other, and

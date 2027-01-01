@@ -730,7 +730,7 @@ private:
         return w.take();
     }
 
-    // The draw record, as the CPU's ParticleBatchBuilder packs it.
+    // The draw record, as batch.cpp packs it for the CPU's.
     void vertex(const std::string& v) {
         w.line("vec4 key = color_at(t);");
         w.line("vec4 tint = vec4(float(p.tint >> 24u), float((p.tint >> 16u) & 255u), float((p.tint >> 8u) & 255u), "

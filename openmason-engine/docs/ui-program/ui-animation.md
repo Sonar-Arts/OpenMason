@@ -39,7 +39,7 @@ state machines preview without scripts; Preview mode runs the whole view.
 | external (`battle`, `intro`, …) | `clocks().set(name, seconds)` by the host | deterministic or encounter time, e.g. the Focus battle's C1/C2 clocks; may rewind |
 
 Every animation samples at an **absolute** elapsed time: `elapsed = base + (clock − since) × speed`. The same
-clock reading gives the same frame, whatever frame steps led there (`UiClipSamplingTest`,
+clock reading gives the same frame, whatever frame steps led there (ctest `ui_doc_animation`,
 `UiAnimationVisualFixtureTest.differentlySteppedHostsPaintIdenticalFrames`). Speed changes and seeks rebase
 without a jump. Battle rule from the migration ledger still holds: timed-input visuals must be sampled from
 the encounter's own clock (an external clock), never interpolated from the render clock.
@@ -62,7 +62,8 @@ An unset end animates from or to a neutral value: opacity 1, scale 1, other numb
 transparent version of the other colour, `visible`. Key easing (`linear`, `ease-in`, `ease-out`,
 `ease-in-out`, `step`) shapes the segment from a key to the next, with the engine's `format.oma.Easing`
 curves, or a custom `cubic-bezier` curve (`UiBezier`: a key's or transition's `bezier`, or the easing string
-`"cubic-bezier(x1, y1, x2, y2)"` of a Lua tween) that overrides the name; y may overshoot (back/bounce-like).
+`"cubic-bezier(x1, y1, x2, y2)"` of a Lua tween) that overrides the name; y may overshoot (back/bounce-like):
+the value goes past its end and lands on it. Opacity stays in 0..1, colours in their range, sizes at 0 or above.
 `var(--token)` key values resolve against the element when a clip or tween starts.
 
 **Motion** properties (translate, scale, rotate, insets, sizes, margins, `flex-basis/grow`) are what reduced
@@ -103,7 +104,7 @@ value.
 | Cancellation | `stop(h, "hold")` freezes on the shown value (default), `"end"` jumps to the final values and holds (a loop holds its current frame), `"release"` hands back. |
 | Final value | `fill = "hold"` (default) keeps showing the last values until released; `"release"` hands back at the end. |
 | Reset / release | `release(el, prop)` and fill/stop release hand the channel back **through the property's declared transition**, if any; otherwise the cascade shows at once. |
-| Bindings | The binding keeps updating the cascade underneath any animation; after release its **latest** value shows (`UiAnimationPrecedenceTest`). |
+| Bindings | The binding keeps updating the cascade underneath any animation; after release its **latest** value shows (ctest `ui_doc_animation_layers`). |
 | Lifecycle | Closing the instance stops everything; a script reload or close stops only that script's animations (owner = its context) and leaves held values; transitions outlive script reloads. An element removed (or dropped by a reload) takes its channels with it (`UiAnimator.forget`): held values and transitions go, and a clip or tween left animating nothing is interrupted, so faded-out chat lines and list rows never accumulate channels and a reused key starts clean. A recycled virtualized list row (#325) does the same for its whole subtree while its elements stay: it shows its cascade at once, the new item's cascade change settles without a transition, and state machines of component instances inside restart. Component instances have their own element keys, so their animations never collide. |
 | Composite | `REPLACE` (default) claims channels as above. `ADD` never claims or interrupts anything and is never taken over: see §4.1. |
 | Events | A clip event at clip time `t` occurs at `t` (once), `t + k·d` (loop) or `t + 2k·d` and `2d − t + 2k·d` (ping-pong: once per forward and once per backward pass). Each sample fires every occurrence crossed since the previous one, in time order, so a frame step longer than the clip fires each crossed event (at most 64 per event per sample). A one-shot that finishes fires events at or past its end; a clock that went backwards fires nothing; seeks skip what lies between. |
@@ -130,8 +131,8 @@ over a fade: what `HudAnimator` does by hand (`partyShakeY + slide`).
   replaces that owner's held delta, so a shake replayed on every hit never piles layers up.
 - `release(el, prop)`, `releaseHeld(owner)`, `forget(key)` and owner clearing treat additive layers like the
   explicit one.
-- Fixtures: `UiAdditiveAnimationTest` (engine), `ScriptAnimationTest.compositeAddStacksAShakeOnASlide` /
-  `aGraphStacksAnAdditiveTweenLikeLua`, and the game's `ui.focusBattle.HudShakeCompositeFixtureTest`: a
+- Fixtures: ctest `ui_doc_animation_layers` (engine), ctest `ui_doc_graph_runtime`
+  (`compositeAddStacksAShakeOnASlide` / `aGraphStacksAnAdditiveTweenLikeLua`), and the game's `ui.focusBattle.HudShakeCompositeFixtureTest`: a
   replacing slide-out plus an additive shake on the `battle` clock match `HudAnimator` frame for frame (a
   replacing shake would drop the slide).
 
@@ -196,7 +197,7 @@ component instance (`UiDocumentInstance.authoringScopes()`), so every button ins
 Animation tokens live above 2^40 so they never collide with action and timer tokens in a script's handle
 table (this was a latent #292 collision). Completions and clip events of a closed or reloaded screen are
 dropped (generation check); a reloaded script's tasks never resume from an old playback
-(`ScriptAnimationTest`).
+(ctest `ui_doc_graph_runtime`).
 
 Graph kinds (all compile to the calls above): `ui:anim.tween`, `ui:anim.play` (new optional `clock`, `fill`
 props and `blend` port; omitted at defaults so older graphs compile to the same Lua), `ui:anim.stop`,
@@ -237,18 +238,13 @@ The UI Editor's **Timeline** tab (bottom dock) authors the document's clips and 
 
 | Test | Covers |
 | --- | --- |
-| `UiClipSamplingTest` | keys by property type at fixed times, frame-step independence, every easing, loop/ping-pong, events across wraps, speed/seek, invalid tracks, reduced motion, `var()` keys |
-| `UiAnimationPrecedenceTest` | binding resumes after hold/release (through a transition), fill release, partial takeover and interruption, blend, stop modes, retrigger, transitions under held values, owner clearing, `prop:` tracks |
-| `UiStyleTransitionTest` | `:hover` with no script, reversal mid-way, class/inline triggers, `all` vs layout, delays, neutral ends, reduced motion, `sb-reduced-motion` alternates |
-| `UiTimeSourcesTest` | paused game vs UI clips, external clocks incl. rewind, refused clocks |
-| `UiStateMachineTest` | interaction machines per component instance, precedence, release to cascade, manual transition then state, arrival, reduced alternate, close |
-| `UiAnimationLifecycleTest` | channels released on remove and reload (no accumulation, reused keys start clean), ping-pong and long-step event crossing, backwards clocks, reduced-motion loops, state machines following edited clips and releasing on removal, colour hex formatting |
-| `UiAdditiveAnimationTest` | additive tweens and clips over the cascade and over replacing animations, sums in order, held deltas following the cascade, no pile-up on replay, unit/colour/opacity rules, refused channels, removal, external clocks |
+| ctest `ui_doc_animation` | keys by property type at fixed times, frame-step independence, every easing, loop/ping-pong, events across wraps, speed/seek, invalid tracks, reduced motion, `var()` keys; `:hover` with no script, reversal mid-way, class/inline triggers, `all` vs layout, delays, neutral ends, reduced motion, `sb-reduced-motion` alternates; paused game vs UI clips, external clocks incl. rewind, refused clocks |
+| ctest `ui_doc_animation_layers` | binding resumes after hold/release (through a transition), fill release, partial takeover and interruption, blend, stop modes, retrigger, transitions under held values, owner clearing, `prop:` tracks; interaction machines per component instance, precedence, release to cascade, manual transition then state, arrival, reduced alternate, close; channels released on remove and reload (no accumulation, reused keys start clean), ping-pong and long-step event crossing, backwards clocks, reduced-motion loops, state machines following edited clips and releasing on removal, colour hex formatting; additive tweens and clips over the cascade and over replacing animations, sums in order, held deltas following the cascade, no pile-up on replay, unit/colour/opacity rules, refused channels, removal, external clocks |
 | `UiTransformTest` | scale/rotate bounds, hits, overlays, local coordinates, scale 0 |
-| ctest `editor_uidoc_pictures` | fixed-timestamp screenshots (`anim_t000/025/050/100.png`, `-Dui.visual.write=true`) and identical pixels for differently stepped hosts |
-| `UiStateMachineFormatTest` | round trip, `UNDECLARED_FEATURE`, broken machines, clip value checks |
-| `ScriptAnimationTest` | Lua start/configure/cancel, tween options, `setState` awaited, the same behaviour as a graph, completions after reload/close, transitions surviving script reloads |
-| `UiBezierFormatTest`, `UiCurveAndOriginTest` | curve maths vs CSS, round trip with a named fallback, validation; curves in keys, transitions and tweens; transform origin and sprite pivots |
+| ctest `editor_uidoc_pictures` | fixed-timestamp screenshots (`anim_t000/025/050/100.png`) and identical pixels for differently stepped hosts |
+| ctest `ui_doc_format_parts` | round trip, `UNDECLARED_FEATURE`, broken machines, clip value checks |
+| ctest `ui_doc_graph_runtime` | Lua start/configure/cancel, tween options, `setState` awaited, the same behaviour as a graph, completions after reload/close, transitions surviving script reloads |
+| ctest `ui_doc_format_parts`, ctest `ui_doc_animation` | curve maths vs CSS, round trip with a named fallback, validation; curves in keys, transitions and tweens; transform origin and sprite pivots |
 | `TimelineEditingTest` (tool) | validated key edits, one undo step per drag, copy/paste, key-the-shown-value, curves surviving moves and pastes, transition editing, scrubbing never edits, rename carrying references, save/reopen/export keeping targets, easing and the view |
 
 ## 11. Not done (owned elsewhere)

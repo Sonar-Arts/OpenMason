@@ -1,5 +1,8 @@
 package com.openmason.engine.rig;
 
+import com.openmason.engine.abi.RigAbi;
+import com.openmason.engine.abi.RigAbi.cr_joint_desc;
+
 import org.joml.Matrix4f;
 import org.joml.Vector3fc;
 
@@ -8,22 +11,21 @@ import java.lang.foreign.MemorySegment;
 import java.lang.ref.Cleaner;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Supplier;
 
 /**
  * A native rig ({@code cr_rig}): an immutable joint forest that {@link RigPoser} poses and
- * {@link Skin} weights refer to by joint index. Thread-safe once created (any number of threads may
+ * skin weights refer to by joint index. Thread-safe once created (any number of threads may
  * pose it at once). Freed by {@link #close()} or, as a backstop, when unreachable.
  */
 public final class Rig implements AutoCloseable {
 
     private static final Cleaner CLEANER = Cleaner.create();
 
-    /** {@code cr_rig_flags}: a parent cycle was cut. */
-    public static final int FLAG_CYCLE_BROKEN = 1;
-    /** {@code cr_rig_flags}: a parent index was out of range. */
-    public static final int FLAG_BAD_PARENT = 2;
-
-    private final List<RigJoint> joints;
+    private final int jointCount;
+    private volatile List<RigJoint> joints;
+    /** Reads the joints of a rig that is part of a model, when they are first asked for. */
+    private final Supplier<List<RigJoint>> read;
     private final State state;
     private final Cleaner.Cleanable cleanable;
     private final int headJoint;
@@ -39,9 +41,9 @@ public final class Rig implements AutoCloseable {
         public void run() {
             MemorySegment h = handle;
             handle = null;
-            if (h != null && !h.equals(MemorySegment.NULL)) {
+            if (h != null) {
                 try {
-                    CendaRig.RIG_DESTROY.invokeExact(h);
+                    RigAbi.cr_rig_destroy(h);
                 } catch (Throwable ignored) {
                     // best effort at shutdown
                 }
@@ -49,15 +51,13 @@ public final class Rig implements AutoCloseable {
         }
     }
 
-    private Rig(List<RigJoint> joints, MemorySegment handle) {
-        this.joints = List.copyOf(joints);
+    private Rig(List<RigJoint> joints, Supplier<List<RigJoint>> read, MemorySegment handle) {
+        this.joints = joints;
+        this.read = read;
+        this.jointCount = RigAbi.cr_rig_joint_count(handle);
         this.state = new State(handle);
-        this.cleanable = CLEANER.register(this, state);
-        try {
-            this.headJoint = (int) CendaRig.RIG_FIND_HEAD.invokeExact(handle);
-        } catch (Throwable t) {
-            throw CendaRig.rethrow(t);
-        }
+        this.cleanable = read == null ? CLEANER.register(this, state) : () -> { };
+        this.headJoint = RigAbi.cr_rig_find_head(handle);
     }
 
     /**
@@ -67,15 +67,6 @@ public final class Rig implements AutoCloseable {
      * @throws IllegalArgumentException when the joints are rejected
      */
     public static Rig create(List<RigJoint> joints) {
-        return create(joints, null);
-    }
-
-    /**
-     * Builds a rig whose MORPH CHANNELS are the targets of {@code morphs} (channel i = target i, OpenMason #171;
-     * {@code cr_rig_set_morph_channels_from} right after creation, before anything can pose it). {@code morphs} null
-     * or empty = a rig without channels (it poses bit-identically to before).
-     */
-    public static Rig create(List<RigJoint> joints, RigMorphs morphs) {
         CendaRig.requireAvailable();
         if (joints == null || joints.isEmpty()) {
             throw new IllegalArgumentException("A rig needs at least one joint");
@@ -88,33 +79,25 @@ public final class Rig implements AutoCloseable {
             for (int i = 0; i < n; i++) {
                 RigJoint j = joints.get(i);
                 long o = CendaRig.JOINT_BYTES * i;
-                descs.set(CendaRig.I32, o, j.parent());
-                descs.set(CendaRig.I32, o + 4, j.kind() == RigJoint.Kind.BONE ? 1 : 0);
-                descs.set(CendaRig.I32, o + 8, (j.hasGeometry() ? 1 : 0) | (j.hidden() ? 2 : 0));  // CR_JOINT_*
-                descs.set(CendaRig.I32, o + 12, 0);
+                cr_joint_desc.set_parent(descs, o, j.parent());
+                cr_joint_desc.set_kind(descs, o, j.kind() == RigJoint.Kind.BONE ? 1 : 0);
+                cr_joint_desc.set_flags(descs, o, (j.hasGeometry() ? 1 : 0) | (j.hidden() ? 2 : 0));  // CR_JOINT_*
+                cr_joint_desc.set_reserved(descs, o, 0);
                 putVec(descs, o + 16, j.origin());
                 putVec(descs, o + 28, j.pos());
                 putVec(descs, o + 40, j.rotDeg());
                 putVec(descs, o + 52, j.scale());
                 putVec(descs, o + 64, j.endpoint());
-                descs.set(CendaRig.F32, o + 76, 0f);
+                cr_joint_desc.set_reserved2(descs, o, 0f);
                 ids.add(j.id());
                 names.add(j.name());
             }
-            MemorySegment handle = (MemorySegment) CendaRig.RIG_CREATE.invokeExact(descs, n,
+            MemorySegment handle = RigAbi.cr_rig_create(descs, n,
                 CendaRig.strings(arena, ids), CendaRig.strings(arena, names));
             if (handle.equals(MemorySegment.NULL)) {
                 throw new IllegalArgumentException("cr_rig_create: " + CendaRig.lastError());
             }
-            if (morphs != null && morphs.targetCount() > 0) {
-                int rc = (int) CendaRig.RIG_SET_MORPH_CHANNELS_FROM.invokeExact(handle, morphs.handle());
-                if (rc != CendaRig.OK) {
-                    String why = CendaRig.lastError();
-                    CendaRig.RIG_DESTROY.invokeExact(handle);
-                    throw new IllegalArgumentException("cr_rig_set_morph_channels_from: " + why);
-                }
-            }
-            return new Rig(joints, handle);
+            return new Rig(List.copyOf(joints), null, handle);
         } catch (RuntimeException e) {
             throw e;
         } catch (Throwable t) {
@@ -122,9 +105,14 @@ public final class Rig implements AutoCloseable {
         }
     }
 
-    /** Takes over a native {@code cr_rig*} made of {@code joints} (for bindings whose native side builds one). */
-    public static Rig adopt(List<RigJoint> joints, MemorySegment handle) {
-        return new Rig(joints, handle);
+    /**
+     * The rig inside a larger native object, which it goes with: {@link #close} does nothing to it.
+     *
+     * @param handle the {@code cr_rig}, as a segment that keeps that object alive
+     * @param joints reads its joints, once, when somebody asks for them
+     */
+    public static Rig within(MemorySegment handle, Supplier<List<RigJoint>> joints) {
+        return new Rig(null, joints, handle);
     }
 
     private static void putVec(MemorySegment s, long offset, Vector3fc v) {
@@ -148,61 +136,34 @@ public final class Rig implements AutoCloseable {
         return handle();
     }
 
-    /** The joints this rig was built from, in index order. */
+    /** The joints, in index order. */
     public List<RigJoint> joints() {
-        return joints;
+        List<RigJoint> known = joints;
+        if (known == null) joints = known = List.copyOf(read.get());
+        return known;
     }
 
     public int jointCount() {
-        return joints.size();
-    }
-
-    /** {@code FLAG_*} bits describing repairs made at creation. */
-    public int flags() {
-        try {
-            return (int) CendaRig.RIG_FLAGS.invokeExact(handle());
-        } catch (Throwable t) {
-            throw CendaRig.rethrow(t);
-        }
+        return jointCount;
     }
 
     /** Joint index by id, else exact name, else case-insensitive name; -1 when none. */
     public int find(String idOrName) {
         if (idOrName == null || idOrName.isEmpty()) return -1;
         try (Arena arena = Arena.ofConfined()) {
-            return (int) CendaRig.RIG_FIND.invokeExact(handle(), arena.allocateFrom(idOrName));
-        } catch (Throwable t) {
-            throw CendaRig.rethrow(t);
+            return RigAbi.cr_rig_find(handle(), arena.allocateFrom(idOrName));
         }
     }
 
     /** Number of morph channels (shape-key weights every pose carries, OpenMason #171); 0 without. */
     public int morphCount() {
-        try {
-            return (int) CendaRig.RIG_MORPH_COUNT.invokeExact(handle());
-        } catch (Throwable t) {
-            throw CendaRig.rethrow(t);
-        }
+        return RigAbi.cr_rig_morph_count(handle());
     }
 
     /** A morph channel's name, null for a bad channel. */
     public String morphName(int channel) {
-        try {
-            MemorySegment name = (MemorySegment) CendaRig.RIG_MORPH_NAME.invokeExact(handle(), channel);
-            return name.equals(MemorySegment.NULL) ? null : name.reinterpret(Integer.MAX_VALUE).getString(0);
-        } catch (Throwable t) {
-            throw CendaRig.rethrow(t);
-        }
-    }
-
-    /** Morph channel by name (exact, then case-insensitive; a leading {@code morph:} is accepted); -1 when none. */
-    public int findMorph(String name) {
-        if (name == null || name.isEmpty()) return -1;
-        try (Arena arena = Arena.ofConfined()) {
-            return (int) CendaRig.RIG_MORPH_FIND.invokeExact(handle(), arena.allocateFrom(name));
-        } catch (Throwable t) {
-            throw CendaRig.rethrow(t);
-        }
+        MemorySegment name = RigAbi.cr_rig_morph_name(handle(), channel);
+        return name.equals(MemorySegment.NULL) ? null : name.reinterpret(Integer.MAX_VALUE).getString(0);
     }
 
     /** The head-tracking joint (see {@code cr_rig_find_head}); -1 when none. */
@@ -220,7 +181,7 @@ public final class Rig implements AutoCloseable {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment w = world != null ? arena.allocate(64L * n, 4) : MemorySegment.NULL;
             MemorySegment c = childFrame != null ? arena.allocate(64L * n, 4) : MemorySegment.NULL;
-            int rc = (int) CendaRig.RIG_REST_WORLD.invokeExact(handle(), w, c);
+            int rc = RigAbi.cr_rig_rest_world(handle(), w, c);
             if (rc != CendaRig.OK) throw new IllegalStateException("cr_rig_rest_world: " + CendaRig.lastError());
             for (int i = 0; i < n; i++) {
                 if (world != null) world[i] = JointPalette.read(w, i, world[i] != null ? world[i] : new Matrix4f());

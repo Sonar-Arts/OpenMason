@@ -1,15 +1,13 @@
 package com.openmason.engine.rendering.compute;
 
+import com.openmason.engine.abi.ComputeAbi;
 import com.openmason.engine.cenda.NativeApi;
 import com.openmason.engine.rendering.CendaRender;
 import org.lwjgl.opengl.GL;
 
-import java.lang.foreign.AddressLayout;
 import java.lang.foreign.Arena;
-import java.lang.foreign.FunctionDescriptor;
 import java.lang.foreign.MemorySegment;
 import java.lang.foreign.ValueLayout;
-import java.lang.invoke.MethodHandle;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -24,35 +22,10 @@ import java.util.Map;
  */
 public final class ComputeKernel implements AutoCloseable {
 
-    /** Must equal {@code MCP_ABI_VERSION} in compute.h (build-kernels.sh greps this spelling). */
-    static final int EXPECTED_ABI = 1;
+    private static final int UINT = ComputeAbi.MCP_UINT, INT = ComputeAbi.MCP_INT, FLOAT = ComputeAbi.MCP_FLOAT,
+        VEC3 = ComputeAbi.MCP_VEC3, VEC4 = ComputeAbi.MCP_VEC4;
 
-    private static final int UINT = 1, INT = 2, FLOAT = 3, VEC3 = 4, VEC4 = 5;
-
-    private static final ValueLayout.OfInt I32 = ValueLayout.JAVA_INT;
-    private static final ValueLayout.OfLong I64 = ValueLayout.JAVA_LONG;
-    private static final AddressLayout ADDR = ValueLayout.ADDRESS;
-
-    private static final NativeApi API = NativeApi.open("Mason compute kernels", "mcp_abi_version", EXPECTED_ABI);
-    private static final MethodHandle LAST_ERROR = API.function("mcp_last_error", FunctionDescriptor.of(ADDR));
-    private static final MethodHandle SUPPORTED = API.function("mcp_supported", FunctionDescriptor.of(I32));
-    private static final MethodHandle SIGNATURE = API.function("mcp_signature", FunctionDescriptor.of(ADDR, ADDR));
-    private static final MethodHandle CREATE = API.function("mcp_create", FunctionDescriptor.of(ADDR, ADDR, ADDR));
-    private static final MethodHandle DESTROY = API.function("mcp_destroy", FunctionDescriptor.ofVoid(ADDR));
-    private static final MethodHandle BUFFER = API.function("mcp_buffer", FunctionDescriptor.of(I32, ADDR, ADDR));
-    private static final MethodHandle UNIFORM = API.function("mcp_uniform", FunctionDescriptor.of(I32, ADDR, ADDR, I32, I32));
-    private static final MethodHandle BEGIN = API.function("mcp_begin", FunctionDescriptor.of(I32, ADDR));
-    private static final MethodHandle END = API.function("mcp_end", FunctionDescriptor.of(I32, ADDR));
-    private static final MethodHandle BIND = API.function("mcp_bind", FunctionDescriptor.of(I32, ADDR, I32, I32, I64, I64));
-    private static final MethodHandle SET_UINT = API.function("mcp_set_uint", FunctionDescriptor.of(I32, ADDR, I32, I32));
-    private static final MethodHandle SET_INT = API.function("mcp_set_int", FunctionDescriptor.of(I32, ADDR, I32, I32));
-    private static final MethodHandle SET_FLOATS = API.function("mcp_set_floats",
-        FunctionDescriptor.of(I32, ADDR, I32, ADDR, I32));
-    private static final MethodHandle DISPATCH = API.function("mcp_dispatch", FunctionDescriptor.of(I32, ADDR, I32));
-    private static final MethodHandle DISPATCH_GROUPS = API.function("mcp_dispatch_groups",
-        FunctionDescriptor.of(I32, ADDR, I32));
-    private static final MethodHandle DISPATCH_INDIRECT = API.function("mcp_dispatch_indirect",
-        FunctionDescriptor.of(I32, ADDR, I32, I64));
+    private static final NativeApi API = ComputeAbi.API;
 
     private final String name;
     private final Arena arena = Arena.ofConfined();
@@ -69,11 +42,7 @@ public final class ComputeKernel implements AutoCloseable {
             return false;
         }
         CendaRender.requireGl();
-        try {
-            return (int) SUPPORTED.invokeExact() != 0;
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        return ComputeAbi.mcp_supported() != 0;
     }
 
     /**
@@ -86,11 +55,9 @@ public final class ComputeKernel implements AutoCloseable {
         API.require();
         try (Arena scratch = Arena.ofConfined()) {
             MemorySegment source = scratch.allocateFrom(glsl);
-            String text = NativeApi.text((MemorySegment) SIGNATURE.invokeExact(source));
+            String text = NativeApi.text(ComputeAbi.mcp_signature(source));
             if (text == null) throw new IllegalArgumentException(lastError());
             return text;
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
         }
     }
 
@@ -101,9 +68,7 @@ public final class ComputeKernel implements AutoCloseable {
         this.name = name;
         try (Arena scratch = Arena.ofConfined()) {
             MemorySegment cName = scratch.allocateFrom(name), source = scratch.allocateFrom(glsl);
-            ptr = (MemorySegment) CREATE.invokeExact(cName, source);
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
+            ptr = ComputeAbi.mcp_create(cName, source);
         }
         if (ptr.equals(MemorySegment.NULL)) {
             arena.close();
@@ -117,20 +82,12 @@ public final class ComputeKernel implements AutoCloseable {
 
     /** Saves the bound program and binds this one. */
     public void begin() {
-        try {
-            check((int) BEGIN.invokeExact(live()));
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        check(ComputeAbi.mcp_begin(live()));
     }
 
     /** Binds the program again that {@link #begin} found. */
     public void end() {
-        try {
-            check((int) END.invokeExact(live()));
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        check(ComputeAbi.mcp_end(live()));
     }
 
     /** Whether the kernel takes a buffer of that name. */
@@ -146,29 +103,17 @@ public final class ComputeKernel implements AutoCloseable {
     public void bindBufferRange(String buffer, int glBuffer, long offset, long bytes) {
         int at = binding(buffer);
         if (at < 0) throw new IllegalArgumentException("kernel '" + name + "' has no buffer '" + buffer + "'");
-        try {
-            check((int) BIND.invokeExact(live(), at, glBuffer, offset, bytes));
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        check(ComputeAbi.mcp_bind(live(), at, glBuffer, offset, bytes));
     }
 
     public void uniform1u(String uniform, int value) {
         int slot = slot(uniform, UINT, 0);
-        try {
-            check((int) SET_UINT.invokeExact(live(), slot, value));
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        check(ComputeAbi.mcp_set_uint(live(), slot, value));
     }
 
     public void uniform1i(String uniform, int value) {
         int slot = slot(uniform, INT, 0);
-        try {
-            check((int) SET_INT.invokeExact(live(), slot, value));
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        check(ComputeAbi.mcp_set_int(live(), slot, value));
     }
 
     public void uniform1f(String uniform, float value) {
@@ -201,19 +146,11 @@ public final class ComputeKernel implements AutoCloseable {
 
     /** Runs enough workgroups for {@code elements} threads. */
     public void dispatch(int elements) {
-        try {
-            check((int) DISPATCH.invokeExact(live(), elements));
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        check(ComputeAbi.mcp_dispatch(live(), elements));
     }
 
     public void dispatchGroups(int groups) {
-        try {
-            check((int) DISPATCH_GROUPS.invokeExact(live(), groups));
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        check(ComputeAbi.mcp_dispatch_groups(live(), groups));
     }
 
     /**
@@ -221,11 +158,7 @@ public final class ComputeKernel implements AutoCloseable {
      * with {@code GL_COMMAND_BARRIER_BIT}.
      */
     public void dispatchIndirect(int glBuffer, long offset) {
-        try {
-            check((int) DISPATCH_INDIRECT.invokeExact(live(), glBuffer, offset));
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        check(ComputeAbi.mcp_dispatch_indirect(live(), glBuffer, offset));
     }
 
     /** Deletes the program (context current). Idempotent. */
@@ -233,9 +166,7 @@ public final class ComputeKernel implements AutoCloseable {
     public void close() {
         if (ptr == null) return;
         try {
-            DESTROY.invokeExact(ptr);
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
+            ComputeAbi.mcp_destroy(ptr);
         } finally {
             ptr = null;
             arena.close();
@@ -243,11 +174,7 @@ public final class ComputeKernel implements AutoCloseable {
     }
 
     private void setFloats(int slot, int count) {
-        try {
-            check((int) SET_FLOATS.invokeExact(live(), slot, floats, count));
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        check(ComputeAbi.mcp_set_floats(live(), slot, floats, count));
     }
 
     private int binding(String buffer) {
@@ -255,11 +182,9 @@ public final class ComputeKernel implements AutoCloseable {
         if (known != null) return known;
         try (Arena scratch = Arena.ofConfined()) {
             MemorySegment cName = scratch.allocateFrom(buffer);
-            int at = (int) BUFFER.invokeExact(live(), cName);
+            int at = ComputeAbi.mcp_buffer(live(), cName);
             buffers.put(buffer, at);
             return at;
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
         }
     }
 
@@ -268,11 +193,9 @@ public final class ComputeKernel implements AutoCloseable {
         if (known != null) return known;
         try (Arena scratch = Arena.ofConfined()) {
             MemorySegment cName = scratch.allocateFrom(uniform);
-            int slot = check((int) UNIFORM.invokeExact(live(), cName, type, array));
+            int slot = check(ComputeAbi.mcp_uniform(live(), cName, type, array));
             uniforms.put(uniform, slot);
             return slot;
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
         }
     }
 
@@ -288,7 +211,7 @@ public final class ComputeKernel implements AutoCloseable {
 
     private static String lastError() {
         try {
-            return NativeApi.text((MemorySegment) LAST_ERROR.invokeExact());
+            return NativeApi.text(ComputeAbi.mcp_last_error());
         } catch (Throwable t) {
             return "unknown error";
         }

@@ -1,6 +1,5 @@
 package com.openmason.engine.ui.data;
 
-import com.openmason.engine.format.omui.UiValue;
 
 import java.util.concurrent.CompletionStage;
 

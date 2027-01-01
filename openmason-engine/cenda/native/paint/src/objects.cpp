@@ -1,18 +1,11 @@
 // Objects of mason/paint.h: images, typefaces, fonts, paths, shaders, filters, effects.
 #include "paint_internal.hpp"
+#include "ui_looks.hpp"
 
 #include "include/codec/SkCodec.h"
-#include "include/core/SkColorSpace.h"
 #include "include/core/SkData.h"
-#include "include/core/SkFontMetrics.h"
 #include "include/core/SkFontMgr.h"
 #include "include/core/SkPathBuilder.h"
-#include "include/effects/SkGradient.h"
-#include "include/effects/SkImageFilters.h"
-#include "include/gpu/ganesh/GrBackendSurface.h"
-#include "include/gpu/ganesh/SkImageGanesh.h"
-#include "include/gpu/ganesh/gl/GrGLBackendSurface.h"
-#include "include/gpu/ganesh/gl/GrGLTypes.h"
 
 #if defined(_WIN32)
 #  include "include/ports/SkTypeface_win.h"
@@ -23,7 +16,6 @@
 #endif
 
 #include <algorithm>
-#include <vector>
 
 using mason::paint::fail;
 using mason::paint::fail_null;
@@ -31,9 +23,6 @@ using mason::paint::get;
 using mason::paint::guarded;
 
 namespace {
-
-constexpr GrGLenum kGlTexture2d = 0x0DE1;
-constexpr GrGLenum kGlRgba8 = 0x8058;
 
 // Wraps a Skia object, or reports `what` when Skia returned none.
 template <typename T>
@@ -84,33 +73,6 @@ mp_object* mp_image_from_encoded(const uint8_t* data, int64_t size) {
     return guarded([&]() -> mp_object* {
         return wrap(SkImages::DeferredFromEncodedData(SkData::MakeWithCopy(data, static_cast<size_t>(size))),
                     "mp_image_from_encoded");
-    }, nullptr);
-}
-
-mp_object* mp_image_from_texture(mp_gl_context* context, uint32_t texture, int32_t width, int32_t height,
-                                 int32_t bottom_left) {
-    if (context == nullptr || texture == 0 || width <= 0 || height <= 0) {
-        return fail_null<mp_object>("mp_image_from_texture: bad arguments");
-    }
-    return guarded([&]() -> mp_object* {
-        GrGLTextureInfo info;
-        info.fTarget = kGlTexture2d;
-        info.fID = texture;
-        info.fFormat = kGlRgba8;
-        const GrBackendTexture backend = GrBackendTextures::MakeGL(width, height, skgpu::Mipmapped::kNo, info);
-        return wrap(SkImages::BorrowTextureFrom(
-                        context->context.get(), backend,
-                        bottom_left != 0 ? kBottomLeft_GrSurfaceOrigin : kTopLeft_GrSurfaceOrigin,
-                        kRGBA_8888_SkColorType, kPremul_SkAlphaType, SkColorSpace::MakeSRGB()),
-                    "mp_image_from_texture");
-    }, nullptr);
-}
-
-mp_object* mp_image_subset(const mp_object* image, int32_t x, int32_t y, int32_t width, int32_t height) {
-    const auto* source = get<sk_sp<SkImage>>(image);
-    if (source == nullptr) return fail_null<mp_object>("mp_image_subset: not an image");
-    return guarded([&]() -> mp_object* {
-        return wrap((*source)->makeSubset(nullptr, SkIRect::MakeXYWH(x, y, width, height), {}), "mp_image_subset");
     }, nullptr);
 }
 
@@ -191,35 +153,10 @@ mp_object* mp_font_create(const mp_object* typeface, float size) {
     return guarded([&]() -> mp_object* { return new mp_object{SkFont(*face, size)}; }, nullptr);
 }
 
-int32_t mp_font_style(mp_object* font, int32_t flags, float skew_x) {
-    auto* f = font == nullptr ? nullptr : std::get_if<SkFont>(&font->value);
-    if (f == nullptr) return fail(MP_ERR_ARG, "mp_font_style: not a font");
-    f->setSubpixel((flags & MP_FONT_SUBPIXEL) != 0);
-    f->setEmbolden((flags & MP_FONT_EMBOLDEN) != 0);
-    f->setHinting((flags & MP_FONT_SLIGHT_HINTING) != 0 ? SkFontHinting::kSlight : SkFontHinting::kNormal);
-    f->setSkewX(skew_x);
-    return MP_OK;
-}
-
-int32_t mp_font_metrics(const mp_object* font, float out[2]) {
-    const auto* f = get<SkFont>(font);
-    if (f == nullptr || out == nullptr) return fail(MP_ERR_ARG, "mp_font_metrics: not a font");
-    SkFontMetrics m;
-    f->getMetrics(&m);
-    out[0] = m.fAscent;
-    out[1] = m.fDescent;
-    return MP_OK;
-}
-
 float mp_font_measure(const mp_object* font, const char* utf8, int32_t length) {
     const auto* f = get<SkFont>(font);
     if (f == nullptr || utf8 == nullptr || length <= 0) return 0.0f;
     return f->measureText(utf8, static_cast<size_t>(length), SkTextEncoding::kUTF8);
-}
-
-int32_t mp_font_glyph(const mp_object* font, int32_t code_point) {
-    const auto* f = get<SkFont>(font);
-    return f == nullptr ? 0 : f->unicharToGlyph(code_point);
 }
 
 mp_object* mp_path_create(const uint8_t* verbs, int32_t verb_count, const float* points, int32_t point_floats) {
@@ -261,12 +198,7 @@ mp_object* mp_shader_radial(float cx, float cy, float radius, const uint32_t* ar
     if (argb == nullptr || positions == nullptr || count < 2) return fail_null<mp_object>("mp_shader_radial: bad arguments");
     return guarded([&]() -> mp_object* {
         const auto n = static_cast<size_t>(count);
-        std::vector<SkColor4f> colors(n);
-        for (size_t i = 0; i < n; i++) colors[i] = SkColor4f::FromColor(argb[i]);
-        SkGradient::Interpolation interpolation;
-        interpolation.fInPremul = SkGradient::Interpolation::InPremul::kYes;
-        const SkGradient gradient(SkGradient::Colors(colors, {positions, n}, SkTileMode::kClamp), interpolation);
-        return wrap(SkShaders::RadialGradient(SkPoint::Make(cx, cy), radius, gradient), "mp_shader_radial");
+        return wrap(mason::ui::radial_gradient(SkPoint::Make(cx, cy), radius, {argb, n}, {positions, n}), "mp_shader_radial");
     }, nullptr);
 }
 
@@ -300,12 +232,5 @@ mp_object* mp_shader_effect(const mp_object* effect, const uint8_t* uniforms, in
 mp_object* mp_color_filter_modulate(uint32_t argb) {
     return guarded([&]() -> mp_object* {
         return wrap(SkColorFilters::Blend(argb, SkBlendMode::kModulate), "mp_color_filter_modulate");
-    }, nullptr);
-}
-
-mp_object* mp_image_filter_drop_shadow(float dx, float dy, float sigma, uint32_t argb) {
-    return guarded([&]() -> mp_object* {
-        return wrap(SkImageFilters::DropShadow(dx, dy, sigma, sigma, static_cast<SkColor>(argb), nullptr),
-                    "mp_image_filter_drop_shadow");
     }, nullptr);
 }

@@ -37,6 +37,7 @@ int failures = 0;
 
 using Enum = unsigned int;
 constexpr Enum kTexBuffer = 0x8C2A, kTexArray = 0x8C1A;
+constexpr Enum kDepthClamp = 0x864F;
 constexpr int kBlockUnit = 1, kQuadUnit = 7, kModelUnit = 31, kShadowUnit = 6;
 
 // One model as the vertex shader sees it.
@@ -50,6 +51,7 @@ struct Drawn {
     unsigned influences;
     unsigned map;             // the depth array and layer it goes into
     int layer;
+    bool clamped;             // GL_DEPTH_CLAMP was on
 };
 
 struct Fake {
@@ -142,6 +144,7 @@ void FAKE_GLAPI fk_draw_instanced(Enum, int count, Enum, const void* offset, int
         }
         d.map = fake.attached[fake.draw_fbo].first;
         d.layer = fake.attached[fake.draw_fbo].second;
+        d.clamped = fake.on[kDepthClamp];
         fake.draws.push_back(d);
     }
 }
@@ -294,13 +297,13 @@ void host_state() {
     fake.read_fbo = 12;
     const int v[4] = {5, 6, 70, 80};
     std::copy_n(v, 4, fake.viewport);
-    fake.on = {{0x0BE2, true}, {0x0B71, false}, {0x0B44, true}, {0x8037, false}};
+    fake.on = {{0x0BE2, true}, {0x0B71, false}, {0x0B44, true}, {0x8037, false}, {kDepthClamp, false}};
 }
 void check_host_state() {
     CHECK((fake.units[{kBlockUnit, kTexArray}] == 55) && fake.samplers[kBlockUnit] == 66);
     CHECK(fake.active == 9 && fake.program == 77 && fake.array == 88);
     CHECK(fake.draw_fbo == 11 && fake.read_fbo == 12 && fake.viewport[2] == 70 && fake.viewport[3] == 80);
-    CHECK(fake.on[0x0BE2] && !fake.on[0x0B71] && fake.on[0x0B44] && !fake.on[0x8037]);
+    CHECK(fake.on[0x0BE2] && !fake.on[0x0B71] && fake.on[0x0B44] && !fake.on[0x8037] && !fake.on[kDepthClamp]);
     for (unsigned u = kModelUnit; u < kModelUnit + 4; u++) CHECK((fake.units[{u, kTexBuffer}] == 0));
     CHECK(fake.bound[kTexBuffer] == 0);
 }
@@ -412,6 +415,28 @@ void test_sun() {
     msd_destroy(pass);
 }
 
+// A tree far toward a low sun shades the near cascade as it does the far one, whose volume starts nearer to the sun.
+void test_before_the_view() {
+    msd_pass* pass = make();
+    const std::array<msd_caster, 3> casters = {
+        at(0, 500, 0, 1, MSD_SUN),   // before the near plane (y 100)
+        at(0, -500, 0, 1, MSD_SUN),  // beyond the far one: shades nothing in the view
+        at(30, 500, 0, 1, MSD_SUN),  // before it, but beside the view
+    };
+    CHECK(msd_casters_add(pass, casters.data(), 3) == 0);
+    const msd_sun_view view = above(0, 0, 10, 0);
+    CHECK(msd_sun_plan(pass, kOrigin, &view, 1) == MSD_OK);
+    CHECK((wanted(pass) == std::vector<int32_t>{0}));
+    Pose tree(20, 1, 1);
+    CHECK(msd_casters_model(pass, 0, tree.get()) == MSD_OK);
+    host_state();
+    fake.draws.clear();
+    CHECK(msd_sun_draw(pass, nullptr, 500) == MSD_OK);
+    CHECK(fake.draws.size() == 1 && fake.draws[0].clamped);
+    check_host_state();
+    msd_destroy(pass);
+}
+
 void test_point() {
     msd_pass* pass = make();
     mlt_pshadow_settings s;
@@ -458,7 +483,7 @@ void test_point() {
         std::vector<int> layers;
         for (size_t i = static_cast<size_t>(sun_calls); i < fake.draws.size(); i++) layers.push_back(fake.draws[i].layer);
         // Every live layer is copied once at first; then only the ones casters stand in, and once more when they left.
-        if (frame < 2) CHECK((layers == std::vector<int>{0, 7}));
+        if (frame < 2) CHECK((layers == std::vector<int>{0, 7}) && !fake.draws.back().clamped);
         CHECK(fake.blits == (frame == 0 ? 12 : 2));
         CHECK(mlt_pshadow_refreshes(shadows) == 12);
         if (frame < 2) CHECK(fake.draws[static_cast<size_t>(sun_calls)].base_x == 4 && fake.draws.back().base_x == 7);
@@ -499,6 +524,7 @@ int main() {
     mgs_guard(1);
     test_arguments();
     test_sun();
+    test_before_the_view();
     test_point();
     test_pages();
     const std::string left = mgs_report();

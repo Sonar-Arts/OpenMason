@@ -14,7 +14,7 @@ set_tests_properties(import PROPERTIES TIMEOUT 120)
 # The UI runtime (OpenMason #5): its objects, no shared library.
 file(GLOB _ui_tests CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/ui_*_test.cpp)
 list(APPEND _ui_tests ${CMAKE_CURRENT_SOURCE_DIR}/lua_host_test.cpp)
-list(FILTER _ui_tests EXCLUDE REGEX "ui_paint_test")  # needs Skia: at the end of this file
+list(FILTER _ui_tests EXCLUDE REGEX "ui_paint_test|ui_looks_test|ui_doc_")  # need Skia: at the end of this file
 foreach(_file IN LISTS _ui_tests)
     get_filename_component(_test ${_file} NAME_WE)
     string(REGEX REPLACE "_test$" "" _test ${_test})
@@ -31,10 +31,12 @@ foreach(_file IN LISTS _ui_tests)
     add_test(NAME ${_test} COMMAND ${_test})
     set_tests_properties(${_test} PROPERTIES TIMEOUT 60)
 endforeach()
+add_test(NAME ui_script_deadlines COMMAND ui_script --deadlines)  # how long a script may take: a busy machine can miss it
+set_tests_properties(ui_script_deadlines PROPERTIES TIMEOUT 60 LABELS data)
 set_tests_properties(ui_author_assets PROPERTIES TIMEOUT 300)  # writes hundreds of small folders, which Windows is slow at
 
 if(CENDA_BUILD_KERNELS)
-    set(_kernel_tests kernels_smoke audio_engine sound video entity_world physics_world behavior_scheduler nav_world rig character characterize anim_clip anim_graph rig_modifiers locomotion retarget first_person sockets appearance character_edit anim_graph_edit anim_author omo normals import_omo mask morph mesh_pipeline skin_rings sprite_mesh render program sky post tool_catalog atmosphere lights gl_state frame_graph frame_profiler asset_registry replication net settings input compute vram cull particle_gpu terrain shadow model_draw debug_draw volume_inputs tile_array stamp model_edit model_edit_parts model_rig model_load particles scene_file)
+    set(_kernel_tests kernels_smoke audio_engine sound video entity_world physics_world behavior_scheduler nav_world rig character characterize anim_clip anim_graph rig_modifiers locomotion retarget first_person sockets appearance character_edit anim_graph_edit anim_author omo normals import_omo mask morph mesh_pipeline skin_rings sprite_mesh render program sky post tool_catalog atmosphere lights gl_state frame_graph frame_profiler asset_registry replication net settings input compute vram cull particle_gpu terrain shadow model_draw debug_draw volume_inputs tile_array stamp model_edit model_edit_parts model_rig model_load particles particles_sim particles_draw fx_world omfx fx_documents scene_file container)
     foreach(_test IN LISTS _kernel_tests)
         add_executable(${_test} ${_test}_test.cpp)
         target_link_libraries(${_test} PRIVATE cenda_kernels cenda_warnings)
@@ -51,7 +53,17 @@ if(CENDA_BUILD_KERNELS)
         add_test(NAME ${_test} COMMAND ${_test})
     endforeach()
 
-    # net (mnt_*, #221): its hostile peers write to plain sockets.
+    # The C++ helpers a game gets in the SDK (native/host, #224).
+    foreach(_test host_settings host_assets)
+        add_executable(${_test} ${_test}_test.cpp)
+        target_include_directories(${_test} PRIVATE ${CMAKE_SOURCE_DIR}/native/host/include)
+        target_link_libraries(${_test} PRIVATE cenda_kernels cenda_warnings)
+        add_test(NAME ${_test} COMMAND ${_test})
+        set_tests_properties(${_test} PROPERTIES TIMEOUT 60)
+    endforeach()
+
+    # net (mnt_*, #221): its hostile peers write to plain sockets. Never on CI: networking is tested on a developer's machine (release-data).
+    set_tests_properties(net PROPERTIES LABELS data)
     target_sources(net PRIVATE ${CMAKE_SOURCE_DIR}/native/kernels/src/net/socket.cpp)
     target_include_directories(net PRIVATE ${CMAKE_SOURCE_DIR}/native/kernels/src)
     if(WIN32)
@@ -99,6 +111,9 @@ if(CENDA_BUILD_KERNELS)
     target_compile_definitions(model_load PRIVATE
             CENDA_FIXTURES_ROOT="${CMAKE_SOURCE_DIR}/../../test-fixtures/stonebreak/resources"
             MASON_MODEL_DIGESTS="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/model_load/digests.txt")
+    # model_draw: the plans of the player and hair among them.
+    target_link_libraries(model_draw PRIVATE cenda::omformat)
+    target_compile_definitions(model_draw PRIVATE CENDA_FIXTURES_ROOT="${CMAKE_SOURCE_DIR}/../../test-fixtures/stonebreak/resources")
     # import_omo (OpenMason #173): glTF/OBJ scene -> OMO 1.9 document (co_import_*), over the import fixtures.
     target_link_libraries(import_omo PRIVATE cenda::omformat)
     target_compile_definitions(import_omo PRIVATE CENDA_IMPORT_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/import")
@@ -109,8 +124,23 @@ if(CENDA_BUILD_KERNELS)
     # model_edit (OpenMason #6): the model editing core, against edits recorded from the Java it replaced.
     target_compile_definitions(model_edit PRIVATE MASON_MODEL_EDITS="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/model_edit/")
     # particles (mfx_*, OpenMason #200): the runtime's insides too (GPU queue, compiler, presets).
-    target_link_libraries(particles PRIVATE cenda::omformat)
-    target_include_directories(particles PRIVATE ${CMAKE_SOURCE_DIR}/native/kernels/src)
+    foreach(_test particles particles_sim particles_draw fx_world omfx)
+        target_link_libraries(${_test} PRIVATE cenda::omformat)
+        target_include_directories(${_test} PRIVATE ${CMAKE_SOURCE_DIR}/native/kernels/src ${CMAKE_SOURCE_DIR}/native/common)
+        target_compile_definitions(${_test} PRIVATE MASON_PARTICLE_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/particles")
+    endforeach()
+    # fx_documents (mfx_document_*, OpenMason #222): what the Java model of effects said and played, recorded.
+    target_link_libraries(fx_documents PRIVATE cenda::omformat)
+    target_compile_definitions(fx_documents PRIVATE MASON_PARTICLE_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/particles"
+            MASON_REPOSITORY="${CMAKE_SOURCE_DIR}/../..")
+    # Every FX the game ships, from a checkout beside this one: data-intensive, not on CI.
+    add_test(NAME fx_documents_shipped COMMAND fx_documents --data)
+    set_tests_properties(fx_documents_shipped PROPERTIES TIMEOUT 120 LABELS data)
+    # container (mct_*, OpenMason #222): a game's asset containers, against what its Java parsers said.
+    target_link_libraries(container PRIVATE cenda::omformat)
+    target_include_directories(container PRIVATE ${CMAKE_SOURCE_DIR}/native/common)
+    target_compile_definitions(container PRIVATE MASON_CONTAINER_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/container"
+            MASON_EDITOR_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/editor")
     # morph (OpenMason #171): shape keys - rig morph targets, pose morph weights, OMANIM morph tracks.
     target_link_libraries(morph PRIVATE cenda::omformat)
     # normals (OpenMason #169): native corner normals + the editor shading store (co_mesh_normals, co_shading_*).
@@ -121,7 +151,8 @@ if(CENDA_BUILD_KERNELS)
     # anim_clip round-trips every clip of the Stonebreak fixture SBEs (skips them when the folder is absent).
     target_link_libraries(anim_clip PRIVATE cenda::omformat)
     target_compile_definitions(anim_clip PRIVATE
-            CENDA_FIXTURES_DIR="${CMAKE_SOURCE_DIR}/../../test-fixtures/stonebreak/resources/sbe")
+            CENDA_FIXTURES_DIR="${CMAKE_SOURCE_DIR}/../../test-fixtures/stonebreak/resources/sbe"
+            MASON_CLIP_ANSWERS="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/anim_clip/clips.txt")
 
     # Windows has no rpath: the test exes (tests/<Config>/) cannot see cenda_kernels.dll
     # (native/kernels/<Config>/), and the loader's "DLL not found" box then blocks a headless
@@ -140,8 +171,9 @@ if(CENDA_BUILD_KERNELS)
 
     # Each test finishes in well under a second; a hang should fail fast, not stall CI.
     set_tests_properties(omformat_smoke ${_kernel_tests} PROPERTIES TIMEOUT 120)
-    # omo walks ~500 fixture + golden OMOs (16 s release, ~2 min under ASan alone).
-    set_tests_properties(omo PROPERTIES TIMEOUT 900)
+    # Every fixture and golden model (~500; 13 s release, ~2 min under ASan alone): data-intensive, not on CI.
+    add_test(NAME omo_fixtures COMMAND omo --data)
+    set_tests_properties(omo_fixtures PROPERTIES TIMEOUT 900 LABELS data)
 endif()
 
 # Region store (cv_store_*, #120): links the store's object files directly (not the shared lib) so the
@@ -322,6 +354,19 @@ if(TARGET mason_paint)
     endif()
 endif()
 
+# The engine's looks (mason/paint.h) against calls recorded with the Java painters they replaced (fixtures/ui/looks.txt).
+if(TARGET mason_paint)
+    add_executable(ui_looks ui_looks_test.cpp)
+    target_link_libraries(ui_looks PRIVATE mason_paint cenda_warnings)
+    target_compile_definitions(ui_looks PRIVATE UI_LOOKS_FIXTURE="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/ui/looks.txt"
+            UI_PAINT_FONTS="${CMAKE_SOURCE_DIR}/../engine-ui/src/test/resources/fonts")
+    add_test(NAME ui_looks COMMAND ui_looks)
+    set_tests_properties(ui_looks PROPERTIES TIMEOUT 60)
+    if(WIN32)
+        set_tests_properties(ui_looks PROPERTIES ENVIRONMENT_MODIFICATION "PATH=path_list_prepend:$<TARGET_FILE_DIR:mason_paint>")
+    endif()
+endif()
+
 # The painting half of the UI runtime against pictures of the Java painter (fixtures/ui/paint). It links the library's
 # objects, because it looks behind the C ABI.
 if(TARGET mason_paint)
@@ -338,6 +383,37 @@ if(TARGET mason_paint)
     endif()
     add_test(NAME ui_paint COMMAND ui_paint)
     set_tests_properties(ui_paint PROPERTIES TIMEOUT 120)
+endif()
+
+# Running documents over the C ABI (mason/ui.h, mason/ui_author.h), written with ui_doc_rig.hpp. A new ui_doc_*_test.cpp needs no line
+# here. Its DATA_CASEs run as <name>_data with the label "data": never on CI, only with `ctest --preset release-data`. (The first
+# DATA_CASE of a file shows after the next configure.)
+if(TARGET mason_paint)
+    add_library(ui_doc_rig OBJECT ui_doc_rig.cpp)
+    target_link_libraries(ui_doc_rig PRIVATE mason_paint mason_ui cenda_warnings)  # mason_ui: values, lists, UTF-16
+    target_include_directories(ui_doc_rig PRIVATE $<TARGET_PROPERTY:mason_ui_author,INTERFACE_INCLUDE_DIRECTORIES> ${CMAKE_SOURCE_DIR}/native/common)
+    target_compile_definitions(ui_doc_rig PRIVATE UI_TEST_RESOURCES="${CMAKE_SOURCE_DIR}/../engine-ui/src/test/resources")
+    set_target_properties(ui_doc_rig PROPERTIES MSVC_RUNTIME_LIBRARY MultiThreaded)
+    file(GLOB _ui_doc_tests CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/ui_doc_*_test.cpp)
+    foreach(_file IN LISTS _ui_doc_tests)
+        get_filename_component(_test ${_file} NAME_WE)
+        string(REGEX REPLACE "_test$" "" _test ${_test})
+        add_executable(${_test} ${_file})
+        target_link_libraries(${_test} PRIVATE ui_doc_rig mason_paint mason_ui cenda_warnings)
+        set_target_properties(${_test} PROPERTIES MSVC_RUNTIME_LIBRARY MultiThreaded)
+        add_test(NAME ${_test} COMMAND ${_test})
+        set_tests_properties(${_test} PROPERTIES TIMEOUT 60)
+        set(_names ${_test})
+        file(STRINGS ${_file} _data REGEX "^DATA_CASE\\(")
+        if(_data)
+            add_test(NAME ${_test}_data COMMAND ${_test} --data)
+            set_tests_properties(${_test}_data PROPERTIES TIMEOUT 600 LABELS data)
+            list(APPEND _names ${_test}_data)
+        endif()
+        if(WIN32)
+            set_tests_properties(${_names} PROPERTIES ENVIRONMENT_MODIFICATION "PATH=path_list_prepend:$<TARGET_FILE_DIR:mason_paint>")
+        endif()
+    endforeach()
 endif()
 
 # The C++ editor without its window (apps/editor, OpenMason #7). Its plugins: fixtures/editor/plugins; the game files it

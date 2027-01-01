@@ -1,5 +1,7 @@
 package com.openmason.engine.rendering.water;
 
+import com.openmason.engine.abi.RenderAbi.cx_underwater_settings;
+
 import java.lang.foreign.MemorySegment;
 import java.lang.foreign.ValueLayout;
 
@@ -33,40 +35,40 @@ public final class UnderwaterSettings {
     /** Writes the struct into {@code out} (at least {@link #BYTES}). */
     public void writeTo(MemorySegment out) {
         for (int i = 0; i < 3; i++) {
-            out.set(F32, i * 4L, extinction[i]);
-            out.set(F32, 12 + i * 4L, scatterColor[i]);
+            cx_underwater_settings.set_extinction(out, i, extinction[i]);
+            cx_underwater_settings.set_scatter_color(out, i, scatterColor[i]);
         }
-        out.set(F32, 24, depthFalloff);
-        out.set(F32, 28, minLight);
-        out.set(F32, 32, causticsStrength);
-        out.set(F32, 36, causticsScale);
-        out.set(F32, 40, causticsDepth);
-        out.set(F32, 44, shaftStrength);
-        out.set(I32, 48, shaftSteps);
-        out.set(F32, 52, shaftDistance);
-        out.set(F32, 56, shaftScale);
-        out.set(F32, 60, distortion);
-        out.set(F32, 64, patternPeriod);
+        cx_underwater_settings.set_depth_falloff(out, depthFalloff);
+        cx_underwater_settings.set_min_light(out, minLight);
+        cx_underwater_settings.set_caustics_strength(out, causticsStrength);
+        cx_underwater_settings.set_caustics_scale(out, causticsScale);
+        cx_underwater_settings.set_caustics_depth(out, causticsDepth);
+        cx_underwater_settings.set_shaft_strength(out, shaftStrength);
+        cx_underwater_settings.set_shaft_steps(out, shaftSteps);
+        cx_underwater_settings.set_shaft_distance(out, shaftDistance);
+        cx_underwater_settings.set_shaft_scale(out, shaftScale);
+        cx_underwater_settings.set_distortion(out, distortion);
+        cx_underwater_settings.set_pattern_period(out, patternPeriod);
     }
 
     /** Reads the struct from {@code in}. */
     public static UnderwaterSettings readFrom(MemorySegment in) {
         UnderwaterSettings s = new UnderwaterSettings();
         for (int i = 0; i < 3; i++) {
-            s.extinction[i] = in.get(F32, i * 4L);
-            s.scatterColor[i] = in.get(F32, 12 + i * 4L);
+            s.extinction[i] = cx_underwater_settings.get_extinction(in, i);
+            s.scatterColor[i] = cx_underwater_settings.get_scatter_color(in, i);
         }
-        s.depthFalloff = in.get(F32, 24);
-        s.minLight = in.get(F32, 28);
-        s.causticsStrength = in.get(F32, 32);
-        s.causticsScale = in.get(F32, 36);
-        s.causticsDepth = in.get(F32, 40);
-        s.shaftStrength = in.get(F32, 44);
-        s.shaftSteps = in.get(I32, 48);
-        s.shaftDistance = in.get(F32, 52);
-        s.shaftScale = in.get(F32, 56);
-        s.distortion = in.get(F32, 60);
-        s.patternPeriod = in.get(F32, 64);
+        s.depthFalloff = cx_underwater_settings.get_depth_falloff(in);
+        s.minLight = cx_underwater_settings.get_min_light(in);
+        s.causticsStrength = cx_underwater_settings.get_caustics_strength(in);
+        s.causticsScale = cx_underwater_settings.get_caustics_scale(in);
+        s.causticsDepth = cx_underwater_settings.get_caustics_depth(in);
+        s.shaftStrength = cx_underwater_settings.get_shaft_strength(in);
+        s.shaftSteps = cx_underwater_settings.get_shaft_steps(in);
+        s.shaftDistance = cx_underwater_settings.get_shaft_distance(in);
+        s.shaftScale = cx_underwater_settings.get_shaft_scale(in);
+        s.distortion = cx_underwater_settings.get_distortion(in);
+        s.patternPeriod = cx_underwater_settings.get_pattern_period(in);
         return s;
     }
 }

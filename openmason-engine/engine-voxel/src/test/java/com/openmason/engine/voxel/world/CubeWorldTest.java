@@ -299,7 +299,6 @@ class CubeWorldTest {
 
     @Test
     void faceRulesThroughTheBinding() {
-        assumeTrue(CendaVoxelWorld.hasMesher() && CendaVoxelWorld.FACE_RULE_ADD != null, "library without face rules");
         world.createCube(0, 0, 0, AIR);
         world.set(5, 5, 5, GLASS);
         assertEquals(6, world.meshCube(0, 0, 0, 0).cutoutCount());
@@ -323,7 +322,6 @@ class CubeWorldTest {
 
     @Test
     void neighbourShapesThroughTheBinding() {
-        assumeTrue(CendaVoxelWorld.hasMesher() && CendaVoxelWorld.SHAPE_DEFINE != null, "library without shapes");
         // A one-quad "arm" model reaching east, drawn when the east neighbour is stone (an IDS atom).
         float[] pos = {0.5f, 0, 0.4f, 1, 0, 0.4f, 1, 1, 0.4f, 0.5f, 1, 0.4f};
         world.defineModel(9, List.of(new CubeWorld.ModelQuad(pos, new float[8], new float[]{0, 0, -1}, 33, 2, 0)));

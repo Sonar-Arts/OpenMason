@@ -1,5 +1,8 @@
 package com.openmason.engine.rendering.volume;
 
+import com.openmason.engine.abi.RenderAbi;
+import com.openmason.engine.abi.RenderAbi.cx_volume_settings;
+
 import java.lang.foreign.MemorySegment;
 import java.lang.foreign.ValueLayout;
 
@@ -14,7 +17,7 @@ public final class VolumeSettings {
     /** {@code sizeof(cx_volume_settings)}. */
     public static final long BYTES = 32 * 4;
     /** {@code CX_VOLUME_MAX_CASCADES}. */
-    public static final int MAX_CASCADES = 2;
+    public static final int MAX_CASCADES = RenderAbi.CX_VOLUME_MAX_CASCADES;
 
     public int cascadeCount;
     public final int[] lightTexels = new int[MAX_CASCADES];
@@ -51,73 +54,73 @@ public final class VolumeSettings {
 
     /** Writes the struct into {@code out} (at least {@link #BYTES}). */
     public void writeTo(MemorySegment out) {
-        out.set(I32, 0, cascadeCount);
+        cx_volume_settings.set_cascade_count(out, cascadeCount);
         for (int c = 0; c < MAX_CASCADES; c++) {
-            out.set(I32, 4 + c * 4L, lightTexels[c]);
-            out.set(I32, 12 + c * 4L, lightLayers[c]);
-            out.set(F32, 20 + c * 4L, lightTexel[c]);
+            cx_volume_settings.set_light_texels(out, c, lightTexels[c]);
+            cx_volume_settings.set_light_layers(out, c, lightLayers[c]);
+            cx_volume_settings.set_light_texel(out, c, lightTexel[c]);
         }
-        out.set(F32, 28, lightReach);
-        out.set(F32, 32, skyReach);
-        out.set(F32, 36, minLightSlope);
-        out.set(I32, 40, bakeBudget);
-        out.set(I32, 44, maxBakeSteps);
-        out.set(I32, 48, divisor);
-        out.set(I32, 52, interleave);
-        out.set(I32, 56, maxSteps);
-        out.set(F32, 60, minStep);
-        out.set(F32, 64, maxStep);
-        out.set(F32, 68, stepGrowth);
-        out.set(F32, 72, emptyStride);
-        out.set(F32, 76, maxStepDepth);
-        out.set(F32, 80, minTransmittance);
-        out.set(F32, 84, lowStride);
-        out.set(F32, 88, localLightStep);
-        out.set(F32, 92, cheapLightBelow);
-        out.set(F32, 96, localSkyStep);
-        out.set(I32, 100, localQuality);
-        out.set(F32, 104, lodFootprint);
-        out.set(F32, 108, lodDither);
-        out.set(F32, 112, historyWeight);
-        out.set(F32, 116, farDistance);
-        out.set(F32, 120, depthTolerance);
-        out.set(F32, 124, compositeDither);
+        cx_volume_settings.set_light_reach(out, lightReach);
+        cx_volume_settings.set_sky_reach(out, skyReach);
+        cx_volume_settings.set_min_light_slope(out, minLightSlope);
+        cx_volume_settings.set_bake_budget(out, bakeBudget);
+        cx_volume_settings.set_max_bake_steps(out, maxBakeSteps);
+        cx_volume_settings.set_divisor(out, divisor);
+        cx_volume_settings.set_interleave(out, interleave);
+        cx_volume_settings.set_max_steps(out, maxSteps);
+        cx_volume_settings.set_min_step(out, minStep);
+        cx_volume_settings.set_max_step(out, maxStep);
+        cx_volume_settings.set_step_growth(out, stepGrowth);
+        cx_volume_settings.set_empty_stride(out, emptyStride);
+        cx_volume_settings.set_max_step_depth(out, maxStepDepth);
+        cx_volume_settings.set_min_transmittance(out, minTransmittance);
+        cx_volume_settings.set_low_stride(out, lowStride);
+        cx_volume_settings.set_local_light_step(out, localLightStep);
+        cx_volume_settings.set_cheap_light_below(out, cheapLightBelow);
+        cx_volume_settings.set_local_sky_step(out, localSkyStep);
+        cx_volume_settings.set_local_quality(out, localQuality);
+        cx_volume_settings.set_lod_footprint(out, lodFootprint);
+        cx_volume_settings.set_lod_dither(out, lodDither);
+        cx_volume_settings.set_history_weight(out, historyWeight);
+        cx_volume_settings.set_far_distance(out, farDistance);
+        cx_volume_settings.set_depth_tolerance(out, depthTolerance);
+        cx_volume_settings.set_composite_dither(out, compositeDither);
     }
 
     /** Reads the struct from {@code in}. */
     public static VolumeSettings readFrom(MemorySegment in) {
         VolumeSettings s = new VolumeSettings();
-        s.cascadeCount = in.get(I32, 0);
+        s.cascadeCount = cx_volume_settings.get_cascade_count(in);
         for (int c = 0; c < MAX_CASCADES; c++) {
-            s.lightTexels[c] = in.get(I32, 4 + c * 4L);
-            s.lightLayers[c] = in.get(I32, 12 + c * 4L);
-            s.lightTexel[c] = in.get(F32, 20 + c * 4L);
+            s.lightTexels[c] = cx_volume_settings.get_light_texels(in, c);
+            s.lightLayers[c] = cx_volume_settings.get_light_layers(in, c);
+            s.lightTexel[c] = cx_volume_settings.get_light_texel(in, c);
         }
-        s.lightReach = in.get(F32, 28);
-        s.skyReach = in.get(F32, 32);
-        s.minLightSlope = in.get(F32, 36);
-        s.bakeBudget = in.get(I32, 40);
-        s.maxBakeSteps = in.get(I32, 44);
-        s.divisor = in.get(I32, 48);
-        s.interleave = in.get(I32, 52);
-        s.maxSteps = in.get(I32, 56);
-        s.minStep = in.get(F32, 60);
-        s.maxStep = in.get(F32, 64);
-        s.stepGrowth = in.get(F32, 68);
-        s.emptyStride = in.get(F32, 72);
-        s.maxStepDepth = in.get(F32, 76);
-        s.minTransmittance = in.get(F32, 80);
-        s.lowStride = in.get(F32, 84);
-        s.localLightStep = in.get(F32, 88);
-        s.cheapLightBelow = in.get(F32, 92);
-        s.localSkyStep = in.get(F32, 96);
-        s.localQuality = in.get(I32, 100);
-        s.lodFootprint = in.get(F32, 104);
-        s.lodDither = in.get(F32, 108);
-        s.historyWeight = in.get(F32, 112);
-        s.farDistance = in.get(F32, 116);
-        s.depthTolerance = in.get(F32, 120);
-        s.compositeDither = in.get(F32, 124);
+        s.lightReach = cx_volume_settings.get_light_reach(in);
+        s.skyReach = cx_volume_settings.get_sky_reach(in);
+        s.minLightSlope = cx_volume_settings.get_min_light_slope(in);
+        s.bakeBudget = cx_volume_settings.get_bake_budget(in);
+        s.maxBakeSteps = cx_volume_settings.get_max_bake_steps(in);
+        s.divisor = cx_volume_settings.get_divisor(in);
+        s.interleave = cx_volume_settings.get_interleave(in);
+        s.maxSteps = cx_volume_settings.get_max_steps(in);
+        s.minStep = cx_volume_settings.get_min_step(in);
+        s.maxStep = cx_volume_settings.get_max_step(in);
+        s.stepGrowth = cx_volume_settings.get_step_growth(in);
+        s.emptyStride = cx_volume_settings.get_empty_stride(in);
+        s.maxStepDepth = cx_volume_settings.get_max_step_depth(in);
+        s.minTransmittance = cx_volume_settings.get_min_transmittance(in);
+        s.lowStride = cx_volume_settings.get_low_stride(in);
+        s.localLightStep = cx_volume_settings.get_local_light_step(in);
+        s.cheapLightBelow = cx_volume_settings.get_cheap_light_below(in);
+        s.localSkyStep = cx_volume_settings.get_local_sky_step(in);
+        s.localQuality = cx_volume_settings.get_local_quality(in);
+        s.lodFootprint = cx_volume_settings.get_lod_footprint(in);
+        s.lodDither = cx_volume_settings.get_lod_dither(in);
+        s.historyWeight = cx_volume_settings.get_history_weight(in);
+        s.farDistance = cx_volume_settings.get_far_distance(in);
+        s.depthTolerance = cx_volume_settings.get_depth_tolerance(in);
+        s.compositeDither = cx_volume_settings.get_composite_dither(in);
         return s;
     }
 }

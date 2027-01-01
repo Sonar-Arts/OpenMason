@@ -1,7 +1,6 @@
 package com.openmason.engine.animgraph;
 
 import com.openmason.engine.anim.AnimClipDocument;
-import com.openmason.engine.character.CharacterProfile;
 import com.openmason.engine.character.Retargeter;
 import com.openmason.engine.rig.JointPalette;
 import com.openmason.engine.rig.RigPoser;
@@ -64,9 +63,9 @@ class RetargetGraphTest {
         for (AnimClipDocument.Track t : clip.tracks()) {
             int j = ch.rig().find(t.partId());
             Vector3f rest = new Vector3f(ch.rig().joints().get(j).pos());
-            List<com.openmason.engine.format.oma.ParsedKeyframe> keys = new ArrayList<>();
-            for (com.openmason.engine.format.oma.ParsedKeyframe k : t.keys()) {
-                keys.add(new com.openmason.engine.format.oma.ParsedKeyframe(k.time(), new Vector3f(rest), k.rotation(), k.scale(), k.easing()));
+            List<AnimClipDocument.Key> keys = new ArrayList<>();
+            for (AnimClipDocument.Key k : t.keys()) {
+                keys.add(new AnimClipDocument.Key(k.time(), new Vector3f(rest), k.rotationDeg(), k.scale(), k.easing()));
             }
             clip.setTrack(new AnimClipDocument.Track(t.partId(), t.partName(), t.role(), t.bone(), keys));
         }

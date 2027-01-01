@@ -51,6 +51,14 @@ bool is_sound_path(const std::string& path) {
     }
 }
 
+std::string_view text_of(const Bytes& data) { return {reinterpret_cast<const char*>(data.data()), data.size()}; }
+
+Bytes bytes_of(std::string_view text) {
+    Bytes out(text.size());
+    if (!text.empty()) std::memcpy(out.data(), text.data(), text.size());
+    return out;
+}
+
 std::string sha256(std::span<const std::byte> data) {
     return mason::sha256({reinterpret_cast<const char*>(data.data()), data.size()});
 }
@@ -62,14 +70,6 @@ namespace {
 constexpr std::size_t kMaxEntries = 4096;
 constexpr std::uint64_t kMaxEntry = 64ULL << 20U;
 constexpr std::uint64_t kMaxTotal = 256ULL << 20U;
-
-std::string_view text_of(const Bytes& data) { return {reinterpret_cast<const char*>(data.data()), data.size()}; }
-
-Bytes bytes_of(const std::string& text) {
-    Bytes out(text.size());
-    if (!text.empty()) std::memcpy(out.data(), text.data(), text.size());
-    return out;
-}
 
 // `text` as a file name.
 std::string file_stem(const std::string& text) {
@@ -91,14 +91,18 @@ std::string unique_path(const char* folder, const std::string& stem, const std::
     return path;
 }
 
-Files entries_of(std::span<const std::byte> archive) {
+}  // namespace
+
+namespace detail {
+
+Files entries_of(std::span<const std::byte> archive, const std::string& kind) {
     std::vector<ZipEntry> entries;
     try {
         entries = read_zip(archive);
     } catch (const format_error& e) {
-        throw format_error(std::string("damaged .omfx archive: ") + e.what());
+        throw format_error("damaged " + kind + " archive: " + e.what());
     }
-    if (entries.size() > kMaxEntries) throw format_error(cat(".omfx has more than ", kMaxEntries, " entries"));
+    if (entries.size() > kMaxEntries) throw format_error(cat(kind, " has more than ", kMaxEntries, " entries"));
     Files out;
     std::uint64_t total = 0;
     for (ZipEntry& e : entries) {
@@ -109,15 +113,19 @@ Files entries_of(std::span<const std::byte> archive) {
         }
         total += e.data.size();
         if (e.data.size() > kMaxEntry || total > kMaxTotal) {
-            throw format_error(cat(".omfx entry '", e.name, "' is too large (limit ", kMaxEntry, " bytes per entry, ",
+            throw format_error(cat(kind, " entry '", e.name, "' is too large (limit ", kMaxEntry, " bytes per entry, ",
                                    kMaxTotal, " in all)"));
         }
         if (!out.emplace(e.name, std::move(e.data)).second) {
-            throw format_error(".omfx entry '" + e.name + "' appears twice");
+            throw format_error(kind + " entry '" + e.name + "' appears twice");
         }
     }
     return out;
 }
+
+}  // namespace detail
+
+namespace {
 
 void check_sprite(const EmbeddedSprite& s) {
     if (is_png(s.bytes)) {
@@ -188,9 +196,12 @@ bool is_archive(std::span<const std::byte> b) {
 
 Document read(std::span<const std::byte> archive, const EffectCheck& check) {
     if (!is_archive(archive)) {
-        throw format_error("not an .omfx v2 archive (v1 particle libraries are JSON: use OmfxMigration)");
+        throw format_error("not an .omfx v2 archive (version 1, a library of effects, is JSON)");
     }
-    const Files entries = entries_of(archive);
+    return detail::document_of(entries_of(archive, ".omfx"), check);
+}
+
+Document detail::document_of(const Files& entries, const EffectCheck& check) {
     const auto entry = [&](const char* name) -> std::string_view {
         const auto e = entries.find(name);
         if (e == entries.end()) throw format_error(cat("not an .omfx v2 document: ", name, " is missing"));
@@ -206,7 +217,7 @@ Document read(std::span<const std::byte> archive, const EffectCheck& check) {
         return std::string(yyjson_get_str(v), yyjson_get_len(v));
     };
     const std::string format = string_member("format").value_or("");
-    if (format != "openmason.fx") throw format_error(cat(kManifest, ": format must be 'openmason.fx', got '", format, "'"));
+    if (format != kFormat) throw format_error(cat(kManifest, ": format must be '", kFormat, "', got '", format, "'"));
     yyjson_val* version = yyjson_obj_get(m, "version");
     if (!yyjson_is_int(version)) throw format_error(cat(kManifest, ": 'version' must be an integer"));
     const auto number = static_cast<std::int64_t>(yyjson_get_num(version));
@@ -260,7 +271,24 @@ Document read(std::span<const std::byte> archive, const EffectCheck& check) {
     return out;
 }
 
-Bytes write(const Document& d) {
+void detail::write_foreign(jackson::Writer& w, const Document& d) {
+    for (const auto& [key, value] : d.foreign_fields) {
+        w.key(key);
+        w.raw(value);
+    }
+    if (d.extensions.empty()) return;
+    w.key("extensions");
+    w.begin_object();
+    for (const auto& [key, value] : d.extensions) {
+        w.key(key);
+        w.raw(value);
+    }
+    w.end_object();
+}
+
+Bytes write(const Document& d) { return write_zip(entries_for(d)); }
+
+std::vector<ZipEntry> detail::entries_for(const Document& d) {
     try {
         validate(d);
     } catch (const std::invalid_argument& e) {
@@ -285,23 +313,11 @@ Bytes write(const Document& d) {
 
     jackson::Writer w(false);
     w.begin_object();
-    w.field("format", "openmason.fx");
-    w.field_int("version", 2);
+    w.field("format", kFormat);
+    w.field_int("version", kVersion);
     w.field("id", d.system.name);
     w.field("author", d.author);
-    for (const auto& [key, value] : d.foreign_fields) {
-        w.key(key);
-        w.raw(value);
-    }
-    if (!d.extensions.empty()) {
-        w.key("extensions");
-        w.begin_object();
-        for (const auto& [key, value] : d.extensions) {
-            w.key(key);
-            w.raw(value);
-        }
-        w.end_object();
-    }
+    write_foreign(w, d);
     w.end_object();
 
     std::vector<ZipEntry> entries;
@@ -311,7 +327,7 @@ Bytes write(const Document& d) {
     for (const Files* group : {&d.sounds, &d.extra}) {
         for (const auto& [path, data] : *group) entries.push_back({path, data, false});
     }
-    return write_zip(entries);
+    return entries;
 }
 
 std::string system_json(const Document& d) {
@@ -338,6 +354,50 @@ Document with_system_json(const Document& d, std::string_view text, const Effect
     } catch (const std::invalid_argument& e) {
         throw format_error(std::string("invalid .omfx document: ") + e.what());
     }
+    return out;
+}
+
+std::string write_text(const Document& d) {
+    jackson::Writer w(false);
+    w.begin_object();
+    w.field("format", kFormat);
+    w.field_int("version", kVersion);
+    w.field("id", d.system.name);
+    w.field("author", d.author);
+    w.key("system");
+    w.raw(system_json(d));
+    w.end_object();
+    return w.take();
+}
+
+Document read_text(std::string_view text, const EffectCheck& check) {
+    const json::DocPtr doc = parse(text, "FX text");
+    yyjson_val* root = yyjson_doc_get_root(doc.get());
+    const auto member = [&](const char* key) {
+        yyjson_val* v = yyjson_obj_get(root, key);
+        return yyjson_is_str(v) ? std::string(yyjson_get_str(v), yyjson_get_len(v)) : std::string();
+    };
+    yyjson_val* version = yyjson_obj_get(root, "version");
+    if (member("format") != kFormat || !yyjson_is_int(version) || yyjson_get_int(version) != kVersion) {
+        throw format_error(cat("FX text: format must be '", kFormat, "', version ", kVersion));
+    }
+    Document empty;
+    empty.system.name = member("id");
+    empty.author = member("author");
+    if (blank(empty.system.name)) throw format_error("FX text: 'id' must be a non-blank string");
+    for (const auto& [key, value] : raw_members(text)) {
+        if (key == "system") return with_system_json(empty, value, check);
+    }
+    throw format_error("FX text: 'system' is missing");
+}
+
+Document playing(const Effect& effect, std::int32_t burst, const std::vector<Effect>& others) {
+    Document out;
+    out.system = single(effect, burst);
+    std::vector<Effect> all = others;
+    std::erase_if(all, [&](const Effect& e) { return e.name == effect.name; });
+    all.push_back(effect);
+    out.effects = in_order(out.system, all);
     return out;
 }
 

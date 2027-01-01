@@ -1,5 +1,7 @@
 package com.openmason.engine.rendering.water;
 
+import com.openmason.engine.abi.RenderAbi.cx_underwater_frame;
+
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
@@ -13,7 +15,7 @@ import java.lang.foreign.ValueLayout;
 public final class UnderwaterFrame {
 
     /** {@code sizeof(cx_underwater_frame)}. */
-    public static final long BYTES = 208;
+    public static final long BYTES = cx_underwater_frame.BYTES;
 
     /** The render origin, blocks. */
     public long originX, originY, originZ;
@@ -33,29 +35,26 @@ public final class UnderwaterFrame {
     public int sceneDepthUnit;
     public int sceneColorUnit;
 
-    private static final ValueLayout.OfLong I64 = ValueLayout.JAVA_LONG;
-    private static final ValueLayout.OfInt I32 = ValueLayout.JAVA_INT;
     private static final ValueLayout.OfFloat F32 = ValueLayout.JAVA_FLOAT;
 
     private final float[] matrix = new float[16];
 
     /** Writes the struct into {@code out} (at least {@link #BYTES}, 8-byte aligned). */
     public void writeTo(MemorySegment out) {
-        out.set(I64, 0, originX);
-        out.set(I64, 8, originY);
-        out.set(I64, 16, originZ);
-        long at = 24;
-        at = put(out, at, projection);
-        at = put(out, at, view);
-        at = put(out, at, camera);
-        out.set(F32, at, surfaceY);
-        out.set(F32, at + 4, time);
+        cx_underwater_frame.set_origin(out, 0, originX);
+        cx_underwater_frame.set_origin(out, 1, originY);
+        cx_underwater_frame.set_origin(out, 2, originZ);
+        long at = put(out, cx_underwater_frame.projection, projection);
+        at = put(out, cx_underwater_frame.view, view);
+        at = put(out, cx_underwater_frame.camera, camera);
+        cx_underwater_frame.set_surface_y(out, surfaceY);
+        cx_underwater_frame.set_time(out, time);
         at += 8;
-        at = put(out, at, sunDirection);
-        at = put(out, at, sunColor);
-        out.set(F32, at, ambient);
-        out.set(I32, at + 4, sceneDepthUnit);
-        out.set(I32, at + 8, sceneColorUnit);
+        at = put(out, cx_underwater_frame.sun_direction, sunDirection);
+        at = put(out, cx_underwater_frame.sun_color, sunColor);
+        cx_underwater_frame.set_ambient(out, ambient);
+        cx_underwater_frame.set_scene_depth_unit(out, sceneDepthUnit);
+        cx_underwater_frame.set_scene_color_unit(out, sceneColorUnit);
         at += 12;
         if (at != BYTES) throw new IllegalStateException("cx_underwater_frame layout drifted: " + at);
     }

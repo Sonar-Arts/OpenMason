@@ -1,17 +1,10 @@
 package com.openmason.engine.video;
 
-import com.openmason.engine.cenda.CendaKernels;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import com.openmason.engine.abi.VideoAbi;
 
 import java.lang.foreign.Arena;
-import java.lang.foreign.FunctionDescriptor;
-import java.lang.foreign.Linker;
 import java.lang.foreign.MemorySegment;
-import java.lang.foreign.SymbolLookup;
 import java.lang.foreign.ValueLayout;
-import java.lang.invoke.MethodHandle;
-import java.nio.file.Path;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 
 /**
@@ -24,71 +17,13 @@ import java.util.concurrent.locks.ReentrantReadWriteLock;
  */
 public final class CendaVideo {
 
-    private static final Logger LOGGER = LoggerFactory.getLogger(CendaVideo.class);
-
-    /** Must equal {@code CMV_ABI_VERSION} in video.h (build-kernels.sh checks both sides). */
-    static final int EXPECTED_ABI = 1;
-
     private static final ValueLayout.OfInt I32 = ValueLayout.JAVA_INT;
-    private static final ValueLayout.OfLong I64 = ValueLayout.JAVA_LONG;
     private static final ValueLayout.OfDouble F64 = ValueLayout.JAVA_DOUBLE;
     private static final ValueLayout ADDR = ValueLayout.ADDRESS;
 
-    private static final String FAILURE;
-    private static final MethodHandle LAST_ERROR;
-    private static final MethodHandle OPEN;
-    private static final MethodHandle INFO;
-    private static final MethodHandle FRAME_AT;
-    private static final MethodHandle CLOSE;
-
-    static {
-        String failure = null;
-        SymbolLookup lookup = null;
-        try {
-            Path lib = CendaKernels.libraryPath().orElse(null);
-            if (lib == null) {
-                failure = "Cenda library not found (searched -Dcenda.kernels.path, CENDA_KERNELS_PATH, the build "
-                    + "folders and the copy packaged in engine-core); build it with openmason-engine/cenda/build-kernels.sh";
-            } else {
-                lookup = SymbolLookup.libraryLookup(lib, Arena.global());
-                MethodHandle abi = Linker.nativeLinker().downcallHandle(
-                    lookup.find("cmv_abi_version").orElseThrow(
-                        () -> new IllegalStateException("library has no video decoder (cmv_abi_version missing)")),
-                    FunctionDescriptor.of(I32));
-                int have = (int) abi.invokeExact();
-                if (have != EXPECTED_ABI) {
-                    failure = "Cenda video at " + lib + " has ABI " + have + " (expected " + EXPECTED_ABI
-                        + "); rebuild with openmason-engine/cenda/build-kernels.sh";
-                    lookup = null;
-                } else {
-                    LOGGER.info("Cenda video (ABI {}) loaded from {}", have, lib);
-                }
-            }
-        } catch (Throwable t) {
-            failure = "Cenda video failed to load: " + t;
-            lookup = null;
-        }
-        if (failure != null) {
-            LOGGER.error("Video disabled: {}", failure);
-        }
-        FAILURE = failure;
-        LAST_ERROR = handle(lookup, "cmv_last_error", FunctionDescriptor.of(ADDR));
-        OPEN = handle(lookup, "cmv_open_memory", FunctionDescriptor.of(ADDR, ADDR, I64));
-        INFO = handle(lookup, "cmv_info", FunctionDescriptor.of(I32, ADDR, ADDR, ADDR, ADDR, ADDR, ADDR));
-        // Not Linker.Option.critical: a backwards seek decodes from the start (up to the whole clip), and a
-        // critical call would hold off GC safepoints for that long. One call per frame, so the transition is noise.
-        FRAME_AT = handle(lookup, "cmv_frame_at", FunctionDescriptor.of(I64, ADDR, F64, ADDR, I32));
-        CLOSE = handle(lookup, "cmv_close", FunctionDescriptor.ofVoid(ADDR));
-    }
+    private static final String FAILURE = VideoAbi.API.failure();
 
     private CendaVideo() {
-    }
-
-    private static MethodHandle handle(SymbolLookup lookup, String name, FunctionDescriptor fd) {
-        if (lookup == null) return null;
-        return lookup.find(name)
-            .map(symbol -> Linker.nativeLinker().downcallHandle(symbol, fd))
-            .orElseThrow(() -> new IllegalStateException("Cenda video symbol missing: " + name));
     }
 
     /** True when the native video decoder loaded and passed its handshake. */
@@ -103,7 +38,7 @@ public final class CendaVideo {
 
     private static String lastError() {
         try {
-            MemorySegment text = (MemorySegment) LAST_ERROR.invokeExact();
+            MemorySegment text = VideoAbi.cmv_last_error();
             return text.reinterpret(1024).getString(0);
         } catch (Throwable t) {
             return "unknown error";
@@ -136,17 +71,17 @@ public final class CendaVideo {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment data = arena.allocate(mpeg.length);
             MemorySegment.copy(mpeg, 0, data, ValueLayout.JAVA_BYTE, 0, mpeg.length);
-            ptr = (MemorySegment) OPEN.invokeExact(data, (long) mpeg.length);
+            ptr = VideoAbi.cmv_open_memory(data, (long) mpeg.length);
             if (ptr.equals(MemorySegment.NULL)) throw new IllegalArgumentException(lastError());
             MemorySegment w = arena.allocate(I32);
             MemorySegment h = arena.allocate(I32);
             MemorySegment f = arena.allocate(F64);
             MemorySegment d = arena.allocate(F64);
             MemorySegment n = arena.allocate(I32);
-            int r = (int) INFO.invokeExact(ptr, w, h, f, d, n);
+            int r = VideoAbi.cmv_info(ptr, w, h, f, d, n);
             if (r != 0) {
                 String why = lastError();
-                CLOSE.invokeExact(ptr);
+                VideoAbi.cmv_close(ptr);
                 throw new IllegalStateException("cmv_info failed: " + why);
             }
             width = w.get(I32, 0);
@@ -154,8 +89,6 @@ public final class CendaVideo {
             fps = f.get(F64, 0);
             duration = d.get(F64, 0);
             frameCount = n.get(I32, 0);
-        } catch (Throwable t) {
-            throw rethrow(t);
         }
         return new Video(ptr, width, height, fps, duration, frameCount);
     }
@@ -230,7 +163,7 @@ public final class CendaVideo {
             guard.readLock().lock();
             try {
                 if (closed) return -1;
-                long index = (long) FRAME_AT.invokeExact(ptr, seconds, rgba, width * 4);
+                long index = VideoAbi.cmv_frame_at(ptr, seconds, rgba, width * 4);
                 if (index < 0) {
                     copied = -1;  // the native side starts over too
                     throw new IllegalStateException("video decode failed: " + lastError());
@@ -240,8 +173,6 @@ public final class CendaVideo {
                     copied = index;
                 }
                 return (int) index;
-            } catch (Throwable t) {
-                throw rethrow(t);
             } finally {
                 guard.readLock().unlock();
             }
@@ -254,10 +185,8 @@ public final class CendaVideo {
             try {
                 if (closed) return;
                 closed = true;
-                CLOSE.invokeExact(ptr);
+                VideoAbi.cmv_close(ptr);
                 arena.close();
-            } catch (Throwable t) {
-                throw rethrow(t);
             } finally {
                 guard.writeLock().unlock();
             }

@@ -144,6 +144,14 @@ void test_bones_and_parts_under_bones() {
     xform(skin.data() + 32, v, out);
     CHECK(near(out[0], -2.f) && near(out[1], 1.f));
 
+    // The same pose from explicit locals.
+    std::vector<float> locals(27, 0.f), skin2(48);
+    for (size_t i = 0; i < 3; ++i) locals[i * 9 + 6] = locals[i * 9 + 7] = locals[i * 9 + 8] = 1.f;
+    locals[1] = 1.f;
+    locals[5] = 90.f;
+    CHECK(cr_rig_pose_locals(rig, locals.data(), nullptr, 0, nullptr, skin2.data(), nullptr, nullptr) == CR_OK);
+    for (size_t i = 0; i < 48; ++i) CHECK(near(skin[i], skin2[i]));
+
     // Head tracking extra on the head bone: yaw 90 turns the skull's +X offset to -Z.
     cr_joint_extra ex{1, 90.f, 0.f, {0.f, 0.f, 0.f}};
     CHECK(cr_rig_pose(rig, nullptr, 0.f, nullptr, 0, &ex, 1, nullptr, skin.data(), nullptr, nullptr) == CR_OK);
@@ -214,6 +222,34 @@ void test_sampling() {
     cr_clip* ce = cr_clip_create(&desc, &t2, 1, e, 2, tid, nullptr, nullptr, 0);
     CHECK(cr_clip_sample_track(ce, 0, 0.5f, pos, rot, scl) == CR_OK && near(rot[1], 10.f));  // 0.125*80
     cr_clip_destroy(ce);
+}
+
+// Every curve goes from 0 to 1 and never back; STEP holds until the end. The middles are the formulas of the Java curves.
+void test_easing_curves() {
+    const cr_track_desc track{0, 2};
+    const char* id = "x";
+    const cr_clip_desc desc{1.f, 0, CR_LAYER_BASE, 0, 0.f, 0.f};
+    struct Curve {
+        int32_t easing;
+        float quarter, half;
+    };
+    const Curve curves[] = {{CR_EASE_LINEAR, 0.25f, 0.5f}, {CR_EASE_IN, 0.015625f, 0.125f}, {CR_EASE_OUT, 0.578125f, 0.875f},
+                            {CR_EASE_IN_OUT, 0.0625f, 0.5f}, {CR_EASE_STEP, 0.f, 0.f}};
+    for (const Curve& c : curves) {
+        cr_key keys[2] = {key(0.f, 0.f, c.easing), key(1.f, 0.f)};
+        keys[1].pos[0] = 1.f;
+        cr_clip* clip = cr_clip_create(&desc, &track, 1, keys, 2, &id, nullptr, nullptr, 0);
+        const auto at = [&](float t) {
+            float pos[3], rot[3], scale[3];
+            CHECK(cr_clip_sample_track(clip, 0, t, pos, rot, scale) == CR_OK);
+            return pos[0];
+        };
+        CHECK(at(0.f) == 0.f && at(1.f) == 1.f && at(2.f) == 1.f);
+        CHECK(near(at(0.25f), c.quarter, 1e-6f) && near(at(0.5f), c.half, 1e-6f));
+        for (int i = 1; i <= 20; ++i) CHECK(at(static_cast<float>(i) / 20.f) >= at(static_cast<float>(i - 1) / 20.f) - 1e-6f);
+        CHECK(c.easing != CR_EASE_STEP || at(0.999f) == 0.f);
+        cr_clip_destroy(clip);
+    }
 }
 
 void test_overlays_and_binding() {
@@ -293,6 +329,12 @@ void test_skin_ops() {
     float gw[16];
     CHECK(cr_skin_get(skin, 0, gj, gw, 16) == 4);
     CHECK(gj[0] == 0 && near(gw[0], 2.f / 3.75f));
+
+    // One joint's weight at every vertex, for a picture of it; with the parts given, an unweighted vertex counts for its part.
+    float of[5];
+    CHECK(cr_skin_joint_weights(skin, 0, part_of, of) == CR_OK && near(of[0], 2.f / 3.75f) && of[1] == 0.f);
+    CHECK(cr_skin_joint_weights(skin, 2, part_of, of) == CR_OK && near(of[0], 0.5f / 3.75f) && of[1] == 1.f && of[4] == 1.f);
+    CHECK(cr_skin_joint_weights(skin, 2, nullptr, of) == CR_OK && near(of[0], 0.5f / 3.75f) && of[1] == 0.f);
 
     // pack: unweighted vertices -> one influence (part joint, 65535); weighted ones sum to exactly 65535.
     CHECK(cr_skin_pack_size(skin) == 4 + 4);  // vertex 0's four + one each for vertices 1..4
@@ -866,6 +908,42 @@ void test_program_matches_rig_pose() {
         CHECK(cr_poses_evaluate(poses, ops, 3, 0, &ex, 1, bm, b.data(), b.data() + 64, nullptr) == CR_OK);
         CHECK(std::memcmp(a.data(), b.data(), a.size() * sizeof(float)) == 0);
     }
+    // A stack given in the wrong order, over a clip and over the rest pose alone: the lower priority goes first.
+    const cr_clip_desc loops{0.7f, 1, CR_LAYER_OVERLAY, 1, 0.f, 0.f}, fades{0.7f, 1, CR_LAYER_OVERLAY, 0, 0.15f, 0.25f};
+    cr_clip* full = cr_clip_create(&loops, bt, 2, bk, 4, oid, nullptr, nullptr, 0);
+    cr_clip* faded = cr_clip_create(&fades, bt, 2, ok, 4, bid, nullptr, nullptr, 0);
+    const cr_clip* const bases[] = {base, nullptr};
+    for (const cr_clip* under : bases) {
+        for (float t : {-0.4f, 0.013f, 0.33f, 0.6f, 1.4f, 2.5f}) {
+            const cr_layer layers[3] = {{over, t * 0.25f + 0.05f, 0.35f}, {full, t, 0.825f}, {faded, t * 0.75f, 1.f}};
+            std::vector<float> a(64 * 2), b(64 * 2);
+            CHECK(cr_rig_pose(rig, under, t, layers, 3, &ex, 1, bm, a.data(), a.data() + 64, nullptr) == CR_OK);
+            std::vector<cr_pose_op> ops{op_of(under != nullptr ? CR_OP_SAMPLE : CR_OP_REST, 0)};
+            ops[0].object = under;
+            ops[0].time = t;
+            for (int l = 2; l >= 0; --l) {
+                cr_pose_op sample = op_of(CR_OP_SAMPLE, 1), lay = op_of(CR_OP_LAYER, 0);
+                sample.object = layers[l].clip;
+                sample.time = layers[l].time;
+                sample.flags = CR_POSE_CLIP_MASK;
+                lay.a = 1;
+                lay.weight = layers[l].weight * cr_clip_weight(layers[l].clip, layers[l].time);
+                lay.mode = CR_BLEND_OVERRIDE;
+                if (lay.weight > 0.f) ops.insert(ops.end(), {sample, lay});
+            }
+            CHECK(cr_poses_evaluate(poses, ops.data(), static_cast<int32_t>(ops.size()), 0, &ex, 1, bm, b.data(), b.data() + 64, nullptr)
+                  == CR_OK);
+            CHECK(std::memcmp(a.data(), b.data(), a.size() * sizeof(float)) == 0);
+        }
+    }
+    cr_clip_destroy(faded);
+    cr_clip_destroy(full);
+    // A sampled pose drives the joints its clip keys.
+    cr_pose_op alone = op_of(CR_OP_SAMPLE, 0);
+    alone.object = base;
+    uint8_t driven[4] = {9, 9, 9, 9};
+    CHECK(cr_poses_run(poses, &alone, 1) == CR_OK && cr_poses_get(poses, 0, nullptr, driven) == CR_OK);
+    CHECK(driven[0] == 1 && driven[1] == 0 && driven[2] == 1 && driven[3] == 0);
     // Errors name the op.
     cr_pose_op bad = op_of(CR_OP_COPY, 0);
     bad.a = 9;
@@ -946,6 +1024,11 @@ void test_blend() {
     CHECK(cr_poses_run(poses, &b, 1) == CR_OK);
     v = locals_of(poses, 3, 2);
     CHECK(near(v[4], 260.f / 3.f, 1e-3f));
+    // Unequal weights need not add up to one: 0 once and 90 twice.
+    float uneven[3] = {1.f, 2.f, 0.f};
+    b.object = uneven;
+    CHECK(cr_poses_run(poses, &b, 1) == CR_OK);
+    CHECK(near(locals_of(poses, 3, 2)[4], 60.f, 1e-4f));
     // A single positive weight copies exactly; the destination may be a source.
     float w1[3] = {0.f, 2.f, 0.f};
     b.object = w1;
@@ -1188,6 +1271,7 @@ int main() {
     test_bones_and_parts_under_bones();
     test_cycles_and_head_fallback();
     test_sampling();
+    test_easing_curves();
     test_overlays_and_binding();
     test_skin_ops();
     test_skin_unbounded();

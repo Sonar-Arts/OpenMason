@@ -1,14 +1,12 @@
 package com.openmason.engine.voxel.stamp;
 
-import com.openmason.engine.cenda.NativeApi;
 import com.openmason.engine.format.mesh.ParsedMeshData;
 import com.openmason.engine.rendering.CendaRender;
+import com.openmason.engine.voxel.abi.StampAbi;
 import com.openmason.engine.voxel.tiles.BlockTiles;
 
 import java.lang.foreign.Arena;
-import java.lang.foreign.FunctionDescriptor;
 import java.lang.foreign.MemorySegment;
-import java.lang.invoke.MethodHandle;
 
 /**
  * A mesh that shows one block outside the world: a drop, the hand, an icon (native: {@code mbs_display_*} in
@@ -17,16 +15,7 @@ import java.lang.invoke.MethodHandle;
  */
 public final class DisplayMesh implements AutoCloseable {
 
-    private static final int ONE_LAYER = 1;
-
-    private static final MethodHandle MODEL = BlockStamps.API.function("mbs_display_model",
-        FunctionDescriptor.of(BlockStamps.ADDR, BlockStamps.ADDR, BlockStamps.ADDR, BlockStamps.I32));
-    private static final MethodHandle CUBE = BlockStamps.API.function("mbs_display_cube",
-        FunctionDescriptor.of(BlockStamps.ADDR, BlockStamps.ADDR));
-    private static final MethodHandle DRAW = BlockStamps.API.function("mbs_display_draw",
-        FunctionDescriptor.of(BlockStamps.I32, BlockStamps.ADDR));
-    private static final MethodHandle DESTROY = BlockStamps.API.function("mbs_display_destroy",
-        FunctionDescriptor.ofVoid(BlockStamps.ADDR));
+    private static final int ONE_LAYER = StampAbi.MBS_ONE_LAYER;
 
     private MemorySegment mesh;
 
@@ -44,10 +33,8 @@ public final class DisplayMesh implements AutoCloseable {
         BlockStamps.API.require();
         CendaRender.requireGl();
         try (Arena arena = Arena.ofConfined()) {
-            return new DisplayMesh((MemorySegment) MODEL.invokeExact(BlockStamps.mesh(arena, model),
+            return new DisplayMesh(StampAbi.mbs_display_model(BlockStamps.mesh(arena, model),
                 BlockStamps.layers(arena, tiles, block, null), oneLayer ? ONE_LAYER : 0));
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
         }
     }
 
@@ -58,30 +45,20 @@ public final class DisplayMesh implements AutoCloseable {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment layers = arena.allocate(BlockStamps.I32, 6);
             for (int side = 0; side < 6; side++) layers.setAtIndex(BlockStamps.I32, side, tiles.layerOf(block, null, side));
-            return new DisplayMesh((MemorySegment) CUBE.invokeExact(layers));
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
+            return new DisplayMesh(StampAbi.mbs_display_cube(layers));
         }
     }
 
     /** Draws it with the current program; no vertex array is bound afterwards. */
     public void draw() {
         if (mesh == null) throw new IllegalStateException("closed");
-        try {
-            BlockStamps.check((int) DRAW.invokeExact(mesh));
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        BlockStamps.check(StampAbi.mbs_display_draw(mesh));
     }
 
     @Override
     public void close() {
         if (mesh == null) return;
-        try {
-            DESTROY.invokeExact(mesh);
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        StampAbi.mbs_display_destroy(mesh);
         mesh = null;
     }
 }

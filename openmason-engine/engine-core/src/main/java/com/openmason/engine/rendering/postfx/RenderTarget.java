@@ -1,6 +1,7 @@
 package com.openmason.engine.rendering.postfx;
 
-import com.openmason.engine.cenda.NativeApi;
+import com.openmason.engine.abi.PostAbi;
+import com.openmason.engine.abi.PostAbi.mpo_target_state;
 import com.openmason.engine.rendering.CendaRender;
 
 import java.lang.foreign.Arena;
@@ -35,45 +36,33 @@ public class RenderTarget {
     public RenderTarget(int width, int height, boolean withDepthTexture, int colorInternalFormat) {
         MasonPost.API.require();
         CendaRender.requireGl();
-        try {
-            target = MasonPost.made((MemorySegment) MasonPost.TARGET_CREATE.invokeExact(width, height, colorInternalFormat,
-                withDepthTexture ? 1 : 0));
-            read();
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        target = MasonPost.made(PostAbi.mpo_target_create(width, height, colorInternalFormat,
+            withDepthTexture ? 1 : 0));
+        read();
     }
 
-    private void read() throws Throwable {
+    private void read() {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment state = arena.allocate(20, 4);
-            MasonPost.checked((int) MasonPost.TARGET_GET.invokeExact(target, state));
-            fboId = state.get(I32, 0);
-            colorTexture = state.get(I32, 4);
-            depthTexture = state.get(I32, 8);
-            width = state.get(I32, 12);
-            height = state.get(I32, 16);
+            MasonPost.checked(PostAbi.mpo_target_get(target, state));
+            fboId = mpo_target_state.get_framebuffer(state);
+            colorTexture = mpo_target_state.get_color(state);
+            depthTexture = mpo_target_state.get_depth(state);
+            width = mpo_target_state.get_width(state);
+            height = mpo_target_state.get_height(state);
         }
     }
 
     /** Binds this framebuffer and sets the viewport to its dimensions. */
     public void bind() {
-        try {
-            MasonPost.TARGET_BIND.invokeExact(target);
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        PostAbi.mpo_target_bind(target);
     }
 
     /** Recreates the attachments at a new size. No-op if the size is unchanged or invalid. */
     public void resize(int newWidth, int newHeight) {
         if (newWidth == width && newHeight == height) return;
-        try {
-            MasonPost.checked((int) MasonPost.TARGET_RESIZE.invokeExact(target, newWidth, newHeight));
-            read();
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        MasonPost.checked(PostAbi.mpo_target_resize(target, newWidth, newHeight));
+        read();
     }
 
     public int getFboId() {
@@ -98,11 +87,7 @@ public class RenderTarget {
     }
 
     public void cleanup() {
-        try {
-            MasonPost.TARGET_DESTROY.invokeExact(target);
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        PostAbi.mpo_target_destroy(target);
         target = MemorySegment.NULL;
         fboId = colorTexture = depthTexture = 0;
     }

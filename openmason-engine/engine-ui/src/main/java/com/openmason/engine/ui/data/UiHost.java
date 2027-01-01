@@ -1,51 +1,58 @@
 package com.openmason.engine.ui.data;
 
-import com.openmason.engine.format.omui.OmuiArchive;
-import com.openmason.engine.ui.runtime.UiDocumentInstance;
-import com.openmason.engine.ui.runtime.UiRuntimeContext;
-import com.openmason.engine.ui.runtime.binding.UiConverters;
-import com.openmason.engine.format.omui.UiDiagnostic;
-import com.openmason.engine.format.omui.UiHostProfile;
-import com.openmason.engine.format.omui.UiRequirements;
-import com.openmason.engine.format.omui.UiValue;
-import com.openmason.engine.format.omui.io.WireCodec;
+import com.openmason.engine.ui.abi.UiDataAbi;
+import com.openmason.engine.ui.runtime.Wire;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.LinkedHashSet;
-import java.util.List;
+import java.lang.foreign.Arena;
+import java.lang.foreign.MemorySegment;
+import java.lang.ref.Reference;
+import java.lang.ref.WeakReference;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Set;
-import java.util.TreeMap;
-import java.util.function.Consumer;
+import java.util.concurrent.CancellationException;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
+import java.util.concurrent.CompletionStage;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicLong;
 
 /**
- * The one host contract every authoring surface talks to (#289): inspector bindings, Lua
- * code-behind (#292) and compiled graphs (#291) all read data and invoke actions through a
- * {@link UiScope} opened here, so they see the same values, the same validation and the same
- * lifetime rules. The game builds one with live sources; the editor preview builds one from
- * fixtures ({@link FixtureHost}) with no game services behind it.
+ * The data and actions a game offers its UI documents (docs/ui-program/ui-data-binding.md). It is native (mason/ui_data.h):
+ * bindings, scripts and graphs of every document that is open on it read the same values under the same rules. Java
+ * registers roots and actions, and runs the handlers.
  *
- * <p>{@link #advanceEpoch} marks a world leave or disconnect: every pending action in every scope
- * is cancelled, and completions from the old world are rejected when they arrive.
+ * <p>UI thread only, but for {@link DataCell#post}, {@link DataCollection#post} and {@link UiThreadQueue#post}.
  */
 public final class UiHost {
 
-    /** Newest Lua {@code ui} API this runtime implements (manifest {@code uiApi}). */
-    public static final int UI_API = 1;
-    /** Layout semantics this runtime lays out. */
-    public static final Set<String> LAYOUT_SEMANTICS = Set.of("flex-1");
+    private static final Logger LOGGER = LoggerFactory.getLogger(UiHost.class);
 
-    private final UiThreadQueue queue = new UiThreadQueue();
-    private final Map<String, Integer> offered = new TreeMap<>();
-    private final Map<String, Integer> providers = new TreeMap<>();
-    private final DataRegistry data = new DataRegistry(queue, this::changed);
-    private final ActionRegistry actions = new ActionRegistry(this::changed);
-    private final Set<UiScope> scopes = new LinkedHashSet<>();
-    private final List<Consumer<String>> epochListeners = new ArrayList<>();
-    private long epoch = 1;
-    private int revision;
+    /** By the number native code knows a host by: a stub that held the host itself would keep it for good. */
+    private static final Map<Long, WeakReference<UiHost>> HOSTS = new ConcurrentHashMap<>();
+    private static final AtomicLong LAST_HOST = new AtomicLong();
+    private static final Map<String, MemorySegment> OPERATIONS = new ConcurrentHashMap<>(); // names as C strings
+
+    private static final class Upcall { // made with the first host
+        static final MemorySegment ASK = UiDataAbi.mud_ask.pointer(UiHost::ask, Arena.global());
+    }
+
+    private final MemorySegment address;
+    private final UiThreadQueue queue = new UiThreadQueue(this);
+    private final DataRegistry data = new DataRegistry(this);
+    private final ActionRegistry actions = new ActionRegistry(this);
+    private final Map<Long, ActionContext> running = new HashMap<>();
+
+    /** @throws IllegalStateException when the native library is missing or of another build */
+    public UiHost() {
+        NativeData.require();
+        long number = LAST_HOST.incrementAndGet();
+        HOSTS.put(number, new WeakReference<>(this));
+        MemorySegment opened = UiDataAbi.mud_open(Upcall.ASK, MemorySegment.ofAddress(number));
+        address = NativeData.own(this, opened, UiDataAbi::mud_close, () -> HOSTS.remove(number));
+    }
 
     public DataRegistry data() {
         return data;
@@ -59,152 +66,151 @@ public final class UiHost {
         return queue;
     }
 
-    /** Runs posted work (async completions, cross-thread data posts). Call once per frame on the UI thread. */
+    /** Runs posted work: tasks, data from other threads, results of actions. Once a frame on the UI thread. */
     public int drain() {
-        return queue.drain();
+        queue.drains();
+        try {
+            return (int) NativeData.down(() -> UiDataAbi.mud_drain(address));
+        } finally {
+            Reference.reachabilityFence(this);
+        }
     }
 
-    /** Declares a contract implemented by host behaviour other than data roots and actions. */
+    /** Declares a contract that something other than data roots and actions implements. */
     public void offer(HostContract contract) {
-        offered.merge(contract.id(), contract.version(), Math::max);
-        changed();
+        call("offer", UiValue.of(contract.id()), UiValue.of(contract.version()));
     }
 
     /** A namespaced widget/draw provider ({@code stonebreak:CrucibleView}) at {@code version}. */
     public void offerProvider(String id, int version) {
-        providers.merge(id, version, Math::max);
-        changed();
-    }
-
-    /** Contract id → newest version, over data roots, actions and {@link #offer}ed contracts. */
-    public Map<String, Integer> contracts() {
-        Map<String, Integer> out = new TreeMap<>(offered);
-        for (DataRoot r : data.roots()) {
-            out.merge(r.contract().id(), r.contract().version(), Math::max);
-        }
-        for (ActionSpec s : actions.specs()) {
-            out.merge(s.contract().id(), s.contract().version(), Math::max);
-        }
-        return Collections.unmodifiableMap(out);
-    }
-
-    public UiHostProfile profile() {
-        return new UiHostProfile(UI_API, LAYOUT_SEMANTICS, contracts(), providers);
-    }
-
-    private record Description(int uiApi, Set<String> layoutSemantics, Map<String, Integer> hostApis,
-                               Map<String, Integer> providers, Map<String, UiValue> roots,
-                               Map<String, UiValue> actions) {
+        call("provider", UiValue.of(id), UiValue.of(version));
     }
 
     /**
-     * This host as data: its profile, and the schema of every data root and action. Saved as JSON it tells an editor
-     * without the game what documents run against (docs/ui-program/ui-data-binding.md).
+     * This host as data: the contracts and providers it offers, and the schema of every root and action. Saved as JSON it
+     * tells an editor without the game what documents run against.
      */
     public UiValue describe() {
-        Map<String, UiValue> roots = new TreeMap<>();
-        data.roots().forEach(r -> roots.put(r.name(), r.wire()));
-        Map<String, UiValue> specs = new TreeMap<>();
-        actions.specs().forEach(s -> specs.put(s.id(), s.wire()));
-        return WireCodec.value(new Description(UI_API, LAYOUT_SEMANTICS, contracts(), providers, roots, specs));
-    }
-
-    /** Requirement check of a document or export against this host (format diagnostics). */
-    public List<UiDiagnostic> check(UiRequirements requirements) {
-        return profile().check(requirements);
-    }
-
-    /** Bumped by every registration; lets a preview notice a host that changed under it. */
-    public int revision() {
-        return revision;
-    }
-
-    // ── scopes and lifetime ────────────────────────────────────────────────
-
-    /**
-     * Opens the scope of one document instance (a screen while it is open).
-     *
-     * @param declaredContracts contract ids the document's manifest lists; an action outside them
-     *                          fails with {@code CAPABILITY_MISSING}. {@code null} skips that check.
-     * @param problems          receives run-time findings (failed results, stale completions)
-     */
-    public UiScope openScope(String documentId, Set<String> declaredContracts, Consumer<UiProblem> problems) {
-        Map<String, Integer> versions = null;
-        if (declaredContracts != null) {
-            versions = new TreeMap<>();
-            for (String id : declaredContracts) {
-                versions.put(id, Integer.MAX_VALUE); // no version declared: any action of the contract
-            }
-        }
-        return openScopeAt(documentId, versions, problems);
+        return call("describe");
     }
 
     /**
-     * Opens a scope whose document declares each contract at a version (manifest
-     * {@code hostApis}). An action introduced ({@link ActionSpec#since}) after the declared
-     * version fails with {@code CAPABILITY_MISSING}: the document was authored against a contract
-     * that did not have it, so it must declare the newer version.
-     *
-     * @param declaredVersions contract id → declared version; {@code null} skips both checks
-     */
-    public UiScope openScopeAt(String documentId, Map<String, Integer> declaredVersions, Consumer<UiProblem> problems) {
-        UiDocumentInstance bare = UiDocumentInstance.instantiate(OmuiArchive.empty(documentId), UiRuntimeContext.basic());
-        return new UiScope(this, bare, true, declaredVersions, UiConverters.NONE, problems == null ? p -> { } : problems);
-    }
-
-    /** The scope of an open document. */
-    public UiScope openScope(UiDocumentInstance ui, Map<String, Integer> declaredVersions, UiConverters converters) {
-        return new UiScope(this, ui, false, declaredVersions, converters, null);
-    }
-
-    void opened(UiScope s) {
-        scopes.add(s);
-    }
-
-    void closed(UiScope s) {
-        scopes.remove(s);
-    }
-
-    public List<UiScope> openScopes() {
-        return List.copyOf(scopes);
-    }
-
-    /** Current world/session epoch; action calls remember the one they started in. */
-    public long epoch() {
-        return epoch;
-    }
-
-    /**
-     * World leave, disconnect or session change: cancels every pending action in every scope.
-     * Late completions of those calls are rejected as stale.
+     * World leave, disconnect or session change: cancels every pending action of every document. What they still deliver
+     * is stale.
      */
     public void advanceEpoch(String reason) {
-        epoch++;
-        String why = Objects.requireNonNullElse(reason, "");
-        for (UiScope s : new ArrayList<>(scopes)) {
-            s.epochAdvanced(why);
+        call("advance_epoch", UiValue.of(Objects.requireNonNullElse(reason, "")));
+    }
+
+    /** What native code finds this host by, for as long as somebody holds it: {@code mui_call "bind_host"}. */
+    public long address() {
+        return address.address();
+    }
+
+    UiValue call(String operation, UiValue... args) {
+        MemorySegment name = OPERATIONS.computeIfAbsent(operation, o -> Arena.global().allocateFrom(o));
+        try {
+            return NativeData.ask(Wire.array(args),
+                (in, length, out) -> UiDataAbi.mud_call(address, name, in, length, out));
+        } finally {
+            Reference.reachabilityFence(this);
         }
-        for (Consumer<String> l : List.copyOf(epochListeners)) {
-            try {
-                l.accept(why);
-            } catch (RuntimeException e) {
-                org.slf4j.LoggerFactory.getLogger(UiHost.class).error("epoch listener failed", e);
+    }
+
+    void postTask(long task) {
+        try {
+            NativeData.down(() -> UiDataAbi.mud_post_task(address, task));
+        } finally {
+            Reference.reachabilityFence(this);
+        }
+    }
+
+    // ── what the native host asks ───────────────────────────────────────────
+
+    private static long ask(MemorySegment number, MemorySegment question, MemorySegment about, long length, MemorySegment out) {
+        String q = question.reinterpret(Long.MAX_VALUE).getString(0);
+        try {
+            UiHost host = HOSTS.get(number.address()).get();
+            return host == null ? 0 : NativeData.answer(host.answer(q, ValueCodec.decode(about, length)), out);
+        } catch (RuntimeException e) {
+            LOGGER.error("UI host question '{}' failed", q, e);
+        } catch (Error e) {
+            NativeCalls.failed(e);
+        }
+        return 0;
+    }
+
+    private UiValue answer(String question, UiValue about) {
+        switch (question) {
+            case "run" -> queue.run((long) Wire.number(about));
+            case "start" -> {
+                return start(about);
             }
+            case "cancel" -> {
+                ActionContext context = running.get((long) Wire.number(about));
+                return context == null ? null : Wire.texts(context.cancel());
+            }
+            case "validate" -> {
+                String problem = data.root(Wire.text(Wire.get(about, "root"))).edit().validator().problem(
+                    new DataPath(Wire.text(Wire.get(about, "path"))), Wire.get(about, "value"), Wire.get(about, "draft"));
+                return problem == null ? null : UiValue.of(problem);
+            }
+            case "thread" -> {
+                return UiValue.of(Thread.currentThread().getName());
+            }
+            case "log" -> {
+                String line = Wire.text(Wire.item(about, 1));
+                if ("ERROR".equals(Wire.text(Wire.item(about, 0)))) {
+                    LOGGER.error(line);
+                } else {
+                    LOGGER.warn(line);
+                }
+            }
+            default -> throw new IllegalArgumentException("unknown question");
+        }
+        return null;
+    }
+
+    private UiValue start(UiValue about) {
+        long call = (long) Wire.number(Wire.get(about, "call"));
+        ActionContext context = new ActionContext();
+        running.put(call, context);
+        CompletionStage<UiValue> stage;
+        try {
+            stage = actions.handler(Wire.text(Wire.get(about, "action")))
+                .handle(Wire.get(about, "args") instanceof UiValue.Obj o ? o : UiValue.Obj.EMPTY, context);
+        } catch (RuntimeException e) {
+            running.remove(call);
+            return failure("threw", e);
+        }
+        if (stage == null || stage instanceof CompletableFuture<UiValue> f && f.isDone()) {
+            running.remove(call);
+            return stage == null ? ok(null) : outcome((CompletableFuture<UiValue>) stage);
+        }
+        stage.whenComplete((v, t) -> queue.post(() -> {
+            running.remove(call);
+            call("complete", UiValue.of(call), t == null ? ok(v) : failure("failed", unwrap(t)));
+        }));
+        return null;
+    }
+
+    private static UiValue outcome(CompletableFuture<UiValue> done) {
+        try {
+            return ok(done.join());
+        } catch (CompletionException | CancellationException e) {
+            return failure("failed", unwrap(e));
         }
     }
 
-    /**
-     * Runs {@code listener} (with the reason) after every {@link #advanceEpoch}, once pending
-     * calls are cancelled: hosts reset per-world data there (a furnace that was open, the
-     * inventory), so a screen of the next world never shows the last world's values.
-     */
-    public Subscription onEpoch(Consumer<String> listener) {
-        Objects.requireNonNull(listener, "listener");
-        epochListeners.add(listener);
-        return () -> epochListeners.remove(listener);
+    private static UiValue ok(UiValue v) {
+        return Wire.object("ok", Wire.orNull(v));
     }
 
-    private void changed() {
-        revision++;
+    private static UiValue failure(String how, Throwable t) {
+        return Wire.object(how, UiValue.of(t.toString()), "message", UiValue.of(String.valueOf(t.getMessage())));
+    }
+
+    private static Throwable unwrap(Throwable t) {
+        return t instanceof CompletionException && t.getCause() != null ? t.getCause() : t;
     }
 }

@@ -280,16 +280,13 @@ void test_damaged_files_are_refused() {
             bad[(seed >> 8U) % bad.size()] = static_cast<std::byte>(seed);
         }
         if (round % 4 == 0) bad.resize((seed >> 4U) % bad.size());
-        mfx_bytes* read = mfx_document_read(at_of(bad), bytes_in(bad));
+        mfx_document* read = mfx_document_open(at_of(bad), bytes_in(bad), nullptr);
         refused += read == nullptr ? 1 : 0;
-        mfx_bytes_free(read);
+        mfx_document_close(read);
     }
     CHECK(refused > 200);
-    omfx::Bytes wire = omfx::encode(system_presets()[1]);
-    for (int round = 0; round < 400; round++) {
-        omfx::Bytes cut(wire.begin(), wire.begin() + (round * 7) % static_cast<std::ptrdiff_t>(wire.size()));
-        CHECK(mfx_document_write(at_of(cut), bytes_in(cut)) == nullptr);
-    }
+    const omfx::Bytes wire = omfx::encode(effect_presets()[1]);
+    for (size_t size = 0; size < wire.size(); size += 7) CHECK(mfx_effect_check(at_of(wire), static_cast<int64_t>(size)) == MFX_ERR_ARG);
 }
 
 // ---- the C ABI ----------------------------------------------------------------------------------
@@ -308,7 +305,6 @@ void test_misuse_is_an_error() {
     CHECK(compile_in(s, parent) == MFX_ERR_INVALID && compile_in(s, parent, {5}) == MFX_ERR_INVALID);
     const uint8_t junk[3] = {1, 2, 3};
     CHECK(mfx_system_compile(s, junk, 3, nullptr, 0) == MFX_ERR_ARG);
-    CHECK(mfx_check(MFX_VALUE_DOCUMENT + 1, junk, 3) == MFX_ERR_ARG);
     const int32_t e = compile_in(s, still("fine"));
     CHECK(e == 0 && mfx_system_burst(s, e, 0, 0, 0, 7) == 7);
 

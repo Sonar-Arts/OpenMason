@@ -1,22 +1,16 @@
 package com.openmason.engine.ui.paint;
 
-import com.openmason.engine.cenda.NativeLibraryLocator;
+import com.openmason.engine.ui.abi.PaintAbi;
 
 import org.lwjgl.opengl.GL;
 import org.lwjgl.system.FunctionProvider;
 
 import java.lang.foreign.Arena;
-import java.lang.foreign.FunctionDescriptor;
-import java.lang.foreign.Linker;
-import java.lang.foreign.MemoryLayout;
 import java.lang.foreign.MemorySegment;
-import java.lang.invoke.MethodHandle;
-import java.lang.invoke.MethodHandles;
-import java.lang.invoke.MethodType;
 import java.lang.ref.Cleaner;
-import java.nio.file.Path;
 import java.util.Objects;
-import java.util.Optional;
+import java.util.function.Consumer;
+import java.util.function.Function;
 
 /**
  * MasonPaint: Open Mason's native painting library ({@code libmason_paint}, the {@code mp_*} C ABI in
@@ -46,40 +40,22 @@ public final class MasonPaint {
         return Mp.FAILURE;
     }
 
-    public static Optional<Path> libraryPath() {
-        return Optional.ofNullable(NativeLibraryLocator.locate(Mp.LIBRARY));
-    }
-
-    /** Skia's milestone, e.g. 145. */
-    public static int skiaMilestone() {
-        return Mp.integer(() -> (int) Mp.SKIA_MILESTONE.invokeExact());
-    }
-
-    /** The pinned Skia build, e.g. {@code m145-f2bc5d570a}. */
-    public static String skiaRelease() {
-        return Mp.string(Mp.object(() -> (MemorySegment) Mp.SKIA_RELEASE.invokeExact()));
-    }
-
-    /** A function of the library outside {@code mp_*}: the UI runtime's {@code mui_*} (mason/ui.h). */
-    public static MethodHandle function(String name, MemoryLayout result, MemoryLayout... args) {
-        return Mp.of(name, result, args);
-    }
-
-    /** Frees a surface or context once. */
+    /** Frees a surface, context or frame once. */
     private static final class Handle implements Runnable {
         private MemorySegment address;
-        private final Mp.VoidCall destroy;
+        private final Consumer<MemorySegment> destroy;
 
-        Handle(MemorySegment address, MethodHandle destroy) {
+        Handle(MemorySegment address, Consumer<MemorySegment> destroy) {
             this.address = address;
-            this.destroy = () -> { destroy.invokeExact(address); };
+            this.destroy = destroy;
         }
 
         @Override
         public synchronized void run() {
-            if (address != null) {
+            MemorySegment a = address;
+            if (a != null) {
                 address = null;
-                Mp.run(destroy);
+                destroy.accept(a);
             }
         }
 
@@ -101,17 +77,17 @@ public final class MasonPaint {
         private final int height;
         private Canvas canvas;
 
-        private Surface(MemorySegment address, int width, int height, boolean cleanerBackstop) {
-            this.handle = new Handle(address, Mp.SURFACE_DESTROY);
-            // A GL surface must die on the GL thread, so only raster surfaces get the unreachable-object backstop.
-            this.cleanable = cleanerBackstop ? CLEANER.register(this, handle) : null;
+        /** @param owned false: a {@link GlFrame}'s, which frees it */
+        private Surface(MemorySegment address, int width, int height, boolean owned) {
+            this.handle = new Handle(address, PaintAbi::mp_surface_destroy);
+            this.cleanable = owned ? CLEANER.register(this, handle) : null;
             this.width = width;
             this.height = height;
         }
 
         /** A transparent {@code width x height} raster surface (N32 premultiplied, untagged). */
         public static Surface raster(int width, int height) {
-            MemorySegment s = Mp.object(() -> (MemorySegment) Mp.RASTER_CREATE.invokeExact(width, height));
+            MemorySegment s = PaintAbi.mp_raster_create(width, height);
             if (s.equals(MemorySegment.NULL)) {
                 throw new IllegalArgumentException(Mp.lastError());
             }
@@ -140,45 +116,21 @@ public final class MasonPaint {
 
         /** True when pixels are stored B, G, R, A (Linux, Windows); false for R, G, B, A (macOS). */
         public boolean isBgra() {
-            return info(3) != 0;
-        }
-
-        /** Bytes from one row to the next in {@link #pixelAddress()} (0 for a GL surface). */
-        public int rowBytes() {
-            return info(2);
-        }
-
-        private int info(int index) {
             try (Arena arena = Arena.ofConfined()) {
-                MemorySegment out = arena.allocate(Mp.I32, 4);
-                Mp.check(() -> (int) Mp.SURFACE_INFO.invokeExact(address(), out, out.asSlice(4), out.asSlice(8),
-                    out.asSlice(12)));
-                return out.getAtIndex(Mp.I32, index);
+                MemorySegment bgra = arena.allocate(Mp.I32);
+                Mp.checked(PaintAbi.mp_surface_info(address(), MemorySegment.NULL, MemorySegment.NULL, MemorySegment.NULL, bgra));
+                return bgra.get(Mp.I32, 0) != 0;
             }
-        }
-
-        /** Address of a raster surface's live pixels, valid until {@link #close}. */
-        public long pixelAddress() {
-            MemorySegment p = Mp.object(() -> (MemorySegment) Mp.SURFACE_PIXELS.invokeExact(address()));
-            if (p.equals(MemorySegment.NULL)) {
-                throw new IllegalStateException("a GL surface has no pixels in memory");
-            }
-            return p.address();
         }
 
         /** One pixel of a raster surface as unpremultiplied {@code 0xAARRGGBB}. */
         public int colorAt(int x, int y) {
-            return Mp.integer(() -> (int) Mp.SURFACE_COLOR_AT.invokeExact(address(), x, y));
+            return PaintAbi.mp_surface_color_at(address(), x, y);
         }
 
         /** Fills the whole surface with an unpremultiplied {@code 0xAARRGGBB}, replacing what was there. */
         public void clear(int argb) {
-            Mp.check(() -> (int) Mp.SURFACE_CLEAR.invokeExact(address(), argb));
-        }
-
-        /** Submits pending GL work; nothing to do for a raster surface. */
-        public void flush() {
-            Mp.check(() -> (int) Mp.SURFACE_FLUSH.invokeExact(address()));
+            Mp.checked(PaintAbi.mp_surface_clear(address(), argb));
         }
 
         /** Top row first, 4 bytes each, premultiplied, in {@link #isBgra} order. */
@@ -186,10 +138,8 @@ public final class MasonPaint {
             long bytes = (long) width * height * 4;
             try (Arena arena = Arena.ofConfined()) {
                 MemorySegment out = arena.allocate(bytes);
-                Mp.checked((long) Mp.SURFACE_READ_PIXELS.invokeExact(address(), out, bytes));
+                Mp.checked(PaintAbi.mp_surface_read_pixels(address(), out, bytes));
                 return out.toArray(Mp.I8);
-            } catch (Throwable t) {
-                throw Mp.rethrow(t);
             }
         }
 
@@ -210,75 +160,111 @@ public final class MasonPaint {
         public void close() {
             if (cleanable != null) {
                 cleanable.clean();
-            } else {
-                handle.run();
             }
         }
     }
 
-    /** Skia over the GL context current on this thread. GL thread only. */
+    /** Looks up the GL functions the library itself calls, as LWJGL finds them. A {@link GlContext} does it, too. */
+    public static void loadGl() {
+        withGlFunctions(find -> {
+            Mp.checked(PaintAbi.mp_gl_load(find));
+            return null;
+        });
+    }
+
+    private static <T> T withGlFunctions(Function<MemorySegment, T> use) {
+        FunctionProvider functions = Objects.requireNonNull(GL.getFunctionProvider(), "OpenGL is not loaded");
+        try (Arena arena = Arena.ofConfined()) {
+            return use.apply(PaintAbi.mp_gl_get_proc.pointer(new GlLookup(functions)::find, arena));
+        }
+    }
+
+    /** Finds a GL function by its name; none may throw through native code. */
+    private record GlLookup(FunctionProvider functions) {
+        MemorySegment find(MemorySegment name) {
+            try {
+                return MemorySegment.ofAddress(functions.getFunctionAddress(Mp.string(name)));
+            } catch (Throwable t) {
+                return MemorySegment.NULL;
+            }
+        }
+    }
+
+    /** Skia over the GL context current on this thread. GL thread only. The host's GL state survives every call. */
     public static final class GlContext implements AutoCloseable {
 
         private final Handle handle;
 
         private GlContext(MemorySegment address) {
-            this.handle = new Handle(address, Mp.GL_CONTEXT_DESTROY);
+            this.handle = new Handle(address, PaintAbi::mp_gl_context_destroy);
         }
 
-        /** Over the GL context current on this thread, its functions resolved as LWJGL resolves them. */
-        public static GlContext current() {
-            FunctionProvider functions = Objects.requireNonNull(GL.getFunctionProvider(), "OpenGL is not loaded");
-            try (Arena arena = Arena.ofConfined()) {
-                MethodHandle find = MethodHandles.lookup().bind(new GlLookup(functions), "find",
-                    MethodType.methodType(MemorySegment.class, MemorySegment.class));
-                MemorySegment stub = Linker.nativeLinker().upcallStub(find, FunctionDescriptor.of(Mp.ADDR, Mp.ADDR), arena);
-                MemorySegment c = Mp.object(() -> (MemorySegment) Mp.GL_CONTEXT_CREATE.invokeExact(stub));
-                if (c.equals(MemorySegment.NULL)) {
-                    throw new IllegalStateException(Mp.lastError());
-                }
-                return new GlContext(c);
-            } catch (ReflectiveOperationException e) {
-                throw new IllegalStateException(e);
+        /** @param report print what a frame leaves bound (a debug aid) */
+        public static GlContext current(boolean report) {
+            MemorySegment c = withGlFunctions(find ->
+                PaintAbi.mp_gl_context_create(find, report ? 1 : 0));
+            if (c.equals(MemorySegment.NULL)) {
+                throw new IllegalStateException(Mp.lastError());
             }
+            return new GlContext(c);
         }
 
-        /** Skia asks for each GL function by name while a context is created; none may throw through native code. */
-        private record GlLookup(FunctionProvider functions) {
-            MemorySegment find(MemorySegment name) {
-                try {
-                    return MemorySegment.ofAddress(functions.getFunctionAddress(Mp.string(name)));
-                } catch (Throwable t) {
-                    return MemorySegment.NULL;
-                }
-            }
+        public GlFrame frame() {
+            return new GlFrame(PaintAbi.mp_gl_frame_create(handle.get("GL context")));
         }
 
-        MemorySegment address() {
-            return handle.get("GL context");
-        }
-
-        /** Tells Skia the host changed GL state behind its back. */
-        public void reset() {
-            Mp.check(() -> (int) Mp.GL_CONTEXT_RESET.invokeExact(address()));
-        }
-
-        /** The GL context is already gone: forgets every GL object without touching GL, then closes. */
+        /** The GL context is already gone: forgets every GL object without touching GL. Then close frames and context as usual. */
         public void abandon() {
-            Mp.run(() -> { Mp.GL_CONTEXT_ABANDON.invokeExact(address()); });
-            close();
+            PaintAbi.mp_gl_context_abandon(handle.get("GL context"));
         }
 
-        /** Draws into {@code framebuffer} (0 = the window); {@code topLeft} false = GL's own bottom-left origin. */
-        public Surface wrap(int width, int height, int framebuffer, boolean topLeft) {
-            MemorySegment s = Mp.object(() -> (MemorySegment) Mp.GL_SURFACE_WRAP.invokeExact(address(), width, height,
-                framebuffer, topLeft ? 1 : 0));
+        /** Close its frames first, with the GL context current. */
+        @Override
+        public void close() {
+            handle.run();
+        }
+    }
+
+    /** Paints on one framebuffer of the host after another. */
+    public static final class GlFrame implements AutoCloseable {
+
+        private final Handle handle;
+        private Surface surface;
+
+        private GlFrame(MemorySegment address) {
+            this.handle = new Handle(address, PaintAbi::mp_gl_frame_destroy);
+        }
+
+        /**
+         * The canvas until {@link #end}; nothing is cleared.
+         *
+         * @param framebuffer 0 = the window
+         * @param topLeft     false = rows as GL stores them, the lowest first
+         * @param restore     the GL state of now is there again after the frame; else it is reset to the game's baseline
+         */
+        public Canvas begin(int framebuffer, int width, int height, boolean topLeft, boolean restore) {
+            MemorySegment target = Scratch.get().floats;
+            target.setAtIndex(Mp.I32, 0, framebuffer);
+            target.setAtIndex(Mp.I32, 1, width);
+            target.setAtIndex(Mp.I32, 2, height);
+            target.setAtIndex(Mp.I32, 3, topLeft ? 1 : 0);
+            target.setAtIndex(Mp.I32, 4, restore ? 0 : 1);
+            MemorySegment s = PaintAbi.mp_gl_frame_begin(handle.get("GL frame"), target);
             if (s.equals(MemorySegment.NULL)) {
                 throw new IllegalStateException(Mp.lastError());
             }
-            return new Surface(s, width, height, false);
+            if (surface == null || !surface.address().equals(s) || surface.width != width || surface.height != height) {
+                surface = new Surface(s, width, height, false);
+            }
+            return surface.canvas();
         }
 
-        /** Close its surfaces and borrowed images first, with the GL context current. */
+        /** Also after drawing failed. */
+        public void end() {
+            Mp.checked(PaintAbi.mp_gl_frame_end(handle.get("GL frame")));
+        }
+
+        /** Before the framebuffer painted on last goes. */
         @Override
         public void close() {
             handle.run();

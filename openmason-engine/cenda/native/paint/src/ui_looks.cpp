@@ -2,6 +2,7 @@
 
 #include "include/core/SkPathBuilder.h"
 #include "include/core/SkRRect.h"
+#include "include/effects/SkGradient.h"
 
 #include <algorithm>
 #include <array>
@@ -18,10 +19,10 @@ constexpr double kRadians = 0.017453292519943295;
 bool visible(uint32_t color) { return (color & 0xFF000000u) != 0; }
 uint32_t with_alpha(uint32_t color, uint32_t alpha) { return alpha << 24 | (color & 0xFFFFFFu); }
 
+float unit(float v) { return v > 0 ? std::min(v, 1.0f) : 0; }
+
 // `color` with its alpha times `alpha` (0..1).
-uint32_t fade(uint32_t color, float alpha) {
-    return with_alpha(color, static_cast<uint32_t>(round_half_up(static_cast<float>(color >> 24) * std::clamp(alpha, 0.0f, 1.0f))));
-}
+uint32_t fade(uint32_t color, float alpha) { return with_alpha(color, static_cast<uint32_t>(round_half_up(static_cast<float>(color >> 24) * unit(alpha)))); }
 
 SkRRect rounded(const Rect& r, float radius) {
     const SkVector corner = SkVector::Make(radius, radius);
@@ -140,6 +141,21 @@ void stone(SkCanvas& c, const Rect& r, float radius, const Stone& s) {
 
 void stone_button(SkCanvas& c, const Rect& r, float radius, uint32_t fill) {
     stone(c, r, radius, {fill, 0xFF141414, 0x3CFFFFFF, 0x60000000, 0x70000000, 0x38000000, 0x1CFFFFFF});
+}
+
+void hud_frame(SkCanvas& c, const Rect& r, uint32_t accent, float alpha) {
+    if (r.width <= 0 || r.height <= 0 || alpha <= 0) return;
+    const auto f = [&](uint32_t color) { return fade(color, alpha); };
+    stone(c, r, std::min(kPanelRadius, std::min(r.width, r.height) / 2),
+          {f(0xE02A2A2E), f(0xFF141414), f(0x2CFFFFFF), f(0x66000000), f(0x70000000), f(0x24000000), f(0x12FFFFFF)});
+    if (visible(accent) && r.width > 12 && r.height > 8) fill_rounded(c, {r.x + 4, r.y + 2.5f, r.width - 8, 2}, 1, f(accent));
+}
+
+void hud_veil(SkCanvas& c, const Rect& r, float amount) {
+    if (amount <= 0 || r.width <= 3 || r.height <= 3) return;
+    constexpr float kInset = 1.5f;  // inside the rim
+    const float radius = std::max(0.0f, std::min(kPanelRadius, std::min(r.width, r.height) / 2) - kInset);
+    fill_rounded(c, {r.x + kInset, r.y + kInset, r.width - 2 * kInset, r.height - 2 * kInset}, radius, fade(0x80141416, amount));
 }
 
 bool draw_surface(SkCanvas& c, std::string_view name, const Rect& r) {
@@ -320,6 +336,14 @@ void draw_shadowed(SkCanvas& c, const std::string& text, float x, float baseline
     draw_folded(c, text, x, baseline, font, color);
 }
 
+// The same around `centre`: the passes are shifted before they are centred, which rounds differently.
+void draw_shadowed_around(SkCanvas& c, const std::string& text, float centre, float baseline, const SkFont& font, uint32_t color, uint32_t shadow) {
+    const float half = folded_width(font, text) / 2;
+    draw_folded(c, text, centre + 2 - half, baseline + 2, font, with_alpha(shadow, (shadow >> 24) * 2 / 5));
+    draw_folded(c, text, centre + 1 - half, baseline + 1, font, shadow);
+    draw_folded(c, text, centre - half, baseline, font, color);
+}
+
 }  // namespace
 
 std::string fold_text(const SkFont& font, std::string_view text) {
@@ -376,12 +400,165 @@ void draw_tooltip(SkCanvas& c, const SkFont& font, std::string_view text, float 
     Stone look = kPanel;
     look.fill = 0xFF4E4E4E;
     stone(c, {left, top, w, h}, kPanelRadius, look);
-    // Centres the capitals, 0.7 of the font size high. The passes are shifted before they are centred, which rounds
-    // differently from draw_shadowed.
-    const float centre = left + w / 2, baseline = top + h / 2 + kTooltipFontSize * 0.35f;
-    draw_folded(c, shown, centre + 2 - text_w / 2, baseline + 2, font, with_alpha(palette::kTextShadow, 0xFF * 2 / 5));
-    draw_folded(c, shown, centre + 1 - text_w / 2, baseline + 1, font, palette::kTextShadow);
-    draw_folded(c, shown, centre - text_w / 2, baseline, font, palette::kTextPrimary);
+    // Centres the capitals, 0.7 of the font size high.
+    draw_shadowed_around(c, shown, left + w / 2, top + h / 2 + kTooltipFontSize * 0.35f, font, palette::kTextPrimary, palette::kTextShadow);
+}
+
+void draw_outlined(SkCanvas& c, std::string_view text, float x, float baseline, const SkFont& font, uint32_t color, TextAlign align, float outline) {
+    if (text.empty() || !visible(color)) return;
+    const std::string shown = fold_text(font, text);
+    const float left = aligned(font, shown, x, align);
+    c.drawSimpleText(shown.data(), shown.size(), SkTextEncoding::kUTF8, left, baseline, font,
+                     paint_of(fade(0xF0101010, static_cast<float>(color >> 24) / 255.0f), std::max(1.0f, outline)));
+    draw_folded(c, shown, left, baseline, font, color);
+}
+
+// --- Small parts ---------------------------------------------------------------------------------------------
+
+namespace {
+
+constexpr uint32_t kRim = 0xFF141414;
+
+// The widths of a badge's parts, `space` with the gap to the next one; 0: not there.
+struct BadgeParts {
+    float dot = 0, dot_space = 0, text = 0, gap = 0, trailing_space = 0;
+    float width() const { return text + dot_space + trailing_space; }
+};
+BadgeParts parts_of(const SkFont* font, const Badge& b) {
+    const auto width = [&](std::string_view text) { return font == nullptr ? 0 : text_width(*font, text); };
+    BadgeParts out;
+    out.text = width(b.text);
+    if (visible(b.dot)) {
+        out.dot = std::min(b.box.height * 0.32f, 8 * b.scale);
+        out.dot_space = out.dot + (b.text.empty() && b.trailing.empty() ? 0 : 4 * b.scale);
+    }
+    if (!b.trailing.empty()) {
+        out.gap = b.text.empty() ? 0 : 5 * b.scale;
+        out.trailing_space = out.gap + width(b.trailing);
+    }
+    return out;
+}
+
+}  // namespace
+
+float badge_width(const SkFont* font, const Badge& b) { return std::max(b.box.height, parts_of(font, b).width() + b.box.height * 0.6f); }
+
+void draw_badge(SkCanvas& c, const SkFont* font, const Badge& b) {
+    const Rect& r = b.box;
+    if (r.width <= 0 || r.height <= 0) return;
+    const float radius = r.height / 2, middle = r.y + r.height / 2, baseline = middle + b.font_size * 0.35f * b.scale;
+    fill_rounded(c, r, radius, b.outline ? 0xFF2E2E2E : b.fill);
+    stroke_rounded(c, r, radius, b.outline.value_or(kRim), b.outline ? std::max(1.0f, b.scale) : 1);
+    if (!b.outline && b.trailing.empty() && !visible(b.dot)) {
+        if (font != nullptr) draw_text(c, b.text, r.x + r.width / 2, baseline, *font, b.ink, TextAlign::kCenter);
+        return;
+    }
+    const BadgeParts parts = parts_of(font, b);
+    float x = r.x + (r.width - parts.width()) / 2;
+    if (parts.dot > 0) c.drawCircle(x + parts.dot / 2, middle, parts.dot / 2, paint_of(b.dot));
+    x += parts.dot_space;
+    if (font == nullptr) return;
+    // Light text on the dark fill has a shadow, dark ink on a bright one has none.
+    const auto write = [&](std::string_view text, float at, uint32_t color) { draw_text(c, text, at, baseline, *font, color, TextAlign::kLeft, b.outline ? "shadow" : "none", std::nullopt); };
+    write(b.text, x, b.outline.value_or(b.ink));
+    write(b.trailing, x + parts.text + parts.gap, b.outline ? palette::kTextSecondary : fade(b.ink, 0.65f));
+}
+
+void draw_button(SkCanvas& c, const SkFont* font, const Rect& r, float scale, uint32_t fill, uint32_t ink, std::string_view text) {
+    stone_button(c, r, ButtonLook::kRadius, fill);
+    if (font != nullptr && !text.empty()) draw_shadowed_around(c, fold_text(*font, text), r.x + r.width / 2, r.y + r.height / 2 + 7 * scale, *font, ink, palette::kTextShadow);
+}
+
+void draw_stat_row(SkCanvas& c, const SkFont* font, const Rect& r, float scale, std::string_view label, std::string_view value) {
+    if (font == nullptr) return;
+    const float baseline = r.y + r.height * 0.5f + 14 * scale * 0.38f;
+    draw_text(c, label, r.x, baseline, *font, palette::kTextSecondary, TextAlign::kLeft, "shadow", palette::kTextShadow);
+    draw_text(c, value, r.right(), baseline, *font, palette::kTextPrimary, TextAlign::kRight, "shadow", palette::kTextShadow);
+}
+
+sk_sp<SkShader> radial_gradient(SkPoint centre, float radius, std::span<const uint32_t> argb, std::span<const float> at) {
+    std::vector<SkColor4f> colors;
+    for (const uint32_t c : argb) colors.push_back(SkColor4f::FromColor(c));
+    SkGradient::Interpolation interpolation;
+    interpolation.fInPremul = SkGradient::Interpolation::InPremul::kYes;
+    return SkShaders::RadialGradient(centre, radius, SkGradient(SkGradient::Colors(colors, at, SkTileMode::kClamp), interpolation));
+}
+
+// --- Over the whole screen -----------------------------------------------------------------------------------
+
+namespace {
+
+constexpr float kCorner = 1.41421356237309504880f;  // how far the corners are from the centre; the middle of an edge is 1
+constexpr float kPeakInset = 0.06f;                 // the peak is reached so far short of them
+constexpr float kMinRamp = 0.05f;
+
+float finite_or(float v, float otherwise) { return std::isfinite(v) ? v : otherwise; }
+float capped(float peak) { return std::max(0.0f, std::min(kVignetteMax, finite_or(peak, 0))); }
+
+// Of layers drawn over each other.
+float composite(std::span<const float> alphas, float scale) {
+    float through = 1;
+    for (const float a : alphas) through *= 1 - unit(a * scale);
+    return 1 - through;
+}
+
+float vignette_alpha(float r, float peak, float inner) {
+    if (r <= inner) return 0;
+    const float outer = std::max(inner + kMinRamp, kCorner - kPeakInset), k = unit((r - inner) / (outer - inner));
+    return peak * (k * k * (3 - 2 * k));
+}
+
+}  // namespace
+
+// Layers multiply, so there is no closed form for the common factor: it is bisected.
+void cap_vignettes(std::span<float> peaks) {
+    for (float& p : peaks) p = capped(p);
+    if (composite(peaks, 1) <= kVignetteMax) return;
+    float low = 0, high = 1;
+    for (int step = 0; step < 20; ++step) {
+        const float middle = (low + high) / 2;
+        (composite(peaks, middle) > kVignetteMax ? high : low) = middle;
+    }
+    for (float& p : peaks) p *= low;
+}
+
+void draw_vignettes(SkCanvas& c, float width, float height, std::vector<Vignette> layers) {
+    if (!(width > 0) || !(height > 0)) return;
+    std::vector<float> peaks;
+    for (const Vignette& v : layers) peaks.push_back(v.peak);
+    cap_vignettes(peaks);
+    for (std::size_t i = 0; i < layers.size(); ++i) {
+        if (peaks[i] <= 0.002f) continue;
+        const float inner = std::max(0.0f, std::min(kCorner - kPeakInset - kMinRamp, finite_or(layers[i].inner, 0.5f)));
+        constexpr int kSteps = 12;
+        std::array<uint32_t, kSteps + 1> colors;
+        std::array<float, kSteps + 1> at;
+        for (int s = 0; s <= kSteps; ++s) {  // the first on the inner radius: the centre stays untouched
+            const float r = inner + (kCorner - inner) * static_cast<float>(s) / kSteps;
+            const auto stop = static_cast<std::size_t>(s);
+            at[stop] = r / kCorner;
+            colors[stop] = with_alpha(layers[i].color, static_cast<uint32_t>(round_half_up(255 * vignette_alpha(r, peaks[i], inner))));
+        }
+        SkPaint paint;
+        paint.setAntiAlias(true);
+        paint.setShader(radial_gradient({0, 0}, kCorner, colors, at));
+        SkAutoCanvasRestore restore(&c, true);
+        c.translate(width / 2, height / 2);  // the unit circle touches the middle of each edge
+        c.scale(width / 2, height / 2);
+        c.drawRect(SkRect::MakeLTRB(-1, -1, 1, 1), paint);
+    }
+}
+
+float letterbox_height(float height, float amount, float fraction) {
+    if (!(height > 0)) return 0;
+    return round_half_up(height * std::max(0.0f, std::min(0.5f, finite_or(fraction, 0))) * unit(finite_or(amount, 0)));
+}
+
+void draw_letterbox(SkCanvas& c, float width, float height, float amount, float fraction, uint32_t color) {
+    const float bar = letterbox_height(height, amount, fraction);
+    if (!(width > 0) || bar <= 0) return;
+    fill_rect(c, {0, 0, width, bar}, color);
+    fill_rect(c, {0, height - bar, width, bar}, color);
 }
 
 }  // namespace mason::ui

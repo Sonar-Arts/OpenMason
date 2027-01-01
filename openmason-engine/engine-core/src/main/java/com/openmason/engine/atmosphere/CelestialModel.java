@@ -1,5 +1,7 @@
 package com.openmason.engine.atmosphere;
 
+import com.openmason.engine.abi.AtmosphereAbi;
+
 import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
 import java.lang.foreign.ValueLayout;
@@ -26,11 +28,7 @@ public final class CelestialModel {
         settings.writeTo(this.settings);
         MasonAtmosphere.checkCelestial(this.settings);
         this.copy = CelestialSettings.readFrom(this.settings);
-        try {
-            this.maxTotalTicks = (long) MasonAtmosphere.CLOCK_MAX_TOTAL.invokeExact(this.settings);
-        } catch (Throwable t) {
-            throw MasonAtmosphere.rethrow(t);
-        }
+        this.maxTotalTicks = AtmosphereAbi.matm_clock_max_total(this.settings);
     }
 
     /** The native settings struct, for the package's other bindings. */
@@ -60,20 +58,14 @@ public final class CelestialModel {
     public CelestialState at(long totalTicks) {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(CelestialState.BYTES, 8);
-            MasonAtmosphere.check((int) MasonAtmosphere.CEL_AT.invokeExact(settings, totalTicks, out), "matm_celestial_at");
+            MasonAtmosphere.check(AtmosphereAbi.matm_celestial_at(settings, totalTicks, out), "matm_celestial_at");
             return CelestialState.readFrom(out);
-        } catch (Throwable t) {
-            throw MasonAtmosphere.rethrow(t);
         }
     }
 
     /** The sky's hour angle at {@code dayProgress} through a day, radians: 0 with the sun on the meridian. */
     public float skyAngle(float dayProgress) {
-        try {
-            return (float) MasonAtmosphere.CEL_SKY_ANGLE.invokeExact(settings, dayProgress);
-        } catch (Throwable t) {
-            throw MasonAtmosphere.rethrow(t);
-        }
+        return AtmosphereAbi.matm_celestial_sky_angle(settings, dayProgress);
     }
 
     /**
@@ -83,11 +75,9 @@ public final class CelestialModel {
     public float[] direction(float dayProgress) {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(F32, 3);
-            MasonAtmosphere.check((int) MasonAtmosphere.CEL_DIRECTION.invokeExact(settings, dayProgress, out),
+            MasonAtmosphere.check(AtmosphereAbi.matm_celestial_direction(settings, dayProgress, out),
                 "matm_celestial_direction");
             return out.toArray(F32);
-        } catch (Throwable t) {
-            throw MasonAtmosphere.rethrow(t);
         }
     }
 
@@ -95,19 +85,13 @@ public final class CelestialModel {
     public float[] pole() {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(F32, 3);
-            MasonAtmosphere.check((int) MasonAtmosphere.CEL_POLE.invokeExact(settings, out), "matm_celestial_pole");
+            MasonAtmosphere.check(AtmosphereAbi.matm_celestial_pole(settings, out), "matm_celestial_pole");
             return out.toArray(F32);
-        } catch (Throwable t) {
-            throw MasonAtmosphere.rethrow(t);
         }
     }
 
     /** The moon's phase on {@code day} at {@code tick} of it, 0..1: 0 new, 0.5 full. */
     public float moonPhase(long day, long tick) {
-        try {
-            return (float) MasonAtmosphere.MOON_PHASE.invokeExact(settings, day, tick);
-        } catch (Throwable t) {
-            throw MasonAtmosphere.rethrow(t);
-        }
+        return AtmosphereAbi.matm_moon_phase(settings, day, tick);
     }
 }

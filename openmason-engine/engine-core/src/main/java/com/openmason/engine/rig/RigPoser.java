@@ -1,10 +1,13 @@
 package com.openmason.engine.rig;
 
-import com.openmason.engine.format.oma.ParsedAnimClip;
+import com.openmason.engine.abi.RigAbi;
+import com.openmason.engine.abi.RigAbi.cr_joint_extra;
+import com.openmason.engine.abi.RigAbi.cr_layer;
 import org.joml.Matrix4f;
 
 import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
+import java.lang.ref.Reference;
 import java.util.List;
 
 /**
@@ -15,7 +18,7 @@ import java.util.List;
 public final class RigPoser {
 
     /** One overlay layer: clip, elapsed seconds since it started (unwrapped), caller weight 0..1. */
-    public record Overlay(ParsedAnimClip clip, float time, float weight) {}
+    public record Overlay(RigClip clip, float time, float weight) {}
 
     private static final ThreadLocal<RigPoser> LOCAL = ThreadLocal.withInitial(RigPoser::new);
 
@@ -58,12 +61,12 @@ public final class RigPoser {
             extraCapacity = cap;
         }
         long o = CendaRig.EXTRA_BYTES * extraCount++;
-        extras.set(CendaRig.I32, o, joint);
-        extras.set(CendaRig.F32, o + 4, preYawDeg);
-        extras.set(CendaRig.F32, o + 8, prePitchDeg);
-        extras.set(CendaRig.F32, o + 12, addX);
-        extras.set(CendaRig.F32, o + 16, addY);
-        extras.set(CendaRig.F32, o + 20, addZ);
+        cr_joint_extra.set_joint(extras, o, joint);
+        cr_joint_extra.set_pre_yaw_deg(extras, o, preYawDeg);
+        cr_joint_extra.set_pre_pitch_deg(extras, o, prePitchDeg);
+        cr_joint_extra.set_add_rot_deg(extras, o, 0, addX);
+        cr_joint_extra.set_add_rot_deg(extras, o, 1, addY);
+        cr_joint_extra.set_add_rot_deg(extras, o, 2, addZ);
         return this;
     }
 
@@ -73,38 +76,21 @@ public final class RigPoser {
      * {@code baseMatrix} (null = identity). Writes the skin and world matrices of every joint into
      * {@code out} (grown as needed).
      */
-    public JointPalette pose(Rig rig, ParsedAnimClip baseClip, float baseTime, List<Overlay> overlays,
+    public JointPalette pose(Rig rig, RigClip baseClip, float baseTime, List<Overlay> overlays,
                              Matrix4f baseMatrix, JointPalette out) {
         int n = rig.jointCount();
         out.ensureCapacity(n);
-        int layerCount = overlays == null ? 0 : overlays.size();
-        if (layerCount > layerCapacity) {
-            layerCapacity = Math.max(4, layerCount);
-            layers = Arena.ofAuto().allocate(CendaRig.LAYER_BYTES * layerCapacity, 8);
-        }
-        // The native clips must stay reachable until the call returns.
-        RigClip baseNative = RigClip.of(baseClip);
-        RigClip[] keep = layerCount == 0 ? null : new RigClip[layerCount];
-        for (int i = 0; i < layerCount; i++) {
-            Overlay ov = overlays.get(i);
-            RigClip c = ov == null ? null : RigClip.of(ov.clip());
-            if (keep != null) keep[i] = c;
-            long o = CendaRig.LAYER_BYTES * i;
-            layers.set(CendaRig.ADDR, o, c == null ? MemorySegment.NULL : c.handle());
-            layers.set(CendaRig.F32, o + 8, ov == null ? 0f : ov.time());
-            layers.set(CendaRig.F32, o + 12, ov == null ? 0f : ov.weight());
-        }
+        int layerCount = layers(overlays);
         MemorySegment baseSeg = MemorySegment.NULL;
         if (baseMatrix != null) {
             JointPalette.write(base, 0, baseMatrix);
             baseSeg = base;
         }
-        // Typed locals: a conditional passed straight to invokeExact is typed Object.
-        MemorySegment clipSeg = baseNative == null ? MemorySegment.NULL : baseNative.handle();
+        MemorySegment clipSeg = baseClip == null ? MemorySegment.NULL : baseClip.handle();
         MemorySegment layerSeg = layerCount == 0 ? MemorySegment.NULL : layers;
         MemorySegment extraSeg = extraCount == 0 ? MemorySegment.NULL : extras;
         try {
-            int rc = (int) CendaRig.RIG_POSE.invokeExact(rig.handle(), clipSeg, baseTime,
+            int rc = RigAbi.cr_rig_pose(rig.handle(), clipSeg, baseTime,
                 layerSeg, layerCount, extraSeg, extraCount,
                 baseSeg, out.skinSegment(), out.worldSegment(), MemorySegment.NULL);
             if (rc != CendaRig.OK) throw new IllegalArgumentException("cr_rig_pose: " + CendaRig.lastError());
@@ -113,10 +99,26 @@ public final class RigPoser {
         } catch (Throwable t) {
             throw CendaRig.rethrow(t);
         }
-        java.lang.ref.Reference.reachabilityFence(keep);
-        java.lang.ref.Reference.reachabilityFence(baseNative);
+        Reference.reachabilityFence(overlays); // the layers hold bare addresses of its clips
         out.setCount(n);
         return out;
+    }
+
+    /** Writes {@code overlays} into {@link #layers}; returns how many. The caller keeps them reachable for its native call. */
+    private int layers(List<Overlay> overlays) {
+        int count = overlays == null ? 0 : overlays.size();
+        if (count > layerCapacity) {
+            layerCapacity = Math.max(4, count);
+            layers = Arena.ofAuto().allocate(CendaRig.LAYER_BYTES * layerCapacity, 8);
+        }
+        for (int i = 0; i < count; i++) {
+            Overlay ov = overlays.get(i);
+            long o = CendaRig.LAYER_BYTES * i;
+            cr_layer.set_clip(layers, o, ov == null || ov.clip() == null ? MemorySegment.NULL : ov.clip().handle());
+            cr_layer.set_time(layers, o, ov == null ? 0f : ov.time());
+            cr_layer.set_weight(layers, o, ov == null ? 0f : ov.weight());
+        }
+        return count;
     }
 
     /**
@@ -135,7 +137,7 @@ public final class RigPoser {
         }
         MemorySegment extraSeg = extraCount == 0 ? MemorySegment.NULL : extras;
         try {
-            int rc = (int) CendaRig.POSES_EVALUATE.invokeExact(workspace.handle(), program.ops(), program.size(), slot,
+            int rc = RigAbi.cr_poses_evaluate(workspace.handle(), program.ops(), program.size(), slot,
                 extraSeg, extraCount, baseSeg, out.skinSegment(), out.worldSegment(), MemorySegment.NULL);
             if (rc != CendaRig.OK) throw new IllegalArgumentException("cr_poses_evaluate: " + CendaRig.lastError());
         } catch (RuntimeException e) {
@@ -143,57 +145,27 @@ public final class RigPoser {
         } catch (Throwable t) {
             throw CendaRig.rethrow(t);
         }
-        java.lang.ref.Reference.reachabilityFence(program);
+        Reference.reachabilityFence(program);
         out.setCount(n);
         return out;
     }
 
     /**
-     * The MORPH WEIGHTS (OpenMason #171) of the frame {@link #pose} composes from the same inputs: the rig's channel
-     * defaults, {@code baseClip}'s morph tracks at {@code baseTime}, then each overlay's (its clip mask, weight x the
-     * clip's fade envelope, ordered by priority - the ABI 1 overlay fold) as a pose program on {@code workspace} slots
-     * 0 and 1 ({@code cr_rig_pose} composes joints only). Writes min(channels, out.length) weights and returns the
-     * channel count; a rig without channels returns 0 and runs nothing. {@code program} is reused scratch.
+     * The shape-key weights of the frame {@link #pose} composes from the same inputs: the rig's defaults, then what the clips key.
+     * Writes min(channels, out.length) weights and returns the channel count; 0 when the rig has none.
      */
-    public int morphWeights(PoseWorkspace workspace, PoseProgram program, ParsedAnimClip baseClip, float baseTime,
-                            List<Overlay> overlays, float[] out) {
-        Rig rig = workspace.rig();
-        int n = rig.morphCount();
-        if (n == 0) return 0;
-        program.clear();
-        RigClip baseNative = RigClip.of(baseClip);
-        if (baseNative != null) {
-            program.sample(0, baseNative, baseTime, PoseProgram.MORPHS_ONLY);
-        } else {
-            program.rest(0);
+    public int morphWeights(Rig rig, RigClip baseClip, float baseTime, List<Overlay> overlays, float[] out) {
+        int layerCount = layers(overlays);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment weights = arena.allocate(CendaRig.F32, Math.max(1, out.length));
+            int n = RigAbi.cr_rig_morph_weights(rig.handle(), baseClip == null ? MemorySegment.NULL : baseClip.handle(), baseTime,
+                    layerCount == 0 ? MemorySegment.NULL : layers, layerCount, weights, out.length);
+            if (n < 0) throw new IllegalArgumentException("cr_rig_morph_weights: " + CendaRig.lastError());
+            MemorySegment.copy(weights, CendaRig.F32, 0, out, 0, Math.min(n, out.length));
+            return n;
+        } finally {
+            Reference.reachabilityFence(overlays);
         }
-        int layerCount = overlays == null ? 0 : overlays.size();
-        if (layerCount > 0) {
-            // The ABI 1 fold: weight x fade envelope, <= 0 skipped, stable by priority.
-            Overlay[] live = new Overlay[layerCount];
-            float[] weight = new float[layerCount];
-            int count = 0;
-            for (Overlay ov : overlays) {
-                if (ov == null || ov.clip() == null) continue;
-                RigClip c = RigClip.of(ov.clip());
-                float w = ov.weight() * c.weightAt(ov.time());
-                if (w <= 0f) continue;
-                live[count] = ov;
-                weight[count++] = w;
-            }
-            Integer[] order = new Integer[count];
-            for (int i = 0; i < count; i++) order[i] = i;
-            java.util.Arrays.sort(order, java.util.Comparator.comparingInt(i -> live[i].clip().layer().priority()));
-            for (int i : order) {
-                program.sample(1, RigClip.of(live[i].clip()), live[i].time(),
-                    PoseProgram.CLIP_MASK | PoseProgram.MORPHS_ONLY);
-                program.layer(0, 1, null, weight[i], PoseProgram.OVERRIDE, 0);
-            }
-        }
-        workspace.run(program);
-        program.clear();
-        java.lang.ref.Reference.reachabilityFence(baseNative);
-        return workspace.morphWeights(0, out);
     }
 
     /**
@@ -222,7 +194,7 @@ public final class RigPoser {
         }
         MemorySegment extraSeg = extraCount == 0 ? MemorySegment.NULL : extras;
         try {
-            int rc = (int) CendaRig.RIG_POSE_LOCALS.invokeExact(rig.handle(), localSeg,
+            int rc = RigAbi.cr_rig_pose_locals(rig.handle(), localSeg,
                 extraSeg, extraCount,
                 baseSeg, out.skinSegment(), out.worldSegment(), MemorySegment.NULL);
             if (rc != CendaRig.OK) throw new IllegalArgumentException("cr_rig_pose_locals: " + CendaRig.lastError());
@@ -233,41 +205,5 @@ public final class RigPoser {
         }
         out.setCount(n);
         return out;
-    }
-
-    /**
-     * The local pose of every joint for a frame (what {@link #pose} composes): 9 floats per joint
-     * (pos, rot degrees, scale) into {@code out} ({@code jointCount * 9}).
-     */
-    public float[] localPose(Rig rig, ParsedAnimClip baseClip, float baseTime, List<Overlay> overlays, float[] out) {
-        int n = rig.jointCount();
-        int layerCount = overlays == null ? 0 : overlays.size();
-        try (Arena arena = Arena.ofConfined()) {
-            MemorySegment layerSeg = arena.allocate(CendaRig.LAYER_BYTES * Math.max(1, layerCount), 8);
-            RigClip[] keep = new RigClip[layerCount];
-            for (int i = 0; i < layerCount; i++) {
-                Overlay ov = overlays.get(i);
-                keep[i] = ov == null ? null : RigClip.of(ov.clip());
-                long o = CendaRig.LAYER_BYTES * i;
-                layerSeg.set(CendaRig.ADDR, o, keep[i] == null ? MemorySegment.NULL : keep[i].handle());
-                layerSeg.set(CendaRig.F32, o + 8, ov == null ? 0f : ov.time());
-                layerSeg.set(CendaRig.F32, o + 12, ov == null ? 0f : ov.weight());
-            }
-            RigClip baseNative = RigClip.of(baseClip);
-            MemorySegment result = arena.allocate(36L * n, 4);
-            MemorySegment clipSeg = baseNative == null ? MemorySegment.NULL : baseNative.handle();
-            MemorySegment layersArg = layerCount == 0 ? MemorySegment.NULL : layerSeg;
-            int rc = (int) CendaRig.RIG_LOCAL_POSE.invokeExact(rig.handle(), clipSeg, baseTime,
-                layersArg, layerCount, result);
-            if (rc != CendaRig.OK) throw new IllegalArgumentException("cr_rig_local_pose: " + CendaRig.lastError());
-            MemorySegment.copy(result, CendaRig.F32, 0, out, 0, n * 9);
-            java.lang.ref.Reference.reachabilityFence(keep);
-            java.lang.ref.Reference.reachabilityFence(baseNative);
-            return out;
-        } catch (RuntimeException e) {
-            throw e;
-        } catch (Throwable t) {
-            throw CendaRig.rethrow(t);
-        }
     }
 }

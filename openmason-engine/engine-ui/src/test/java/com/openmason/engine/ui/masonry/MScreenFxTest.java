@@ -27,57 +27,27 @@ class MScreenFxTest {
         return bg + alpha * (255 - bg);
     }
 
-    // ── Vignette curve ───────────────────────────────────────────────────────
+// ── Vignette pixels ──────────────────────────────────────────────────────
 
-    @Test
-    void theCurveIsExactlyZeroInsideTheInnerRadius() {
-        for (float inner : new float[]{0f, 0.3f, 0.5f, 0.82f, 1.2f}) {
-            for (float r = 0f; r <= inner; r += 0.01f) {
-                assertEquals(0f, MScreenFx.vignetteAlpha(r, 0.4f, inner), 0f, "r=" + r + " inner=" + inner);
-            }
-            assertEquals(0f, MScreenFx.vignetteAlpha(inner, 0.4f, inner), 0f);
-            assertTrue(MScreenFx.vignetteAlpha(inner + 0.1f, 0.4f, inner) > 0f, "and rises just outside it");
-        }
+    // ── What the painters are held to, as their Java version had it ─────────
+
+    /** 0 at the centre, 1 at the middle of each edge. */
+    private static float normalisedRadius(float x, float y, float w, float h) {
+        return (float) Math.hypot((x - w / 2f) / (w / 2f), (y - h / 2f) / (h / 2f));
     }
 
-    @Test
-    void theCurveRisesSmoothlyToThePeakAtTheCorners() {
-        float previous = 0f;
-        for (float r = 0f; r <= MScreenFx.CORNER_RADIUS + 0.2f; r += 0.005f) {
-            float a = MScreenFx.vignetteAlpha(r, 0.4f, 0.5f);
-            assertTrue(a >= previous - EPS, "monotonic at r=" + r);
-            assertTrue(a - previous < 0.02f, "no step at r=" + r);
-            previous = a;
-        }
-        assertEquals(0.4f, MScreenFx.vignetteAlpha(MScreenFx.CORNER_RADIUS, 0.4f, 0.5f), EPS);
+    /** Nothing inside {@code inner}, a smooth rise to {@code peak} just short of the corners. */
+    private static float vignetteAlpha(float r, float peak, float inner) {
+        float outer = Math.max(inner + 0.05f, (float) Math.sqrt(2) - 0.06f);
+        float t = Math.clamp((r - inner) / (outer - inner), 0f, 1f);
+        return peak * t * t * (3f - 2f * t);
     }
 
-    @Test
-    void thePeakIsHardCapped() {
-        assertEquals(MScreenFx.VIGNETTE_MAX_ALPHA, MScreenFx.vignetteAlpha(MScreenFx.CORNER_RADIUS, 1f, 0.5f), EPS);
-        assertEquals(MScreenFx.VIGNETTE_MAX_ALPHA, MScreenFx.vignetteAlpha(5f, 40f, 0f), EPS);
-        for (float r = 0f; r < 3f; r += 0.05f) {
-            assertTrue(MScreenFx.vignetteAlpha(r, 9f, 0.1f) <= MScreenFx.VIGNETTE_MAX_ALPHA + EPS);
-        }
-    }
-
-    @Test
-    void theCurveSurvivesNonsense() {
-        assertEquals(0f, MScreenFx.vignetteAlpha(Float.NaN, 0.4f, 0.5f));
-        assertEquals(0f, MScreenFx.vignetteAlpha(1.2f, Float.NaN, 0.5f));
-        assertEquals(0f, MScreenFx.vignetteAlpha(1.2f, -3f, 0.5f));
-        assertTrue(MScreenFx.vignetteAlpha(1.4f, 0.4f, Float.NaN) > 0f, "a NaN inner radius falls back to 0.5");
-        assertEquals(0f, MScreenFx.vignetteAlpha(1.0f, 0.4f, 99f), 0f, "an absurd inner radius still leaves a ramp to the corner");
-        assertTrue(MScreenFx.vignetteAlpha(MScreenFx.CORNER_RADIUS, 0.4f, 99f) > 0.39f);
-    }
-
-    @Test
-    void normalisedRadiusIsZeroCentreOneMidEdgeRootTwoCorner() {
-        assertEquals(0f, MScreenFx.normalisedRadius(W / 2f, H / 2f, W, H), EPS);
-        assertEquals(1f, MScreenFx.normalisedRadius(W, H / 2f, W, H), EPS);
-        assertEquals(1f, MScreenFx.normalisedRadius(W / 2f, 0f, W, H), EPS);
-        assertEquals(MScreenFx.CORNER_RADIUS, MScreenFx.normalisedRadius(0f, 0f, W, H), EPS);
-        assertEquals(0f, MScreenFx.normalisedRadius(5f, 5f, 0f, H));
+    /** Opacity of layers drawn over one another. */
+    private static float compositeAlpha(float... alphas) {
+        float through = 1f;
+        for (float a : alphas) through *= 1f - a;
+        return 1f - through;
     }
 
     // ── Vignette pixels ──────────────────────────────────────────────────────
@@ -90,8 +60,8 @@ class MScreenFxTest {
 
             for (int y = 0; y < H; y++) {
                 for (int x = 0; x < W; x++) {
-                    float r = MScreenFx.normalisedRadius(x + 0.5f, y + 0.5f, W, H);
-                    int pixel = fx.bitmap.getColor(x, y);
+                    float r = normalisedRadius(x + 0.5f, y + 0.5f, W, H);
+                    int pixel = fx.bitmap.colorAt(x, y);
                     if (r <= inner - 0.02f) {
                         assertEquals(RasterUiFixture.BACKGROUND, pixel, "untouched inside the inner radius at " + x + "," + y);
                     }
@@ -99,7 +69,7 @@ class MScreenFxTest {
                 }
             }
             for (int[] corner : new int[][]{{0, 0}, {W - 1, 0}, {0, H - 1}, {W - 1, H - 1}}) {
-                float got = red(fx.bitmap.getColor(corner[0], corner[1]));
+                float got = red(fx.bitmap.colorAt(corner[0], corner[1]));
                 assertEquals(whiteOver(MScreenFx.VIGNETTE_MAX_ALPHA), got, 3f, "the corners carry the (capped) peak");
             }
         }
@@ -110,8 +80,8 @@ class MScreenFxTest {
         RasterUiFixture fx = new RasterUiFixture(W, H);
         MScreenFx.vignette(fx.canvas, W, H, WHITE, 0.4f, 0.5f);
         for (int x = 0; x < W; x += 7) {
-            float r = MScreenFx.normalisedRadius(x + 0.5f, 10.5f, W, H);
-            assertEquals(whiteOver(MScreenFx.vignetteAlpha(r, 0.4f, 0.5f)), red(fx.bitmap.getColor(x, 10)), 4f, "x=" + x);
+            float r = normalisedRadius(x + 0.5f, 10.5f, W, H);
+            assertEquals(whiteOver(vignetteAlpha(r, 0.4f, 0.5f)), red(fx.bitmap.colorAt(x, 10)), 4f, "x=" + x);
         }
     }
 
@@ -147,14 +117,12 @@ class MScreenFxTest {
         float[][] stacks = {{0.44f, 0.42f, 0.30f}, {0.45f, 0.45f}, {1f, 1f, 1f, 1f}, {0.4f, 0.1f}, {0.45f, 0.01f}};
         for (float[] stack : stacks) {
             float[] capped = MScreenFx.capStack(stack);
-            float composite = MScreenFx.compositeAlpha(capped);
+            float composite = compositeAlpha(capped);
             assertTrue(composite <= MScreenFx.VIGNETTE_MAX_ALPHA + EPS, "composite " + composite);
             assertTrue(composite >= MScreenFx.VIGNETTE_MAX_ALPHA - 0.01f, "scaled no further than needed: " + composite);
             float a0 = Math.min(stack[0], MScreenFx.VIGNETTE_MAX_ALPHA), a1 = Math.min(stack[1], MScreenFx.VIGNETTE_MAX_ALPHA);
             assertEquals(a0 / a1, capped[0] / capped[1], 1.0e-3f, "one common factor");
         }
-        assertEquals(0.75f, MScreenFx.compositeAlpha(0.5f, 0.5f), EPS);
-        assertEquals(0f, MScreenFx.compositeAlpha((float[]) null));
     }
 
     @Test
@@ -168,14 +136,14 @@ class MScreenFxTest {
         for (int i = 0; i < 3; i++) MScreenFx.vignette(piled.canvas, W, H, colors[i], peaks[i], inner[i]);
 
         float cap = whiteOver(MScreenFx.VIGNETTE_MAX_ALPHA);
-        assertTrue(red(piled.bitmap.getColor(0, 0)) > cap + 20f, "three separate vignettes pile past the cap");
+        assertTrue(red(piled.bitmap.colorAt(0, 0)) > cap + 20f, "three separate vignettes pile past the cap");
         for (int y = 0; y < H; y += 3) {
             for (int x = 0; x < W; x += 3) {
-                assertTrue(red(stacked.bitmap.getColor(x, y)) <= cap + 3f, "stack capped at " + x + "," + y);
+                assertTrue(red(stacked.bitmap.colorAt(x, y)) <= cap + 3f, "stack capped at " + x + "," + y);
             }
         }
-        assertEquals(cap, red(stacked.bitmap.getColor(0, 0)), 4f);
-        assertEquals(RasterUiFixture.BACKGROUND, stacked.bitmap.getColor(W / 2, H / 2));
+        assertEquals(cap, red(stacked.bitmap.colorAt(0, 0)), 4f);
+        assertEquals(RasterUiFixture.BACKGROUND, stacked.bitmap.colorAt(W / 2, H / 2));
     }
 
     // ── Letterbox ────────────────────────────────────────────────────────────
@@ -186,12 +154,7 @@ class MScreenFxTest {
         float[] amounts = {0f, 0.5f, 1f};
         float[] heights = {0f, 8f, 15f};   // round(7.5) = 8
         for (int i = 0; i < amounts.length; i++) {
-            float[] top = MScreenFx.letterboxTopRect(W, H, amounts[i], fraction);
-            float[] bottom = MScreenFx.letterboxBottomRect(W, H, amounts[i], fraction);
-            assertArrayEquals(new float[]{0f, 0f, W, heights[i]}, top, EPS);
-            assertArrayEquals(new float[]{0f, H - heights[i], W, heights[i]}, bottom, EPS);
-            assertEquals(W * heights[i], top[2] * top[3], EPS, "area");
-            assertEquals(top[2] * top[3], bottom[2] * bottom[3], EPS, "both bars are the same size");
+            assertEquals(heights[i], MScreenFx.letterboxHeight(H, amounts[i], fraction), EPS);
 
             RasterUiFixture fx = new RasterUiFixture(W, H);
             MScreenFx.letterbox(fx.canvas, W, H, amounts[i], fraction);
@@ -212,9 +175,6 @@ class MScreenFxTest {
         assertEquals(H / 2f, MScreenFx.letterboxHeight(H, 1f, 3f), 0f, "two bars can never cover more than the window");
         assertEquals(Math.round(H * MScreenFx.LETTERBOX_FRACTION), MScreenFx.letterboxHeight(H, 1f, MScreenFx.LETTERBOX_FRACTION), 0f);
 
-        RasterUiFixture tinted = new RasterUiFixture(W, H);
-        MScreenFx.letterbox(tinted.canvas, W, H, 1f, 0.125f, MStyle.PANEL_BORDER);
-        assertEquals(2 * W * 15, tinted.countExactly(MStyle.PANEL_BORDER, 0, 0, W, H), "the bar colour can be supplied");
         assertDoesNotThrow(() -> MScreenFx.letterbox(null, W, H, 1f, 0.1f));
     }
 
@@ -234,7 +194,7 @@ class MScreenFxTest {
         assertEquals(0, none.countPainted(0, 0, W, H));
         assertEquals(W * H, full.countExactly(WHITE, 0, 0, W, H), "alpha is clamped to 1");
         assertEquals(W * H, half.countPainted(0, 0, W, H));
-        assertEquals(whiteOver(0.5f), red(half.bitmap.getColor(W / 2, H / 2)), 2f);
+        assertEquals(whiteOver(0.5f), red(half.bitmap.colorAt(W / 2, H / 2)), 2f);
     }
 
     @Test
@@ -247,8 +207,8 @@ class MScreenFxTest {
         MScreenFx.scrim(half.canvas, W, H, 0.5f);
 
         float deep = ((MStyle.OVERLAY_DEEP >>> 24) & 0xFF) / 255f;
-        assertEquals(255f * (1f - deep), red(white.bitmap.getColor(10, 10)), 2f);
-        assertEquals(255f * (1f - deep * 0.5f), red(half.bitmap.getColor(10, 10)), 2f);
+        assertEquals(255f * (1f - deep), red(white.bitmap.colorAt(10, 10)), 2f);
+        assertEquals(255f * (1f - deep * 0.5f), red(half.bitmap.colorAt(10, 10)), 2f);
     }
 
     @Test

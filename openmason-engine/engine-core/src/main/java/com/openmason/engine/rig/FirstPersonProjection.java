@@ -1,5 +1,8 @@
 package com.openmason.engine.rig;
 
+import com.openmason.engine.abi.RigAbi;
+import com.openmason.engine.abi.RigAbi.cr_first_person_desc;
+
 import org.joml.Matrix4f;
 
 import java.lang.foreign.Arena;
@@ -27,26 +30,26 @@ public final class FirstPersonProjection {
 
     /** Vertical field of view of the first-person view in degrees ({@code <= 0}: the world's). */
     public FirstPersonProjection fovY(float degrees) {
-        desc.set(CendaRig.F32, 0, degrees);
+        cr_first_person_desc.set_fov_y_deg(desc, degrees);
         return this;
     }
 
     /** First-person near plane and far end of its depth range, true view depths. */
     public FirstPersonProjection depthRange(float near, float far) {
-        desc.set(CendaRig.F32, 4, near);
-        desc.set(CendaRig.F32, 8, far);
+        cr_first_person_desc.set_near(desc, near);
+        cr_first_person_desc.set_far(desc, far);
         return this;
     }
 
     /** Slab thickness as a fraction of the world's near plane. */
     public FirstPersonProjection depthScale(float scale) {
-        desc.set(CendaRig.F32, 12, scale);
+        cr_first_person_desc.set_depth_scale(desc, scale);
         return this;
     }
 
     /** Lighting pull about the eye, {@code 0 < pull <= 1}. */
     public FirstPersonProjection pull(float pull) {
-        desc.set(CendaRig.F32, 16, pull);
+        cr_first_person_desc.set_pull(desc, pull);
         return this;
     }
 
@@ -64,11 +67,7 @@ public final class FirstPersonProjection {
         MemorySegment projOut = outProjection == null ? MemorySegment.NULL : projection;
         MemorySegment pullOut = outPull == null ? MemorySegment.NULL : pull;
         int rc;
-        try {
-            rc = (int) CendaRig.FIRST_PERSON_PROJECTION.invokeExact(view, world, desc, projOut, pullOut);
-        } catch (Throwable t) {
-            throw CendaRig.rethrow(t);
-        }
+        rc = RigAbi.cr_first_person_projection(view, world, desc, projOut, pullOut);
         if (rc != CendaRig.OK) throw new IllegalArgumentException("cr_first_person_projection: " + CendaRig.lastError());
         if (outProjection != null) JointPalette.read(projection, 0, outProjection);
         if (outPull != null) JointPalette.read(pull, 0, outPull);

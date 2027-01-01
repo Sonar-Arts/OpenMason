@@ -1,6 +1,5 @@
 package com.openmason.engine.ui.data;
 
-import com.openmason.engine.format.omui.UiValue;
 import com.openmason.engine.settings.Setting;
 
 /**

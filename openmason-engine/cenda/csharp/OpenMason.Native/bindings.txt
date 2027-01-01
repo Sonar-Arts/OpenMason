@@ -1,0 +1,22 @@
+# What Bindgen makes of the engine's headers for C# (csharp/Bindgen, OpenMason #224): all that ship in the SDK.
+namespace OpenMason.Native
+
+library cenda_kernels
+include ../../native/kernels/include
+header cenda/kernels.h cenda/anim_clip.h cenda/anim_author.h cenda/anim_graph.h cenda/anim_graph_edit.h cenda/appearance.h cenda/audio.h
+header cenda/behavior.h cenda/character.h cenda/character_edit.h cenda/entity.h cenda/infer.h cenda/model.h cenda/model_import.h
+header cenda/model_mask.h cenda/model_mesh.h cenda/model_shading.h cenda/nav.h cenda/physics.h cenda/render.h cenda/retarget.h cenda/rig.h
+header cenda/socket.h cenda/sprite_mesh.h cenda/tool_catalog.h cenda/video.h cenda/voxel_world.h
+header mason/assets.h mason/atmosphere.h mason/compute.h mason/container.h mason/cull.h mason/debug_draw.h mason/fixed_step.h mason/frame.h
+header mason/gl_state.h mason/input.h mason/lights.h mason/model_draw.h mason/model_edit.h mason/model_load.h mason/model_rig.h mason/net.h
+header mason/particle_gpu.h mason/particles.h mason/post.h mason/profile.h mason/program.h mason/replication.h mason/scene_file.h
+header mason/settings.h mason/shadow.h mason/sky.h mason/sound.h mason/stamp.h mason/terrain.h mason/tile_array.h mason/volume_inputs.h
+header mason/vram.h
+
+library mason_paint
+include ../../native/paint/include ../../native/ui/include ../../native/ui_author/include
+header mason/paint.h mason/ui.h mason/ui_data.h mason/ui_author.h
+
+library mason_platform
+include ../../native/platform/include
+header mason/platform.h

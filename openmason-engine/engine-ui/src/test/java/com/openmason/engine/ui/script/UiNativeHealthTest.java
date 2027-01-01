@@ -9,7 +9,6 @@ class UiNativeHealthTest {
 
     @Test
     void theNativeUiHandshakes() {
-        ScriptRig.assumeLua();
         UiNativeHealth.Status s = UiNativeHealth.check();
         assertTrue(s.ok(), s.problems().toString());
     }

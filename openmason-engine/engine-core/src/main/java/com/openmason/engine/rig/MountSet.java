@@ -1,5 +1,7 @@
 package com.openmason.engine.rig;
 
+import com.openmason.engine.abi.SocketAbi;
+
 import org.joml.Matrix4f;
 import org.joml.Matrix4fc;
 import org.joml.Vector3f;
@@ -36,7 +38,7 @@ public final class MountSet implements AutoCloseable {
             handle = null;
             if (h != null && !h.equals(MemorySegment.NULL)) {
                 try {
-                    CendaRig.MOUNTS_DESTROY.invokeExact(h);
+                    SocketAbi.cr_mounts_destroy(h);
                 } catch (Throwable ignored) {
                     // best effort
                 }
@@ -61,7 +63,7 @@ public final class MountSet implements AutoCloseable {
     public MountSet() {
         CendaRig.requireAvailable();
         try {
-            MemorySegment h = (MemorySegment) CendaRig.MOUNTS_CREATE.invokeExact();
+            MemorySegment h = SocketAbi.cr_mounts_create();
             if (h.equals(MemorySegment.NULL)) throw new IllegalStateException("cr_mounts_create: " + CendaRig.lastError());
             this.state = new State(h);
         } catch (RuntimeException e) {
@@ -84,7 +86,7 @@ public final class MountSet implements AutoCloseable {
      */
     public int set(String name, int socket, Matrix4fc offset, Matrix4fc attach) {
         try (Arena arena = Arena.ofConfined()) {
-            int rc = (int) CendaRig.MOUNTS_SET.invokeExact(handle(), arena.allocateFrom(name), socket,
+            int rc = SocketAbi.cr_mounts_set(handle(), arena.allocateFrom(name), socket,
                     mat(arena, offset), mat(arena, attach));
             if (rc < 0) throw new IllegalArgumentException("cr_mounts_set: " + CendaRig.lastError());
             mountCount = -1;
@@ -99,17 +101,15 @@ public final class MountSet implements AutoCloseable {
     /** Removes mount {@code name}; later mounts move down one index. False when there is none. */
     public boolean remove(String name) {
         try (Arena arena = Arena.ofConfined()) {
-            int rc = (int) CendaRig.MOUNTS_REMOVE.invokeExact(handle(), arena.allocateFrom(name));
+            int rc = SocketAbi.cr_mounts_remove(handle(), arena.allocateFrom(name));
             mountCount = -1;
             return rc == CendaRig.OK;
-        } catch (Throwable t) {
-            throw CendaRig.rethrow(t);
         }
     }
 
     public void clear() {
         try {
-            int rc = (int) CendaRig.MOUNTS_CLEAR.invokeExact(handle());
+            int rc = SocketAbi.cr_mounts_clear(handle());
             if (rc != CendaRig.OK) throw new IllegalStateException("cr_mounts_clear: " + CendaRig.lastError());
             mountCount = -1;
         } catch (RuntimeException e) {
@@ -120,26 +120,20 @@ public final class MountSet implements AutoCloseable {
     }
 
     public int count() {
-        try {
-            return (int) CendaRig.MOUNTS_COUNT.invokeExact(handle());
-        } catch (Throwable t) {
-            throw CendaRig.rethrow(t);
-        }
+        return SocketAbi.cr_mounts_count(handle());
     }
 
     /** Index of mount {@code name} (case-insensitive), or -1. */
     public int find(String name) {
         try (Arena arena = Arena.ofConfined()) {
-            return (int) CendaRig.MOUNTS_FIND.invokeExact(handle(), arena.allocateFrom(name));
-        } catch (Throwable t) {
-            throw CendaRig.rethrow(t);
+            return SocketAbi.cr_mounts_find(handle(), arena.allocateFrom(name));
         }
     }
 
     /** Adds (or replaces by name) a point of mount {@code mount}'s item, in item space; returns its index there. */
     public int setPoint(int mount, String name, Matrix4fc local) {
         try (Arena arena = Arena.ofConfined()) {
-            int rc = (int) CendaRig.MOUNTS_SET_POINT.invokeExact(handle(), mount, arena.allocateFrom(name),
+            int rc = SocketAbi.cr_mounts_set_point(handle(), mount, arena.allocateFrom(name),
                     mat(arena, local));
             if (rc < 0) throw new IllegalArgumentException("cr_mounts_set_point: " + CendaRig.lastError());
             mountCount = -1;
@@ -154,9 +148,7 @@ public final class MountSet implements AutoCloseable {
     /** Index of point {@code name} of mount {@code mount}, or -1. */
     public int findPoint(int mount, String name) {
         try (Arena arena = Arena.ofConfined()) {
-            return (int) CendaRig.MOUNTS_FIND_POINT.invokeExact(handle(), mount, arena.allocateFrom(name));
-        } catch (Throwable t) {
-            throw CendaRig.rethrow(t);
+            return SocketAbi.cr_mounts_find_point(handle(), mount, arena.allocateFrom(name));
         }
     }
 
@@ -179,12 +171,8 @@ public final class MountSet implements AutoCloseable {
         MemorySegment skin = palette != null ? palette.nativeSkin() : MemorySegment.NULL;
         int joints = palette != null ? palette.count() : 0;
         int rc;
-        try {
-            rc = (int) CendaRig.MOUNTS_RESOLVE.invokeExact(handle(), sockets.handle(), skin, joints, preSeg, rootSeg,
-                    frames, points, valid);
-        } catch (Throwable t) {
-            throw CendaRig.rethrow(t);
-        }
+        rc = SocketAbi.cr_mounts_resolve(handle(), sockets.handle(), skin, joints, preSeg, rootSeg,
+                frames, points, valid);
         if (rc < 0) throw new IllegalArgumentException("cr_mounts_resolve: " + CendaRig.lastError());
         return rc;
     }
@@ -220,21 +208,17 @@ public final class MountSet implements AutoCloseable {
     }
 
     private void layout() {
-        try {
-            int n = (int) CendaRig.MOUNTS_COUNT.invokeExact(handle());
-            int total = (int) CendaRig.MOUNTS_TOTAL_POINTS.invokeExact(handle());
-            int[] base = new int[n];
-            for (int i = 0; i < n; i++) base[i] = (int) CendaRig.MOUNTS_POINT_BASE.invokeExact(handle(), i);
-            Arena arena = Arena.ofAuto();
-            frames = n > 0 ? arena.allocate(64L * n, 16) : MemorySegment.NULL;
-            points = total > 0 ? arena.allocate(64L * total, 16) : MemorySegment.NULL;
-            valid = n > 0 ? arena.allocate(n) : MemorySegment.NULL;
-            pointBase = base;
-            pointCount = total;
-            mountCount = n;
-        } catch (Throwable t) {
-            throw CendaRig.rethrow(t);
-        }
+        int n = SocketAbi.cr_mounts_count(handle());
+        int total = SocketAbi.cr_mounts_total_points(handle());
+        int[] base = new int[n];
+        for (int i = 0; i < n; i++) base[i] = SocketAbi.cr_mounts_point_base(handle(), i);
+        Arena arena = Arena.ofAuto();
+        frames = n > 0 ? arena.allocate(64L * n, 16) : MemorySegment.NULL;
+        points = total > 0 ? arena.allocate(64L * total, 16) : MemorySegment.NULL;
+        valid = n > 0 ? arena.allocate(n) : MemorySegment.NULL;
+        pointBase = base;
+        pointCount = total;
+        mountCount = n;
     }
 
     @Override

@@ -1,6 +1,7 @@
 package com.openmason.engine.ui.paint;
 
 import com.openmason.engine.cenda.NativeLibraryLocator;
+import com.openmason.engine.ui.abi.PaintLibrary;
 import org.junit.jupiter.api.Test;
 
 import java.io.InputStream;
@@ -12,8 +13,8 @@ class MasonPaintPackagingTest {
 
     @Test
     void theOpenerFindsThePackagedLibrary() throws Exception {
-        String resource = NativeLibraryLocator.packagedResourceName(Mp.LIBRARY.libraryName());
-        try (InputStream in = Mp.LIBRARY.opener().open(resource)) {
+        String resource = NativeLibraryLocator.packagedResourceName(PaintLibrary.SPEC.libraryName());
+        try (InputStream in = PaintLibrary.SPEC.opener().open(resource)) {
             assertNotNull(in, resource + " is not on the module's class path");
         }
     }

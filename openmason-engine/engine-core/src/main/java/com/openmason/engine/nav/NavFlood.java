@@ -1,5 +1,8 @@
 package com.openmason.engine.nav;
 
+import com.openmason.engine.abi.NavAbi;
+import com.openmason.engine.abi.NavAbi.cn_flood_cell;
+import com.openmason.engine.abi.NavAbi.cn_flood_query;
 import com.openmason.engine.physics.PhysicsWorld;
 
 import java.lang.foreign.Arena;
@@ -7,7 +10,6 @@ import java.lang.foreign.MemorySegment;
 
 import static com.openmason.engine.nav.CendaNav.I32;
 import static com.openmason.engine.nav.CendaNav.I64;
-import static com.openmason.engine.nav.CendaNav.rethrow;
 
 /**
  * A bounded breadth-first flood over a physics world's cells (native {@code cn_flood}, OpenMason
@@ -52,39 +54,35 @@ public final class NavFlood {
     public int run(PhysicsWorld physics, long x, long y, long z, int maxSteps, int passMask, long minY, long maxY) {
         // cn_flood_query (56 bytes): int64 x, y, z; int32 max_steps, max_cells; uint32 pass_mask;
         // int32 reserved; int64 min_y, max_y.
-        query.set(I64, 0, x);
-        query.set(I64, 8, y);
-        query.set(I64, 16, z);
-        query.set(I32, 24, maxSteps);
-        query.set(I32, 28, capacity);
-        query.set(I32, 32, passMask);
-        query.set(I32, 36, 0);
-        query.set(I64, 40, minY);
-        query.set(I64, 48, maxY);
-        try {
-            int n = (int) CendaNav.FLOOD.invokeExact(physics.nativeHandle(), query, out, capacity);
-            if (n < 0) {
-                throw new IllegalArgumentException("cn_flood: " + CendaNav.lastError());
-            }
-            int kept = Math.min(n, capacity);
-            if (categories.length < kept) {
-                int size = Math.max(kept, Math.min(capacity, 64));
-                cells = new long[size * 3];
-                categories = new int[size];
-            }
-            // cn_flood_cell (32 bytes): int64 x, y, z; uint32 category, reserved.
-            for (int i = 0; i < kept; i++) {
-                long o = i * CendaNav.FLOOD_CELL_BYTES;
-                cells[i * 3] = out.get(I64, o);
-                cells[i * 3 + 1] = out.get(I64, o + 8);
-                cells[i * 3 + 2] = out.get(I64, o + 16);
-                categories[i] = out.get(I32, o + 24);
-            }
-            count = kept;
-            return n;
-        } catch (Throwable t) {
-            throw rethrow(t);
+        cn_flood_query.set_x(query, x);
+        cn_flood_query.set_y(query, y);
+        cn_flood_query.set_z(query, z);
+        cn_flood_query.set_max_steps(query, maxSteps);
+        cn_flood_query.set_max_cells(query, capacity);
+        cn_flood_query.set_pass_mask(query, passMask);
+        cn_flood_query.set_reserved(query, 0);
+        cn_flood_query.set_min_y(query, minY);
+        cn_flood_query.set_max_y(query, maxY);
+        int n = NavAbi.cn_flood(physics.nativeHandle(), query, out, capacity);
+        if (n < 0) {
+            throw new IllegalArgumentException("cn_flood: " + CendaNav.lastError());
         }
+        int kept = Math.min(n, capacity);
+        if (categories.length < kept) {
+            int size = Math.max(kept, Math.min(capacity, 64));
+            cells = new long[size * 3];
+            categories = new int[size];
+        }
+        // cn_flood_cell (32 bytes): int64 x, y, z; uint32 category, reserved.
+        for (int i = 0; i < kept; i++) {
+            long o = i * CendaNav.FLOOD_CELL_BYTES;
+            cells[i * 3] = cn_flood_cell.get_x(out, o);
+            cells[i * 3 + 1] = cn_flood_cell.get_y(out, o);
+            cells[i * 3 + 2] = cn_flood_cell.get_z(out, o);
+            categories[i] = cn_flood_cell.get_category(out, o);
+        }
+        count = kept;
+        return n;
     }
 
     public int capacity() {

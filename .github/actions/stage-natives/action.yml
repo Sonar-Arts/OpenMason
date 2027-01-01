@@ -1,5 +1,5 @@
 # Copies the three native libraries out of the CMake build and uploads them as cenda-<platform>, laid out the way publish.yml's
-# deploy job puts them into the jars (natives/<platform>/). ci.yml does it with what it built and tested; publish.yml for tags.
+# deploy job puts them into the jars and the SDK (natives/<platform>/). ci.yml does it with what it built and tested; publish.yml for tags.
 name: Stage natives
 description: Upload this platform's native libraries for publish.yml's deploy job.
 
@@ -14,7 +14,9 @@ runs:
         case "$RUNNER_OS" in
           Linux)   os=linux;   files="kernels/libcenda_kernels.so paint/libmason_paint.so platform/libmason_platform.so" ;;
           macOS)   os=macos;   files="kernels/libcenda_kernels.dylib paint/libmason_paint.dylib platform/libmason_platform.dylib" ;;
-          Windows) os=windows; files="kernels/cenda_kernels.dll paint/mason_paint.dll platform/mason_platform.dll" ;;
+          # With the import libraries a program links against (cmake/MasonImportLibrary.cmake); they go into the SDK only.
+          Windows) os=windows; files="kernels/cenda_kernels.dll paint/mason_paint.dll platform/mason_platform.dll
+                                      kernels/sdk/cenda_kernels.lib paint/mason_paint.lib platform/sdk/mason_platform.lib" ;;
         esac
         case "$RUNNER_ARCH" in X64) arch=x86_64 ;; ARM64) arch=aarch64 ;; *) echo "::error::unmapped runner arch $RUNNER_ARCH"; exit 1 ;; esac
         out="stage/natives/$os-$arch"

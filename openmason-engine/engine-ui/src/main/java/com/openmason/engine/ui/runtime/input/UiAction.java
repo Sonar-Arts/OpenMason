@@ -30,13 +30,4 @@ public enum UiAction {
     public String id() {
         return id;
     }
-
-    public static UiAction fromId(String id) {
-        for (UiAction a : values()) {
-            if (a.id.equals(id)) {
-                return a;
-            }
-        }
-        return null;
-    }
 }

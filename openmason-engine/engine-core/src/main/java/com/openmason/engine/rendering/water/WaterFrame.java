@@ -1,5 +1,7 @@
 package com.openmason.engine.rendering.water;
 
+import com.openmason.engine.abi.RenderAbi.cx_water_frame;
+
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
@@ -13,7 +15,7 @@ import java.lang.foreign.ValueLayout;
 public final class WaterFrame {
 
     /** {@code sizeof(cx_water_frame)}. */
-    public static final long BYTES = 272;
+    public static final long BYTES = cx_water_frame.BYTES;
 
     /** {@code CX_WATER_WAVES}: animate the surface. */
     public static final int WAVES = 1;
@@ -46,39 +48,36 @@ public final class WaterFrame {
     public int sceneDepthUnit;
     public int sceneColorUnit;
 
-    private static final ValueLayout.OfLong I64 = ValueLayout.JAVA_LONG;
-    private static final ValueLayout.OfInt I32 = ValueLayout.JAVA_INT;
     private static final ValueLayout.OfFloat F32 = ValueLayout.JAVA_FLOAT;
 
     private final float[] matrix = new float[16];
 
     /** Writes the struct into {@code out} (at least {@link #BYTES}, 8-byte aligned). */
     public void writeTo(MemorySegment out) {
-        out.set(I64, 0, originX);
-        out.set(I64, 8, originY);
-        out.set(I64, 16, originZ);
-        long at = 24;
-        at = put(out, at, projection);
-        at = put(out, at, view);
-        at = put(out, at, camera);
-        out.set(F32, at, time);
+        cx_water_frame.set_origin(out, 0, originX);
+        cx_water_frame.set_origin(out, 1, originY);
+        cx_water_frame.set_origin(out, 2, originZ);
+        long at = put(out, cx_water_frame.projection, projection);
+        at = put(out, cx_water_frame.view, view);
+        at = put(out, cx_water_frame.camera, camera);
+        cx_water_frame.set_time(out, time);
         at += 4;
-        at = put(out, at, sunDirection);
-        at = put(out, at, sunColor);
-        out.set(F32, at, ambient);
+        at = put(out, cx_water_frame.sun_direction, sunDirection);
+        at = put(out, cx_water_frame.sun_color, sunColor);
+        cx_water_frame.set_ambient(out, ambient);
         at += 4;
-        at = put(out, at, skyHorizon);
-        at = put(out, at, skyZenith);
-        at = put(out, at, fogColor);
-        out.set(F32, at, fogStart);
-        out.set(F32, at + 4, fogEnd);
+        at = put(out, cx_water_frame.sky_horizon, skyHorizon);
+        at = put(out, cx_water_frame.sky_zenith, skyZenith);
+        at = put(out, cx_water_frame.fog_color, fogColor);
+        cx_water_frame.set_fog_start(out, fogStart);
+        cx_water_frame.set_fog_end(out, fogEnd);
         at += 8;
-        at = put(out, at, underwaterColor);
-        out.set(F32, at, waveFadeEnd);
-        out.set(I32, at + 4, flags);
-        out.set(I32, at + 8, sceneDepthUnit);
-        out.set(I32, at + 12, sceneColorUnit);
-        out.set(I32, at + 16, 0);
+        at = put(out, cx_water_frame.underwater_color, underwaterColor);
+        cx_water_frame.set_wave_fade_end(out, waveFadeEnd);
+        cx_water_frame.set_flags(out, flags);
+        cx_water_frame.set_scene_depth_unit(out, sceneDepthUnit);
+        cx_water_frame.set_scene_color_unit(out, sceneColorUnit);
+        cx_water_frame.set_reserved(out, 0);
         at += 20;
         if (at != BYTES) throw new IllegalStateException("cx_water_frame layout drifted: " + at);
     }

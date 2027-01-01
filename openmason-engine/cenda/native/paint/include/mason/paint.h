@@ -12,7 +12,7 @@
  *    surface every Masonry raster baseline was recorded on. Skia's CPU rasterizer does not anti-alias
  *    RGBA and BGRA surfaces bit-identically, so the format is part of the contract.
  *  - GL: wraps a framebuffer of the context current on the calling thread as RGBA8 / sRGB with an 8-bit
- *    stencil, as the Java GL renderer does. mp_gl_context_create resolves every entry point through the
+ *    stencil, for one frame after another (mp_gl_frame_*). Every entry point is resolved through the
  *    host's proc-address function, so the context need not be the system's default GL.
  *
  * System libraries on Linux: GL and EGL (FreeType is built in), which Skija's own library needs too.
@@ -39,7 +39,7 @@
 extern "C" {
 #endif
 
-#define MP_ABI_VERSION 2
+#define MP_ABI_VERSION 3
 
 enum {
     MP_OK = 0,
@@ -87,8 +87,7 @@ MP_API uint32_t mp_surface_color_at(const mp_surface* surface, int32_t x, int32_
  * Immutable things a drawing refers to: images, typefaces, fonts, paths, shaders, filters, effects. One
  * opaque type, one destructor; a function handed the wrong kind returns MP_ERR_ARG / NULL. An object keeps
  * what it was made from alive, so its sources can be destroyed first. Constructors return NULL on failure
- * (mp_last_error says why). Objects may be destroyed on any thread, except images borrowed from a GL
- * texture: those go on the GL thread, before their texture does. */
+ * (mp_last_error says why). Objects may be destroyed on any thread. */
 typedef struct mp_object mp_object;
 MP_API void mp_object_destroy(mp_object* object);
 
@@ -99,12 +98,10 @@ enum { MP_RGBA_PREMUL = 0, MP_RGBA_UNPREMUL = 1, MP_RGBA_OPAQUE = 2, MP_N32_PREM
 /* Copies the pixels. */
 MP_API mp_object* mp_image_from_pixels(const uint8_t* pixels, int32_t width, int32_t height, int64_t row_bytes,
                                        int32_t format);
+/* A texture file of the engine (.omt): its visible layers over each other. */
+MP_API mp_object* mp_image_from_omt(const uint8_t* data, int64_t size);
 /* Keeps a copy of the encoded bytes (PNG, JPEG, GIF, WebP) and decodes on first use. */
 MP_API mp_object* mp_image_from_encoded(const uint8_t* data, int64_t size);
-/* Shows a GL_TEXTURE_2D / RGBA8 texture (premultiplied, sRGB) without copying; the host keeps owning it. */
-MP_API mp_object* mp_image_from_texture(struct mp_gl_context* context, uint32_t texture, int32_t width, int32_t height,
-                                        int32_t bottom_left);
-MP_API mp_object* mp_image_subset(const mp_object* image, int32_t x, int32_t y, int32_t width, int32_t height);
 MP_API int32_t mp_image_size(const mp_object* image, int32_t* width, int32_t* height);
 /* Encoded bytes -> tightly packed pixels, straight from the codec: unpremultiplied output is exact, which reading
  * a deferred image back (it decodes premultiplied) is not. With out == NULL only the size is written. */
@@ -121,15 +118,8 @@ MP_API int32_t mp_image_read_pixels(const mp_object* image, int32_t format, uint
 MP_API mp_object* mp_typeface_from_data(const uint8_t* data, int64_t size);
 
 MP_API mp_object* mp_font_create(const mp_object* typeface, float size);
-/* flags: MP_FONT_*; skew_x as SkFont (negative leans right). */
-enum { MP_FONT_SUBPIXEL = 1, MP_FONT_EMBOLDEN = 2, MP_FONT_SLIGHT_HINTING = 4 };
-MP_API int32_t mp_font_style(mp_object* font, int32_t flags, float skew_x);
-/* out: ascent (negative: up), descent. */
-MP_API int32_t mp_font_metrics(const mp_object* font, float out[2]);
 /* Advance width of UTF-8 text. */
 MP_API float mp_font_measure(const mp_object* font, const char* utf8, int32_t length);
-/* Glyph id of a code point, 0 when the typeface lacks it. */
-MP_API int32_t mp_font_glyph(const mp_object* font, int32_t code_point);
 
 /* verbs: 'M' x y, 'L' x y, 'Z'; points holds the coordinates in order. */
 MP_API mp_object* mp_path_create(const uint8_t* verbs, int32_t verb_count, const float* points, int32_t point_floats);
@@ -146,8 +136,6 @@ MP_API mp_object* mp_shader_effect(const mp_object* effect, const uint8_t* unifo
                                    const mp_object* child_shader);
 /* Multiplies what is drawn by an unpremultiplied colour. */
 MP_API mp_object* mp_color_filter_modulate(uint32_t argb);
-/* What is drawn plus its shadow. */
-MP_API mp_object* mp_image_filter_drop_shadow(float dx, float dy, float sigma, uint32_t argb);
 
 /* --- Paragraphs ---------------------------------------------------------------------------------------
  *
@@ -180,7 +168,6 @@ typedef struct mp_paint {
     uint32_t flags;     /* MP_PAINT_AA | MP_PAINT_STROKE | cap << 4 | join << 6 (butt/round/square, miter/round/bevel) */
     const mp_object* shader;
     const mp_object* color_filter;
-    const mp_object* image_filter;
 } mp_paint;
 
 MP_API int32_t mp_save(mp_surface* s);
@@ -191,12 +178,9 @@ MP_API void mp_restore_to(mp_surface* s, int32_t count);
 MP_API void mp_translate(mp_surface* s, float x, float y);
 MP_API void mp_scale(mp_surface* s, float x, float y);
 MP_API void mp_rotate(mp_surface* s, float degrees);
-MP_API void mp_concat(mp_surface* s, const float matrix[9]);
 MP_API void mp_clip_rect(mp_surface* s, float l, float t, float r, float b, int32_t antialias);
 MP_API void mp_clip_rrect(mp_surface* s, const float rect[4], const float radii[4], int32_t antialias);
 MP_API void mp_clip_path(mp_surface* s, const mp_object* path, int32_t antialias);
-/* 1 when nothing drawn inside the rect could show. */
-MP_API int32_t mp_quick_reject(const mp_surface* s, float l, float t, float r, float b);
 /* The clip in local coordinates (l, t, r, b), empty when everything is clipped. */
 MP_API void mp_clip_bounds(const mp_surface* s, float out[4]);
 
@@ -216,9 +200,69 @@ MP_API void mp_draw_paragraph(mp_surface* s, const mp_object* paragraph, float x
 MP_API void mp_draw_image(mp_surface* s, const mp_object* image, const float src[4], const float dst[4],
                           int32_t sampling, const mp_paint* paint);
 
+/* --- Looks --------------------------------------------------------------------------------------------
+ *
+ * What the engine's own style draws with. box: x, y, width, height. Lengths are device pixels. */
+
 /* The engine's stone surface (its panels and buttons): soft shadows, fill, speckles, bevel, rim. box: x, y, width,
  * height. argb: fill, border, highlight, shadow, drop shadow, dark speckles, light speckles; one without alpha is left out. */
 MP_API void mp_draw_stone(mp_surface* s, const float box[4], float radius, const uint32_t argb[7]);
+/* The darker, translucent stone frame of a HUD over a 3D scene. accent: a hairline inside its top edge; one without alpha is left out.
+ * alpha fades all of it. */
+MP_API void mp_draw_hud_frame(mp_surface* s, const float box[4], uint32_t accent, float alpha);
+/* Dims a HUD frame that is there but cannot be used now. */
+MP_API void mp_draw_hud_veil(mp_surface* s, const float box[4], float amount);
+
+/* The engine's vector symbols, in the order of their names in documents ("chevron-up"). */
+enum {
+    MP_CHEVRON_UP, MP_CHEVRON_DOWN, MP_CHEVRON_LEFT, MP_CHEVRON_RIGHT, MP_PLUS, MP_MINUS, MP_CROSS, MP_CHECK, MP_GEAR, MP_MAGNIFIER, MP_WARNING,
+    MP_INFO, MP_STAR, MP_LOCK, MP_PLAY, MP_PAUSE, MP_ARROW_UP, MP_ARROW_DOWN, MP_ARROW_LEFT, MP_ARROW_RIGHT, MP_HAND_POINT
+};
+MP_API void mp_draw_symbol(mp_surface* s, int32_t symbol, const float box[4], uint32_t argb);
+
+/* One line of text. Typographic characters the font lacks (dashes, quotes, arrows, ...) are shown as ASCII, here and in the width.
+ * align: 0 begins at x, 1 is centred on it, 2 ends there. */
+enum {
+    MP_TEXT_PLAIN = 0,
+    MP_TEXT_HOUSE = 1,   /* a faint pass 2 px and a crisp one 1 px down-right; they fade with the text */
+    MP_TEXT_SHADOW = 2,  /* the same in the colour `shadow` */
+    MP_TEXT_OUTLINE = 3  /* a dark outline `outline` wide (1 at least), for words over the scene */
+};
+MP_API void mp_draw_label(mp_surface* s, const char* utf8, int32_t length, float x, float baseline, const mp_object* font, uint32_t argb,
+                          int32_t align, int32_t effect, uint32_t shadow, float outline);
+MP_API float mp_label_width(const mp_object* font, const char* utf8, int32_t length);
+
+/* A small pill with a text, a dot before it and a dimmer text behind it, all three optional. */
+typedef struct mp_badge {
+    float x, y, width, height;
+    float scale;       /* of text and gaps; `font` has the size font_size * scale */
+    float font_size;
+    uint32_t fill, ink;
+    uint32_t outline;  /* with `outlined`: the colour of rim and text on a dark fill, instead of fill and ink */
+    uint32_t dot;      /* one without alpha: none */
+    int32_t outlined;
+} mp_badge;
+/* utf8: the text, directly followed by the one behind it. font: may be NULL, then without texts. */
+MP_API void mp_draw_badge(mp_surface* s, const mp_object* font, const mp_badge* badge, const char* utf8, int32_t length, int32_t trailing);
+/* Never less than the height. */
+MP_API float mp_badge_width(const mp_object* font, const mp_badge* badge, const char* utf8, int32_t length, int32_t trailing);
+
+/* A stone button with its centred text. */
+enum { MP_BUTTON_NORMAL = 0, MP_BUTTON_LIT = 1, MP_BUTTON_DISABLED = 2 };
+MP_API void mp_draw_button(mp_surface* s, const mp_object* font, const float box[4], float scale, int32_t state, const char* utf8, int32_t length);
+/* A label at the left edge and its value at the right one. utf8: the label, directly followed by the value. */
+MP_API void mp_draw_stat_row(mp_surface* s, const mp_object* font, const float box[4], float scale, const char* utf8, int32_t label, int32_t value);
+
+/* Tinted edges of a w x h screen, one layer over the other. Nothing inside a layer's inner radius (0 the centre, 1 the middle of an edge), then
+ * a smooth rise to its peak alpha just short of the corners. No layer is drawn with more than MP_VIGNETTE_MAX. A colour's own alpha is ignored. */
+#define MP_VIGNETTE_MAX 0.45f
+MP_API void mp_draw_vignettes(mp_surface* s, float w, float h, const uint32_t* argb, const float* peaks, const float* inner, int32_t count);
+/* Scales peaks down together, so that all layers over each other stay under MP_VIGNETTE_MAX, too. */
+MP_API void mp_cap_vignettes(float* peaks, int32_t count);
+
+/* Bars at the top and bottom of a w x h screen. amount: 0 hidden, 1 all in; fraction: the share of the height a whole one takes. */
+MP_API void mp_draw_letterbox(mp_surface* s, float w, float h, float amount, float fraction, uint32_t argb);
+MP_API float mp_letterbox_height(float h, float amount, float fraction);
 
 /* --- GL ---------------------------------------------------------------------------------------------- */
 
@@ -226,18 +270,49 @@ MP_API void mp_draw_stone(mp_surface* s, const float box[4], float radius, const
 typedef void (*mp_gl_proc)(void);
 typedef mp_gl_proc (*mp_gl_get_proc)(const char* name);
 
-/* A Skia GPU context over the GL context current on this thread. NULL (MP_ERR_GL) when Skia cannot use it. */
-MP_API mp_gl_context* mp_gl_context_create(mp_gl_get_proc get_proc);
-/* Destroy its surfaces first, with the GL context current. */
+/* The state of the current context: program, vertex array and buffers, framebuffers, viewport, scissor, blending, depth, stencil, masks, polygon
+ * mode, pixel store, and the 2D texture and sampler of units 0..15. A host keeps it around GL work of its own that others must not notice. */
+typedef struct mp_gl_state mp_gl_state;
+/* Looks up the functions for that; mp_gl_context_create does it, too. */
+MP_API int32_t mp_gl_load(mp_gl_get_proc get_proc);
+MP_API mp_gl_state* mp_gl_state_keep(void);
+/* Puts it back and frees it. */
+MP_API void mp_gl_state_restore(mp_gl_state* state);
+
+/* Skia over the GL context current on this thread, with its glyphs and pictures. NULL (MP_ERR_GL) when Skia cannot use it. Nothing below
+ * leaves GL state changed but the end of a frame, as its target says. report: print what a frame leaves bound (a debug aid). */
+MP_API mp_gl_context* mp_gl_context_create(mp_gl_get_proc get_proc, int32_t report);
+/* Destroy its frames first, with the GL context current. */
 MP_API void mp_gl_context_destroy(mp_gl_context* context);
-/* The GL context is already gone: forget every GL object without touching GL. Then destroy it as usual. */
+/* The GL context is already gone: forget every GL object without touching GL. Then destroy frames and context as usual. */
 MP_API void mp_gl_context_abandon(mp_gl_context* context);
-/* Tells Skia the host changed GL state behind its back (call before painting after foreign GL calls). */
-MP_API int32_t mp_gl_context_reset(mp_gl_context* context);
-/* Wraps framebuffer `framebuffer` (0 = the window) of width x height; top_left = 0 for GL's own
- * bottom-left origin. NULL when Skia cannot wrap it. */
-MP_API mp_surface* mp_gl_surface_wrap(mp_gl_context* context, int32_t width, int32_t height, uint32_t framebuffer,
-                                      int32_t top_left);
+
+enum {
+    MP_GL_RESTORE = 0,  /* the state before the frame: somebody else owns the pass */
+    MP_GL_BASELINE = 1  /* the target's framebuffer and nothing else bound, straight alpha blending, no tests */
+};
+/* Canvas units are framebuffer pixels, (0, 0) the top left. Colours are RGBA8, sRGB, premultiplied. */
+typedef struct mp_gl_target {
+    uint32_t framebuffer;  /* 0: the window */
+    int32_t width, height;
+    int32_t top_left;      /* 0: rows as GL stores them, the lowest first */
+    int32_t after;         /* MP_GL_* */
+} mp_gl_target;
+
+/* What paints on one target after another. */
+typedef struct mp_gl_frame mp_gl_frame;
+MP_API mp_gl_frame* mp_gl_frame_create(mp_gl_context* context);
+/* Before the framebuffer it painted on last goes. */
+MP_API void mp_gl_frame_destroy(mp_gl_frame* frame);
+/* The surface to draw on until the end of the frame. It is not cleared. NULL when there is none (a frame is open, Skia cannot wrap the framebuffer). */
+MP_API mp_surface* mp_gl_frame_begin(mp_gl_frame* frame, const mp_gl_target* target);
+/* Also after drawing failed. */
+MP_API int32_t mp_gl_frame_end(mp_gl_frame* frame);
+
+/* Part of a GL_TEXTURE_2D / RGBA8 texture (premultiplied, sRGB) of the host without copying it. It must stay as it is until the frame ends.
+ * bottom_left: its first row is the lowest one. src, dst: l, t, r, b. Draws nothing on a raster surface. */
+MP_API void mp_draw_gl_texture(mp_surface* s, uint32_t texture, int32_t width, int32_t height, int32_t bottom_left, const float src[4],
+                               const float dst[4], int32_t sampling);
 
 #ifdef __cplusplus
 }

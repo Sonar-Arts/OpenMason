@@ -24,14 +24,6 @@
             <version>${project.version}</version>
         </dependency>
 
-        <!-- Skija, tests only: the reference CanvasParityTest holds the Mason canvas (engine.ui.paint) to. -->
-        <dependency>
-            <groupId>io.github.humbleui</groupId>
-            <artifactId>${skija.artifact}</artifactId>
-            <scope>test</scope>
-        </dependency>
-
-
         <!-- JUnit 5 for testing -->
         <dependency>
             <groupId>org.junit.jupiter</groupId>
@@ -50,17 +42,34 @@
             <artifactId>mockito-core</artifactId>
             <scope>test</scope>
         </dependency>
-        <!-- A hidden window for the opt-in GL tests. -->
-        <dependency>
-            <groupId>com.openmason</groupId>
-            <artifactId>openmason-engine-platform</artifactId>
-            <version>${project.version}</version>
-            <scope>test</scope>
-        </dependency>
-        </dependencies>
+    </dependencies>
 
     <build>
         <plugins>
+            <!-- The bindings to the native code are made from its C headers, as bindings.txt says (#222): a signature that
+                 changes there breaks this build. -->
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>bindings</id>
+                        <phase>generate-sources</phase>
+                        <goals>
+                            <goal>exec</goal>
+                        </goals>
+                        <configuration>
+                            <executable>${java.home}/bin/java</executable>
+                            <arguments>
+                                <argument>${project.basedir}/../bindgen/Bindgen.java</argument>
+                                <argument>${project.basedir}/bindings.txt</argument>
+                                <argument>${project.build.directory}/generated-sources/bindings</argument>
+                            </arguments>
+                            <sourceRoot>${project.build.directory}/generated-sources/bindings</sourceRoot>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>

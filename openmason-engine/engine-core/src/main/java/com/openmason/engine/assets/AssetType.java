@@ -42,6 +42,11 @@ public final class AssetType<T> {
         return name;
     }
 
+    /** What the native registry, and so another host of it, knows this type by. */
+    public int number() {
+        return number;
+    }
+
     @Override
     public String toString() {
         return name;

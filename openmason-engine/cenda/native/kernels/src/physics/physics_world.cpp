@@ -821,18 +821,21 @@ void measure(cp_world* w, CellReader& cells, double x, double feet_y, double z, 
         int64_t feet_block = floor_i(feet_y);
         int64_t head_block = floor_i(static_cast<double>(feet + height)) + static_cast<int64_t>(ay);
         int64_t top = std::numeric_limits<int64_t>::min();
-        const cp_fluid* top_fluid = nullptr;
+        // Its value, not where it is: the next cell may make the host define a fluid, which moves the table.
+        float top_surface = 0.0f;
+        bool any = false;
         for (int64_t y = feet_block; y <= head_block + 1; ++y) {
             const cp_fluid* f = fluid_of(w, cells.fluid_at(bx, y, bz), mask);
             if (f != nullptr) {
                 top = y;
-                top_fluid = f;
+                top_surface = f->surface;
+                any = true;
             }
         }
-        if (top_fluid != nullptr) {
+        if (any) {
             // Float arithmetic as the Java rule it replaces: surface = y + fraction (float),
             // depth = clamp(surface - feet, 0, height), fraction = depth / height.
-            float surface = static_cast<float>(dbl(top) - ay) + top_fluid->surface;
+            float surface = static_cast<float>(dbl(top) - ay) + top_surface;
             float depth = std::max(0.0f, std::min(height, surface - feet));
             out.submersion = depth / height;
             out.surface_y = ay + static_cast<double>(surface);

@@ -136,7 +136,7 @@ void paints_what_the_game_paints(const std::string& only) {
                 if (what == "custom") return to_ui(c["customs"][key]);
                 if (what == "state") return has(c["states"], key);
                 if (what == "class") return has(c["classes"], key);
-                const mp_paint blue{0xFF3366FF, 1, 0, MP_PAINT_AA, nullptr, nullptr, nullptr};  // the provider of a slot
+                const mp_paint blue{0xFF3366FF, 1, 0, MP_PAINT_AA, nullptr, nullptr};  // the provider of a slot
                 mp_draw_rect(&surface.get(), task.box.x + 8, task.box.y + 8, task.box.x + 18, task.box.y + 18, &blue);
                 return {};
             };

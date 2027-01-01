@@ -167,25 +167,43 @@ std::string DataType::describe() const {
     return nullable ? out + "?" : out;
 }
 
-std::string DataType::problem(const Value& v, const std::string& at) const {
+// Where a value is, written out only for a problem: every value a host sets is checked.
+struct DataType::Place {
+    const Place* above = nullptr;
+    std::string_view name;  // of a field, or what the caller calls the whole value
+    int index = -1;         // of an item instead
+
+    std::string text() const {
+        if (above == nullptr) return std::string(name);
+        return index < 0 ? joined(above->text(), std::string(name)) : above->text() + "[" + std::to_string(index) + "]";
+    }
+};
+
+std::string DataType::problem(const Value& v, const std::string& at) const { return problem(v, Place{nullptr, at}); }
+
+std::string DataType::problem(const Value& v, const Place& at) const {
     if (!kind || (v.is_null() && nullable)) return {};
-    if (v.is_null() || !accepts(*kind, v)) return named(at) + "expects " + describe() + ", got " + std::string(v.type_name());
+    if (v.is_null() || !accepts(*kind, v)) return named(at.text()) + "expects " + describe() + ", got " + std::string(v.type_name());
     if (const Object* o = v.object()) {
+        std::size_t in_place = 0;  // fields where the type has them: mostly all
         for (std::size_t i = 0; i < names.size(); i++) {
-            if (std::string p = members[i].problem(member(v, names[i]), joined(at, names[i])); !p.empty()) return p;
+            const bool here = i < o->size() && (*o)[i].first == names[i];
+            in_place += here;
+            if (std::string p = members[i].problem(here ? (*o)[i].second : member(v, names[i]), Place{&at, names[i]}); !p.empty()) return p;
         }
+        if (in_place == o->size()) return {};
         for (const Field& f : *o) {
-            if (std::ranges::find(names, f.first) == names.end()) return named(joined(at, f.first)) + "is not a field of " + describe();
+            if (std::ranges::find(names, f.first) == names.end()) return named(joined(at.text(), f.first)) + "is not a field of " + describe();
         }
     } else if (const Array* a = v.array()) {
         std::set<std::string> seen;
         for (std::size_t i = 0; i < a->size(); i++) {
-            const std::string here = at + "[" + std::to_string(i) + "]";
+            const Place here{&at, {}, static_cast<int>(i)};
             if (std::string p = members[0].problem((*a)[i], here); !p.empty()) return p;
             if (identity.empty()) continue;
             const auto id = identity_of((*a)[i], identity);
-            if (!id) return here + ": has no identity field '" + identity + "'";
-            if (!seen.insert(*id).second) return here + ": repeats identity " + *id;
+            if (!id) return here.text() + ": has no identity field '" + identity + "'";
+            if (!seen.insert(*id).second) return here.text() + ": repeats identity " + *id;
         }
     }
     return {};
@@ -208,6 +226,11 @@ DataState DataState::read(const Value& v) {
     if (const Value* value = v.field("ready")) return ready(*value);
     if (const Value* message = v.field("failed")) return failed(message->string() == nullptr ? std::string() : *message->string());
     return {v == Value("loading") ? Kind::kLoading : Kind::kMissing, {}, {}};
+}
+
+Value DataState::wire() const {
+    if (is_ready()) return Object{{"ready", value}};
+    return kind == Kind::kFailed ? Value(Object{{"failed", message}}) : kind == Kind::kLoading ? "loading" : "missing";
 }
 
 DataState DataState::at(const DataPath& path) const {
@@ -500,23 +523,40 @@ void Scope::refresh(const std::string& root) {
     if (it != roots_.end()) fire(it->second, {});
 }
 
+Scope::Root* Scope::watched(std::string_view name) {
+    const auto it = roots_.find(name);
+    return it == roots_.end() || it->second.watches.empty() ? nullptr : &it->second;
+}
+
+void Scope::changed(const std::string& name, DataState state) {
+    Root* root = watched(name);
+    if (root == nullptr) return;
+    root->state = std::move(state);
+    if (Draft* d = draft_of(name)) d->source_changed();
+    fire(*root, {});
+}
+
+void Scope::changed(const std::string& name, const ListChanges& edits) {
+    Root* root = watched(name);
+    if (root == nullptr) return;
+    Array items = root->state.value.array() == nullptr ? Array() : *root->state.value.array();
+    if (!apply_changes(items, edits)) throw std::invalid_argument("changes of " + name + " do not fit its items");
+    root->state = DataState::ready(std::move(items));
+    if (Draft* d = draft_of(name)) d->source_changed();
+    fire(*root, edits);
+}
+
 void Scope::changed(const Value& batch) {
     if (batch.array() == nullptr) throw std::invalid_argument("changes come as a list");
     for (const Value& change : *batch.array()) {
-        const auto it = roots_.find(text(change, "root"));
-        if (it == roots_.end() || it->second.watches.empty()) continue;
-        Root& root = it->second;
-        ListChanges edits;
+        const std::string root = text(change, "root");
         if (const Value* state = change.field("state")) {
-            root.state = DataState::read(*state);
+            changed(root, DataState::read(*state));
         } else {
+            ListChanges edits;
             if (const Array* list = member(change, "changes").array()) for (const Value& c : *list) edits.push_back(ListChange::read(c));
-            Array items = root.state.value.array() == nullptr ? Array() : *root.state.value.array();
-            if (!apply_changes(items, edits)) throw std::invalid_argument("changes of " + root.name + " do not fit its items");
-            root.state = DataState::ready(std::move(items));
+            changed(root, edits);
         }
-        if (Draft* d = draft_of(root.name)) d->source_changed();
-        fire(root, edits);
     }
 }
 

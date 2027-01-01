@@ -3,11 +3,15 @@
 #pragma once
 
 #include "contracts.hpp"
-#include "uidoc/assets_in_use.hpp"
+#include "ui_host/assets_in_use.hpp"
+#include "uidoc/paint_objects.hpp"
+#include "uidoc/ui_document.hpp"
 
 #include <deque>
 
 namespace mason::editor::uidoc {
+
+using ui::host::AssetsInUse, ui::host::SheetPtr, ui::host::with_fallback;
 
 inline constexpr std::string_view kFixtureEntry = "editor/fixtures.json";
 

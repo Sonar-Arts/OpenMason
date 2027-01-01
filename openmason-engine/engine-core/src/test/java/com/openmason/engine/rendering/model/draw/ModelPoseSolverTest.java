@@ -1,122 +1,112 @@
 package com.openmason.engine.rendering.model.draw;
 
-import com.openmason.engine.entity.model.EntityAttachmentPoint;
+import com.openmason.engine.anim.AnimClipDocument;
 import com.openmason.engine.entity.model.EntityGeometry;
-import com.openmason.engine.entity.model.EntityPart;
-import com.openmason.engine.format.oma.ParsedAnimClip;
-import com.openmason.engine.format.oma.ParsedAnimTrack;
-import com.openmason.engine.format.oma.ParsedKeyframe;
+import com.openmason.engine.rig.CendaRig;
+import com.openmason.engine.rig.JointPalette;
+import com.openmason.engine.rig.RigClip;
+import com.openmason.engine.testing.ModelInCode;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
-/** Pure-math tests of the engine pose solver over neutral {@link ClipLayers}. */
+/** Posing a model by {@link ClipLayers}. */
 class ModelPoseSolverTest {
 
-    private static final float EPS = 1e-5f;
-
-    private static EntityPart part(String id, String parent, Vector3f origin) {
-        return new EntityPart(id, id, parent, origin, new Vector3f(), new Vector3f(), new Vector3f(1), List.of());
+    @BeforeEach
+    void library() {
+        assumeTrue(CendaRig.isAvailable(), CendaRig.unavailableReason());
     }
 
-    private static EntityGeometry geometry(List<EntityPart> parts, List<EntityAttachmentPoint> sockets) {
-        return new EntityGeometry(new float[0], new float[0], new int[0], parts, Map.of(), 0f, sockets);
+    /** An arm that turns about (0, 1, 0), the hand on it, a socket in the hand. */
+    private static EntityGeometry figure() {
+        return new ModelInCode().part("arm", null, new Vector3f(0, 1, 0)).square(0, 0, 0, 1)
+            .part("hand", "arm", new Vector3f()).square(0, 1, 0, 1).socket("grip", "hand", new Vector3f(0, 0, 1)).load();
     }
 
-    /** Constant clip rotating {@code partId} by {@code rotDeg}. */
-    private static ParsedAnimClip rotation(String partId, Vector3f rotDeg, boolean loop) {
-        ParsedKeyframe k0 = new ParsedKeyframe(0f, new Vector3f(), new Vector3f(rotDeg), new Vector3f(1), "LINEAR");
-        ParsedKeyframe k1 = new ParsedKeyframe(1f, new Vector3f(), new Vector3f(rotDeg), new Vector3f(1), "LINEAR");
-        return new ParsedAnimClip("Clip", 24f, 1f, loop,
-                List.of(new ParsedAnimTrack(partId, partId, List.of(k0, k1))));
+    private static RigClip turn(float x, float y) {
+        return ModelInCode.pose("arm", new Vector3f(), new Vector3f(x, y, 0));
     }
 
-    private static Map<String, Matrix4f> solve(EntityGeometry g, ClipLayers layers, Matrix4f base) {
-        Map<String, Matrix4f> out = new java.util.HashMap<>();
-        ModelPoseSolver.forEachPartMatrix(g, layers, base, 0f, 0f, null,
-                (index, part, m) -> out.put(part.id(), new Matrix4f(m)));
-        return out;
+    private static Matrix4f skin(EntityGeometry g, ClipLayers layers, Matrix4f base, int joint) {
+        return ModelPoseSolver.pose(g, layers, base, 0f, 0f, null, new JointPalette()).skinMatrix(joint, new Matrix4f());
     }
 
     @Test
-    void restPoseLeavesEveryPartAtTheBase() {
-        EntityGeometry g = geometry(List.of(part("body", null, new Vector3f()),
-                part("head", "body", new Vector3f(0, 1, 0))), List.of());
+    void atRestEveryPartIsAtTheBase() {
         Matrix4f base = new Matrix4f().translate(3, 4, 5);
-        for (Matrix4f m : solve(g, ClipLayers.REST, base).values()) {
-            assertTrue(m.equals(base, EPS));
-        }
-        // A null frame is the rest pose too.
-        for (Matrix4f m : solve(g, null, base).values()) {
-            assertTrue(m.equals(base, EPS));
+        for (int joint = 0; joint < 2; joint++) {
+            assertTrue(skin(figure(), ClipLayers.REST, base, joint).equals(base, 1e-5f));
+            assertTrue(skin(figure(), null, base, joint).equals(base, 1e-5f));
         }
     }
 
     @Test
-    void childInheritsItsAnimatedParentsDelta() {
-        Vector3f pivot = new Vector3f(0, 1, 0);
-        EntityGeometry g = geometry(List.of(part("arm", null, pivot), part("hand", "arm", new Vector3f())),
-                List.of());
-        ClipLayers swing = ClipLayers.single(rotation("arm", new Vector3f(90, 0, 0), true), 0.5f);
-        Map<String, Matrix4f> m = solve(g, swing, new Matrix4f());
-
-        Matrix4f expectedArm = new Matrix4f().translate(pivot).rotateX((float) Math.toRadians(90))
-                .translate(-pivot.x, -pivot.y, -pivot.z);
-        assertTrue(m.get("arm").equals(expectedArm, EPS), m.get("arm").toString());
-        assertTrue(m.get("hand").equals(expectedArm, EPS), "un-animated child rides its parent");
+    void aChildRidesItsParent() {
+        Matrix4f turned = new Matrix4f().translate(0, 1, 0).rotateX((float) Math.toRadians(90)).translate(0, -1, 0);
+        ClipLayers swing = ClipLayers.single(turn(90, 0), 0.5f);
+        for (int joint = 0; joint < 2; joint++) {
+            assertTrue(skin(figure(), swing, new Matrix4f(), joint).equals(turned, 1e-5f), "joint " + joint);
+        }
     }
 
     @Test
-    void partMatricesPairEachPartWithItsIndex() {
-        EntityGeometry g = geometry(List.of(part("a", null, new Vector3f()), part("b", null, new Vector3f()),
-                part("c", null, new Vector3f())), List.of());
-        List<Integer> seen = new ArrayList<>();
-        ModelPoseSolver.partMatrices(g, ClipLayers.REST, new Matrix4f(), 0f, 0f, null)
-                .forEachPart((index, matrix) -> seen.add(index));
-        assertEquals(List.of(0, 1, 2), seen);
+    void overlaysCountByTheirWeight() {
+        ClipLayers none = new ClipLayers(null, 0f, List.of(new ClipLayers.Overlay(turn(0, 45), 0.5f, 0f),
+            new ClipLayers.Overlay(null, 0.5f, 1f)));
+        assertTrue(skin(figure(), none, new Matrix4f(), 0).equals(new Matrix4f(), 1e-5f));
+        ClipLayers full = new ClipLayers(null, 0f, List.of(new ClipLayers.Overlay(turn(0, 45), 0.5f, 1f)));
+        assertTrue(skin(figure(), full, new Matrix4f(), 0).equals(new Matrix4f().rotateY((float) Math.toRadians(45)), 1e-4f));
     }
 
     @Test
-    void zeroWeightAndClipLessOverlaysAreIgnored() {
-        EntityGeometry g = geometry(List.of(part("arm", null, new Vector3f())), List.of());
-        ClipLayers layers = new ClipLayers(null, 0f, List.of(
-                new ClipLayers.Overlay(rotation("arm", new Vector3f(0, 45, 0), true), 0.5f, 0f),
-                new ClipLayers.Overlay(null, 0.5f, 1f)));
-        assertTrue(solve(g, layers, new Matrix4f()).get("arm").equals(new Matrix4f(), EPS));
+    void codeTurnsAJointByName() {
+        JointPalette pose = ModelPoseSolver.pose(figure(), null, new Matrix4f(), 0f, 0f,
+            name -> name.equals("hand") ? new Vector3f(0, 90, 0) : null, new JointPalette());
+        assertTrue(pose.skinMatrix(0, new Matrix4f()).equals(new Matrix4f(), 1e-5f));
+        assertTrue(pose.skinMatrix(1, new Matrix4f()).equals(new Matrix4f().rotateY((float) Math.toRadians(90)), 1e-5f));
     }
 
     @Test
-    void fullWeightOverlayDrivesTheMaskedPart() {
-        EntityGeometry g = geometry(List.of(part("arm", null, new Vector3f())), List.of());
-        ClipLayers layers = new ClipLayers(null, 0f, List.of(
-                new ClipLayers.Overlay(rotation("arm", new Vector3f(0, 45, 0), true), 0.5f, 1f)));
-        Matrix4f arm = solve(g, layers, new Matrix4f()).get("arm");
-        assertTrue(arm.equals(new Matrix4f().rotateY((float) Math.toRadians(45)), 1e-4f), arm.toString());
+    void clipsKeyTheShapeKeysLayerByLayer() {
+        assertNull(ModelPoseSolver.morphWeights(figure(), ClipLayers.REST, null), "a model without them");
+        EntityGeometry face = new ModelInCode().part("face").square(0, 0, 0, 1)
+            .shapeKey("smile", 0, 1, new int[]{1}, new float[]{0, 1, 0}, null)
+            .shapeKey("blink", 0, 1, new int[]{2}, new float[]{0, 1, 0}, null).load();
+        RigClip talk = keying("smile", 0f, 1f), blink = keying("blink", 1f, 1f);
+        assertArrayEquals(new float[]{0f, 0f}, ModelPoseSolver.morphWeights(face, null, null));
+        float[] out = new float[2];
+        assertSame(out, ModelPoseSolver.morphWeights(face,
+            new ClipLayers(talk, 0.5f, List.of(new ClipLayers.Overlay(blink, 0.2f, 0.5f))), out));
+        assertArrayEquals(new float[]{0.5f, 0.5f}, out, 1e-6f);
+    }
+
+    /** A clip that takes a shape key from one weight to another in a second. */
+    private static RigClip keying(String key, float from, float to) {
+        AnimClipDocument doc = ModelInCode.clip(1f, false);
+        doc.setMorphTrack(new AnimClipDocument.Curve(key,
+            List.of(AnimClipDocument.CurveKey.linear(0f, from), AnimClipDocument.CurveKey.linear(1f, to))));
+        return RigClip.of(doc);
     }
 
     @Test
-    void socketMountsOnItsHostPartAndUnknownSocketsAreNull() {
-        EntityPart arm = part("arm", null, new Vector3f());
-        EntityAttachmentPoint hand = new EntityAttachmentPoint("s1", "hand", "arm", "arm",
-                new Vector3f(0, 0, 1), new Vector3f());
-        EntityGeometry g = geometry(List.of(arm), List.of(hand));
-        ClipLayers turn = ClipLayers.single(rotation("arm", new Vector3f(0, 90, 0), true), 0.25f);
-
-        Matrix4f socket = ModelPoseSolver.socketWorldMatrix(g, turn, new Matrix4f(), 0f, 0f, "HAND", new Matrix4f());
-        assertNotNull(socket);
-        Vector3f tip = socket.transformPosition(new Vector3f());
-        assertTrue(tip.equals(new Vector3f(1, 0, 0), 1e-4f), "socket follows the 90° turn: " + tip);
-
+    void aSocketFollowsItsHost() {
+        EntityGeometry g = figure();
+        ClipLayers turn = ClipLayers.single(turn(0, 90), 0.25f);
+        Matrix4f grip = ModelPoseSolver.socketWorldMatrix(g, turn, new Matrix4f(), 0f, 0f, "GRIP", new Matrix4f());
+        assertNotNull(grip);
+        assertTrue(grip.transformPosition(new Vector3f()).equals(new Vector3f(1, 0, 0), 1e-4f));
         assertNull(ModelPoseSolver.socketWorldMatrix(g, turn, new Matrix4f(), 0f, 0f, "missing", new Matrix4f()));
-        assertNull(ModelPoseSolver.socketWorldMatrix(null, turn, new Matrix4f(), 0f, 0f, "hand", new Matrix4f()));
+        assertNull(ModelPoseSolver.socketWorldMatrix(null, turn, new Matrix4f(), 0f, 0f, "grip", new Matrix4f()));
     }
 }

@@ -77,7 +77,7 @@ struct NodeState {
     bool complete = false;
     bool mixed = false;
     uint64_t digest = 0;
-    uint64_t want = 1;         // bumps when the node or a neighbour changed
+    uint64_t want = 0;         // cv_lod::p_serial when the node or a neighbour last changed
     uint64_t have = 0;         // `want` of the applied result: stale while have != want
     uint64_t inflight = 0;     // `want` of the queued / running prepare job (0: none)
     MeshPtr mesh;              // latest built mesh (complete nodes)
@@ -251,7 +251,7 @@ struct cv_lod {
     // columns once seen, without a cube store: 32 x 32 columns, one bit each ("explored.bin")
     std::unordered_map<std::pair<int64_t, int64_t>, std::array<uint32_t, 32>, cenda::voxel::lod::ColumnKeyHash> explored_columns;
     bool explored_unsaved = false;
-    std::atomic<int64_t> grids_total{0}, grids_failing{0};
+    std::atomic<int64_t> grids_total{0};
 
     // ---- work (m) ----------------------------------------------------------------------------------------
     std::mutex m;
@@ -319,6 +319,9 @@ struct cv_lod {
     // ---- planner (the selection thread; nothing else touches these) ----------------------------------------
     std::thread planner;
     std::unordered_map<cenda::voxel::lod::NodeKey, cenda::voxel::lod::NodeState, cenda::voxel::lod::NodeKeyHash> states;
+    // The last NodeState::want given out. Never used twice: a node forgotten and asked for again may still get an answer to
+    // its earlier life, which must count as older than what it asks for now.
+    uint64_t p_serial = 0;
     // level-0 footprints = columns
     std::unordered_set<cenda::voxel::lod::FootKey, cenda::voxel::lod::FootKeyHash> p_ready;
     std::unordered_map<cenda::voxel::lod::FootKey, int64_t, cenda::voxel::lod::FootKeyHash> p_ready_count;
@@ -419,6 +422,7 @@ bool pick_grid_locked(cv_lod* L, FootKey* out, double* distance);
 bool sample_grid(cv_lod* L, const FootKey& f, double distance);
 void grid_done_locked(cv_lod* L, const FootKey& f, bool ok);
 bool grids_open_locked(const cv_lod* L);
+int64_t grids_failing_locked(const cv_lod* L);
 void wake_retries_locked(cv_lod* L);
 bool foot_explored(cv_lod* L, const FootKey& f);
 void column_moved(cv_lod* L, int64_t cx, int64_t cz);

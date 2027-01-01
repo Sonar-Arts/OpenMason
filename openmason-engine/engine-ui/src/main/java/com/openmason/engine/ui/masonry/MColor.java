@@ -40,9 +40,4 @@ public final class MColor {
         float k = (f - lowAt) / (highAt - lowAt);
         return k < 0.5f ? lerp(low, mid, k * 2f) : lerp(mid, high, (k - 0.5f) * 2f);
     }
-
-    /** The shared vital ramp: {@link MStyle#VITAL_CRIT} → {@link MStyle#VITAL_WARN} → {@link MStyle#VITAL_OK}. */
-    public static int vital(float fraction) {
-        return ramp(fraction, MStyle.VITAL_CRIT, MStyle.VITAL_WARN, MStyle.VITAL_OK, 0.2f, 0.6f);
-    }
 }

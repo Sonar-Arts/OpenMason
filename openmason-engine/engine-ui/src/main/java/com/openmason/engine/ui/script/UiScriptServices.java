@@ -1,6 +1,6 @@
 package com.openmason.engine.ui.script;
 
-import com.openmason.engine.format.omui.UiValue;
+import com.openmason.engine.ui.data.UiValue;
 
 /**
  * What a host lets scripts ask for beyond the document and its {@code UiHost} actions (#292):

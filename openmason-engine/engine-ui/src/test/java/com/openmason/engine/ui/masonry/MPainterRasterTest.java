@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 
 import java.io.InputStream;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -87,7 +88,7 @@ class MPainterRasterTest {
         clear();
         Typeface typeface;
         try (InputStream in = MPainterRasterTest.class.getResourceAsStream("/fonts/Minecraft.ttf")) {
-            assertNotNull(in, "the game font the Skija backend loads must exist");
+            assertNotNull(in, "the test font must exist");
             typeface = Typeface.makeFromData(in.readAllBytes());
         }
         assertNotNull(typeface, "the bundled font must decode");
@@ -112,6 +113,23 @@ class MPainterRasterTest {
             float longText = MPainter.measureWidth(font, "a considerably longer label");
             assertTrue(shortText > 0);
             assertTrue(longText > shortText, "layout code sizes buttons off this measurement");
+        }
+    }
+
+    /** The bundled font has no U+2212; drawn straight it would be the box of a missing glyph. */
+    @Test
+    void charactersTheFontLacksAreDrawnAndMeasuredAsTheirStandIns() throws Exception {
+        try (InputStream in = MPainterRasterTest.class.getResourceAsStream("/fonts/Minecraft.ttf");
+             Font font = new Font(Typeface.makeFromData(in.readAllBytes()), 24f)) {
+            clear();
+            MPainter.drawString(canvas, "-", 8f, 32f, font, RED);
+            byte[] hyphen = surface.readPixels();
+            assertTrue(countPainted(0, 0, SIZE, SIZE) > 0);
+            clear();
+            MPainter.drawString(canvas, "\u2212", 8f, 32f, font, RED);
+            assertArrayEquals(hyphen, surface.readPixels());
+            assertEquals(MPainter.measureWidth(font, "-2"), MPainter.measureWidth(font, "\u22122"), 0.001f,
+                    "centred labels rely on the measured width being the drawn width");
         }
     }
 }

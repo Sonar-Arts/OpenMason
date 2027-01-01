@@ -6,7 +6,6 @@ import com.openmason.engine.anim.AnimClipDocument.CurveKey;
 import com.openmason.engine.anim.AnimClipDocument.Header;
 import com.openmason.engine.anim.AnimClipDocument.Interp;
 import com.openmason.engine.anim.AnimClipDocument.Track;
-import com.openmason.engine.format.oma.ParsedKeyframe;
 import com.openmason.engine.rig.JointPalette;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
@@ -55,7 +54,7 @@ class LocomotionGraphTest {
         c.setHeader(new Header(30f, 1f, true, false, 0f, 0f, 0));
         String[] roles = {"upper_leg_l", "lower_leg_l", "foot_l", "upper_leg_r", "lower_leg_r", "foot_r"};
         for (int r = 0; r < roles.length; r++) {
-            List<ParsedKeyframe> keys = new ArrayList<>();
+            List<AnimClipDocument.Key> keys = new ArrayList<>();
             for (int i = 0; i <= 30; i++) {
                 double t = i / 30.0;
                 double th = 25.0 * Math.sin(2 * Math.PI * t) * (r < 3 ? 1 : -1);
@@ -66,7 +65,7 @@ class LocomotionGraphTest {
                     case 1 -> knee;
                     default -> -th - knee;
                 };
-                keys.add(new ParsedKeyframe((float) t, new Vector3f(), new Vector3f((float) rx, 0, 0), new Vector3f(1), "LINEAR"));
+                keys.add(new AnimClipDocument.Key((float) t, new Vector3f(), new Vector3f((float) rx, 0, 0), new Vector3f(1)));
             }
             c.setTrack(Track.forRole(roles[r], true, keys));
         }

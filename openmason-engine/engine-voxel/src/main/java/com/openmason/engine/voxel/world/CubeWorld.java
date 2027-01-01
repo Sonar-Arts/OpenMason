@@ -1,14 +1,18 @@
 package com.openmason.engine.voxel.world;
 
+import com.openmason.engine.voxel.abi.VoxelWorldAbi;
+import com.openmason.engine.voxel.abi.VoxelWorldAbi.cv_face_tex;
+import com.openmason.engine.voxel.abi.VoxelWorldAbi.cv_fluid_desc;
+import com.openmason.engine.voxel.abi.VoxelWorldAbi.cv_model_quad;
+import com.openmason.engine.voxel.abi.VoxelWorldAbi.cv_shape_atom;
+import com.openmason.engine.voxel.abi.VoxelWorldAbi.cv_shape_row;
+import com.openmason.engine.voxel.abi.VoxelWorldAbi.cv_world_desc;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.lang.foreign.Arena;
-import java.lang.foreign.Linker;
 import java.lang.foreign.MemorySegment;
-import java.lang.invoke.MethodHandle;
-import java.lang.invoke.MethodHandles;
-import java.lang.invoke.MethodType;
 import java.lang.ref.Cleaner;
 
 import static com.openmason.engine.voxel.world.CendaVoxelWorld.ADDR;
@@ -22,7 +26,6 @@ import static com.openmason.engine.voxel.world.CendaVoxelWorld.I64;
 import static com.openmason.engine.voxel.world.CendaVoxelWorld.failure;
 import static com.openmason.engine.voxel.world.CendaVoxelWorld.isNeed;
 import static com.openmason.engine.voxel.world.CendaVoxelWorld.needed;
-import static com.openmason.engine.voxel.world.CendaVoxelWorld.rethrow;
 
 /**
  * One native voxel world ({@code cv_world}, OpenMason #141): cubes of 32^3 blocks addressed by 64-bit
@@ -51,22 +54,22 @@ public final class CubeWorld implements AutoCloseable {
     /** {@link #uniformId}: the cube holds more than one block id. */
     public static final int NOT_UNIFORM = -1;
 
-    public static final int CUBE_EDGE = 32;
-    public static final int CUBE_SHIFT = 5;
-    public static final int MAX_LAYERS = 8;
+    public static final int CUBE_EDGE = VoxelWorldAbi.CV_CUBE_EDGE;
+    public static final int CUBE_SHIFT = VoxelWorldAbi.CV_CUBE_SHIFT;
+    public static final int MAX_LAYERS = VoxelWorldAbi.CV_MAX_LAYERS;
     public static final long UNBOUNDED_MIN = Long.MIN_VALUE;
     public static final long UNBOUNDED_MAX = Long.MAX_VALUE;
 
     /** Layer flags ({@code CV_LAYER_*}). */
-    public static final int LAYER_SAVED = 1;
-    public static final int LAYER_NETWORK = 2;
-    public static final int LAYER_MESHED = 4;
+    public static final int LAYER_SAVED = VoxelWorldAbi.CV_LAYER_SAVED;
+    public static final int LAYER_NETWORK = VoxelWorldAbi.CV_LAYER_NETWORK;
+    public static final int LAYER_MESHED = VoxelWorldAbi.CV_LAYER_MESHED;
 
     /** Encode parts ({@code CV_PART*}). */
-    public static final int PART_BLOCKS = 0x00000001;
+    public static final int PART_BLOCKS = VoxelWorldAbi.CV_PART_BLOCKS;
     public static final int PART_BLOB = 0x80000000;
     public static final int PARTS_SAVED = 0xFFFFFFFF;
-    public static final int PARTS_NETWORK = 0x7FFFFFFF;
+    public static final int PARTS_NETWORK = VoxelWorldAbi.CV_PARTS_NETWORK;
 
     public static int partLayer(int layer) {
         return 0x100 << layer;
@@ -78,22 +81,14 @@ public final class CubeWorld implements AutoCloseable {
     }
 
     private static final Cleaner CLEANER = Cleaner.create();
-    private static final MethodHandle SURFACE_TARGET;
-
-    static {
-        try {
-            SURFACE_TARGET = MethodHandles.lookup().findVirtual(CubeWorld.class, "surfaceUpcall",
-                MethodType.methodType(int.class, MemorySegment.class, long.class, long.class, MemorySegment.class,
-                    MemorySegment.class));
-        } catch (ReflectiveOperationException e) {
-            throw new ExceptionInInitializerError(e);
-        }
-    }
 
     private final long minY;
     private final long maxY;
     private final int airId;
     private final SurfaceSource source;
+    /** Held so that a generator whose memory goes with this segment stays as long as the world and its stream. */
+    @SuppressWarnings("unused")
+    private final MemorySegment generator;
     private final Arena arena = Arena.ofAuto();   // the upcall stub; alive while this object is reachable
     private final Cleaner.Cleanable cleanable;
     private volatile MemorySegment world;
@@ -104,28 +99,24 @@ public final class CubeWorld implements AutoCloseable {
         this.maxY = maxY;
         this.airId = airId;
         this.source = source;
+        this.generator = generator;
         MemorySegment desc = arena.allocate(CendaVoxelWorld.WORLD_DESC_BYTES, 8);
-        desc.set(I64, 0, minY);
-        desc.set(I64, 8, maxY);
+        cv_world_desc.set_min_y(desc, minY);
+        cv_world_desc.set_max_y(desc, maxY);
         MemorySegment stub = source == null ? MemorySegment.NULL
-            : Linker.nativeLinker().upcallStub(SURFACE_TARGET.bindTo(this), CendaVoxelWorld.SURFACE_FN, arena);
-        desc.set(ADDR, 16, stub);
-        desc.set(ADDR, 24, MemorySegment.NULL);
-        desc.set(I16, 32, (short) airId);
-        desc.set(I16, 34, (short) 0);
-        desc.set(I32, 36, 0);
-        try {
-            MemorySegment w = generator == null
-                ? (MemorySegment) CendaVoxelWorld.WORLD_CREATE.invokeExact(desc)
-                : (MemorySegment) CendaVoxelWorld.require(CendaVoxelWorld.WORLD_CREATE_WITH_GENERATOR,
-                    "cv_world_create_with_generator").invokeExact(desc, generator);
-            if (w.equals(MemorySegment.NULL)) {
-                throw new IllegalArgumentException("cv_world_create failed: " + CendaVoxelWorld.lastError());
-            }
-            this.world = w;
-        } catch (Throwable t) {
-            throw rethrow(t);
+            : VoxelWorldAbi.cv_surface_fn.pointer(this::surfaceUpcall, arena);
+        cv_world_desc.set_surface(desc, stub);
+        cv_world_desc.set_user(desc, MemorySegment.NULL);
+        cv_world_desc.set_air_id(desc, (char) airId);
+        cv_world_desc.set_reserved0(desc, (char) 0);
+        cv_world_desc.set_reserved1(desc, 0);
+        MemorySegment w = generator == null
+            ? VoxelWorldAbi.cv_world_create(desc)
+            : VoxelWorldAbi.cv_world_create_with_generator(desc, generator);
+        if (w.equals(MemorySegment.NULL)) {
+            throw new IllegalArgumentException("cv_world_create failed: " + CendaVoxelWorld.lastError());
         }
+        this.world = w;
         // The cleaner action holds only the native pointer. The upcall stub lives in this object's arena: an
         // unreachable world receives no calls, so the stub is never used after it is freed.
         this.cleanable = CLEANER.register(this, new Destroy(world));
@@ -177,7 +168,7 @@ public final class CubeWorld implements AutoCloseable {
         @Override
         public void run() {
             try {
-                CendaVoxelWorld.WORLD_DESTROY.invokeExact(world);
+                VoxelWorldAbi.cv_world_destroy(world);
             } catch (Throwable ignored) {
                 // the process is releasing the world
             }
@@ -185,7 +176,6 @@ public final class CubeWorld implements AutoCloseable {
     }
 
     // Native code calls this on any thread. Must never throw.
-    @SuppressWarnings("unused")
     private int surfaceUpcall(MemorySegment user, long cx, long cz, MemorySegment skyOut, MemorySegment topOut) {
         try {
             long[][] buf = UPCALL_BUFFERS.get();
@@ -275,88 +265,68 @@ public final class CubeWorld implements AutoCloseable {
         try (Arena a = Arena.ofConfined()) {
             MemorySegment seg = a.allocate(Math.max(2L, flags.length * 2L), 8);
             MemorySegment.copy(flags, 0, seg, I16, 0, flags.length);
-            int r = (int) CendaVoxelWorld.BLOCK_TABLE_SET.invokeExact(pointer(), seg, flags.length);
+            int r = VoxelWorldAbi.cv_block_table_set(pointer(), seg, flags.length);
             if (r < 0) throw failure("cv_block_table_set", r);
-        } catch (Throwable t) {
-            throw rethrow(t);
         }
     }
 
     /** Declares what a host layer is ({@link #LAYER_SAVED}, {@link #LAYER_NETWORK}, {@link #LAYER_MESHED}). */
     public void defineLayer(int layer, int flags) {
-        try {
-            int r = (int) CendaVoxelWorld.LAYER_DEFINE.invokeExact(pointer(), layer, flags);
-            if (r < 0) throw failure("cv_layer_define", r);
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        int r = VoxelWorldAbi.cv_layer_define(pointer(), layer, flags);
+        if (r < 0) throw failure("cv_layer_define", r);
     }
 
     // ---- cubes --------------------------------------------------------------------------------------------
 
     /** Inserts a cube filled with one block; false when it already exists. */
     public boolean createCube(long cx, long cy, long cz, int fillId) {
-        try {
-            int r = (int) CendaVoxelWorld.CUBE_CREATE.invokeExact(pointer(), cx, cy, cz, (char) fillId);
-            if (r == ERR_EXISTS) return false;
-            if (r < 0) throw failure("cv_cube_create", r);
-            return true;
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        int r = VoxelWorldAbi.cv_cube_create(pointer(), cx, cy, cz, (char) fillId);
+        if (r == ERR_EXISTS) return false;
+        if (r < 0) throw failure("cv_cube_create", r);
+        return true;
     }
 
     /** Removes a cube (its tracker contribution stays); false when it was not loaded. */
     public boolean removeCube(long cx, long cy, long cz) {
-        try {
-            int r = (int) CendaVoxelWorld.CUBE_REMOVE.invokeExact(pointer(), cx, cy, cz);
-            if (r == ERR_MISSING) return false;
-            if (r < 0) throw failure("cv_cube_remove", r);
-            return true;
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        int r = VoxelWorldAbi.cv_cube_remove(pointer(), cx, cy, cz);
+        if (r == ERR_MISSING) return false;
+        if (r < 0) throw failure("cv_cube_remove", r);
+        return true;
     }
 
     public boolean hasCube(long cx, long cy, long cz) {
-        try {
-            return (int) CendaVoxelWorld.CUBE_EXISTS.invokeExact(pointer(), cx, cy, cz) == 1;
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        return VoxelWorldAbi.cv_cube_exists(pointer(), cx, cy, cz) == 1;
     }
 
     public long cubeCount() {
-        try {
-            return (long) CendaVoxelWorld.CUBE_COUNT.invokeExact(pointer());
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        return VoxelWorldAbi.cv_cube_count(pointer());
     }
 
     /** Every loaded cube as triples (x0, y0, z0, x1, ...), unspecified order. */
     public long[] listCubes() {
-        return triples(CendaVoxelWorld.CUBE_LIST, "cv_cube_list");
+        return triples(VoxelWorldAbi::cv_cube_list, "cv_cube_list");
     }
 
-    private long[] triples(MethodHandle call, String name) {
+    /** Fills {@code out} with up to {@code cap} cubes; the count, or a {@code CV_NEED}. */
+    @FunctionalInterface
+    private interface CubeList {
+        long read(MemorySegment world, MemorySegment out, long cap);
+    }
+
+    private long[] triples(CubeList list, String name) {
         Scratch s = SCRATCH.get();
         long cap = 1024;
-        try {
-            for (;;) {
-                MemorySegment out = s.longs(3 * cap);
-                long n = (long) call.invokeExact(pointer(), out, cap);
-                if (isNeed(n)) {
-                    cap = needed(n) + 64;
-                    continue;
-                }
-                if (n < 0) throw failure(name, n);
-                long[] result = new long[(int) (3 * n)];
-                MemorySegment.copy(out, I64, 0, result, 0, result.length);
-                return result;
+        for (;;) {
+            MemorySegment out = s.longs(3 * cap);
+            long n = list.read(pointer(), out, cap);
+            if (isNeed(n)) {
+                cap = needed(n) + 64;
+                continue;
             }
-        } catch (Throwable t) {
-            throw rethrow(t);
+            if (n < 0) throw failure(name, n);
+            long[] result = new long[(int) (3 * n)];
+            MemorySegment.copy(out, I64, 0, result, 0, result.length);
+            return result;
         }
     }
 
@@ -370,12 +340,8 @@ public final class CubeWorld implements AutoCloseable {
 
     /** As {@link #writeIds(long, long, long, short[])} from native memory (32768 uint16). */
     public void writeIds(long cx, long cy, long cz, MemorySegment ids) {
-        try {
-            int r = (int) CendaVoxelWorld.CUBE_WRITE_IDS.invokeExact(pointer(), cx, cy, cz, ids);
-            if (r < 0) throw failure("cv_cube_write_ids", r);
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        int r = VoxelWorldAbi.cv_cube_write_ids(pointer(), cx, cy, cz, ids);
+        if (r < 0) throw failure("cv_cube_write_ids", r);
     }
 
     /** Reads a cube's ids; false when it is not loaded. */
@@ -388,47 +354,35 @@ public final class CubeWorld implements AutoCloseable {
     }
 
     public boolean readIds(long cx, long cy, long cz, MemorySegment out) {
-        try {
-            int r = (int) CendaVoxelWorld.CUBE_READ_IDS.invokeExact(pointer(), cx, cy, cz, out);
-            if (r == ERR_MISSING) return false;
-            if (r < 0) throw failure("cv_cube_read_ids", r);
-            return true;
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        int r = VoxelWorldAbi.cv_cube_read_ids(pointer(), cx, cy, cz, out);
+        if (r == ERR_MISSING) return false;
+        if (r < 0) throw failure("cv_cube_read_ids", r);
+        return true;
     }
 
     /** The cube's block id when every cell holds it, {@link #NOT_UNIFORM}, or {@link #MISSING}. */
     public int uniformId(long cx, long cy, long cz) {
         MemorySegment out = SCRATCH.get().small;
-        try {
-            int r = (int) CendaVoxelWorld.CUBE_UNIFORM.invokeExact(pointer(), cx, cy, cz, out);
-            if (r == ERR_MISSING) return MISSING;
-            if (r < 0) throw failure("cv_cube_uniform", r);
-            return r == 1 ? Short.toUnsignedInt(out.get(I16, 0)) : NOT_UNIFORM;
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        int r = VoxelWorldAbi.cv_cube_uniform(pointer(), cx, cy, cz, out);
+        if (r == ERR_MISSING) return MISSING;
+        if (r < 0) throw failure("cv_cube_uniform", r);
+        return r == 1 ? Short.toUnsignedInt(out.get(I16, 0)) : NOT_UNIFORM;
     }
 
     /** cv_cube_encode bytes of a cube ({@link #PARTS_SAVED}, {@link #PARTS_NETWORK} or a mask), null when missing. */
     public byte[] encode(long cx, long cy, long cz, int parts) {
         Scratch s = SCRATCH.get();
         long cap = 64 * 1024;
-        try {
-            for (;;) {
-                MemorySegment out = s.bytes(cap);
-                long n = (long) CendaVoxelWorld.CUBE_ENCODE.invokeExact(pointer(), cx, cy, cz, parts, out, out.byteSize());
-                if (isNeed(n)) {
-                    cap = needed(n);
-                    continue;
-                }
-                if (n == ERR_MISSING) return null;
-                if (n < 0) throw failure("cv_cube_encode", n);
-                return out.asSlice(0, n).toArray(java.lang.foreign.ValueLayout.JAVA_BYTE);
+        for (;;) {
+            MemorySegment out = s.bytes(cap);
+            long n = VoxelWorldAbi.cv_cube_encode(pointer(), cx, cy, cz, parts, out, out.byteSize());
+            if (isNeed(n)) {
+                cap = needed(n);
+                continue;
             }
-        } catch (Throwable t) {
-            throw rethrow(t);
+            if (n == ERR_MISSING) return null;
+            if (n < 0) throw failure("cv_cube_encode", n);
+            return out.asSlice(0, n).toArray(java.lang.foreign.ValueLayout.JAVA_BYTE);
         }
     }
 
@@ -440,36 +394,24 @@ public final class CubeWorld implements AutoCloseable {
     }
 
     public void decode(long cx, long cy, long cz, MemorySegment bytes, long length) {
-        try {
-            int r = (int) CendaVoxelWorld.CUBE_DECODE.invokeExact(pointer(), cx, cy, cz, bytes, length);
-            if (r < 0) throw failure("cv_cube_decode", r);
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        int r = VoxelWorldAbi.cv_cube_decode(pointer(), cx, cy, cz, bytes, length);
+        if (r < 0) throw failure("cv_cube_decode", r);
     }
 
     // ---- blocks -------------------------------------------------------------------------------------------
 
     /** Block id, air outside the bounds or in known air, {@link #MISSING} for unknown cells. */
     public int get(long x, long y, long z) {
-        try {
-            int r = (int) CendaVoxelWorld.GET.invokeExact(pointer(), x, y, z);
-            if (r < 0 && r != MISSING) throw failure("cv_get", r);
-            return r;
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        int r = VoxelWorldAbi.cv_get(pointer(), x, y, z);
+        if (r < 0 && r != MISSING) throw failure("cv_get", r);
+        return r;
     }
 
     /** Writes a block; returns the previous id, or {@link #MISSING} when the cube is not loaded. */
     public int set(long x, long y, long z, int id) {
-        try {
-            int r = (int) CendaVoxelWorld.SET.invokeExact(pointer(), x, y, z, (char) id);
-            if (r < 0 && r != MISSING) throw failure("cv_set", r);
-            return r;
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        int r = VoxelWorldAbi.cv_set(pointer(), x, y, z, (char) id);
+        if (r < 0 && r != MISSING) throw failure("cv_set", r);
+        return r;
     }
 
     /**
@@ -486,49 +428,33 @@ public final class CubeWorld implements AutoCloseable {
     }
 
     public long readBox(long x0, long y0, long z0, int sx, int sy, int sz, MemorySegment out, int missingId) {
-        try {
-            long r = (long) CendaVoxelWorld.READ_BOX.invokeExact(pointer(), x0, y0, z0, sx, sy, sz, out, (char) missingId);
-            if (r < 0) throw failure("cv_read_box", r);
-            return r;
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        long r = VoxelWorldAbi.cv_read_box(pointer(), x0, y0, z0, sx, sy, sz, out, (char) missingId);
+        if (r < 0) throw failure("cv_read_box", r);
+        return r;
     }
 
     // ---- host layers ---------------------------------------------------------------------------------------
 
     /** Layer value, 0 outside the bounds, {@link #MISSING} when the cube is not loaded. */
     public int getLayer(int layer, long x, long y, long z) {
-        try {
-            int r = (int) CendaVoxelWorld.LAYER_GET.invokeExact(pointer(), layer, x, y, z);
-            if (r < 0 && r != MISSING) throw failure("cv_layer_get", r);
-            return r;
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        int r = VoxelWorldAbi.cv_layer_get(pointer(), layer, x, y, z);
+        if (r < 0 && r != MISSING) throw failure("cv_layer_get", r);
+        return r;
     }
 
     /** Writes a layer value; returns the previous one or {@link #MISSING}. */
     public int setLayer(int layer, long x, long y, long z, int value) {
-        try {
-            int r = (int) CendaVoxelWorld.LAYER_SET.invokeExact(pointer(), layer, x, y, z, (char) value);
-            if (r < 0 && r != MISSING) throw failure("cv_layer_set", r);
-            return r;
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        int r = VoxelWorldAbi.cv_layer_set(pointer(), layer, x, y, z, (char) value);
+        if (r < 0 && r != MISSING) throw failure("cv_layer_set", r);
+        return r;
     }
 
     public boolean readLayer(int layer, long cx, long cy, long cz, short[] out) {
         checkCells(out.length, "out");
         MemorySegment seg = SCRATCH.get().cells;
-        try {
-            int r = (int) CendaVoxelWorld.LAYER_READ_CUBE.invokeExact(pointer(), layer, cx, cy, cz, seg);
-            if (r == ERR_MISSING) return false;
-            if (r < 0) throw failure("cv_layer_read_cube", r);
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        int r = VoxelWorldAbi.cv_layer_read_cube(pointer(), layer, cx, cy, cz, seg);
+        if (r == ERR_MISSING) return false;
+        if (r < 0) throw failure("cv_layer_read_cube", r);
         MemorySegment.copy(seg, I16, 0, out, 0, CUBE_CELLS);
         return true;
     }
@@ -538,14 +464,10 @@ public final class CubeWorld implements AutoCloseable {
         checkCells(values.length, "values");
         MemorySegment seg = SCRATCH.get().cells;
         MemorySegment.copy(values, 0, seg, I16, 0, CUBE_CELLS);
-        try {
-            int r = (int) CendaVoxelWorld.LAYER_WRITE_CUBE.invokeExact(pointer(), layer, cx, cy, cz, seg);
-            if (r == ERR_MISSING) return false;
-            if (r < 0) throw failure("cv_layer_write_cube", r);
-            return true;
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        int r = VoxelWorldAbi.cv_layer_write_cube(pointer(), layer, cx, cy, cz, seg);
+        if (r == ERR_MISSING) return false;
+        if (r < 0) throw failure("cv_layer_write_cube", r);
+        return true;
     }
 
     /** The non-zero cells of a layer in one cube. */
@@ -555,20 +477,16 @@ public final class CubeWorld implements AutoCloseable {
     /** Non-zero cells of a layer in one cube (cell indices + values), or null when the cube is not loaded. */
     public LayerCells scanLayer(int layer, long cx, long cy, long cz) {
         Scratch s = SCRATCH.get();
-        try {
-            MemorySegment idx = s.cells;
-            MemorySegment val = s.cells2;
-            long n = (long) CendaVoxelWorld.LAYER_SCAN.invokeExact(pointer(), layer, cx, cy, cz, idx, val, (long) CUBE_CELLS);
-            if (n == ERR_MISSING) return null;
-            if (n < 0) throw failure("cv_layer_scan", n);
-            short[] i = new short[(int) n];
-            short[] v = new short[(int) n];
-            MemorySegment.copy(idx, I16, 0, i, 0, (int) n);
-            MemorySegment.copy(val, I16, 0, v, 0, (int) n);
-            return new LayerCells(i, v, (int) n);
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        MemorySegment idx = s.cells;
+        MemorySegment val = s.cells2;
+        long n = VoxelWorldAbi.cv_layer_scan(pointer(), layer, cx, cy, cz, idx, val, (long) CUBE_CELLS);
+        if (n == ERR_MISSING) return null;
+        if (n < 0) throw failure("cv_layer_scan", n);
+        short[] i = new short[(int) n];
+        short[] v = new short[(int) n];
+        MemorySegment.copy(idx, I16, 0, i, 0, (int) n);
+        MemorySegment.copy(val, I16, 0, v, 0, (int) n);
+        return new LayerCells(i, v, (int) n);
     }
 
     // ---- blob ----------------------------------------------------------------------------------------------
@@ -577,96 +495,77 @@ public final class CubeWorld implements AutoCloseable {
     public boolean setBlob(long cx, long cy, long cz, byte[] data) {
         MemorySegment seg = SCRATCH.get().bytes(Math.max(1, data.length));
         MemorySegment.copy(data, 0, seg, java.lang.foreign.ValueLayout.JAVA_BYTE, 0, data.length);
-        try {
-            int r = (int) CendaVoxelWorld.CUBE_SET_BLOB.invokeExact(pointer(), cx, cy, cz, seg, (long) data.length);
-            if (r == ERR_MISSING) return false;
-            if (r < 0) throw failure("cv_cube_set_blob", r);
-            return true;
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        int r = VoxelWorldAbi.cv_cube_set_blob(pointer(), cx, cy, cz, seg, (long) data.length);
+        if (r == ERR_MISSING) return false;
+        if (r < 0) throw failure("cv_cube_set_blob", r);
+        return true;
     }
 
     /** The cube's host blob (empty when none), or null when the cube is not loaded. */
     public byte[] getBlob(long cx, long cy, long cz) {
         Scratch s = SCRATCH.get();
         long cap = 4096;
-        try {
-            for (;;) {
-                MemorySegment out = s.bytes(cap);
-                long n = (long) CendaVoxelWorld.CUBE_GET_BLOB.invokeExact(pointer(), cx, cy, cz, out, out.byteSize());
-                if (isNeed(n)) {
-                    cap = needed(n);
-                    continue;
-                }
-                if (n == ERR_MISSING) return null;
-                if (n < 0) throw failure("cv_cube_get_blob", n);
-                return out.asSlice(0, n).toArray(java.lang.foreign.ValueLayout.JAVA_BYTE);
+        for (;;) {
+            MemorySegment out = s.bytes(cap);
+            long n = VoxelWorldAbi.cv_cube_get_blob(pointer(), cx, cy, cz, out, out.byteSize());
+            if (isNeed(n)) {
+                cap = needed(n);
+                continue;
             }
-        } catch (Throwable t) {
-            throw rethrow(t);
+            if (n == ERR_MISSING) return null;
+            if (n < 0) throw failure("cv_cube_get_blob", n);
+            return out.asSlice(0, n).toArray(java.lang.foreign.ValueLayout.JAVA_BYTE);
         }
     }
 
     // ---- revisions + dirty set -----------------------------------------------------------------------------
 
     public long worldRevision() {
-        try {
-            return (long) CendaVoxelWorld.WORLD_REVISION.invokeExact(pointer());
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        return VoxelWorldAbi.cv_world_revision(pointer());
     }
 
     /** The cube's revision, 0 when it is not loaded. */
     public long cubeRevision(long cx, long cy, long cz) {
-        try {
-            return (long) CendaVoxelWorld.CUBE_REVISION.invokeExact(pointer(), cx, cy, cz);
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        return VoxelWorldAbi.cv_cube_revision(pointer(), cx, cy, cz);
     }
 
     /** Takes every cube that needs re-meshing, as triples (x0, y0, z0, x1, ...). */
     public long[] drainDirty() {
-        return triples(CendaVoxelWorld.DRAIN_DIRTY, "cv_drain_dirty");
+        return triples(VoxelWorldAbi::cv_drain_dirty, "cv_drain_dirty");
     }
 
     // ---- surface tracker (#144) ----------------------------------------------------------------------------
 
     /** First free y above the topmost sky-opaque block at (x, z); {@link #minY()} when nothing is known. */
     public long surfaceY(long x, long z) {
-        return columnValue(CendaVoxelWorld.SURFACE_Y, "cv_surface_y", x, z);
+        return columnValue(VoxelWorldAbi::cv_surface_y, "cv_surface_y", x, z);
     }
 
     /** First free y above the topmost non-air block at (x, z); {@link #minY()} when nothing is known. */
     public long topY(long x, long z) {
-        return columnValue(CendaVoxelWorld.TOP_Y, "cv_top_y", x, z);
+        return columnValue(VoxelWorldAbi::cv_top_y, "cv_top_y", x, z);
     }
 
-    private long columnValue(MethodHandle call, String name, long x, long z) {
+    @FunctionalInterface
+    private interface ColumnValue {
+        int read(MemorySegment world, long x, long z, MemorySegment out);
+    }
+
+    private long columnValue(ColumnValue value, String name, long x, long z) {
         MemorySegment out = SCRATCH.get().small;
-        try {
-            int r = (int) call.invokeExact(pointer(), x, z, out);
-            if (r < 0 && r != ERR_MISSING) throw failure(name, r);
-            return out.get(I64, 0);
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        int r = value.read(pointer(), x, z, out);
+        if (r < 0 && r != ERR_MISSING) throw failure(name, r);
+        return out.get(I64, 0);
     }
 
     /** The 32x32 SKY surface of column (cx, cz) at {@code out[lz * 32 + lx]}; false when nothing is known. */
     public boolean surfaceColumn(long cx, long cz, long[] out) {
         if (out.length < COLUMN_CELLS) throw new IllegalArgumentException("out needs 1024 entries");
         MemorySegment seg = SCRATCH.get().column;
-        try {
-            int r = (int) CendaVoxelWorld.SURFACE_COLUMN.invokeExact(pointer(), cx, cz, seg);
-            if (r < 0 && r != ERR_MISSING) throw failure("cv_surface_column", r);
-            MemorySegment.copy(seg, I64, 0, out, 0, COLUMN_CELLS);
-            return r == 0;
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        int r = VoxelWorldAbi.cv_surface_column(pointer(), cx, cz, seg);
+        if (r < 0 && r != ERR_MISSING) throw failure("cv_surface_column", r);
+        MemorySegment.copy(seg, I64, 0, out, 0, COLUMN_CELLS);
+        return r == 0;
     }
 
     /** {@link #topRange}: min/max TOP and min SKY over a column's 32x32 cells. */
@@ -675,33 +574,25 @@ public final class CubeWorld implements AutoCloseable {
 
     public TopRange topRange(long cx, long cz) {
         MemorySegment out = SCRATCH.get().small;
-        try {
-            int r = (int) CendaVoxelWorld.TOP_RANGE.invokeExact(pointer(), cx, cz, out, out.asSlice(8), out.asSlice(16));
-            if (r < 0 && r != ERR_MISSING) throw failure("cv_top_range", r);
-            return new TopRange(out.get(I64, 0), out.get(I64, 8), out.get(I64, 16), r == 0);
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        int r = VoxelWorldAbi.cv_top_range(pointer(), cx, cz, out, out.asSlice(8), out.asSlice(16));
+        if (r < 0 && r != ERR_MISSING) throw failure("cv_top_range", r);
+        return new TopRange(out.get(I64, 0), out.get(I64, 8), out.get(I64, 16), r == 0);
     }
 
     /** The column record (tracker + generated runs), or null when the world has no such column. */
     public byte[] encodeColumn(long cx, long cz) {
         Scratch s = SCRATCH.get();
         long cap = 16 * 1024;
-        try {
-            for (;;) {
-                MemorySegment out = s.bytes(cap);
-                long n = (long) CendaVoxelWorld.COLUMN_ENCODE.invokeExact(pointer(), cx, cz, out, out.byteSize());
-                if (isNeed(n)) {
-                    cap = needed(n);
-                    continue;
-                }
-                if (n == ERR_MISSING) return null;
-                if (n < 0) throw failure("cv_column_encode", n);
-                return out.asSlice(0, n).toArray(java.lang.foreign.ValueLayout.JAVA_BYTE);
+        for (;;) {
+            MemorySegment out = s.bytes(cap);
+            long n = VoxelWorldAbi.cv_column_encode(pointer(), cx, cz, out, out.byteSize());
+            if (isNeed(n)) {
+                cap = needed(n);
+                continue;
             }
-        } catch (Throwable t) {
-            throw rethrow(t);
+            if (n == ERR_MISSING) return null;
+            if (n < 0) throw failure("cv_column_encode", n);
+            return out.asSlice(0, n).toArray(java.lang.foreign.ValueLayout.JAVA_BYTE);
         }
     }
 
@@ -709,24 +600,16 @@ public final class CubeWorld implements AutoCloseable {
     public void decodeColumn(long cx, long cz, byte[] bytes) {
         MemorySegment seg = SCRATCH.get().bytes(Math.max(1, bytes.length));
         MemorySegment.copy(bytes, 0, seg, java.lang.foreign.ValueLayout.JAVA_BYTE, 0, bytes.length);
-        try {
-            int r = (int) CendaVoxelWorld.COLUMN_DECODE.invokeExact(pointer(), cx, cz, seg, (long) bytes.length);
-            if (r < 0) throw failure("cv_column_decode", r);
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        int r = VoxelWorldAbi.cv_column_decode(pointer(), cx, cz, seg, (long) bytes.length);
+        if (r < 0) throw failure("cv_column_decode", r);
     }
 
     /** Forgets a column (after encoding it). False when it still has loaded cubes or does not exist. */
     public boolean removeColumn(long cx, long cz) {
-        try {
-            int r = (int) CendaVoxelWorld.COLUMN_REMOVE.invokeExact(pointer(), cx, cz);
-            if (r == ERR_EXISTS || r == ERR_MISSING) return false;
-            if (r < 0) throw failure("cv_column_remove", r);
-            return true;
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        int r = VoxelWorldAbi.cv_column_remove(pointer(), cx, cz);
+        if (r == ERR_EXISTS || r == ERR_MISSING) return false;
+        if (r < 0) throw failure("cv_column_remove", r);
+        return true;
     }
 
     // ---- mesher + visibility (#143) -------------------------------------------------------------------------
@@ -742,14 +625,9 @@ public final class CubeWorld implements AutoCloseable {
 
     /** The cube's 15 face-pair visibility bits, or {@link #MISSING}. */
     public int cubeVisibility(long cx, long cy, long cz) {
-        try {
-            int r = (int) CendaVoxelWorld.require(CendaVoxelWorld.CUBE_VISIBILITY, "cv_cube_visibility")
-                .invokeExact(pointer(), cx, cy, cz);
-            if (r < 0 && r != MISSING) throw failure("cv_cube_visibility", r);
-            return r;
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        int r = VoxelWorldAbi.cv_cube_visibility(pointer(), cx, cy, cz);
+        if (r < 0 && r != MISSING) throw failure("cv_cube_visibility", r);
+        return r;
     }
 
     // ---- host models, fluids, face textures (native host geometry, #143) ---------------------------------------
@@ -762,11 +640,11 @@ public final class CubeWorld implements AutoCloseable {
     public static final int MODEL_NO_AO = 4;
     /** {@link ModelQuad#cullFace}: never culled (crosses, interior geometry). */
     public static final int CULL_NEVER = 6;
-    private static final long MODEL_QUAD_BYTES = 96;
+    private static final long MODEL_QUAD_BYTES = cv_model_quad.BYTES;
     /** Lowest cell-local model corner coordinate {@link #defineModel} accepts ({@code CV_MODEL_CORNER_MIN}). */
-    public static final float MODEL_CORNER_MIN = -4f;
+    public static final float MODEL_CORNER_MIN = VoxelWorldAbi.CV_MODEL_CORNER_MIN;
     /** Highest cell-local model corner coordinate {@link #defineModel} accepts ({@code CV_MODEL_CORNER_MAX}). */
-    public static final float MODEL_CORNER_MAX = 5f;
+    public static final float MODEL_CORNER_MAX = VoxelWorldAbi.CV_MODEL_CORNER_MAX;
 
     /**
      * One quad of a host model ({@code cv_model_quad}): four cell-local corners {@code pos[corner * 3 + axis]}
@@ -786,7 +664,6 @@ public final class CubeWorld implements AutoCloseable {
 
     /** Defines (or replaces) host model {@code modelId} (0..65535). */
     public void defineModel(int modelId, java.util.List<ModelQuad> quads) {
-        MethodHandle h = CendaVoxelWorld.require(CendaVoxelWorld.MODEL_DEFINE, "cv_model_define");
         try (Arena a = Arena.ofConfined()) {
             MemorySegment seg = a.allocate(Math.max(1, quads.size()) * MODEL_QUAD_BYTES, 8);
             for (int i = 0; i < quads.size(); i++) {
@@ -795,14 +672,12 @@ public final class CubeWorld implements AutoCloseable {
                 MemorySegment.copy(q.pos(), 0, seg, java.lang.foreign.ValueLayout.JAVA_FLOAT, base, 12);
                 MemorySegment.copy(q.uv(), 0, seg, java.lang.foreign.ValueLayout.JAVA_FLOAT, base + 48, 8);
                 MemorySegment.copy(q.normal(), 0, seg, java.lang.foreign.ValueLayout.JAVA_FLOAT, base + 80, 3);
-                seg.set(java.lang.foreign.ValueLayout.JAVA_SHORT, base + 92, (short) q.textureLayer());
-                seg.set(java.lang.foreign.ValueLayout.JAVA_BYTE, base + 94, (byte) q.cullFace());
-                seg.set(java.lang.foreign.ValueLayout.JAVA_BYTE, base + 95, (byte) q.flags());
+                cv_model_quad.set_texture_layer(seg, base, (char) q.textureLayer());
+                cv_model_quad.set_cull_face(seg, base, (byte) q.cullFace());
+                cv_model_quad.set_flags(seg, base, (byte) q.flags());
             }
-            int r = (int) h.invokeExact(pointer(), modelId, seg, quads.size());
+            int r = VoxelWorldAbi.cv_model_define(pointer(), modelId, seg, quads.size());
             if (r < 0) throw failure("cv_model_define", r);
-        } catch (Throwable t) {
-            throw rethrow(t);
         }
     }
 
@@ -811,13 +686,8 @@ public final class CubeWorld implements AutoCloseable {
      * state of the block; {@code modelId < 0} removes the binding.
      */
     public void bindBlockModel(int blockId, int stateLayer, int stateValue, int modelId) {
-        MethodHandle h = CendaVoxelWorld.require(CendaVoxelWorld.BLOCK_MODEL_BIND, "cv_block_model_bind");
-        try {
-            int r = (int) h.invokeExact(pointer(), (char) blockId, stateLayer, (char) stateValue, modelId);
-            if (r < 0) throw failure("cv_block_model_bind", r);
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        int r = VoxelWorldAbi.cv_block_model_bind(pointer(), (char) blockId, stateLayer, (char) stateValue, modelId);
+        if (r < 0) throw failure("cv_block_model_bind", r);
     }
 
     /**
@@ -836,16 +706,13 @@ public final class CubeWorld implements AutoCloseable {
     }
 
     private void fluidDesc(int layer, int fluidId, float[] surface) {
-        MethodHandle h = CendaVoxelWorld.require(CendaVoxelWorld.FLUID_SET, "cv_fluid_set");
         try (Arena a = Arena.ofConfined()) {
             MemorySegment d = a.allocate(40, 8);
-            d.set(I32, 0, layer);
-            d.set(java.lang.foreign.ValueLayout.JAVA_SHORT, 4, (short) fluidId);
+            cv_fluid_desc.set_layer(d, layer);
+            cv_fluid_desc.set_fluid_id(d, (char) fluidId);
             MemorySegment.copy(surface, 0, d, java.lang.foreign.ValueLayout.JAVA_FLOAT, 8, 8);
-            int r = (int) h.invokeExact(pointer(), d);
+            int r = VoxelWorldAbi.cv_fluid_set(pointer(), d);
             if (r < 0) throw failure("cv_fluid_set", r);
-        } catch (Throwable t) {
-            throw rethrow(t);
         }
     }
 
@@ -856,25 +723,22 @@ public final class CubeWorld implements AutoCloseable {
     /** Sets the six face textures (cv_quad face order) the packer writes into QUAD16 records of {@code blockId}. */
     public void setBlockFaces(int blockId, FaceTexture[] faces) {
         if (faces.length != 6) throw new IllegalArgumentException("six faces expected");
-        MethodHandle h = CendaVoxelWorld.require(CendaVoxelWorld.BLOCK_FACES_SET, "cv_block_faces_set");
         try (Arena a = Arena.ofConfined()) {
             MemorySegment seg = a.allocate(24, 8);
             for (int f = 0; f < 6; f++) {
-                seg.set(java.lang.foreign.ValueLayout.JAVA_SHORT, f * 4L, (short) faces[f].layer());
-                seg.set(java.lang.foreign.ValueLayout.JAVA_BYTE, f * 4L + 2, (byte) faces[f].orientation());
-                seg.set(java.lang.foreign.ValueLayout.JAVA_BYTE, f * 4L + 3, (byte) (faces[f].alphaTest() ? 1 : 0));
+                cv_face_tex.set_layer(seg, f * cv_face_tex.BYTES, (char) faces[f].layer());
+                cv_face_tex.set_orientation(seg, f * cv_face_tex.BYTES, (byte) faces[f].orientation());
+                cv_face_tex.set_flags(seg, f * cv_face_tex.BYTES, (byte) (faces[f].alphaTest() ? 1 : 0));
             }
-            int r = (int) h.invokeExact(pointer(), (char) blockId, seg);
+            int r = VoxelWorldAbi.cv_block_faces_set(pointer(), (char) blockId, seg);
             if (r < 0) throw failure("cv_block_faces_set", r);
-        } catch (Throwable t) {
-            throw rethrow(t);
         }
     }
 
     /** {@link #addFaceRule} kind: drop the face when the neighbour across it is one of the ids. */
-    public static final int FACE_RULE_CULL_WHEN_NEIGHBOUR_IN = 1;
+    public static final int FACE_RULE_CULL_WHEN_NEIGHBOUR_IN = VoxelWorldAbi.CV_FACE_RULE_CULL_WHEN_NEIGHBOUR_IN;
     /** {@link #addFaceRule} kind: draw the face opaque (alpha test + blending off) when the neighbour is one of the ids. */
-    public static final int FACE_RULE_OPAQUE_WHEN_NEIGHBOUR_IN = 2;
+    public static final int FACE_RULE_OPAQUE_WHEN_NEIGHBOUR_IN = VoxelWorldAbi.CV_FACE_RULE_OPAQUE_WHEN_NEIGHBOUR_IN;
     /** {@link #addFaceRule} face mask: all six faces. */
     public static final int ALL_FACES = 0x3F;
 
@@ -892,43 +756,35 @@ public final class CubeWorld implements AutoCloseable {
      */
     public void addFaceRule(int blockId, int stateLayer, int stateValue, int faceMask, int kind, int... neighbourIds) {
         if (neighbourIds.length == 0) throw new IllegalArgumentException("at least one neighbour id");
-        MethodHandle h = CendaVoxelWorld.require(CendaVoxelWorld.FACE_RULE_ADD, "cv_face_rule_add");
         try (Arena a = Arena.ofConfined()) {
             MemorySegment ids = a.allocate(2L * neighbourIds.length, 2);
             for (int i = 0; i < neighbourIds.length; i++) {
                 ids.set(java.lang.foreign.ValueLayout.JAVA_SHORT, 2L * i, (short) neighbourIds[i]);
             }
-            int r = (int) h.invokeExact(pointer(), (char) blockId, stateLayer, (char) stateValue, (byte) faceMask, kind,
-                ids, neighbourIds.length);
+            int r = VoxelWorldAbi.cv_face_rule_add(pointer(), (char) blockId, stateLayer, (char) stateValue, (byte) faceMask,
+                kind, ids, neighbourIds.length);
             if (r < 0) throw failure("cv_face_rule_add", r);
-        } catch (Throwable t) {
-            throw rethrow(t);
         }
     }
 
     /** Removes every face rule of {@code blockId}, or of every block when {@code blockId < 0}. */
     public void clearFaceRules(int blockId) {
-        MethodHandle h = CendaVoxelWorld.require(CendaVoxelWorld.FACE_RULES_CLEAR, "cv_face_rules_clear");
-        try {
-            int r = (int) h.invokeExact(pointer(), blockId);
-            if (r < 0) throw failure("cv_face_rules_clear", r);
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        int r = VoxelWorldAbi.cv_face_rules_clear(pointer(), blockId);
+        if (r < 0) throw failure("cv_face_rules_clear", r);
     }
 
     // ---- neighbour shapes (cv_shape_define / cv_block_shape_bind, 2026-12-03) -------------------------------
 
     /** {@link ShapeAtom#test}: the neighbour is a cube block ({@code CV_BLOCK_CUBE}). */
-    public static final int SHAPE_TEST_CUBE = 0;
+    public static final int SHAPE_TEST_CUBE = VoxelWorldAbi.CV_SHAPE_TEST_CUBE;
     /** {@link ShapeAtom#test}: the neighbour holds the cell's own block id. */
-    public static final int SHAPE_TEST_SAME = 1;
+    public static final int SHAPE_TEST_SAME = VoxelWorldAbi.CV_SHAPE_TEST_SAME;
     /** {@link ShapeAtom#test}: the neighbour id is one of {@link ShapeAtom#ids}. */
-    public static final int SHAPE_TEST_IDS = 2;
+    public static final int SHAPE_TEST_IDS = VoxelWorldAbi.CV_SHAPE_TEST_IDS;
     /** Most atoms one shape may test ({@code CV_SHAPE_MAX_ATOMS}): 4096 masks. */
-    public static final int SHAPE_MAX_ATOMS = 12;
+    public static final int SHAPE_MAX_ATOMS = VoxelWorldAbi.CV_SHAPE_MAX_ATOMS;
     /** Highest shape id ({@code CV_SHAPE_MAX_ID}). */
-    public static final int SHAPE_MAX_ID = 4095;
+    public static final int SHAPE_MAX_ID = VoxelWorldAbi.CV_SHAPE_MAX_ID;
 
     /**
      * One neighbour test of a shape ({@code cv_shape_atom}): offset {@code (dx, dy, dz)} in -1..1 (not all 0) in the
@@ -950,7 +806,6 @@ public final class CubeWorld implements AutoCloseable {
      * {@code cubeModel} (-1: none) stays the plain cube. The rows' models must be defined already.
      */
     public void defineShape(int shapeId, java.util.List<ShapeAtom> atoms, java.util.List<ShapeRow> rows, int cubeModel) {
-        MethodHandle h = CendaVoxelWorld.require(CendaVoxelWorld.SHAPE_DEFINE, "cv_shape_define");
         int idCount = 0;
         for (ShapeAtom atom : atoms) idCount += atom.ids().length;
         try (Arena a = Arena.ofConfined()) {
@@ -959,12 +814,12 @@ public final class CubeWorld implements AutoCloseable {
             int next = 0;
             for (int i = 0; i < atoms.size(); i++) {
                 ShapeAtom atom = atoms.get(i);
-                long base = i * 8L;
-                at.set(java.lang.foreign.ValueLayout.JAVA_BYTE, base, (byte) atom.dx());
-                at.set(java.lang.foreign.ValueLayout.JAVA_BYTE, base + 1, (byte) atom.dy());
-                at.set(java.lang.foreign.ValueLayout.JAVA_BYTE, base + 2, (byte) atom.dz());
-                at.set(java.lang.foreign.ValueLayout.JAVA_BYTE, base + 3, (byte) atom.test());
-                at.set(I32, base + 4, atom.ids().length);
+                long base = i * cv_shape_atom.BYTES;
+                cv_shape_atom.set_dx(at, base, (byte) atom.dx());
+                cv_shape_atom.set_dy(at, base, (byte) atom.dy());
+                cv_shape_atom.set_dz(at, base, (byte) atom.dz());
+                cv_shape_atom.set_test(at, base, (byte) atom.test());
+                cv_shape_atom.set_id_count(at, base, atom.ids().length);
                 for (int id : atom.ids()) {
                     ids.set(java.lang.foreign.ValueLayout.JAVA_SHORT, 2L * next++, (short) id);
                 }
@@ -972,14 +827,12 @@ public final class CubeWorld implements AutoCloseable {
             MemorySegment rs = a.allocate(Math.max(1, rows.size()) * 12L, 4);
             for (int i = 0; i < rows.size(); i++) {
                 ShapeRow row = rows.get(i);
-                rs.set(I32, i * 12L, row.modelId());
-                rs.set(I32, i * 12L + 4, row.care());
-                rs.set(I32, i * 12L + 8, row.want());
+                cv_shape_row.set_model_id(rs, i * cv_shape_row.BYTES, row.modelId());
+                cv_shape_row.set_care(rs, i * cv_shape_row.BYTES, row.care());
+                cv_shape_row.set_want(rs, i * cv_shape_row.BYTES, row.want());
             }
-            int r = (int) h.invokeExact(pointer(), shapeId, at, atoms.size(), ids, idCount, rs, rows.size(), cubeModel);
+            int r = VoxelWorldAbi.cv_shape_define(pointer(), shapeId, at, atoms.size(), ids, idCount, rs, rows.size(), cubeModel);
             if (r < 0) throw failure("cv_shape_define", r);
-        } catch (Throwable t) {
-            throw rethrow(t);
         }
     }
 
@@ -989,24 +842,15 @@ public final class CubeWorld implements AutoCloseable {
      * {@code shapeId < 0} removes the entry ({@code cv_block_shape_bind}).
      */
     public void bindBlockShape(int blockId, int stateLayer, int stateValue, int shapeId, int quarterTurns) {
-        MethodHandle h = CendaVoxelWorld.require(CendaVoxelWorld.BLOCK_SHAPE_BIND, "cv_block_shape_bind");
-        try {
-            int r = (int) h.invokeExact(pointer(), (char) blockId, stateLayer, (char) stateValue, shapeId, quarterTurns);
-            if (r < 0) throw failure("cv_block_shape_bind", r);
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        int r = VoxelWorldAbi.cv_block_shape_bind(pointer(), (char) blockId, stateLayer, (char) stateValue, shapeId,
+            quarterTurns);
+        if (r < 0) throw failure("cv_block_shape_bind", r);
     }
 
     /** Removes every shape binding of {@code blockId}, or of every block when {@code blockId < 0}. */
     public void clearBlockShapes(int blockId) {
-        MethodHandle h = CendaVoxelWorld.require(CendaVoxelWorld.BLOCK_SHAPES_CLEAR, "cv_block_shapes_clear");
-        try {
-            int r = (int) h.invokeExact(pointer(), blockId);
-            if (r < 0) throw failure("cv_block_shapes_clear", r);
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        int r = VoxelWorldAbi.cv_block_shapes_clear(pointer(), blockId);
+        if (r < 0) throw failure("cv_block_shapes_clear", r);
     }
 
     /**
@@ -1018,25 +862,21 @@ public final class CubeWorld implements AutoCloseable {
 
     /** {@code cv_shape_cell} of block {@code (x, y, z)}, read from the world now. */
     public ShapeCell shapeCell(long x, long y, long z) {
-        MethodHandle h = CendaVoxelWorld.require(CendaVoxelWorld.SHAPE_CELL, "cv_shape_cell");
         try (Arena a = Arena.ofConfined()) {
             MemorySegment out = a.allocate(12, 4);
-            int r = (int) h.invokeExact(pointer(), x, y, z, out, out.asSlice(4), out.asSlice(8));
+            int r = VoxelWorldAbi.cv_shape_cell(pointer(), x, y, z, out, out.asSlice(4), out.asSlice(8));
             if (r < 0) throw failure("cv_shape_cell", r);
             return new ShapeCell(r == 1, out.get(I32, 0), out.get(I32, 4), out.get(I32, 8));
-        } catch (Throwable t) {
-            throw rethrow(t);
         }
     }
 
     /** The composed model of {@code (shapeId, quarterTurns, mask)}, cell-local ({@code cv_shape_quads}). */
     public java.util.List<ModelQuad> shapeQuads(int shapeId, int quarterTurns, int mask) {
-        MethodHandle h = CendaVoxelWorld.require(CendaVoxelWorld.SHAPE_QUADS, "cv_shape_quads");
         int cap = 64;
         try (Arena a = Arena.ofConfined()) {
             for (int attempt = 0; attempt < 2; attempt++) {
                 MemorySegment seg = a.allocate(cap * MODEL_QUAD_BYTES, 8);
-                int r = (int) h.invokeExact(pointer(), shapeId, quarterTurns, mask, seg, cap);
+                int r = VoxelWorldAbi.cv_shape_quads(pointer(), shapeId, quarterTurns, mask, seg, cap);
                 if (isNeed(r)) {
                     cap = (int) needed(r);
                     continue;
@@ -1052,15 +892,13 @@ public final class CubeWorld implements AutoCloseable {
                     MemorySegment.copy(seg, java.lang.foreign.ValueLayout.JAVA_FLOAT, base + 48, uv, 0, 8);
                     MemorySegment.copy(seg, java.lang.foreign.ValueLayout.JAVA_FLOAT, base + 80, normal, 0, 3);
                     out.add(new ModelQuad(pos, uv, normal,
-                        Short.toUnsignedInt(seg.get(java.lang.foreign.ValueLayout.JAVA_SHORT, base + 92)),
-                        Byte.toUnsignedInt(seg.get(java.lang.foreign.ValueLayout.JAVA_BYTE, base + 94)),
-                        Byte.toUnsignedInt(seg.get(java.lang.foreign.ValueLayout.JAVA_BYTE, base + 95))));
+                        Short.toUnsignedInt((short) cv_model_quad.get_texture_layer(seg, base)),
+                        Byte.toUnsignedInt(cv_model_quad.get_cull_face(seg, base)),
+                        Byte.toUnsignedInt(cv_model_quad.get_flags(seg, base))));
                 }
                 return out;
             }
             throw new IllegalStateException("cv_shape_quads: model kept growing");
-        } catch (Throwable t) {
-            throw rethrow(t);
         }
     }
 
@@ -1076,7 +914,6 @@ public final class CubeWorld implements AutoCloseable {
      * most {@code missingCap} cubes, {@code missingTotal} counts all of them.
      */
     public VisibleCubes visibleCubes(long camCx, long camCy, long camCz, int maxRadius, float[] planes, int missingCap) {
-        MethodHandle h = CendaVoxelWorld.require(CendaVoxelWorld.VISIBLE_CUBES, "cv_visible_cubes");
         Scratch s = SCRATCH.get();
         try (Arena a = Arena.ofConfined()) {
             MemorySegment planeSeg = MemorySegment.NULL;
@@ -1091,7 +928,7 @@ public final class CubeWorld implements AutoCloseable {
             MemorySegment missing = a.allocate(3 * missCap * 8, 8);
             for (;;) {
                 MemorySegment out = s.longs(3 * cap);
-                long n = (long) h.invokeExact(pointer(), camCx, camCy, camCz, maxRadius, planeSeg, out, cap,
+                long n = VoxelWorldAbi.cv_visible_cubes(pointer(), camCx, camCy, camCz, maxRadius, planeSeg, out, cap,
                     missing, missCap, missingCount);
                 if (isNeed(n)) {
                     // The native call reports "needed" for whichever list overflowed and never truncates:
@@ -1114,8 +951,6 @@ public final class CubeWorld implements AutoCloseable {
                 MemorySegment.copy(missing, I64, 0, miss, 0, miss.length);
                 return new VisibleCubes(visible, miss, total);
             }
-        } catch (Throwable t) {
-            throw rethrow(t);
         }
     }
 
@@ -1151,17 +986,12 @@ public final class CubeWorld implements AutoCloseable {
      */
     public long visibleCubesInto(long camCx, long camCy, long camCz, int maxRadius, MemorySegment planes,
                                  MemorySegment outXyz, MemorySegment outMissing, MemorySegment outMissingCount) {
-        MethodHandle h = CendaVoxelWorld.require(CendaVoxelWorld.VISIBLE_CUBES, "cv_visible_cubes");
         long cap = outXyz.byteSize() / 24;
         long missingCap = outMissing.equals(MemorySegment.NULL) ? 0 : outMissing.byteSize() / 24;
-        try {
-            long n = (long) h.invokeExact(pointer(), camCx, camCy, camCz, maxRadius, planes, outXyz, cap,
-                outMissing, missingCap, outMissingCount);
-            if (isNeed(n)) return -needed(n);
-            if (n < 0) throw failure("cv_visible_cubes", n);
-            return n;
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        long n = VoxelWorldAbi.cv_visible_cubes(pointer(), camCx, camCy, camCz, maxRadius, planes, outXyz, cap,
+            outMissing, missingCap, outMissingCount);
+        if (isNeed(n)) return -needed(n);
+        if (n < 0) throw failure("cv_visible_cubes", n);
+        return n;
     }
 }

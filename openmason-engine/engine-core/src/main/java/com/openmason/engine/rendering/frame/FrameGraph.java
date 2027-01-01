@@ -1,20 +1,14 @@
 package com.openmason.engine.rendering.frame;
 
-import com.openmason.engine.cenda.CendaKernels;
+import com.openmason.engine.abi.FrameAbi;
 import com.openmason.engine.rendering.CendaRender;
 import com.openmason.engine.rendering.gl.GlStateGuard;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.lang.foreign.AddressLayout;
 import java.lang.foreign.Arena;
-import java.lang.foreign.FunctionDescriptor;
-import java.lang.foreign.Linker;
 import java.lang.foreign.MemorySegment;
-import java.lang.foreign.SymbolLookup;
 import java.lang.foreign.ValueLayout;
-import java.lang.invoke.MethodHandle;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -47,93 +41,22 @@ public final class FrameGraph implements AutoCloseable {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(FrameGraph.class);
 
-    /** Must equal {@code MFG_ABI_VERSION} in frame.h (build-kernels.sh greps this spelling). */
-    static final int EXPECTED_ABI = 1;
-
-    static final int ERR_ARG = -1;
+    static final int ERR_ARG = FrameAbi.MFG_ERR_ARG;
 
     /** {@code MFG_SCENE_DEPTH}: the scene's depth. */
-    public static final int DEPTH = 1;
+    public static final int DEPTH = FrameAbi.MFG_SCENE_DEPTH;
     /** {@code MFG_SCENE_COLOR}: the scene's colour. */
-    public static final int COLOR = 2;
+    public static final int COLOR = FrameAbi.MFG_SCENE_COLOR;
     /** Neither: a pass that reads nothing back, or draws only offscreen. */
     public static final int NONE = 0;
 
-    private static final int BEFORE = 0, AFTER = 1;
+    private static final int BEFORE = FrameAbi.MFG_BEFORE, AFTER = FrameAbi.MFG_AFTER;
 
     private static final boolean GUARD = GlStateGuard.ENABLED;
 
     private static final ValueLayout.OfInt I32 = ValueLayout.JAVA_INT;
-    private static final ValueLayout.OfLong I64 = ValueLayout.JAVA_LONG;
-    private static final AddressLayout ADDR = ValueLayout.ADDRESS;
 
-    private static final String FAILURE;
-    private static final MethodHandle LAST_ERROR;
-    private static final MethodHandle CREATE;
-    private static final MethodHandle ADD;
-    private static final MethodHandle INSERT;
-    private static final MethodHandle REMOVE;
-    private static final MethodHandle ORDER;
-    private static final MethodHandle FRAME_BEGIN;
-    private static final MethodHandle PASS_BEGIN;
-    private static final MethodHandle SCENE;
-    private static final MethodHandle PASS_END;
-    private static final MethodHandle FRAME_END;
-    private static final MethodHandle COPIES;
-    private static final MethodHandle GPU_BYTES;
-    private static final MethodHandle SET_GUARD;
-    private static final MethodHandle LEAKS;
-    private static final MethodHandle DESTROY;
-
-    static {
-        String failure = null;
-        SymbolLookup lookup = null;
-        try {
-            Path lib = CendaKernels.libraryPath().orElse(null);
-            if (lib == null) {
-                failure = "Open Mason native library not found (searched -Dcenda.kernels.path, CENDA_KERNELS_PATH, the "
-                    + "build folders and the copy packaged in engine-core); build it with openmason-engine/cenda/build-kernels.sh";
-            } else {
-                lookup = SymbolLookup.libraryLookup(lib, Arena.global());
-                int have = (int) Linker.nativeLinker().downcallHandle(
-                    lookup.find("mfg_abi_version").orElseThrow(
-                        () -> new IllegalStateException("library has no frame graph (mfg_abi_version missing)")),
-                    FunctionDescriptor.of(I32)).invokeExact();
-                if (have != EXPECTED_ABI) {
-                    failure = "Mason frame graph at " + lib + " has ABI " + have + " (expected " + EXPECTED_ABI
-                        + "); rebuild with openmason-engine/cenda/build-kernels.sh";
-                    lookup = null;
-                }
-            }
-        } catch (Throwable t) {
-            failure = "Mason frame graph failed to load: " + t;
-            lookup = null;
-        }
-        FAILURE = failure;
-        LAST_ERROR = handle(lookup, "mfg_last_error", FunctionDescriptor.of(ADDR));
-        CREATE = handle(lookup, "mfg_create", FunctionDescriptor.of(ADDR));
-        ADD = handle(lookup, "mfg_add", FunctionDescriptor.of(I32, ADDR, ADDR, I32, I32));
-        INSERT = handle(lookup, "mfg_insert", FunctionDescriptor.of(I32, ADDR, I32, ADDR, ADDR, I32, I32));
-        REMOVE = handle(lookup, "mfg_remove", FunctionDescriptor.of(I32, ADDR, ADDR));
-        ORDER = handle(lookup, "mfg_order", FunctionDescriptor.of(I32, ADDR, ADDR, I32));
-        FRAME_BEGIN = handle(lookup, "mfg_frame_begin", FunctionDescriptor.of(I32, ADDR, ADDR));
-        PASS_BEGIN = handle(lookup, "mfg_pass_begin", FunctionDescriptor.of(I32, ADDR, I32));
-        SCENE = handle(lookup, "mfg_scene", FunctionDescriptor.of(I32, ADDR, I32, ADDR));
-        PASS_END = handle(lookup, "mfg_pass_end", FunctionDescriptor.of(I32, ADDR, I32));
-        FRAME_END = handle(lookup, "mfg_frame_end", FunctionDescriptor.of(I32, ADDR));
-        COPIES = handle(lookup, "mfg_copies", FunctionDescriptor.of(I32, ADDR, ADDR));
-        GPU_BYTES = handle(lookup, "mfg_gpu_bytes", FunctionDescriptor.of(I64, ADDR));
-        SET_GUARD = handle(lookup, "mfg_guard", FunctionDescriptor.of(I32, ADDR, I32));
-        LEAKS = handle(lookup, "mfg_leaks", FunctionDescriptor.of(ADDR, ADDR));
-        DESTROY = handle(lookup, "mfg_destroy", FunctionDescriptor.ofVoid(ADDR));
-        if (FAILURE != null) LOGGER.error(FAILURE);
-    }
-
-    private static MethodHandle handle(SymbolLookup lookup, String name, FunctionDescriptor fd) {
-        if (lookup == null) return null;
-        return lookup.find(name).map(symbol -> Linker.nativeLinker().downcallHandle(symbol, fd))
-            .orElseThrow(() -> new IllegalStateException("frame graph symbol missing: " + name));
-    }
+    private static final String FAILURE = FrameAbi.API.failure();
 
     /** Draws one pass. */
     @FunctionalInterface
@@ -200,13 +123,9 @@ public final class FrameGraph implements AutoCloseable {
     /** An empty graph. @throws IllegalStateException when the native library is unavailable */
     public FrameGraph() {
         if (FAILURE != null) throw new IllegalStateException(FAILURE);
-        try {
-            ptr = (MemorySegment) CREATE.invokeExact();
-            if (ptr.equals(MemorySegment.NULL)) throw new IllegalStateException("mfg_create: " + lastError());
-            if (GUARD) check((int) SET_GUARD.invokeExact(ptr, 1));
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        ptr = FrameAbi.mfg_create();
+        if (ptr.equals(MemorySegment.NULL)) throw new IllegalStateException("mfg_create: " + lastError());
+        if (GUARD) check(FrameAbi.mfg_guard(ptr, 1));
     }
 
     /** True when the native graph loaded and passed its handshake. */
@@ -228,7 +147,7 @@ public final class FrameGraph implements AutoCloseable {
      * @param active asked every frame, when the pass's turn comes; false skips it
      */
     public void add(String name, int reads, int writes, BooleanSupplier active, Body body) {
-        declare(name, writes, active, body, cName -> (int) ADD.invokeExact(live(), cName, reads, writes));
+        declare(name, writes, active, body, cName -> FrameAbi.mfg_add(live(), cName, reads, writes));
     }
 
     /** {@link #add} for a pass that always runs. */
@@ -251,13 +170,13 @@ public final class FrameGraph implements AutoCloseable {
         declare(name, writes, active, body, cName -> {
             try (Arena scratch = Arena.ofConfined()) {
                 MemorySegment cAnchor = scratch.allocateFrom(anchor);
-                return (int) INSERT.invokeExact(live(), where, cAnchor, cName, reads, writes);
+                return FrameAbi.mfg_insert(live(), where, cAnchor, cName, reads, writes);
             }
         });
     }
 
     private interface Declaration {
-        int run(MemorySegment name) throws Throwable;
+        int run(MemorySegment name);
     }
 
     private void declare(String name, int writes, BooleanSupplier active, Body body, Declaration declaration) {
@@ -268,8 +187,6 @@ public final class FrameGraph implements AutoCloseable {
             int id = declaration.run(scratch.allocateFrom(name));
             check(Math.min(id, 0));
             entries.put(id, new Entry(id, name, writes, active, body));
-        } catch (Throwable t) {
-            throw rethrow(t);
         }
         reorder();
     }
@@ -278,9 +195,7 @@ public final class FrameGraph implements AutoCloseable {
     public void remove(String name) {
         try (Arena scratch = Arena.ofConfined()) {
             MemorySegment cName = scratch.allocateFrom(name);
-            check((int) REMOVE.invokeExact(live(), cName));
-        } catch (Throwable t) {
-            throw rethrow(t);
+            check(FrameAbi.mfg_remove(live(), cName));
         }
         entries.values().removeIf(entry -> entry.name.equals(name));
         reorder();
@@ -291,13 +206,11 @@ public final class FrameGraph implements AutoCloseable {
         try (Arena scratch = Arena.ofConfined()) {
             int capacity = entries.size();
             MemorySegment ids = scratch.allocate(I32, Math.max(1, capacity));
-            int count = (int) ORDER.invokeExact(live(), ids, capacity);
+            int count = FrameAbi.mfg_order(live(), ids, capacity);
             check(Math.min(count, 0));
             Entry[] next = new Entry[count];
             for (int i = 0; i < count; i++) next[i] = entries.get(ids.getAtIndex(I32, i));
             order = next;
-        } catch (Throwable t) {
-            throw rethrow(t);
         }
     }
 
@@ -326,11 +239,7 @@ public final class FrameGraph implements AutoCloseable {
         target.setAtIndex(I32, 3, width);
         target.setAtIndex(I32, 4, height);
         Throwable failure = null;
-        try {
-            check((int) FRAME_BEGIN.invokeExact(graph, target));
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        check(FrameAbi.mfg_frame_begin(graph, target));
         try {
             for (Entry entry : order) {
                 if (entry.active.getAsBoolean()) run(graph, entry);
@@ -339,7 +248,7 @@ public final class FrameGraph implements AutoCloseable {
             failure = t;
         }
         try {
-            check((int) FRAME_END.invokeExact(graph));
+            check(FrameAbi.mfg_frame_end(graph));
         } catch (Throwable t) {
             if (failure == null) failure = t;
             else failure.addSuppressed(t);
@@ -347,9 +256,9 @@ public final class FrameGraph implements AutoCloseable {
         if (failure != null) throw rethrow(failure);
     }
 
-    private void run(MemorySegment graph, Entry entry) throws Throwable {
+    private void run(MemorySegment graph, Entry entry) {
         if (listener != null) listener.before(entry.name);
-        check((int) PASS_BEGIN.invokeExact(graph, entry.id));
+        check(FrameAbi.mfg_pass_begin(graph, entry.id));
         pass.writes = entry.writes;
         pass.wrote = entry.writes;
         try {
@@ -358,14 +267,14 @@ public final class FrameGraph implements AutoCloseable {
             pass.wrote = entry.writes; // how far it got is unknown
             throw t;
         } finally {
-            check((int) PASS_END.invokeExact(graph, pass.wrote));
+            check(FrameAbi.mfg_pass_end(graph, pass.wrote));
         }
         if (GUARD) reportLeaks(graph, entry.name);
         if (listener != null) listener.after(entry.name);
     }
 
-    private void reportLeaks(MemorySegment graph, String name) throws Throwable {
-        MemorySegment text = (MemorySegment) LEAKS.invokeExact(graph);
+    private void reportLeaks(MemorySegment graph, String name) {
+        MemorySegment text = FrameAbi.mfg_leaks(graph);
         String leaks = text.reinterpret(4096).getString(0);
         if (!leaks.isEmpty() && reported.add(name + ": " + leaks)) {
             LOGGER.warn("[stateguard] pass '{}' left: {}", name, leaks);
@@ -376,11 +285,7 @@ public final class FrameGraph implements AutoCloseable {
     }
 
     private void scene(int wants) {
-        try {
-            check((int) SCENE.invokeExact(live(), wants, sceneOut));
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        check(FrameAbi.mfg_scene(live(), wants, sceneOut));
     }
 
     /** Depth copies taken in the last frame (or so far in this one). */
@@ -396,20 +301,14 @@ public final class FrameGraph implements AutoCloseable {
     private int[] copies() {
         try (Arena scratch = Arena.ofConfined()) {
             MemorySegment out = scratch.allocate(I32, 2);
-            check((int) COPIES.invokeExact(live(), out));
+            check(FrameAbi.mfg_copies(live(), out));
             return out.toArray(I32);
-        } catch (Throwable t) {
-            throw rethrow(t);
         }
     }
 
     /** Bytes of GPU memory the scene copies hold. */
     public long gpuBytes() {
-        try {
-            return (long) GPU_BYTES.invokeExact(live());
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        return FrameAbi.mfg_gpu_bytes(live());
     }
 
     /** Deletes the scene copies; the GL context must be current once a frame has run. Idempotent. */
@@ -417,9 +316,7 @@ public final class FrameGraph implements AutoCloseable {
     public void close() {
         if (ptr == null) return;
         try {
-            DESTROY.invokeExact(ptr);
-        } catch (Throwable t) {
-            throw rethrow(t);
+            FrameAbi.mfg_destroy(ptr);
         } finally {
             ptr = null;
             entries.clear();
@@ -446,7 +343,7 @@ public final class FrameGraph implements AutoCloseable {
 
     private static String lastError() {
         try {
-            MemorySegment text = (MemorySegment) LAST_ERROR.invokeExact();
+            MemorySegment text = FrameAbi.mfg_last_error();
             return text.reinterpret(4096).getString(0);
         } catch (Throwable t) {
             return "unknown error";

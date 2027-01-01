@@ -1,5 +1,7 @@
 package com.openmason.engine.atmosphere;
 
+import com.openmason.engine.abi.AtmosphereAbi.matm_fog_frame;
+
 import org.joml.Vector3f;
 
 import java.lang.foreign.MemorySegment;
@@ -12,7 +14,7 @@ import java.lang.foreign.ValueLayout;
 public final class FogFrame {
 
     /** {@code sizeof(matm_fog_frame)}. */
-    public static final long BYTES = 168;
+    public static final long BYTES = matm_fog_frame.BYTES;
 
     /** {@code MATM_FOG_SPHERICAL}: the far dissolve measures a sphere round the eye, not a cylinder. */
     public static final int SPHERICAL = 1;
@@ -85,29 +87,29 @@ public final class FogFrame {
 
     /** Writes the struct into {@code out} (at least {@link #BYTES}). */
     public void writeTo(MemorySegment out) {
-        put3(out, 0, eye);
-        out.set(F32, 12, eyeHeight);
-        out.set(F32, 16, distanceStart);
-        out.set(F32, 20, distanceEnd);
-        out.set(F32, 24, exposure);
-        out.set(ValueLayout.JAVA_INT, 28, flags);
-        put3(out, 32, color);
-        out.set(F32, 44, hazeScale);
-        put3(out, 48, sunDirection);
-        out.set(F32, 60, sunsetCoverage);
-        put3(out, 64, sunsetGold);
-        out.set(F32, 76, twilightBand);
-        put3(out, 80, earthShadow);
-        out.set(F32, 92, earthShadowHeight);
-        put3(out, 96, aureole);
-        out.set(F32, 108, aureoleWidth);
-        put3(out, 112, mediumColor);
-        out.set(F32, 124, mediumDensity);
-        out.set(F32, 128, mediumDepth);
-        out.set(ValueLayout.JAVA_INT, 132, toneMapper);
-        out.set(ValueLayout.JAVA_DOUBLE, 136, eyeX);
-        out.set(ValueLayout.JAVA_DOUBLE, 144, eyeZ);
-        put3(out, 152, groundColor);
-        out.set(F32, 164, groundStrength);
+        put3(out, matm_fog_frame.eye, eye);
+        matm_fog_frame.set_eye_height(out, eyeHeight);
+        matm_fog_frame.set_distance_start(out, distanceStart);
+        matm_fog_frame.set_distance_end(out, distanceEnd);
+        matm_fog_frame.set_exposure(out, exposure);
+        matm_fog_frame.set_flags(out, flags);
+        put3(out, matm_fog_frame.color, color);
+        matm_fog_frame.set_haze_scale(out, hazeScale);
+        put3(out, matm_fog_frame.sun_direction, sunDirection);
+        matm_fog_frame.set_sunset_coverage(out, sunsetCoverage);
+        put3(out, matm_fog_frame.sunset_gold, sunsetGold);
+        matm_fog_frame.set_twilight_band(out, twilightBand);
+        put3(out, matm_fog_frame.earth_shadow, earthShadow);
+        matm_fog_frame.set_earth_shadow_height(out, earthShadowHeight);
+        put3(out, matm_fog_frame.aureole, aureole);
+        matm_fog_frame.set_aureole_width(out, aureoleWidth);
+        put3(out, matm_fog_frame.medium_color, mediumColor);
+        matm_fog_frame.set_medium_density(out, mediumDensity);
+        matm_fog_frame.set_medium_depth(out, mediumDepth);
+        matm_fog_frame.set_tone_mapper(out, toneMapper);
+        matm_fog_frame.set_eye_x(out, eyeX);
+        matm_fog_frame.set_eye_z(out, eyeZ);
+        put3(out, matm_fog_frame.ground_color, groundColor);
+        matm_fog_frame.set_ground_strength(out, groundStrength);
     }
 }

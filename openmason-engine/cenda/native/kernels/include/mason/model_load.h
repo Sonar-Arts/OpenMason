@@ -23,12 +23,13 @@
 #include "cenda/model.h"
 #include "cenda/model_mask.h"
 #include "cenda/rig.h"
+#include "cenda/socket.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-#define MML_ABI_VERSION 1
+#define MML_ABI_VERSION 2
 
 typedef struct mml_model mml_model;
 
@@ -40,6 +41,8 @@ enum { MML_BARE = 1 }; /* a model being made: a face without a picture shows nev
 
 /* NULL when it has no mesh, contradicts itself or has a picture nobody can read. The document may go afterwards. */
 mml_model* mml_load(const co_doc* doc, uint32_t flags);
+/* The same from the bytes of an .omo archive. */
+mml_model* mml_read(const uint8_t* omo, int64_t size, uint32_t flags);
 void mml_destroy(mml_model* model);
 
 typedef struct mml_face {
@@ -93,8 +96,36 @@ typedef struct mml_material {
 /* In the order of their ids. */
 int32_t mml_material_get(const mml_model* model, int32_t index, mml_material* out);
 
-/* These are the caller's from then on (cr_rig_destroy, cr_morphs_destroy, co_mask_plan_destroy). NULL when the model has none, or
- * when it was taken before. */
+/* A socket: a frame at rest, in model space, that follows a part or a bone (named by id, else by name; neither: the model's root). A
+ * NULL is what the document does not say. */
+typedef struct mml_socket {
+    const char* id;
+    const char* name;
+    const char* joint_id;
+    const char* joint_name;
+    float pos[3];
+    float rot_deg[3];
+    float scale[3];
+} mml_socket;
+
+int32_t mml_socket_count(const mml_model* model);
+int32_t mml_socket_get(const mml_model* model, int32_t index, mml_socket* out);
+/* A set of them over mml_rig, the caller's (cr_sockets_destroy), which the model must outlive. Of two with one name the first counts;
+ * one without a name or whose joint is gone is left out. NULL when it cannot be made. */
+cr_sockets* mml_sockets(const mml_model* model);
+
+/* The box round what the faces draw in a pose: `joints` are the rig's skin matrices (cr_rig_pose), 16 floats each. -1 when nothing
+ * is drawn, or the pose is of another rig. At rest it is mml_mesh's. */
+int32_t mml_posed_box(const mml_model* model, const float* joints, int32_t joint_count, float low[3], float high[3]);
+
+/* Every vertex in such a pose, 3 floats each, for who computes on them. 0, or -1. */
+int32_t mml_posed_vertices(const mml_model* model, const float* joints, int32_t joint_count, float* out);
+
+/* The model's own, for as long as it lives. NULL when it has none, or they were taken. */
+const cr_rig* mml_rig(const mml_model* model);
+const cr_morphs* mml_morphs(const mml_model* model);
+const co_mask_plan* mml_groups(const mml_model* model);
+/* The same, but the caller's from then on (cr_rig_destroy, cr_morphs_destroy, co_mask_plan_destroy). */
 cr_rig* mml_take_rig(mml_model* model);
 cr_morphs* mml_take_morphs(mml_model* model);
 co_mask_plan* mml_take_groups(mml_model* model);

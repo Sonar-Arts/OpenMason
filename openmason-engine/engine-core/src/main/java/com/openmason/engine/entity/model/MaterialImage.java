@@ -1,41 +1,45 @@
 package com.openmason.engine.entity.model;
 
+import java.lang.foreign.MemorySegment;
+import java.lang.foreign.ValueLayout;
+
 /**
- * A decoded material texture: tightly-packed RGBA8 pixels ready for GPU upload.
- *
- * <p>Rows run top-to-bottom, in source PNG order — the texture is uploaded
- * exactly as authored, with the OMO's texture coordinates used verbatim. Held
- * as a plain {@code byte[]} so the loader stays free of native memory and
- * GL-thread requirements; the renderer wraps it in a direct buffer at upload.
- *
- * <p>{@code baseColor} (OMO 1.9) multiplies the texture when drawn (Blender / glTF semantics); a material with a base
- * colour and no image loads as a 1x1 white image carrying it.
- *
- * @param width     texture width in pixels
- * @param height    texture height in pixels
- * @param rgba      {@code width * height * 4} bytes, RGBA8, top row first
- * @param baseColor RGBA base colour (4 floats), or null = white
+ * What a material looks like: an RGBA8 picture, top row first, as authored, and a colour that multiplies it when drawn (Blender /
+ * glTF semantics). A material of a colour alone has one white pixel. The pixels lie in native memory, a loaded model's in the model.
  */
-public record MaterialImage(int width, int height, byte[] rgba, float[] baseColor) {
+public final class MaterialImage {
 
-    public MaterialImage {
-        if (baseColor != null) {
-            if (baseColor.length != 4) throw new IllegalArgumentException("baseColor must hold 4 floats (RGBA)");
-            baseColor = baseColor.clone();
-        }
+    private final int width, height;
+    private final MemorySegment pixels;
+    private final float[] baseColor;
+
+    /** @param baseColor RGBA, or null for white */
+    MaterialImage(int width, int height, MemorySegment pixels, float[] baseColor) {
+        this.width = width;
+        this.height = height;
+        this.pixels = pixels;
+        this.baseColor = baseColor;
     }
 
-    /** An image without a base colour. */
-    public MaterialImage(int width, int height, byte[] rgba) {
-        this(width, height, rgba, null);
+    public int width() {
+        return width;
     }
 
-    /** A 1x1 white image carrying {@code baseColor} (a colour-only material). */
-    public static MaterialImage solid(float[] baseColor) {
-        return new MaterialImage(1, 1, new byte[]{-1, -1, -1, -1}, baseColor);
+    public int height() {
+        return height;
     }
 
-    @Override
+    /** Four bytes a pixel; keep the segment for as long as something reads from its address. */
+    public MemorySegment pixels() {
+        return pixels;
+    }
+
+    /** A copy of the pixels, for who computes on them. */
+    public byte[] rgba() {
+        return pixels.toArray(ValueLayout.JAVA_BYTE);
+    }
+
+    /** RGBA, or null for white; a copy. */
     public float[] baseColor() {
         return baseColor == null ? null : baseColor.clone();
     }

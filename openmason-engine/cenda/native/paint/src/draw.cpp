@@ -1,6 +1,5 @@
 // Drawing calls of mason/paint.h: one Skia canvas call each.
 #include "paint_internal.hpp"
-#include "ui_looks.hpp"
 
 #include "include/core/SkRRect.h"
 
@@ -27,7 +26,6 @@ SkPaint paint_of(const mp_paint* p) {
     out.setStrokeJoin(static_cast<SkPaint::Join>(p->flags >> MP_PAINT_JOIN_SHIFT & 3u));
     out.setShader(ref<SkShader>(p->shader));
     out.setColorFilter(ref<SkColorFilter>(p->color_filter));
-    out.setImageFilter(ref<SkImageFilter>(p->image_filter));
     return out;
 }
 
@@ -59,12 +57,6 @@ void mp_translate(mp_surface* s, float x, float y) { s->canvas()->translate(x, y
 void mp_scale(mp_surface* s, float x, float y) { s->canvas()->scale(x, y); }
 void mp_rotate(mp_surface* s, float degrees) { s->canvas()->rotate(degrees); }
 
-void mp_concat(mp_surface* s, const float matrix[9]) {
-    SkMatrix m;
-    m.set9(matrix);
-    s->canvas()->concat(m);
-}
-
 void mp_clip_rect(mp_surface* s, float l, float t, float r, float b, int32_t antialias) {
     s->canvas()->clipRect(SkRect::MakeLTRB(l, t, r, b), antialias != 0);
 }
@@ -75,10 +67,6 @@ void mp_clip_rrect(mp_surface* s, const float rect[4], const float radii[4], int
 
 void mp_clip_path(mp_surface* s, const mp_object* path, int32_t antialias) {
     if (const auto* p = get<SkPath>(path)) s->canvas()->clipPath(*p, antialias != 0);
-}
-
-int32_t mp_quick_reject(const mp_surface* s, float l, float t, float r, float b) {
-    return canvas_of(s)->quickReject(SkRect::MakeLTRB(l, t, r, b)) ? 1 : 0;
 }
 
 void mp_clip_bounds(const mp_surface* s, float out[4]) {
@@ -129,8 +117,4 @@ void mp_draw_image(mp_surface* s, const mp_object* image, const float src[4], co
     s->canvas()->drawImageRect(i->get(), rect_of(src), rect_of(dst),
                                SkSamplingOptions(sampling == 1 ? SkFilterMode::kLinear : SkFilterMode::kNearest),
                                paint != nullptr ? &p : nullptr, SkCanvas::kStrict_SrcRectConstraint);
-}
-
-void mp_draw_stone(mp_surface* s, const float box[4], float radius, const uint32_t argb[7]) {
-    mason::ui::stone(*s->canvas(), {box[0], box[1], box[2], box[3]}, radius, {argb[0], argb[1], argb[2], argb[3], argb[4], argb[5], argb[6]});
 }

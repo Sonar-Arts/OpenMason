@@ -5,12 +5,17 @@
 #include "cenda/render.h"
 #include "mason/gl_state.h"
 #include "mason/model_draw.h"
+#include "omformat/zip_archive.hpp"
 
 #include <algorithm>
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
+#include <filesystem>
+#include <fstream>
+#include <iterator>
 #include <map>
+#include <span>
 #include <string>
 #include <utility>
 #include <vector>
@@ -72,6 +77,21 @@ void test_plan() {
     CHECK(mmd_plan_batches(plan, 1, 0, 1, nullptr, 0) == MMD_ERR_ARG);
     mmd_plan_destroy(plan);
 
+    // A material that comes back, a gap, two that begin at one index and one before the last: all as given; an empty one is not.
+    const mmd_face odd[] = {{0, 1, 0, 6, 1},  {0, 2, 6, 3, 1}, {0, 1, 9, 3, 1}, {0, 1, 15, 3, 1},
+                            {0, 1, 15, 6, 1}, {0, 1, 3, 3, 1}, {0, 3, 24, 0, 1}};
+    plan = mmd_plan_create(odd, 7, 1, 30, nullptr);
+    CHECK((batches(plan, 0, 0, true) == Batches{{1, 0, 6}, {2, 6, 3}, {1, 9, 3}, {1, 15, 3}, {1, 15, 6}, {1, 3, 3}}));
+    CHECK(mmd_plan_materials(plan, materials, 4) == 2);
+    mmd_plan_destroy(plan);
+    std::vector<mmd_face> many;
+    for (int32_t i = 0; i < 20000; i++) many.push_back({0, 7, i * 6, 6, 1});
+    plan = mmd_plan_create(many.data(), 20000, 1, 120000, nullptr);
+    CHECK((batches(plan, 0, 0, true) == Batches{{7, 0, 120000}}));
+    mmd_plan_destroy(plan);
+    const mmd_face wrong[] = {{0, 0, -1, 3, 1}, {0, 0, 0, -3, 1}, {0, 0, INT32_MAX, 3, 1}};
+    for (const mmd_face& f : wrong) CHECK(mmd_plan_create(&f, 1, 1, INT32_MAX, nullptr) == nullptr);
+
     const mmd_face outside{0, 1, 27, 6, 1};
     CHECK(mmd_plan_create(&outside, 1, 1, 30, nullptr) == nullptr && std::strstr(mmd_last_error(), "face 0") != nullptr);
     const mmd_face down[] = {{1, 1, 0, 3, 1}, {0, 1, 3, 3, 1}};
@@ -86,6 +106,11 @@ void test_sorted() {
     CHECK((batches(plan, 0, 0, true) == Batches{{20, 0, 6}, {10, 6, 6}, {30, 12, 3}}));
     CHECK((batches(plan, 0, 0, false) == Batches{{0, 0, 15}}));
     mmd_plan_destroy(plan);
+    const int32_t same[] = {0, 0};
+    plan = mmd_plan_sorted(same, 2, nullptr, order);
+    CHECK(order[0] == 0 && order[1] == 1 && (batches(plan, 0, 0, true) == Batches{{0, 0, 6}}));
+    mmd_plan_destroy(plan);
+    CHECK(mmd_plan_sorted(nullptr, 2, nullptr, order) == nullptr && mmd_plan_sorted(same, -1, nullptr, order) == nullptr);
     plan = mmd_plan_sorted(nullptr, 0, nullptr, nullptr);
     CHECK(plan != nullptr && mmd_plan_parts(plan) == 1 && batches(plan, 0, 0, true).empty());
     mmd_plan_destroy(plan);
@@ -138,6 +163,13 @@ void test_masks() {
     CHECK(without_arm == 1 && mmd_plan_mask(m.plan, arm, 1, nullptr, 0) == 1);  // resolved once
     CHECK((m.triangles(without_arm, 0) == std::vector<int32_t>{0, 3}));
     CHECK((m.triangles(without_arm, 1) == std::vector<int32_t>{4, 5, 6, 7}));
+    // A shadow leaves out what the figure does, and what is left keeps its material.
+    for (const int32_t part : {0, 1}) {
+        Batches lit = batches(m.plan, without_arm, part, true);
+        for (const std::vector<int32_t>& b : lit) CHECK(b[0] == 5 + part);
+        for (std::vector<int32_t>& b : lit) b[0] = 0;
+        CHECK(lit == batches(m.plan, without_arm, part, false));
+    }
     const int32_t bare = mmd_plan_mask(m.plan, both, 2, nullptr, 0);
     CHECK(bare == 2 && mmd_plan_mask(m.plan, again, 3, nullptr, 0) == 2);
     CHECK((m.triangles(bare, 0) == std::vector<int32_t>{0, 3}) && (m.triangles(bare, 1) == std::vector<int32_t>{4, 7}));
@@ -148,6 +180,46 @@ void test_masks() {
     const std::vector<int32_t> r = ranges(m.plan, bare);
     for (size_t i = 1; i < r.size(); i += 2) left += r[i];
     CHECK(left == 12);  // four triangles
+}
+
+// The player and hair of a game as they ship: hundreds of faces a draw, and not an index or a material lost or out of its order.
+void test_shipped() {
+    for (const char* file : {"Mobs/SB_Player.sbe", "PlayerCustomize/SB_MHair1.sbe", "PlayerCustomize/SB_MHair2.sbe"}) {
+        std::ifstream in(std::filesystem::path(CENDA_FIXTURES_ROOT) / "sbe" / file, std::ios::binary);
+        const std::vector<char> raw((std::istreambuf_iterator<char>(in)), {});
+        const std::vector<cenda::omformat::ZipEntry> entries = cenda::omformat::read_zip(std::as_bytes(std::span(raw)));
+        const auto omo = std::find_if(entries.begin(), entries.end(), [](const auto& e) { return e.name == "model.omo"; });
+        CHECK(omo != entries.end());
+        if (omo == entries.end()) continue;
+        mml_model* const model = mml_read(reinterpret_cast<const uint8_t*>(omo->data.data()), static_cast<int64_t>(omo->data.size()), 0);
+        mml_mesh mesh{};
+        CHECK(mml_mesh_get(model, &mesh) == 0);
+        mmd_plan* const plan = mmd_plan_model(model);
+        CHECK(plan != nullptr && mmd_plan_parts(plan) == mesh.part_count);
+        size_t draws = 0;
+        for (int32_t part = 0; plan != nullptr && part < mesh.part_count; part++) {
+            for (const bool lit : {true, false}) {
+                using Drawn = std::vector<std::pair<int32_t, int32_t>>;  // each index, and what it wears
+                Drawn faces, drawn;
+                for (int32_t f = 0; f < mesh.face_count; f++) {
+                    const mml_face& face = mesh.faces[f];
+                    if (face.part != part || (lit && face.lit == 0)) continue;
+                    for (int32_t i = 0; i < face.count; i++) faces.emplace_back(face.first + i, lit ? face.material : 0);
+                }
+                std::vector<mmd_batch> b(static_cast<size_t>(mmd_plan_batches(plan, 0, part, lit ? 1 : 0, nullptr, 0)));
+                mmd_plan_batches(plan, 0, part, lit ? 1 : 0, b.data(), static_cast<int32_t>(b.size()));
+                for (const mmd_batch& one : b) {
+                    for (int32_t i = 0; i < one.count; i++) drawn.emplace_back(one.first + i, one.material);
+                }
+                CHECK(drawn == faces);
+                if (lit) draws += b.size();
+            }
+        }
+        CHECK(draws > 0 && draws < static_cast<size_t>(mesh.face_count) / 100);
+        CHECK(mmd_plan_materials(plan, nullptr, 0) == mesh.material_count);  // no picture was read for nothing
+        mmd_plan_destroy(plan);
+        mml_destroy(model);
+    }
 }
 
 // ---- remaps ---------------------------------------------------------------------------------------
@@ -556,6 +628,76 @@ void test_draws() {
     mmd_pass_destroy(pass);
 }
 
+// The shape keys' weights are all that a frame sends, one number a key, each in its range.
+void test_weights() {
+    const char* names[] = {"slide", "tilt"};
+    const float params[] = {0, 0, 1, 0.25F, -1, 1}, deltas[] = {1, 0, 0, 0, 0, 0.25F};
+    const int32_t offsets[] = {0, 1, 2}, vertices[] = {0, 1};
+    cr_morphs* const keys = cr_morphs_create(3, 2, names, params, offsets, vertices, deltas, nullptr);
+    mmd_mesh* const mesh = mmd_mesh_create(0);
+    const float xyz[9] = {};
+    CHECK(mmd_mesh_positions(mesh, xyz, 0, 3, 3) == MMD_OK && mmd_mesh_weights_of(mesh, nullptr, 0, nullptr, 0) == 0);
+    CHECK(mmd_mesh_morphs(mesh, keys) == MMD_OK);
+    mmd_mesh_info info;
+    CHECK(mmd_mesh_info_of(mesh, &info) == MMD_OK && info.has == MMD_MESH_MORPHS);
+    const int64_t before = info.uploaded_bytes;
+    const float weights[] = {3, -0.5F};
+    CHECK(mmd_mesh_weights(mesh, weights, 2) == MMD_OK && mmd_mesh_info_of(mesh, &info) == MMD_OK);
+    CHECK(info.uploaded_bytes - before == 8);
+    const float sent[] = {1, -0.5F};
+    CHECK(std::any_of(fake.buffers.begin(), fake.buffers.end(),
+                      [&](const auto& b) { return b.second.size() == 8 && std::memcmp(b.second.data(), sent, 8) == 0; }));
+    float w[2] = {9, 9};
+    CHECK(mmd_mesh_weights_of(mesh, weights, 2, w, 2) == 2 && w[0] == 1 && w[1] == -0.5F);
+    CHECK(mmd_mesh_weights_of(mesh, nullptr, 0, w, 2) == 2 && w[0] == 0 && w[1] == 0.25F);  // their defaults
+    CHECK(mmd_mesh_weights_of(mesh, weights, 1, w, 2) == 2 && w[0] == 1 && w[1] == 0);      // one that is missing is 0
+    mmd_mesh_destroy(mesh);
+    cr_morphs_destroy(keys);
+}
+
+// A loaded model goes up whole, and its plan is the one its faces make.
+void test_loaded_model() {
+    co_doc* const doc = co_doc_create();
+    const float xyz[] = {0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 1, 0}, uv[] = {0, 0, 1, 0, 1, 1, 0, 1};
+    const int32_t indices[] = {0, 1, 2, 0, 2, 3}, faces[] = {0, 1};
+    co_doc_mesh_set_array(doc, CO_MESH_VERTICES, xyz, 12);
+    co_doc_mesh_set_array(doc, CO_MESH_TEX_COORDS, uv, 8);
+    co_doc_mesh_set_array(doc, CO_MESH_INDICES, indices, 6);
+    co_doc_mesh_set_array(doc, CO_MESH_TRIANGLE_FACE_IDS, faces, 2);
+    const co_face_mapping mapping{1, 4, 0, 0, 1, 1, 0, 0};
+    const co_material red{"red", nullptr, nullptr, 4, 0, -1, 1, {1, 0, 0, 1}};
+    co_doc_face_mappings_set(doc, &mapping, 1);
+    co_doc_materials_set(doc, &red, 1);
+    const uint32_t smooth = 1;
+    co_doc_shading_set_smooth(doc, &smooth, 1);
+    mml_model* const model = mml_load(doc, 0);
+    co_doc_destroy(doc);
+    CHECK(model != nullptr);
+    mml_mesh m{};
+    mml_mesh_get(model, &m);
+
+    mmd_mesh* const mesh = mmd_mesh_create(0);
+    CHECK(mmd_mesh_model(mesh, model) == MMD_OK && mmd_mesh_model(mesh, nullptr) == MMD_ERR_ARG);
+    mmd_mesh_info info;
+    CHECK(mmd_mesh_info_of(mesh, &info) == MMD_OK && info.vertices == 4 && info.indices == 6);
+    CHECK(info.has == ((m.normals != nullptr ? MMD_MESH_NORMALS : 0) | MMD_MESH_SKIN));
+    const auto sent = [](const void* data, size_t size) {
+        return std::any_of(fake.buffers.begin(), fake.buffers.end(), [&](const auto& b) {
+            return b.second.size() == size && std::memcmp(b.second.data(), data, size) == 0;
+        });
+    };
+    CHECK(sent(xyz, sizeof xyz) && sent(uv, sizeof uv) && sent(indices, sizeof indices));
+    CHECK(m.normals != nullptr && sent(m.normals, 16) && sent(m.skin_ranges, 32) && sent(m.influences, 16));
+    mmd_mesh_destroy(mesh);
+
+    mmd_plan* const plan = mmd_plan_model(model);
+    CHECK(plan != nullptr && mmd_plan_parts(plan) == 1);
+    CHECK(batches(plan, 0, 0, true) == Batches({{4, 3, 3}}) && batches(plan, 0, 0, false) == Batches({{0, 0, 6}}));
+    CHECK(mmd_plan_model(nullptr) == nullptr);
+    mmd_plan_destroy(plan);
+    mml_destroy(model);
+}
+
 }  // namespace
 
 int main() {
@@ -563,6 +705,7 @@ int main() {
     test_plan();
     test_sorted();
     test_masks();
+    test_shipped();
     test_remap();
     mmd_mesh* early = mmd_mesh_create(0);
     CHECK(mmd_mesh_indices(early, nullptr, 0) == MMD_ERR_GL);
@@ -570,6 +713,8 @@ int main() {
     CHECK(cx_gl_load(&fake_proc) == 0);
     mgs_guard(1);
     test_draws();
+    test_weights();
+    test_loaded_model();
     const std::string left = mgs_report();
     if (!left.empty()) std::fprintf(stderr, "left changed: %s\n", left.c_str());
     CHECK(left.empty() && mgs_checked() > 0);

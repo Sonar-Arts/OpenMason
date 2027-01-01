@@ -1,9 +1,9 @@
 package com.openmason.engine.rig;
 
+import com.openmason.engine.abi.SocketAbi;
 import com.openmason.engine.character.CharacterDefinition;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fc;
-import org.joml.Vector3fc;
 
 import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
@@ -46,7 +46,7 @@ public final class SocketSet implements AutoCloseable {
             handle = null;
             if (h != null && !h.equals(MemorySegment.NULL)) {
                 try {
-                    CendaRig.SOCKETS_DESTROY.invokeExact(h);
+                    SocketAbi.cr_sockets_destroy(h);
                 } catch (Throwable ignored) {
                     // best effort
                 }
@@ -80,7 +80,7 @@ public final class SocketSet implements AutoCloseable {
         CendaRig.requireAvailable();
         try {
             MemorySegment rigHandle = rig != null ? rig.nativeHandle() : MemorySegment.NULL;
-            MemorySegment h = (MemorySegment) CendaRig.SOCKETS_CREATE.invokeExact(rigHandle);
+            MemorySegment h = SocketAbi.cr_sockets_create(rigHandle);
             if (h.equals(MemorySegment.NULL)) throw new IllegalStateException("cr_sockets_create: " + CendaRig.lastError());
             return new SocketSet(h, rig);
         } catch (RuntimeException e) {
@@ -88,6 +88,11 @@ public final class SocketSet implements AutoCloseable {
         } catch (Throwable t) {
             throw CendaRig.rethrow(t);
         }
+    }
+
+    /** Takes over a native {@code cr_sockets*} made over {@code rig}. */
+    public static SocketSet adopt(MemorySegment handle, Rig rig) {
+        return new SocketSet(handle, rig);
     }
 
     MemorySegment handle() {
@@ -106,48 +111,11 @@ public final class SocketSet implements AutoCloseable {
         return rig;
     }
 
-    /**
-     * Adds (or replaces, see the class comment) socket {@code name} on {@code joint} (a rig joint index or
-     * {@link #ROOT}); null pos / rot = 0, null scale = 1. Returns its index.
-     */
-    public int add(String name, int joint, Vector3fc pos, Vector3fc rotDeg, Vector3fc scale, int source) {
-        try (Arena arena = Arena.ofConfined()) {
-            int rc = (int) CendaRig.SOCKETS_ADD.invokeExact(handle(), arena.allocateFrom(name), joint,
-                    vec(arena, pos), vec(arena, rotDeg), vec(arena, scale), source);
-            if (rc < 0) throw new IllegalArgumentException("cr_sockets_add: " + CendaRig.lastError());
-            return rc;
-        } catch (RuntimeException e) {
-            throw e;
-        } catch (Throwable t) {
-            throw CendaRig.rethrow(t);
-        }
-    }
-
-    /**
-     * An OMO attachment point: its joint by id, else by exact name; both null/blank = a root socket. Returns its
-     * index, or -1 when the named joint is not in the rig (left out: such a socket never resolves).
-     */
-    public int addRef(String name, String jointId, String jointName, Vector3fc pos, Vector3fc rotDeg, Vector3fc scale,
-                      int source) {
-        try (Arena arena = Arena.ofConfined()) {
-            int rc = (int) CendaRig.SOCKETS_ADD_REF.invokeExact(handle(), arena.allocateFrom(name),
-                    str(arena, jointId), str(arena, jointName), vec(arena, pos), vec(arena, rotDeg), vec(arena, scale),
-                    source);
-            if (rc == -2) return -1;  // CR_ERR_RANGE: the joint is not in the rig
-            if (rc < 0) throw new IllegalArgumentException("cr_sockets_add_ref: " + CendaRig.lastError());
-            return rc;
-        } catch (RuntimeException e) {
-            throw e;
-        } catch (Throwable t) {
-            throw CendaRig.rethrow(t);
-        }
-    }
-
     /** Adds every socket of {@code character} (source {@link #CHARACTER}), resolving joint ids on the set's rig. */
     public Added addCharacter(CharacterDefinition character) {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment unresolved = arena.allocate(CendaRig.I32);
-            int rc = (int) CendaRig.CHAR_SOCKETS_INTO.invokeExact(character.nativeHandle(), handle(), unresolved);
+            int rc = SocketAbi.cc_char_sockets_into(character.nativeHandle(), handle(), unresolved);
             if (rc < 0) throw new IllegalArgumentException("cc_char_sockets_into: " + CendaRig.lastError());
             return new Added(rc, unresolved.get(CendaRig.I32, 0));
         } catch (RuntimeException e) {
@@ -158,20 +126,14 @@ public final class SocketSet implements AutoCloseable {
     }
 
     public int count() {
-        try {
-            return (int) CendaRig.SOCKETS_COUNT.invokeExact(handle());
-        } catch (Throwable t) {
-            throw CendaRig.rethrow(t);
-        }
+        return SocketAbi.cr_sockets_count(handle());
     }
 
     /** Index of {@code name} (case-insensitive), or -1. */
     public int find(String name) {
         if (name == null) return -1;
         try (Arena arena = Arena.ofConfined()) {
-            return (int) CendaRig.SOCKETS_FIND.invokeExact(handle(), arena.allocateFrom(name));
-        } catch (Throwable t) {
-            throw CendaRig.rethrow(t);
+            return SocketAbi.cr_sockets_find(handle(), arena.allocateFrom(name));
         }
     }
 
@@ -184,7 +146,7 @@ public final class SocketSet implements AutoCloseable {
             MemorySegment joint = arena.allocate(CendaRig.I32);
             MemorySegment source = arena.allocate(CendaRig.I32);
             MemorySegment local = arena.allocate(64, 16);
-            int rc = (int) CendaRig.SOCKETS_GET.invokeExact(handle(), index, name, joint, source, local);
+            int rc = SocketAbi.cr_sockets_get(handle(), index, name, joint, source, local);
             if (rc != CendaRig.OK) throw new IndexOutOfBoundsException("cr_sockets_get: " + CendaRig.lastError());
             return new Info(name.get(CendaRig.ADDR, 0).reinterpret(4096).getString(0), joint.get(CendaRig.I32, 0),
                     source.get(CendaRig.I32, 0), JointPalette.read(local, 0, new Matrix4f()));
@@ -215,11 +177,7 @@ public final class SocketSet implements AutoCloseable {
         MemorySegment skin = palette != null ? palette.nativeSkin() : MemorySegment.NULL;
         int joints = palette != null ? palette.count() : 0;
         int rc;
-        try {
-            rc = (int) CendaRig.SOCKETS_FRAME.invokeExact(handle(), index, skin, joints, preSeg, rootSeg, out);
-        } catch (Throwable t) {
-            throw CendaRig.rethrow(t);
-        }
+        rc = SocketAbi.cr_sockets_frame(handle(), index, skin, joints, preSeg, rootSeg, out);
         if (rc == -2) return null;
         if (rc != CendaRig.OK) throw new IllegalArgumentException("cr_sockets_frame: " + CendaRig.lastError());
         return JointPalette.read(out, 0, dest);
@@ -228,18 +186,5 @@ public final class SocketSet implements AutoCloseable {
     @Override
     public void close() {
         cleanable.clean();
-    }
-
-    static MemorySegment vec(Arena arena, Vector3fc v) {
-        if (v == null) return MemorySegment.NULL;
-        MemorySegment s = arena.allocate(12, 4);
-        s.set(CendaRig.F32, 0, v.x());
-        s.set(CendaRig.F32, 4, v.y());
-        s.set(CendaRig.F32, 8, v.z());
-        return s;
-    }
-
-    static MemorySegment str(Arena arena, String s) {
-        return s == null ? MemorySegment.NULL : arena.allocateFrom(s);
     }
 }

@@ -12,7 +12,7 @@ Log& Log::instance() {
 void Log::write(Level level, std::string text) {
     constexpr const char* names[] = {"INFO ", "WARN ", "ERROR"};
     const std::scoped_lock lock(mutex_);
-    std::fprintf(stderr, "%s %s\n", names[static_cast<int>(level)], text.c_str());
+    if (level >= least_.load()) std::fprintf(stderr, "%s %s\n", names[static_cast<int>(level)], text.c_str());
     lines_.push_back({level, std::move(text)});
     if (lines_.size() > 1000) lines_.pop_front();
 }

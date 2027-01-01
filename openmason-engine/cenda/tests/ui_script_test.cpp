@@ -691,9 +691,13 @@ void canvases() {
 }  // namespace
 
 int main(int argc, char** argv) {
+    if (argc > 1 && std::string(argv[1]) == "--deadlines") {  // depends on the machine's time: ctest `ui_script_deadlines`, never on CI
+        deadlines();
+        if (failures == 0) std::puts("ui_script deadlines: ok");
+        return failures == 0 ? 0 : 1;
+    }
     const std::string here = __FILE__;
     replay(argc > 1 ? argv[1] : here.substr(0, here.find_last_of("/\\") + 1) + "fixtures/ui/script/trace.bin");
-    deadlines();
     limits();
     closing();
     debugging();

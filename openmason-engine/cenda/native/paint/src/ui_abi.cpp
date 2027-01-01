@@ -2,12 +2,22 @@
 // what it asks its host. Decoding, dispatch, and keeping exceptions inside; no rule of the runtime lives here.
 #include "mason/ui.h"
 
+#include "budgets.hpp"
 #include "fields.hpp"
+#include "host_data.hpp"
+#include "json.hpp"
+#include "input_gate.hpp"
 #include "script.hpp"
 #include "session.hpp"
+#include "ui_host/imported_document.hpp"
+#include "ui_host/log.hpp"
+#include "ui_host/widgets.hpp"
 #include "ui_paint.hpp"
+#include "vocabulary.hpp"
+#include "ui_data_abi.hpp"
 
 #include <algorithm>
+#include <chrono>
 #include <cmath>
 #include <iterator>
 #include <stdexcept>
@@ -16,6 +26,8 @@
 
 using namespace mason::ui;
 using mason::paint::guarded;
+namespace host = mason::ui::host;
+namespace author = mason::ui::author;
 
 namespace {
 
@@ -112,40 +124,78 @@ struct Args {
     }
 };
 
-// The host's side of a document.
+// Who called.
 class Host {
 public:
-    explicit Host(const mui_host* host) : host_(host == nullptr ? mui_host{} : *host) {}
+    Host(mui_ask callback, void* user) : ask_(callback), user_(user) {}
+    explicit Host(const mui_host* host) : Host(host == nullptr ? nullptr : host->ask, host == nullptr ? nullptr : host->user) {}
 
     Value ask(const char* question, const Value& about) const {
-        if (host_.ask == nullptr) return {};
+        if (ask_ == nullptr) return {};
         std::vector<uint8_t> in;
         encode(about, in);
         const uint8_t* out = nullptr;
-        const int64_t length = host_.ask(host_.user, question, in.data(), static_cast<int64_t>(in.size()), &out);
+        const int64_t length = ask_(user_, question, in.data(), static_cast<int64_t>(in.size()), &out);
         return read(out, length);
     }
 
+    // The host's own content, by path.
+    host::ReadContent content() const {
+        return [*this](const std::string& path) -> std::optional<author::Bytes> {
+            const Value v = ask("read", path);
+            if (v.string() != nullptr) return author::Bytes(*v.string());
+            if (const std::string* why = member(v, "failed").string()) throw author::IoFailure(*why);
+            return std::nullopt;
+        };
+    }
+
 private:
-    mui_host host_;
+    mui_ask ask_;
+    void* user_;
+};
+
+// Where a document's components, sheets, pictures and fonts come from.
+struct Surroundings {
+    std::function<std::shared_ptr<const Document>(const std::string& id)> component;
+    std::function<std::shared_ptr<const Sheet>(const std::string& id)> sheet;
+    std::function<Value(const std::string& component, const std::string& reference)> image, typeface;
+    std::function<std::optional<std::pair<double, double>>(const std::string& reference)> sprite_pivot;
 };
 
 }  // namespace
 
 // --- A document -------------------------------------------------------------------------------------------------------
 
+struct mui_document {
+    host::ImportedPtr imported;
+};
+
 struct mui_instance {
+    // The host has everything the document refers to.
     mui_instance(const Value& setup, const mui_host* callbacks)
-        : host(callbacks),
-          assets([this](const std::string& component, const std::string& reference) { return host.ask("image", Array{component, reference}); },
-                 [this](const std::string& component, const std::string& reference) { return host.ask("typeface", Array{component, reference}); }),
+        : mui_instance(callbacks, nullptr, read_document(member(setup, "document")),
+                       WidgetTable::read(setup.field("widgets") == nullptr ? host::widget_table() : member(setup, "widgets")), setup) {}
+    // The document finds it itself.
+    mui_instance(std::shared_ptr<host::RunningDocument> document, const Value& setup, const mui_host* callbacks)
+        : mui_instance(callbacks, document, host::runtime_document(*document->imported().document()), WidgetTable::read(host::widget_table()), setup) {}
+
+private:
+    mui_instance(const mui_host* callbacks, std::shared_ptr<host::RunningDocument> own, std::shared_ptr<const Document> document, WidgetTable widgets, const Value& setup)
+        : host(callbacks), running(std::move(own)), found(surroundings()), assets_seen(running == nullptr ? 0 : running->assets().revision()),
+          assets([this](const std::string& component, const std::string& reference) { return found.image(component, reference); },
+                 [this](const std::string& component, const std::string& reference) { return found.typeface(component, reference); }),
           texts(assets, [this](const Element& e, std::string_view property) {
               return property == "placeholder" ? placeholder_text(e, session.l10n) : label_text(e, session.l10n);
           }),
-          session(read_document(member(setup, "document")), context(setup), input_host()),
+          session(std::move(document), context(std::move(widgets), setup), input_host()),
           painter(session.ui, assets, texts, paint_host()) {}
 
+public:
     Host host;
+    std::shared_ptr<host::RunningDocument> running;  // null: opened with mui_open
+    bool trust_derived = false;                      // the graphs its export compiled are the host's own
+    Surroundings found;
+    int assets_seen;  // the state of the assets that was painted last
     Assets assets;
     Texts texts;
     Session session;
@@ -153,6 +203,9 @@ struct mui_instance {
     Painter painter;
     UpdateStats last_update;      // of the last mui_layout
     std::vector<uint8_t> result;  // of the last mui_call
+    Budgets budgets;
+    std::unique_ptr<FrameMonitor> monitor;  // null: nobody asked
+    InputGate input_gate;
 
     // Hosts name elements by number: an element that was never handed out has none, one that left the tree keeps its
     // own but answers nothing any more.
@@ -220,6 +273,41 @@ struct mui_instance {
     }
     std::map<int64_t, WatchPtr> watches;  // the host's own, by its numbers
 
+    // References may lead elsewhere now, a component that was loaded brought its own: everything is asked for again.
+    void look_again() {
+        if (running == nullptr || std::exchange(assets_seen, running->assets().revision()) == running->assets().revision()) return;
+        assets.forget();
+        session.ui.remeasure_all();
+    }
+    // The same document, or a component of it, as Lua of its graphs.
+    Value graphs(const std::string& document_id) const {
+        const host::ArchivePtr a = running->by_id(document_id);
+        if (a == nullptr) return {};
+        return host::graph_code(*a, running->assets().source(), {scripts_debug, trust_derived ? running->imported().exported().get() : nullptr});
+    }
+    bool scripts_debug = false;
+
+    // What the monitor learns: once a host frame, and of each layout. The time scripts took to load and open is no frame's.
+    void frame_done() {
+        if (monitor == nullptr) return;
+        if (scripts == nullptr || scripts->closed()) {
+            lua_before_.reset();
+            monitor->scripts(0, 0);
+        } else {
+            const int64_t now = scripts->call_ns();
+            monitor->scripts(now - lua_before_.value_or(now), static_cast<int64_t>(scripts->memory_used()));
+            lua_before_ = now;
+        }
+        report_overruns();
+    }
+    void layout_done(std::chrono::steady_clock::time_point start, const UpdateStats& stats) {
+        if (monitor == nullptr || !stats.laid_out) return;
+        const auto took = std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now() - start);
+        monitor->layout(took.count(), static_cast<int>(session.ui.elements().size()));
+        report_overruns();
+    }
+    void tree_replaced() { if (monitor != nullptr) monitor->cold_start(); }
+
     // An event reached a handler of the host.
     void tell(int handler, Event& e) {
         const auto [local_x, local_y] = e.local();
@@ -245,24 +333,45 @@ private:
         return kStates[static_cast<int>(c.state)];
     }
 
-    Context context(const Value& setup) {
+    Surroundings surroundings() {
+        if (running == nullptr) {
+            return {[this](const std::string& id) {
+                        const Value v = host.ask("component", id);
+                        return v.is_null() ? nullptr : read_document(v);
+                    },
+                    [this](const std::string& id) {
+                        const Value v = host.ask("stylesheet", id);
+                        return v.is_null() ? nullptr : read_sheet(v);
+                    },
+                    [this](const std::string& component, const std::string& reference) { return host.ask("image", Array{component, reference}); },
+                    [this](const std::string& component, const std::string& reference) { return host.ask("typeface", Array{component, reference}); },
+                    [this](const std::string& reference) -> std::optional<std::pair<double, double>> {
+                        const Value v = host.ask("sprite_pivot", reference);
+                        const Args p{v};
+                        return p.size() == 2 ? std::optional(std::pair(p.number(0), p.number(1))) : std::nullopt;
+                    }};
+        }
+        return {[this](const std::string& id) {
+                    const host::ArchivePtr a = running->assets().component(id);
+                    return a == nullptr ? nullptr : host::runtime_document(*a);
+                },
+                [this](const std::string& id) { return running->assets().sheet(id); },
+                [this](const std::string& component, const std::string& reference) { return running->assets().image(component, reference); },
+                [this](const std::string& component, const std::string& reference) {
+                    const host::Typeface face = running->assets().typeface(component, reference);
+                    return face == nullptr ? Value() : Value(face->address());
+                },
+                [this](const std::string& reference) { return running->assets().pivot(reference); }};
+    }
+
+    Context context(WidgetTable widgets, const Value& setup) {
         Context c;
-        c.widgets = WidgetTable::read(member(setup, "widgets"));
+        c.widgets = std::move(widgets);
         if (const Array* theme = member(setup, "theme").array()) for (const Value& s : *theme) c.theme.push_back(read_sheet(s));
         c.pixel_grid = static_cast<float>(number(setup, "pixelGrid", 1));
-        c.component = [this](const std::string& id) {
-            const Value v = host.ask("component", id);
-            return v.is_null() ? nullptr : read_document(v);
-        };
-        c.sheet = [this](const std::string& id) {
-            const Value v = host.ask("stylesheet", id);
-            return v.is_null() ? nullptr : read_sheet(v);
-        };
-        c.sprite_pivot = [this](const std::string& reference) -> std::optional<std::pair<double, double>> {
-            const Value v = host.ask("sprite_pivot", reference);
-            const Args p{v};
-            return p.size() == 2 ? std::optional(std::pair(p.number(0), p.number(1))) : std::nullopt;
-        };
+        c.component = found.component;
+        c.sheet = found.sheet;
+        c.sprite_pivot = found.sprite_pivot;
         if (member(setup, "hostMeasures").is_true()) {
             c.measure = [this](const Element& e, float w, MeasureMode wm, float h, MeasureMode hm, float scale) {
                 const Value v = host.ask("measure", Array{handle(const_cast<Element&>(e)), value_of(w), static_cast<int>(wm), value_of(h), static_cast<int>(hm), value_of(scale)});
@@ -338,6 +447,8 @@ private:
         return h;
     }
 
+    void report_overruns() { for (Diagnostic& d : monitor->take_findings()) session.ui.report(std::move(d)); }
+
     void sweep() {
         std::erase_if(elements_, [](const auto& e) { return e.second.expired(); });
         std::erase_if(handles_, [](const auto& h) { return h.second.second.expired(); });
@@ -351,6 +462,7 @@ private:
     std::vector<std::shared_ptr<DragSession>> drags_;
     std::map<int64_t, CallPtr> calls_;
     int64_t last_call_ = 0;
+    std::optional<int64_t> lua_before_;  // the time in Lua at the end of the last frame
 };
 
 // --- Operations ---------------------------------------------------------------------------------------------------------
@@ -442,18 +554,29 @@ DataHost data_host(const Host& host) {
     return d;
 }
 
-ScriptHost script_host(const Host& host) {
+ScriptHost script_host(const mui_instance& m) {
     ScriptHost h;
-    h.script = [&host](const std::string& id) -> std::optional<std::string> {
-        const Value v = host.ask("script", id);
-        return v.string() == nullptr ? std::nullopt : std::optional(*v.string());
-    };
-    h.graphs = [&host](const Document& d) { return host.ask("graphs", d.id); };
+    const Host& host = m.host;
+    if (m.running != nullptr) {
+        h.script = [&m](const std::string& id) { return m.running->assets().script(id); };
+        h.graphs = [&m](const Document& d) { return m.graphs(d.id); };
+    } else {
+        h.script = [&host](const std::string& id) -> std::optional<std::string> {
+            const Value v = host.ask("script", id);
+            return v.string() == nullptr ? std::nullopt : std::optional(*v.string());
+        };
+        h.graphs = [&host](const Document& d) { return host.ask("graphs", d.id); };
+    }
     h.play_sound = [&host](const std::string& id, const Value& options) { host.ask("sound", Array{id, options}); };
     h.navigate = [&host](const std::string& target, const Value& arguments) { return host.ask("navigate", Array{target, arguments}).is_true(); };
     h.request_close = [&host] { host.ask("request_close", {}); };
     h.log = [&host](Diagnostic::Severity level, const std::string& line) { host.ask("script_log", Array{severity_name(level), line}); };
     return h;
+}
+
+std::vector<author::HostRequirement> declared_hosts(const mui_instance& m) {
+    if (m.running == nullptr) throw std::logic_error("only a document of mui_open_document knows its contracts");
+    return m.running->imported().document()->manifest.host_apis;
 }
 
 ScriptRuntime& scripts_of(const mui_instance& m) {
@@ -574,6 +697,7 @@ const std::unordered_map<std::string_view, Op>& operations() {
         {"reload", [](mui_instance& m, const Args& a) -> Value {
             m.assets.forget();
             const ReloadReport r = m.session.reload(read_document(a.at(0)));
+            m.tree_replaced();
             return Array{list_of_text(r.kept), list_of_text(r.dropped), list_of_text(r.added)};
         }},
         // One element's layers. A missing value clears.
@@ -633,7 +757,13 @@ const std::unordered_map<std::string_view, Op>& operations() {
         {"assets_changed", [](mui_instance& m, const Args&) -> Value { m.assets.forget(); m.session.ui.remeasure_all(); return {}; }},
         {"pointer", [](mui_instance& m, const Args& a) -> Value { m.session.ui.set_pointer(a.size() == 2 ? a.real(0) : NAN, a.size() == 2 ? a.real(1) : NAN); return {}; }},
         {"subpixel_animation", [](mui_instance& m, const Args& a) -> Value { m.session.ui.set_subpixel_animation(a.flag(0)); return {}; }},
-        {"update", [](mui_instance& m, const Args&) -> Value { return update_stats(m.session.update()); }},
+        {"update", [](mui_instance& m, const Args&) -> Value {
+            const auto start = std::chrono::steady_clock::now();
+            m.look_again();
+            const UpdateStats stats = m.session.update();
+            m.layout_done(start, stats);
+            return update_stats(stats);
+        }},
         {"last_update", [](mui_instance& m, const Args&) -> Value { return update_stats(m.last_update); }},
         {"needs_update", [](mui_instance& m, const Args&) -> Value { return m.session.ui.needs_update(); }},
         {"resolve_styles", [](mui_instance& m, const Args&) -> Value { return m.session.ui.resolve_styles(); }},
@@ -785,6 +915,17 @@ const std::unordered_map<std::string_view, Op>& operations() {
             });
             return {};
         }}},
+        // The document's own contracts, to a host whose data is native (mason/ui_data.h): nothing is asked for any more.
+        {"bind_host", [](mui_instance& m, const Args& a) -> Value {  // the address of a mud_host
+            const auto* data = reinterpret_cast<const mud_host*>(static_cast<std::uintptr_t>(a.number(0)));
+            std::map<std::string, int, std::less<>> declared;
+            for (const author::HostRequirement& h : declared_hosts(m)) declared[h.id] = std::max(declared[h.id], h.version);
+            m.session.bind(data_host(data->data, m.session.scope), std::move(declared), [&m](const std::string& name) {
+                const Converters scripts = m.scripts == nullptr ? Converters() : m.scripts->converters();
+                return scripts ? scripts(name) : nullptr;
+            });
+            return {};
+        }},
         {"data_changed", [](mui_instance& m, const Args& a) -> Value { scope_of(m).changed(a.at(0)); return {}; }},
         {"complete", [](mui_instance& m, const Args& a) -> Value { scope_of(m).complete(a.token(0), a.at(1)); return {}; }},
         {"advance_epoch", [](mui_instance& m, const Args& a) -> Value { scope_of(m).advance_epoch(a.text(0)); return {}; }},
@@ -853,11 +994,47 @@ const std::unordered_map<std::string_view, Op>& operations() {
         }},
         // Painting: a theme widget being painted wants its draw provider now.
         {"draw_provider", [](mui_instance& m, const Args& a) -> Value { m.painter.draw_provider(m.element(a, 0)); return {}; }},
+        // What it costs, against its budgets: measured from the first "monitor" on. A test may replace some of them there.
+        {"monitor", [](mui_instance& m, const Args& a) -> Value {
+            if (m.monitor != nullptr) return {};
+            Budgets& b = m.budgets;
+            b.script_frame_ms = number(a.at(0), "scriptFrameMillis", b.script_frame_ms);
+            b.memory_bytes = static_cast<int64_t>(number(a.at(0), "memoryBytes", static_cast<double>(b.memory_bytes)));
+            b.layout_ms = number(a.at(0), "layoutMillis", b.layout_ms);
+            b.layout_nodes = static_cast<int>(number(a.at(0), "layoutNodes", b.layout_nodes));
+            m.monitor = std::make_unique<FrameMonitor>(b);
+            return {};
+        }},
+        {"monitor_state", [](mui_instance& m, const Args&) -> Value {  // with what went over since the last reading; nil: not measured
+            if (m.monitor == nullptr) return {};
+            const FrameMonitor::Snapshot s = m.monitor->snapshot();
+            const Budgets& b = m.monitor->budgets();
+            Array over, overruns;
+            for (const FrameMonitor::Metric metric : s.over) over.push_back(name(metric));
+            for (const FrameMonitor::Overrun& o : m.monitor->take_overruns()) overruns.push_back(o.message);
+            return Object{{"kind", name(b.kind)}, {"scriptBudget", b.script_frame_ms}, {"spikeBudget", b.script_spike_ms()}, {"memoryBudget", value_of(b.memory_bytes)},
+                {"layoutBudget", b.layout_ms_for(s.nodes)}, {"frames", value_of(s.frames)}, {"scriptLast", s.script_last}, {"scriptMean", s.script_mean}, {"scriptMax", s.script_max},
+                {"memory", value_of(s.memory)}, {"memoryPeak", value_of(s.memory_peak)}, {"layouts", value_of(s.layouts)}, {"layoutLast", s.layout_last}, {"layoutMax", s.layout_max},
+                {"layoutCold", s.layout_cold}, {"nodes", s.nodes}, {"overrunCount", value_of(s.overruns)}, {"over", std::move(over)}, {"overruns", std::move(overruns)}};
+        }},
+        // What the document needs of its host's input and does not get: [[capability, element key, reason]].
+        {"input_gate", [](mui_instance& m, const Args& a) -> Value {  // language tag, the host's capabilities, the last answer unless something changed?
+            Capabilities host;
+            if (const Array* all = a.at(1).array()) for (const Value& c : *all) if (c.string() != nullptr) host.insert(*c.string());
+            Array out;
+            for (const Block& b : a.flag(2) ? m.input_gate.poll(m.session.ui, a.text(0), host) : unmet_input(m.session.ui, a.text(0), host)) {
+                out.push_back(Array{b.capability, b.element, b.reason});
+            }
+            return out;
+        }},
         // Code-behind. Loaded before "bind", opened after it.
-        {"scripts_load", [](mui_instance& m, const Args& a) -> Value {  // bytes, milliseconds, instructions, graph debug, random hash seed
+        {"scripts_load", [](mui_instance& m, const Args& a) -> Value {  // bytes, milliseconds, instructions, graph debug, random hash seed; none: what its budgets allow
             if (m.scripts != nullptr) throw std::logic_error("the document's scripts are loaded already");
-            m.scripts = std::make_unique<ScriptRuntime>(m.session, script_host(m.host),
-                ScriptOptions{static_cast<std::size_t>(a.number(0)), a.number(1), a.token(2), a.flag(3), a.flag(4)});
+            const ScriptOptions limits = a.size() == 0
+                ? ScriptOptions{static_cast<std::size_t>(m.budgets.memory_bytes), m.budgets.deadline_ms, 0, false, true}
+                : ScriptOptions{static_cast<std::size_t>(a.number(0)), a.number(1), a.token(2), a.flag(3), a.flag(4)};
+            m.scripts_debug = limits.graph_debug;
+            m.scripts = std::make_unique<ScriptRuntime>(m.session, script_host(m), limits);
             m.scripts->load();
             return {};
         }},
@@ -933,22 +1110,213 @@ mui_instance* mui_open(const uint8_t* setup, int64_t length, const mui_host* hos
 
 void mui_close(mui_instance* ui) { delete ui; }
 
+// --- A game's documents ---
+
+namespace {
+
+int64_t reported(const Value& v, const uint8_t** report) {
+    thread_local std::vector<uint8_t> bytes;
+    bytes.clear();
+    if (!v.is_null()) encode(v, bytes);
+    if (report != nullptr) *report = bytes.data();
+    return static_cast<int64_t>(bytes.size());
+}
+void report_to(const Value& v, const uint8_t** report, int64_t* length) {
+    const int64_t n = reported(v, report);
+    if (length != nullptr) *length = n;
+}
+
+Value value_of(const std::vector<Finding>& all) {
+    Array out;
+    for (const Finding& f : all) {
+        out.push_back(Array{f.is_error() ? "ERROR" : f.severity == Finding::Severity::kWarning ? "WARNING" : "INFO", f.code, f.entry, f.pointer, f.message});
+    }
+    return out;
+}
+Value value_of(const host::Refusal& r) { return Object{{"id", r.id}, {"findings", value_of(r.findings)}}; }
+
+std::string string_in(const Value& v, std::string_view key) {
+    const std::string* s = member(v, key).string();
+    return s == nullptr ? std::string() : *s;
+}
+
+Value parsed(const std::string& json) {
+    Findings d;
+    const auto v = author::parse_json(json, "document", d);
+    d.throw_if_errors("Not a UI document");
+    return v.value_or(Value());
+}
+
+host::ContentLayout layout_of(const Value& v) {
+    host::ContentLayout out{string_in(v, "folder")};
+    if (const Array* all = member(v, "containers").array()) {
+        for (const Value& c : *all) out.containers.push_back({.id = string_in(c, "extension"), .extension = string_in(c, "extension"), .texture = string_in(c, "texture"), .manifest = string_in(c, "manifest")});
+    }
+    return out;
+}
+
+// {uiApi, layoutSemantics: [id], hostApis: {id: version}, providers: {id: version}, roots: {name: {contract, ...}}}
+// or the address of the mud_host that has it.
+struct OfferValue {
+    explicit OfferValue(const Value& v) {
+        if (const double* address = v.number()) {
+            const auto data = reinterpret_cast<const mud_host*>(static_cast<std::uintptr_t>(*address))->data;
+            offer.profile = {HostData::kUiApi, {std::begin(HostData::kLayoutSemantics), std::end(HostData::kLayoutSemantics)}, data->contracts(), data->providers()};
+            offer.contract_of = [data](std::string_view root) { return data->contract_of(root); };
+            return;
+        }
+        RecordReader r(&v, {}, nullptr);
+        offer.profile = author::read_profile(r);
+        if (const Object* all = member(v, "roots").object()) for (const auto& [name, root] : *all) roots.emplace(name, string_in(root, "contract"));
+        offer.contract_of = [this](std::string_view root) -> const std::string* {
+            const auto it = roots.find(root);
+            return it == roots.end() ? nullptr : &it->second;
+        };
+    }
+    OfferValue(const OfferValue&) = delete;
+    OfferValue& operator=(const OfferValue&) = delete;
+
+    std::map<std::string, std::string, std::less<>> roots;
+    host::Offer offer;
+};
+
+}  // namespace
+
+int32_t mui_set_widgets(const uint8_t* in, int64_t in_len) {
+    return guarded([&]() -> int32_t {
+        const Value v = read(in, in_len);
+        std::vector<host::Widget> widgets;
+        if (const Array* all = member(v, "widgets").array()) {
+            for (const Value& w : *all) {
+                RecordReader r(&w, {}, nullptr);
+                host::Widget made{r.text("type"), r.optional_int("version", 1, 0, kMaxVersion), member(w, "acceptsChildren").is_true(), member(w, "measured").is_true(), r.text("description")};
+                if (const Array* properties = member(w, "properties").array()) {
+                    for (const Value& p : *properties) {
+                        RecordReader q(&p, {}, nullptr);
+                        made.properties.push_back({q.text("name"), from_word<ValueType>(q.text("type")).value_or(ValueType::kString), member(p, "default"), q.text("description"), q.texts("keywords")});
+                    }
+                }
+                if (std::string role = string_in(w, "role"); !role.empty()) made.role = std::move(role);
+                widgets.push_back(std::move(made));
+            }
+        }
+        host::WidgetAliases aliases;
+        if (const Object* all = member(v, "aliases").object()) for (const auto& [bare, type] : *all) if (type.string() != nullptr) aliases.emplace(bare, *type.string());
+        host::set_game_widgets(std::move(widgets), aliases);
+        return MUI_OK;
+    }, MUI_ERR_ARG);
+}
+
+int32_t mui_name_kind(const char* name) {
+    return guarded([&]() -> int32_t {
+        const std::string_view s = name == nullptr ? std::string_view() : name;
+        return (is_theme_name(s) && s != "auto" && s != "none" ? 1 : 0) | (author::supported_widget_version(s) > 0 ? 2 : 0);
+    }, 0);
+}
+
+void mui_set_log(void (*log)(void* user, int32_t level, const char* line), void* user) {
+    struct Sink {
+        void (*log)(void*, int32_t, const char*);
+        void* user;
+    };
+    static Sink sink;  // set once, before there is anything to say
+    sink = {log, user};
+    if (log == nullptr) host::set_log(nullptr);
+    else host::set_log([](void* to, host::LogLevel level, const std::string& line) { static_cast<Sink*>(to)->log(static_cast<Sink*>(to)->user, static_cast<int32_t>(level), line.c_str()); }, &sink);
+}
+
+mui_document* mui_document_load(const uint8_t* setup, int64_t length, mui_ask ask, void* user, const uint8_t** report, int64_t* report_length) {
+    return guarded([&]() -> mui_document* {
+        report_to({}, report, report_length);
+        const Value v = read(setup, length);
+        const host::ReadContent content = Host(ask, user).content();
+        const host::ContentLayout layout = layout_of(member(v, "content"));
+        const bool exported = member(v, "exported").is_true();
+        try {
+            host::ImportedPtr made = v.field("path") != nullptr    ? host::ImportedDocument::screen(string_in(v, "name"), string_in(v, "path"), string_in(v, "id"), layout, content)
+                                     : v.field("bytes") != nullptr ? host::ImportedDocument::from_bytes(string_in(v, "bytes"), exported, layout, content)
+                                                                   : host::ImportedDocument::from_parts(parsed(string_in(v, "json")), exported, layout, content);
+            report_to(Object{{"id", made->id()}, {"findings", value_of(made->findings())}}, report, report_length);
+            return new mui_document{std::move(made)};
+        } catch (const FormatError& e) {
+            report_to(Object{{"what", e.what()}, {"findings", value_of(e.findings.list)}}, report, report_length);
+            throw;
+        } catch (const host::MissingFile& e) {
+            report_to(Object{{"what", e.what()}, {"findings", Array()}, {"missing", true}}, report, report_length);
+            throw;
+        } catch (const author::IoFailure& e) {
+            report_to(Object{{"what", e.what()}, {"findings", Array()}}, report, report_length);
+            throw;
+        }
+    }, nullptr);
+}
+
+void mui_document_release(mui_document* document) { delete document; }
+
+int64_t mui_document_check(mui_document* document, const uint8_t* offer, int64_t length, mui_ask ask, void* user, const uint8_t** report) {
+    return guarded([&]() -> int64_t {
+        host::RunningDocument running(document->imported, Host(ask, user).content());
+        const OfferValue host(read(offer, length));
+        return reported(value_of(host::check_all(running, host.offer)), report);
+    }, static_cast<int64_t>(MUI_ERR_STATE));
+}
+
+mui_instance* mui_open_document(mui_document* document, const uint8_t* setup, int64_t length, const mui_host* host, const uint8_t** report, int64_t* report_length) {
+    return guarded([&]() -> mui_instance* {
+        report_to({}, report, report_length);
+        const Value v = read(setup, length);
+        auto running = std::make_shared<host::RunningDocument>(document->imported, Host(host).content());
+        if (const Value* wanted = v.field("offer"); wanted != nullptr && !wanted->is_null()) {
+            const OfferValue offer(*wanted);
+            if (const auto refused = host::refuse(*running, offer.offer)) {
+                report_to(value_of(*refused), report, report_length);
+                return mason::paint::fail_null<mui_instance>("the document is refused");
+            }
+        }
+        auto* ui = new mui_instance(std::move(running), v, host);
+        ui->trust_derived = member(v, "trustDerived").is_true();
+        ui->budgets = Budgets::for_document(document->imported->document()->manifest.features, member(v, "hud").is_true());
+        return ui;
+    }, nullptr);
+}
+
+int64_t mui_replace_document(mui_instance* ui, mui_document* document, const uint8_t* offer, int64_t length, const uint8_t** report) {
+    return guarded([&]() -> int64_t {
+        auto running = std::make_shared<host::RunningDocument>(document->imported, ui->host.content());
+        const OfferValue host(read(offer, length));
+        if (const auto refused = host::refuse(*running, host.offer)) return reported(value_of(*refused), report);
+        // The old one goes last: what both show is not decoded again.
+        const std::shared_ptr<host::RunningDocument> before = std::exchange(ui->running, std::move(running));
+        ui->assets_seen = ui->running->assets().revision();
+        ui->assets.forget();
+        ui->session.reload(host::runtime_document(*document->imported->document()));
+        ui->tree_replaced();
+        ui->look_again();
+        if (ui->scripts != nullptr) ui->scripts->reload();
+        return 0;
+    }, static_cast<int64_t>(MUI_ERR_STATE));
+}
+
 int32_t mui_frame(mui_instance* ui, double seconds) {
     return guarded([&]() -> int32_t {
         ui->session.advance(seconds);
         if (ui->scripts != nullptr) ui->scripts->update(seconds);
+        ui->frame_done();
         return MUI_OK;
     }, MUI_ERR_STATE);
 }
 
 int32_t mui_layout(mui_instance* ui, float width, float height, float ui_scale, float pixel_ratio) {
     return guarded([&]() -> int32_t {
-Session& s = ui->session;
+        const auto start = std::chrono::steady_clock::now();
+        ui->look_again();
+        Session& s = ui->session;
         ui->last_update = s.layout({width, height, ui_scale, pixel_ratio});
         if (ui->scripts != nullptr) {
             ui->scripts->settle();
             if (s.ui.needs_update()) s.update();  // what a new row's on_open did shows this frame
         }
+        ui->layout_done(start, ui->last_update);
         return MUI_OK;
     }, MUI_ERR_STATE);
 }

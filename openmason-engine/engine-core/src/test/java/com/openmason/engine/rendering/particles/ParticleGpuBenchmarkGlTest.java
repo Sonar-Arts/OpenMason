@@ -74,11 +74,11 @@ class ParticleGpuBenchmarkGlTest {
 
     /** {@code n} long-lived, slowly drifting particles in a box in front of the camera; median of 60 frames. */
     private static Result run(int n, float additive) {
-        ParticleEffect field = ParticleEffect.builder("field-" + n + "-" + additive)
-                .simulation(ParticleEffect.Simulation.GPU).maxLive(n).rate(0)
+        ParticleEffect field = TestFx.effect("field-" + n + "-" + additive)
+                .gpu().maxLive(n).rate(0)
                 .lifetime(30f, 30f).box(20f, 10f, 20f).speed(0f, 0.3f).spread(180).gravity(0, -0.05f, 0)
                 .drag(0.1f).size(0.03f, 0.03f).colors(0xFFC08040, 0xFFC08040).fade(0f, 0f)
-                .additive(1f - additive).sprite(ParticleEffect.Sprite.SQUARE).build();
+                .additive(1f - additive).square().build();
         ParticleSystem s = new ParticleSystem(1024);
         s.enableGpu();
         ParticleRenderer renderer = new ParticleRenderer();

@@ -1,5 +1,7 @@
 package com.openmason.engine.net;
 
+import com.openmason.engine.abi.NetAbi;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -79,15 +81,15 @@ public final class NetworkServer {
      * connection. Packets of other threads go out at once.
      */
     public void beginBatch() {
-        host.batch(MasonNet.BATCH_BEGIN);
+        host.batch(NetAbi::mnt_batch_begin);
     }
 
     public void flushBatch() {
-        host.batch(MasonNet.BATCH_FLUSH);
+        host.batch(NetAbi::mnt_batch_flush);
     }
 
     public void endBatch() {
-        host.batch(MasonNet.BATCH_END);
+        host.batch(NetAbi::mnt_batch_end);
     }
 
     public NetStats stats() {

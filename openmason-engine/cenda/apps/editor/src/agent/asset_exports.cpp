@@ -5,9 +5,7 @@
 #include "agent/texture_desk.hpp"
 #include "asset/asset_export.hpp"
 #include "asset/container.hpp"
-#include "asset/container_layout.hpp"
 #include "asset/form_values.hpp"
-#include "asset/manifest_values.hpp"
 #include "core/log.hpp"
 
 #include <algorithm>

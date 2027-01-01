@@ -1,5 +1,8 @@
 package com.openmason.engine.atmosphere;
 
+import com.openmason.engine.abi.AtmosphereAbi;
+import com.openmason.engine.abi.AtmosphereAbi.matm_clock;
+
 import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
 import java.lang.foreign.ValueLayout;
@@ -26,12 +29,8 @@ public final class CelestialClock {
      */
     public CelestialClock(CelestialModel model, long totalTicks) {
         this.model = model;
-        try {
-            MasonAtmosphere.check((int) MasonAtmosphere.CLOCK_INIT.invokeExact(clock, model.struct(), totalTicks),
-                "matm_clock_init");
-        } catch (Throwable t) {
-            throw MasonAtmosphere.rethrow(t);
-        }
+        MasonAtmosphere.check(AtmosphereAbi.matm_clock_init(clock, model.struct(), totalTicks),
+            "matm_clock_init");
     }
 
     public CelestialModel model() {
@@ -50,54 +49,38 @@ public final class CelestialClock {
      *                                  the last tick
      */
     public void advance(float deltaSeconds) {
-        try {
-            MasonAtmosphere.check((int) MasonAtmosphere.CLOCK_ADVANCE.invokeExact(clock, model.struct(), deltaSeconds),
-                "matm_clock_advance");
-        } catch (Throwable t) {
-            throw MasonAtmosphere.rethrow(t);
-        }
+        MasonAtmosphere.check(AtmosphereAbi.matm_clock_advance(clock, model.struct(), deltaSeconds),
+            "matm_clock_advance");
     }
 
     /** Sets the absolute time and drops the carried fraction. @throws IllegalArgumentException when out of range */
     public void set(long totalTicks) {
-        try {
-            MasonAtmosphere.check((int) MasonAtmosphere.CLOCK_SET.invokeExact(clock, model.struct(), totalTicks),
-                "matm_clock_set");
-        } catch (Throwable t) {
-            throw MasonAtmosphere.rethrow(t);
-        }
+        MasonAtmosphere.check(AtmosphereAbi.matm_clock_set(clock, model.struct(), totalTicks),
+            "matm_clock_set");
     }
 
     /** Sets the time of day ({@code tick} wrapped into a day), staying on the current day. */
     public void setTimeOfDay(long tick) {
-        try {
-            MasonAtmosphere.check((int) MasonAtmosphere.CLOCK_SET_TIME_OF_DAY.invokeExact(clock, model.struct(), tick),
-                "matm_clock_set_time_of_day");
-        } catch (Throwable t) {
-            throw MasonAtmosphere.rethrow(t);
-        }
+        MasonAtmosphere.check(AtmosphereAbi.matm_clock_set_time_of_day(clock, model.struct(), tick),
+            "matm_clock_set_time_of_day");
     }
 
     public float speed() {
-        return clock.get(ValueLayout.JAVA_FLOAT, 12);
+        return matm_clock.get_speed(clock);
     }
 
     /** @throws IllegalArgumentException unless finite and within 0..the settings' max speed */
     public void speed(float speed) {
-        try {
-            MasonAtmosphere.check((int) MasonAtmosphere.CLOCK_SET_SPEED.invokeExact(clock, model.struct(), speed),
-                "matm_clock_set_speed");
-        } catch (Throwable t) {
-            throw MasonAtmosphere.rethrow(t);
-        }
+        MasonAtmosphere.check(AtmosphereAbi.matm_clock_set_speed(clock, model.struct(), speed),
+            "matm_clock_set_speed");
     }
 
     public boolean frozen() {
-        return clock.get(ValueLayout.JAVA_INT, 16) != 0;
+        return matm_clock.get_frozen(clock) != 0;
     }
 
     public void frozen(boolean frozen) {
-        clock.set(ValueLayout.JAVA_INT, 16, frozen ? 1 : 0);
+        matm_clock.set_frozen(clock, frozen ? 1 : 0);
     }
 
     /**
@@ -108,11 +91,7 @@ public final class CelestialClock {
      * @throws IllegalArgumentException when {@code authorityTicks} is out of range
      */
     public void nudgeTo(long authorityTicks, long snapTicks, float convergeFraction) {
-        try {
-            MasonAtmosphere.check((int) MasonAtmosphere.CLOCK_NUDGE.invokeExact(clock, model.struct(), authorityTicks,
-                snapTicks, convergeFraction), "matm_clock_nudge");
-        } catch (Throwable t) {
-            throw MasonAtmosphere.rethrow(t);
-        }
+        MasonAtmosphere.check(AtmosphereAbi.matm_clock_nudge(clock, model.struct(), authorityTicks,
+            snapTicks, convergeFraction), "matm_clock_nudge");
     }
 }

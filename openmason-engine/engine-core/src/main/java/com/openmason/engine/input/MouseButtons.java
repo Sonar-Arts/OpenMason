@@ -1,6 +1,7 @@
 package com.openmason.engine.input;
 
-import com.openmason.engine.cenda.NativeApi;
+import com.openmason.engine.abi.InputAbi;
+import com.openmason.engine.abi.InputAbi.mip_buttons;
 
 import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
@@ -19,23 +20,15 @@ public final class MouseButtons {
     }
 
     public void onButton(int button, int action) {
-        try {
-            MasonInput.BUTTONS_EVENT.invokeExact(down, button, action);
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        InputAbi.mip_buttons_event(down, button, action);
     }
 
     public boolean isDown(int button) {
-        return button >= 0 && button < COUNT && down.get(ValueLayout.JAVA_BYTE, button) != 0;
+        return button >= 0 && button < COUNT && mip_buttons.get_down(down, button, 0) != 0;
     }
 
     /** None is down any more: what a menu was clicked with is not for the world behind it. */
     public void clear() {
-        try {
-            MasonInput.BUTTONS_CLEAR.invokeExact(down);
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        InputAbi.mip_buttons_clear(down);
     }
 }

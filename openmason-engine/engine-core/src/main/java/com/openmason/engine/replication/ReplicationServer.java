@@ -1,5 +1,7 @@
 package com.openmason.engine.replication;
 
+import com.openmason.engine.abi.ReplicationAbi;
+import com.openmason.engine.abi.ReplicationAbi.mrp_config;
 import com.openmason.engine.replication.ReplicationSchema.Field;
 
 import java.lang.foreign.Arena;
@@ -12,7 +14,6 @@ import static com.openmason.engine.replication.MasonReplication.F32;
 import static com.openmason.engine.replication.MasonReplication.F64;
 import static com.openmason.engine.replication.MasonReplication.I32;
 import static com.openmason.engine.replication.MasonReplication.check;
-import static com.openmason.engine.replication.MasonReplication.rethrow;
 
 /**
  * Tells every viewer (player) about the entities around it ({@code mrp_server_*}, OpenMason #135): spawns and despawns
@@ -66,16 +67,16 @@ public final class ReplicationServer {
         this.schema = schema;
         this.server = schema.create((nativeSchema, scratch) -> {
             MemorySegment config = scratch.allocate(32, 8);
-            config.set(F64, 0, settings.cellSize());
-            config.set(I32, 8, settings.exitMargin());
-            config.set(I32, 12, settings.resyncTicks());
-            config.set(I32, 16, settings.droppedTicks());
-            config.set(F32, 20, settings.minMove());
-            config.set(F32, 24, settings.minYaw());
-            return (MemorySegment) MasonReplication.SERVER_CREATE.invokeExact(nativeSchema, config);
+            mrp_config.set_cell_size(config, settings.cellSize());
+            mrp_config.set_exit_margin(config, settings.exitMargin());
+            mrp_config.set_resync_ticks(config, settings.resyncTicks());
+            mrp_config.set_dropped_ticks(config, settings.droppedTicks());
+            mrp_config.set_min_move(config, settings.minMove());
+            mrp_config.set_min_yaw(config, settings.minYaw());
+            return ReplicationAbi.mrp_server_create(nativeSchema, config);
         });
         MasonReplication.CLEANER.register(this,
-            new MasonReplication.Destroy(MasonReplication.SERVER_DESTROY, server));
+            new MasonReplication.Destroy(ReplicationAbi::mrp_server_destroy, server));
     }
 
     /** Entity states on their way to {@link #track} or {@link #tick}. */
@@ -181,46 +182,26 @@ public final class ReplicationServer {
 
     /** Forgets every entity and viewer. */
     public synchronized void clear() {
-        try {
-            check((int) MasonReplication.SERVER_CLEAR.invokeExact(server));
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        check(ReplicationAbi.mrp_server_clear(server));
     }
 
     /** Where a viewer looks from and how many cells far; a negative range = told nothing for now. */
     public synchronized void viewer(int viewer, double x, double z, int range) {
-        try {
-            check((int) MasonReplication.VIEWER.invokeExact(server, viewer, x, z, range));
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        check(ReplicationAbi.mrp_server_viewer(server, viewer, x, z, range));
     }
 
     /** The viewer's client starts empty: it is told everything in range. {@link #viewer} it first. */
     public synchronized void resetViewer(int viewer) {
-        try {
-            check((int) MasonReplication.VIEWER_RESET.invokeExact(server, viewer));
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        check(ReplicationAbi.mrp_server_viewer_reset(server, viewer));
     }
 
     /** The viewer's client lost track: it is told everything again and drops whatever is not part of that. */
     public synchronized void resendTo(int viewer) {
-        try {
-            check((int) MasonReplication.VIEWER_RESEND.invokeExact(server, viewer));
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        check(ReplicationAbi.mrp_server_viewer_resend(server, viewer));
     }
 
     public synchronized void removeViewer(int viewer) {
-        try {
-            check((int) MasonReplication.VIEWER_REMOVE.invokeExact(server, viewer));
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        check(ReplicationAbi.mrp_server_viewer_remove(server, viewer));
     }
 
     /** The entities in {@link #states()} are new. Ones that are known already are left as they are. */
@@ -237,10 +218,8 @@ public final class ReplicationServer {
         states.complete();
         int bytes = Math.toIntExact(states.size);
         try {
-            check(track ? (int) MasonReplication.TRACK.invokeExact(server, states.buffer, bytes)
-                : (int) MasonReplication.TICK.invokeExact(server, states.buffer, bytes));
-        } catch (Throwable t) {
-            throw rethrow(t);
+            check(track ? ReplicationAbi.mrp_server_track(server, states.buffer, bytes)
+                : ReplicationAbi.mrp_server_tick(server, states.buffer, bytes));
         } finally {
             states.clear();
         }
@@ -248,45 +227,33 @@ public final class ReplicationServer {
 
     /** The entity is gone. */
     public synchronized void untrack(int id) {
-        try {
-            check((int) MasonReplication.UNTRACK.invokeExact(server, id));
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        check(ReplicationAbi.mrp_server_untrack(server, id));
     }
 
     /** Tells one viewer a field's current value again, to undo what its client predicted. */
     public synchronized void resendField(int viewer, int id, int field) {
-        try {
-            check((int) MasonReplication.RESEND_FIELDS.invokeExact(server, viewer, id, 1 << field));
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        check(ReplicationAbi.mrp_server_resend_fields(server, viewer, id, 1 << field));
     }
 
     /** Sends everything due. */
     public synchronized void flush(Host host) {
-        try {
-            for (int n; (n = check((int) MasonReplication.WANTED.invokeExact(server, ids, ID_CAPACITY))) > 0; ) {
-                for (int i = 0; i < n; i++) {
-                    spawnData(ids.getAtIndex(I32, i), host);
-                }
+        for (int n; (n = check(ReplicationAbi.mrp_server_wanted(server, ids, ID_CAPACITY))) > 0; ) {
+            for (int i = 0; i < n; i++) {
+                spawnData(ids.getAtIndex(I32, i), host);
             }
-            int waiting = check((int) MasonReplication.EMIT.invokeExact(server));
-            if (waiting == 0) return;
-            int[] viewers = outgoing(waiting);
-            for (int viewer : viewers) {
-                while (take(viewer, false) instanceof ReplicationPacket p) host.send(viewer, p, false);
-                boolean lost = false;
-                while (take(viewer, true) instanceof ReplicationPacket p) lost |= !host.send(viewer, p, true);
-                if (lost) check((int) MasonReplication.DROPPED.invokeExact(server, viewer));
-            }
-        } catch (Throwable t) {
-            throw rethrow(t);
+        }
+        int waiting = check(ReplicationAbi.mrp_server_emit(server));
+        if (waiting == 0) return;
+        int[] viewers = outgoing(waiting);
+        for (int viewer : viewers) {
+            while (take(viewer, false) instanceof ReplicationPacket p) host.send(viewer, p, false);
+            boolean lost = false;
+            while (take(viewer, true) instanceof ReplicationPacket p) lost |= !host.send(viewer, p, true);
+            if (lost) check(ReplicationAbi.mrp_server_dropped(server, viewer));
         }
     }
 
-    private void spawnData(int id, Host host) throws Throwable {
+    private void spawnData(int id, Host host) {
         String data = host.spawnData(id);
         byte[] utf8 = data != null ? data.getBytes(StandardCharsets.UTF_8) : new byte[0];
         if (utf8.length > MasonReplication.MAX_SPAWN) {
@@ -294,19 +261,19 @@ public final class ReplicationServer {
                 + " bytes, the most is " + MasonReplication.MAX_SPAWN);
         }
         MemorySegment.copy(utf8, 0, packet, ValueLayout.JAVA_BYTE, 0, utf8.length);
-        check((int) MasonReplication.SPAWN_DATA.invokeExact(server, id, packet, utf8.length));
+        check(ReplicationAbi.mrp_server_spawn_data(server, id, packet, utf8.length));
     }
 
-    private int[] outgoing(int count) throws Throwable {
+    private int[] outgoing(int count) {
         try (Arena scratch = Arena.ofConfined()) {
             MemorySegment out = scratch.allocate(I32, count);
-            int n = check((int) MasonReplication.OUTGOING.invokeExact(server, out, count));
+            int n = check(ReplicationAbi.mrp_server_outgoing(server, out, count));
             return out.asSlice(0, 4L * Math.min(n, count)).toArray(I32);
         }
     }
 
-    private ReplicationPacket take(int viewer, boolean droppable) throws Throwable {
-        int n = check((int) MasonReplication.TAKE.invokeExact(server, viewer, droppable ? 1 : 0, packet,
+    private ReplicationPacket take(int viewer, boolean droppable) {
+        int n = check(ReplicationAbi.mrp_server_take(server, viewer, droppable ? 1 : 0, packet,
             MasonReplication.MAX_RECORD));
         return n == 0 ? null : new ReplicationPacket(packet.asSlice(0, n).toArray(ValueLayout.JAVA_BYTE));
     }

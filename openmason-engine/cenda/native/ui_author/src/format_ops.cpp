@@ -95,26 +95,6 @@ void add_format_ops(Ops& ops) {
     };
     ops["zip_write"] = [](const Args& a) -> Value { return write_zip(entries_from(a.at(0))); };
     ops["digest"] = [](const Args& a) -> Value { return digest(entries_from(a.at(0))); };
-    ops["archive_kind"] = [](const Args& a) -> Value {  // {entry: bytes} -> "OMUI" or "SBUI"
-        Findings d;
-        const Value manifest = read_json_entry(entries_from(a.at(0)), kManifest, {}, d, "Not a UI archive");
-        const Value* format = manifest.field("format");
-        if (format != nullptr && format->string() != nullptr && *format->string() == "omui") return "OMUI";
-        if (format != nullptr && format->string() != nullptr && *format->string() == "sbui") return "SBUI";
-        d.error("NOT_AN_ARCHIVE", kManifest, "/format", "Expected format \"omui\" or \"sbui\"");
-        throw FormatError("Not a UI archive", d);
-    };
-    ops["collisions"] = [](const Args& a) -> Value {  // names -> [[name, one that is the same where case does not count]]
-        std::map<std::string, std::string> folded;
-        Array out;
-        if (const Array* names = a.at(0).array()) {
-            for (const Value& n : *names) {
-                const auto [it, added] = folded.try_emplace(collision_key(*n.string()), *n.string());
-                if (!added) out.push_back(Array{it->second, n});
-            }
-        }
-        return out;
-    };
     ops["path_problem"] = [](const Args& a) -> Value { return optional_text(path_problem(a.text(0))); };
 
     // --- OMUI ---

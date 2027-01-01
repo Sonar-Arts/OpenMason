@@ -1,6 +1,6 @@
 package com.openmason.engine.rendering.postfx;
 
-import com.openmason.engine.cenda.NativeApi;
+import com.openmason.engine.abi.PostAbi;
 import com.openmason.engine.rendering.CendaRender;
 
 import java.lang.foreign.MemorySegment;
@@ -15,28 +15,16 @@ public class FullscreenQuad {
     public FullscreenQuad() {
         MasonPost.API.require();
         CendaRender.requireGl();
-        try {
-            triangle = MasonPost.made((MemorySegment) MasonPost.TRIANGLE_CREATE.invokeExact());
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        triangle = MasonPost.made(PostAbi.mpo_triangle_create());
     }
 
     /** Draws it with the bound program and the current blend and depth state. */
     public void draw() {
-        try {
-            MasonPost.TRIANGLE_DRAW.invokeExact(triangle);
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        PostAbi.mpo_triangle_draw(triangle);
     }
 
     public void cleanup() {
-        try {
-            MasonPost.TRIANGLE_DESTROY.invokeExact(triangle);
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        PostAbi.mpo_triangle_destroy(triangle);
         triangle = MemorySegment.NULL;
     }
 }

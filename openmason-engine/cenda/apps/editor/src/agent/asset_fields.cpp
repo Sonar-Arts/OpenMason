@@ -1,8 +1,6 @@
 #include "agent/asset_fields.hpp"
 
 #include "asset/container.hpp"
-#include "asset/container_layout.hpp"
-#include "asset/manifest_values.hpp"
 
 #include <algorithm>
 #include <charconv>

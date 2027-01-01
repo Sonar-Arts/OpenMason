@@ -2,6 +2,15 @@ package com.openmason.engine.voxel.stamp;
 
 import com.openmason.engine.cenda.NativeApi;
 import com.openmason.engine.format.mesh.ParsedMeshData;
+import com.openmason.engine.voxel.abi.StampAbi;
+import com.openmason.engine.voxel.abi.StampAbi.mbs_binding;
+import com.openmason.engine.voxel.abi.StampAbi.mbs_layers;
+import com.openmason.engine.voxel.abi.StampAbi.mbs_look;
+import com.openmason.engine.voxel.abi.StampAbi.mbs_mesh;
+import com.openmason.engine.voxel.abi.StampAbi.mbs_step;
+import com.openmason.engine.voxel.abi.StampAbi.mbs_vertex;
+import com.openmason.engine.voxel.abi.VoxelWorldAbi.cv_face_tex;
+import com.openmason.engine.voxel.abi.VoxelWorldAbi.cv_model_quad;
 import com.openmason.engine.voxel.tiles.BlockTiles;
 import com.openmason.engine.voxel.world.CubeWorld;
 import com.openmason.engine.voxel.world.CubeWorld.FaceTexture;
@@ -9,10 +18,8 @@ import com.openmason.engine.voxel.world.CubeWorld.ModelQuad;
 
 import java.lang.foreign.AddressLayout;
 import java.lang.foreign.Arena;
-import java.lang.foreign.FunctionDescriptor;
 import java.lang.foreign.MemorySegment;
 import java.lang.foreign.ValueLayout;
-import java.lang.invoke.MethodHandle;
 import java.lang.ref.Cleaner;
 import java.lang.ref.Reference;
 import java.util.ArrayList;
@@ -34,9 +41,6 @@ import java.util.List;
  */
 public final class BlockStamps {
 
-    /** Must equal {@code MBS_ABI_VERSION} in stamp.h (build-kernels.sh greps this spelling). */
-    static final int EXPECTED_ABI = 1;
-
     /** No stamp. */
     public static final int NONE = -1;
 
@@ -53,40 +57,9 @@ public final class BlockStamps {
     static final AddressLayout ADDR = ValueLayout.ADDRESS;
 
     private static final int ERR_ARG = -2;
-    private static final int BUCKETS = 48, VERTEX_FLOATS = 9, QUAD_BYTES = 96, BINDING_BYTES = 40;
+    private static final int BUCKETS = 48, VERTEX_FLOATS = 9;
 
-    static final NativeApi API = NativeApi.open("Mason block stamps", "mbs_abi_version", EXPECTED_ABI);
-    private static final MethodHandle LAST_ERROR = API.function("mbs_last_error", FunctionDescriptor.of(ADDR));
-    private static final MethodHandle CUBE_FACE = API.function("mbs_cube_face", FunctionDescriptor.of(I32, I32));
-    private static final MethodHandle CREATE = API.function("mbs_create", FunctionDescriptor.of(ADDR));
-    private static final MethodHandle DESTROY = API.function("mbs_destroy", FunctionDescriptor.ofVoid(ADDR));
-    private static final MethodHandle BAKE = API.function("mbs_bake", FunctionDescriptor.of(I32, ADDR, ADDR, ADDR));
-    private static final MethodHandle EMPTY = API.function("mbs_empty", FunctionDescriptor.of(I32, ADDR));
-    private static final MethodHandle TURN = API.function("mbs_turn", FunctionDescriptor.of(I32, ADDR, I32, I32));
-    private static final MethodHandle FLIP = API.function("mbs_flip", FunctionDescriptor.of(I32, ADDR, I32));
-    private static final MethodHandle OTHER_HALF =
-        API.function("mbs_other_half", FunctionDescriptor.of(I32, ADDR, I32, I32));
-    private static final MethodHandle JOIN = API.function("mbs_join", FunctionDescriptor.of(I32, ADDR, I32, I32));
-    private static final MethodHandle SAME = API.function("mbs_same", FunctionDescriptor.of(I32, ADDR, I32, I32));
-    private static final MethodHandle OCCLUDES = API.function("mbs_occludes", FunctionDescriptor.of(I32, ADDR, I32));
-    private static final MethodHandle IS_CUBE = API.function("mbs_cube", FunctionDescriptor.of(I32, ADDR, I32));
-    private static final MethodHandle VERTICES =
-        API.function("mbs_vertices", FunctionDescriptor.of(I32, ADDR, I32, ADDR, ADDR, I32));
-    private static final MethodHandle PUT = API.function("mbs_put", FunctionDescriptor.of(I32, ADDR, I32, ADDR, I32));
-    private static final MethodHandle FIND = API.function("mbs_find", FunctionDescriptor.of(I32, ADDR, I32, ADDR));
-    private static final MethodHandle STATES =
-        API.function("mbs_states", FunctionDescriptor.of(I32, ADDR, I32, ADDR, I32));
-    private static final MethodHandle WITH_STATE =
-        API.function("mbs_with_state", FunctionDescriptor.of(I32, ADDR, ADDR, ADDR, ADDR, I32));
-    private static final MethodHandle QUADS =
-        API.function("mbs_quads", FunctionDescriptor.of(I32, ADDR, I32, ADDR, ADDR, I32, ADDR));
-    private static final MethodHandle BIND = API.function("mbs_bind", FunctionDescriptor.of(I32, ADDR, ADDR, ADDR, I32));
-    private static final MethodHandle FACE_TEXTURES =
-        API.function("mbs_face_textures", FunctionDescriptor.of(I32, ADDR, I32, I32, ADDR));
-    private static final MethodHandle BIND_FACES =
-        API.function("mbs_bind_faces", FunctionDescriptor.of(I32, ADDR, I32, I32, ADDR, I32));
-    private static final MethodHandle IS_UPRIGHT = API.function("mbs_is_upright", FunctionDescriptor.of(I32, ADDR));
-    private static final MethodHandle STEPS = API.function("mbs_steps", FunctionDescriptor.of(I32, ADDR, ADDR, I32));
+    static final NativeApi API = StampAbi.API;
 
     private static final Cleaner CLEANER = Cleaner.create();
 
@@ -94,22 +67,14 @@ public final class BlockStamps {
 
     public BlockStamps() {
         API.require();
-        try {
-            set = (MemorySegment) CREATE.invokeExact();
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        set = StampAbi.mbs_create();
         if (set.equals(MemorySegment.NULL)) throw new IllegalStateException(lastError());
         MemorySegment mine = set;
         CLEANER.register(this, () -> destroy(mine));
     }
 
     private static void destroy(MemorySegment set) {
-        try {
-            DESTROY.invokeExact(set);
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        StampAbi.mbs_destroy(set);
     }
 
     /** Whether the native library is there and fits. */
@@ -120,11 +85,7 @@ public final class BlockStamps {
     /** The cube face id (OMO 1.10: 0 front -Z, 1 back, 2 -X, 3 +X, 4 top, 5 bottom) of a side. */
     public static int cubeFace(int side) {
         API.require();
-        try {
-            return check((int) CUBE_FACE.invokeExact(side));
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        return check(StampAbi.mbs_cube_face(side));
     }
 
     // ---- stamps ----------------------------------------------------------------------------------------------------
@@ -163,9 +124,7 @@ public final class BlockStamps {
 
     private int bake(MemorySegment mesh, MemorySegment layers) {
         try {
-            return check((int) BAKE.invokeExact(set, mesh, layers));
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
+            return check(StampAbi.mbs_bake(set, mesh, layers));
         } finally {
             Reference.reachabilityFence(this);
         }
@@ -174,9 +133,7 @@ public final class BlockStamps {
     /** One that draws nothing and hides nothing. */
     public int empty() {
         try {
-            return check((int) EMPTY.invokeExact(set));
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
+            return check(StampAbi.mbs_empty(set));
         } finally {
             Reference.reachabilityFence(this);
         }
@@ -184,37 +141,37 @@ public final class BlockStamps {
 
     /** Turned quarter turns about +Y, one taking south to east; the stamp itself for none. */
     public int turned(int stamp, int quarterTurns) {
-        return call(TURN, stamp, quarterTurns);
+        return call(StampAbi::mbs_turn, stamp, quarterTurns);
     }
 
     /** Turned top to bottom, for a shape that can hang. */
     public int flipped(int stamp) {
-        return call(FLIP, stamp);
+        return call(StampAbi::mbs_flip, stamp);
     }
 
     /** One that fills half of its cell, in the half at {@code side}; its texture goes on there instead of repeating. */
     public int otherHalf(int stamp, int side) {
-        return call(OTHER_HALF, stamp, side);
+        return call(StampAbi::mbs_other_half, stamp, side);
     }
 
     /** Two halves in one cell, without the two faces that touch. */
     public int joined(int half, int other) {
-        return call(JOIN, half, other);
+        return call(StampAbi::mbs_join, half, other);
     }
 
     /** Whether two have the same faces, layers included. */
     public boolean same(int a, int b) {
-        return call(SAME, a, b) != 0;
+        return call(StampAbi::mbs_same, a, b) != 0;
     }
 
     /** The sides (bit = side) whose plane the stamp fills, so that it hides the neighbour's face there. */
     public int occludes(int stamp) {
-        return call(OCCLUDES, stamp);
+        return call(StampAbi::mbs_occludes, stamp);
     }
 
     /** {@link #CUBE} or {@link #CUBE_WITH_RELIEF} when the stamp is a plain unit cube, a layer a side; else 0. */
     public int cube(int stamp) {
-        return call(IS_CUBE, stamp);
+        return call(StampAbi::mbs_cube, stamp);
     }
 
     /**
@@ -230,12 +187,20 @@ public final class BlockStamps {
     public Geometry geometry(int stamp) {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment counts = arena.allocate(I32, BUCKETS);
-            int n = check((int) VERTICES.invokeExact(set, stamp, counts, MemorySegment.NULL, 0));
-            MemorySegment out = arena.allocate(F32, Math.max(1, (long) n * VERTEX_FLOATS));
-            check((int) VERTICES.invokeExact(set, stamp, counts, out, n));
-            return new Geometry(counts.toArray(I32), out.asSlice(0, 4L * n * VERTEX_FLOATS).toArray(F32));
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
+            int n = check(StampAbi.mbs_vertices(set, stamp, counts, MemorySegment.NULL, 0));
+            MemorySegment out = mbs_vertex.allocate(arena, Math.max(1, n));
+            check(StampAbi.mbs_vertices(set, stamp, counts, out, n));
+            float[] vertices = new float[(int) ((long) n * VERTEX_FLOATS)];
+            for (int i = 0; i < n; i++) {
+                long at = mbs_vertex.BYTES * i;
+                int base = i * VERTEX_FLOATS;
+                for (int j = 0; j < 3; j++) vertices[base + j] = mbs_vertex.get_position(out, at, j);
+                for (int j = 0; j < 3; j++) vertices[base + 3 + j] = mbs_vertex.get_normal(out, at, j);
+                vertices[base + 6] = mbs_vertex.get_uv(out, at, 0);
+                vertices[base + 7] = mbs_vertex.get_uv(out, at, 1);
+                vertices[base + 8] = mbs_vertex.get_layer(out, at);
+            }
+            return new Geometry(counts.toArray(I32), vertices);
         } finally {
             Reference.reachabilityFence(this);
         }
@@ -246,9 +211,7 @@ public final class BlockStamps {
     /** Names a block's stamp in a state; {@code state} null is the block without one. */
     public void put(int block, String state, int stamp) {
         try (Arena arena = Arena.ofConfined()) {
-            check((int) PUT.invokeExact(set, block, text(arena, state), stamp));
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
+            check(StampAbi.mbs_put(set, block, text(arena, state), stamp));
         } finally {
             Reference.reachabilityFence(this);
         }
@@ -257,10 +220,8 @@ public final class BlockStamps {
     /** The stamp a block has under exactly that name, or {@link #NONE}. */
     public int find(int block, String state) {
         try (Arena arena = Arena.ofConfined()) {
-            int stamp = (int) FIND.invokeExact(set, block, text(arena, state));
+            int stamp = StampAbi.mbs_find(set, block, text(arena, state));
             return stamp == NONE ? NONE : check(stamp);
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
         } finally {
             Reference.reachabilityFence(this);
         }
@@ -275,9 +236,9 @@ public final class BlockStamps {
     /** The states a block has stamps under, in the order they were named. */
     public List<String> states(int block) {
         try (Arena arena = Arena.ofConfined()) {
-            int bytes = check((int) STATES.invokeExact(set, block, MemorySegment.NULL, 0));
+            int bytes = check(StampAbi.mbs_states(set, block, MemorySegment.NULL, 0));
             MemorySegment out = arena.allocate(Math.max(1, bytes));
-            check((int) STATES.invokeExact(set, block, out, bytes));
+            check(StampAbi.mbs_states(set, block, out, bytes));
             List<String> names = new ArrayList<>();
             for (long at = 0; at < bytes; ) {
                 String name = out.getString(at);
@@ -285,8 +246,6 @@ public final class BlockStamps {
                 at += name.getBytes(java.nio.charset.StandardCharsets.UTF_8).length + 1;
             }
             return names;
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
         } finally {
             Reference.reachabilityFence(this);
         }
@@ -300,15 +259,13 @@ public final class BlockStamps {
     public List<Named> withState(String state) {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment name = arena.allocateFrom(state);
-            int n = check((int) WITH_STATE.invokeExact(set, name, MemorySegment.NULL, MemorySegment.NULL, 0));
+            int n = check(StampAbi.mbs_with_state(set, name, MemorySegment.NULL, MemorySegment.NULL, 0));
             if (n == 0) return List.of();
             MemorySegment blocks = arena.allocate(I32, n), stamps = arena.allocate(I32, n);
-            check((int) WITH_STATE.invokeExact(set, name, blocks, stamps, n));
+            check(StampAbi.mbs_with_state(set, name, blocks, stamps, n));
             List<Named> out = new ArrayList<>(n);
             for (int i = 0; i < n; i++) out.add(new Named(blocks.getAtIndex(I32, i), stamps.getAtIndex(I32, i)));
             return out;
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
         } finally {
             Reference.reachabilityFence(this);
         }
@@ -354,26 +311,24 @@ public final class BlockStamps {
     public List<Problem> bind(CubeWorld world, List<Binding> bindings) {
         if (bindings.isEmpty()) return List.of();
         try (Arena arena = Arena.ofConfined()) {
-            MemorySegment in = arena.allocate((long) BINDING_BYTES * bindings.size(), 4);
+            MemorySegment in = mbs_binding.allocate(arena, bindings.size());
             for (int i = 0; i < bindings.size(); i++) {
                 Binding b = bindings.get(i);
-                long at = (long) BINDING_BYTES * i;
-                in.set(I32, at, b.stamp);
-                in.set(I32, at + 4, b.model);
-                in.set(I32, at + 8, b.block);
-                in.set(I32, at + 12, b.layer);
-                in.set(I32, at + 16, b.value);
-                write(b.look, in, at + 20);
+                long at = mbs_binding.BYTES * i;
+                mbs_binding.set_stamp(in, at, b.stamp);
+                mbs_binding.set_model(in, at, b.model);
+                mbs_binding.set_block(in, at, b.block);
+                mbs_binding.set_state_layer(in, at, b.layer);
+                mbs_binding.set_state_value(in, at, b.value);
+                write(b.look, in, at + mbs_binding.look);
             }
-            if (check((int) BIND.invokeExact(set, world.pointer(), in, bindings.size())) == 0) return List.of();
+            if (check(StampAbi.mbs_bind(set, world.pointer(), in, bindings.size())) == 0) return List.of();
             List<Problem> problems = new ArrayList<>();
             for (int i = 0; i < bindings.size(); i++) {
-                int result = in.get(I32, (long) BINDING_BYTES * i + 36);
+                int result = mbs_binding.get_result(in, mbs_binding.BYTES * i);
                 if (result != 0) problems.add(new Problem(i, result < 0));
             }
             return problems;
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
         } finally {
             Reference.reachabilityFence(this);
         }
@@ -382,46 +337,49 @@ public final class BlockStamps {
     /** The quads {@link #bind} gives a world. */
     public List<ModelQuad> quads(int stamp, Look look) {
         try (Arena arena = Arena.ofConfined()) {
-            MemorySegment how = arena.allocate(16, 4);
+            MemorySegment how = mbs_look.allocate(arena);
             write(look, how, 0);
-            int n = check((int) QUADS.invokeExact(set, stamp, how, MemorySegment.NULL, 0, MemorySegment.NULL));
-            MemorySegment out = arena.allocate((long) QUAD_BYTES * Math.max(1, n), 4);
-            check((int) QUADS.invokeExact(set, stamp, how, out, n, MemorySegment.NULL));
+            int n = check(StampAbi.mbs_quads(set, stamp, how, MemorySegment.NULL, 0, MemorySegment.NULL));
+            MemorySegment out = cv_model_quad.allocate(arena, Math.max(1, n));
+            check(StampAbi.mbs_quads(set, stamp, how, out, n, MemorySegment.NULL));
             List<ModelQuad> quads = new ArrayList<>(n);
             for (int i = 0; i < n; i++) {
-                MemorySegment q = out.asSlice((long) QUAD_BYTES * i, QUAD_BYTES);
-                quads.add(new ModelQuad(q.asSlice(0, 48).toArray(F32), q.asSlice(48, 32).toArray(F32),
-                    q.asSlice(80, 12).toArray(F32), Short.toUnsignedInt(q.get(ValueLayout.JAVA_SHORT, 92)),
-                    q.get(ValueLayout.JAVA_BYTE, 94), q.get(ValueLayout.JAVA_BYTE, 95)));
+                long at = cv_model_quad.BYTES * i;
+                float[] pos = new float[12];
+                float[] uv = new float[8];
+                float[] normal = new float[3];
+                for (int j = 0; j < pos.length; j++) pos[j] = cv_model_quad.get_pos(out, at, j);
+                for (int j = 0; j < uv.length; j++) uv[j] = cv_model_quad.get_uv(out, at, j);
+                for (int j = 0; j < normal.length; j++) normal[j] = cv_model_quad.get_normal(out, at, j);
+                quads.add(new ModelQuad(pos, uv, normal,
+                    Short.toUnsignedInt((short) cv_model_quad.get_texture_layer(out, at)),
+                    cv_model_quad.get_cull_face(out, at), cv_model_quad.get_flags(out, at)));
             }
             return quads;
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
         } finally {
             Reference.reachabilityFence(this);
         }
     }
 
     private static void write(Look look, MemorySegment to, long at) {
-        to.set(I32, at, look.rules);
-        to.set(I32, at + 4, look.flags);
-        to.set(F32, at + 8, look.height);
-        to.set(F32, at + 12, look.uShift);
+        mbs_look.set_rules(to, at, look.rules);
+        mbs_look.set_flags(to, at, look.flags);
+        mbs_look.set_height(to, at, look.height);
+        mbs_look.set_u_shift(to, at, look.uShift);
     }
 
     /** The side textures of a stamp that is a {@link #cube}. */
     public FaceTexture[] faceTextures(int stamp, boolean alphaTest) {
         try (Arena arena = Arena.ofConfined()) {
-            MemorySegment out = arena.allocate(24, 4);
-            check((int) FACE_TEXTURES.invokeExact(set, stamp, alphaTest ? 1 : 0, out));
+            MemorySegment out = cv_face_tex.allocate(arena, 6);
+            check(StampAbi.mbs_face_textures(set, stamp, alphaTest ? 1 : 0, out));
             FaceTexture[] faces = new FaceTexture[6];
             for (int f = 0; f < 6; f++) {
-                faces[f] = new FaceTexture(Short.toUnsignedInt(out.get(ValueLayout.JAVA_SHORT, 4L * f)),
-                    out.get(ValueLayout.JAVA_BYTE, 4L * f + 2), out.get(ValueLayout.JAVA_BYTE, 4L * f + 3) != 0);
+                long at = cv_face_tex.BYTES * f;
+                faces[f] = new FaceTexture(Short.toUnsignedInt((short) cv_face_tex.get_layer(out, at)),
+                    cv_face_tex.get_orientation(out, at), cv_face_tex.get_flags(out, at) != 0);
             }
             return faces;
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
         } finally {
             Reference.reachabilityFence(this);
         }
@@ -430,9 +388,7 @@ public final class BlockStamps {
     /** Sets them as the block's ({@link CubeWorld#setBlockFaces}). */
     public void bindFaces(CubeWorld world, int block, int stamp, boolean alphaTest) {
         try {
-            check((int) BIND_FACES.invokeExact(set, stamp, alphaTest ? 1 : 0, world.pointer(), block));
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
+            check(StampAbi.mbs_bind_faces(set, stamp, alphaTest ? 1 : 0, world.pointer(), block));
         } finally {
             Reference.reachabilityFence(this);
         }
@@ -445,9 +401,7 @@ public final class BlockStamps {
         if (mesh == null || !mesh.hasGeometry() || mesh.getTriangleCount() == 0) return false;
         API.require();
         try (Arena arena = Arena.ofConfined()) {
-            return check((int) IS_UPRIGHT.invokeExact(mesh(arena, mesh))) != 0;
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
+            return check(StampAbi.mbs_is_upright(mesh(arena, mesh))) != 0;
         }
     }
 
@@ -461,17 +415,15 @@ public final class BlockStamps {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment in = mesh(arena, mesh);
             int most = mesh.getTriangleCount();
-            MemorySegment out = arena.allocate(F32, 5L * Math.max(1, most));
-            int n = check((int) STEPS.invokeExact(in, out, most));
+            MemorySegment out = mbs_step.allocate(arena, Math.max(1, most));
+            int n = check(StampAbi.mbs_steps(in, out, most));
             List<Step> steps = new ArrayList<>(n);
             for (int i = 0; i < n; i++) {
-                long at = 5L * i;
-                steps.add(new Step(out.getAtIndex(F32, at), out.getAtIndex(F32, at + 1), out.getAtIndex(F32, at + 2),
-                    out.getAtIndex(F32, at + 3), out.getAtIndex(F32, at + 4)));
+                long at = mbs_step.BYTES * i;
+                steps.add(new Step(mbs_step.get_min_x(out, at), mbs_step.get_min_z(out, at),
+                    mbs_step.get_max_x(out, at), mbs_step.get_max_z(out, at), mbs_step.get_top(out, at)));
             }
             return steps;
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
         }
     }
 
@@ -485,31 +437,31 @@ public final class BlockStamps {
         int vertices = mesh.getVertexCount(), triangles = mesh.getTriangleCount();
         boolean uvs = mesh.texCoords() != null && mesh.texCoords().length >= 2 * vertices;
         boolean faces = mesh.triangleToFaceId() != null && mesh.triangleToFaceId().length >= triangles;
-        MemorySegment out = arena.allocate(40, 8);
-        out.set(ADDR, 0, arena.allocateFrom(F32, mesh.vertices()));
-        out.set(ADDR, 8, uvs ? arena.allocateFrom(F32, mesh.texCoords()) : MemorySegment.NULL);
-        out.set(ADDR, 16, arena.allocateFrom(I32, mesh.indices()));
-        out.set(ADDR, 24, faces ? arena.allocateFrom(I32, mesh.triangleToFaceId()) : MemorySegment.NULL);
-        out.set(I32, 32, vertices);
-        out.set(I32, 36, 3 * triangles);
+        MemorySegment out = mbs_mesh.allocate(arena);
+        mbs_mesh.set_positions(out, arena.allocateFrom(F32, mesh.vertices()));
+        mbs_mesh.set_uvs(out, uvs ? arena.allocateFrom(F32, mesh.texCoords()) : MemorySegment.NULL);
+        mbs_mesh.set_indices(out, arena.allocateFrom(I32, mesh.indices()));
+        mbs_mesh.set_triangle_faces(out, faces ? arena.allocateFrom(I32, mesh.triangleToFaceId()) : MemorySegment.NULL);
+        mbs_mesh.set_vertex_count(out, vertices);
+        mbs_mesh.set_index_count(out, 3 * triangles);
         return out;
     }
 
     /** An {@code mbs_layers} that asks the tile array. */
     static MemorySegment layers(Arena arena, BlockTiles tiles, int block, String state) {
-        MemorySegment out = arena.allocate(64, 8);
-        out.set(ADDR, 0, tiles.pointer());
-        out.set(ADDR, 24, text(arena, state));
-        out.set(I32, 32, block);
+        MemorySegment out = mbs_layers.allocate(arena);
+        mbs_layers.set_tiles(out, tiles.pointer());
+        mbs_layers.set_state(out, text(arena, state));
+        mbs_layers.set_block(out, block);
         return out;
     }
 
     private static MemorySegment layers(Arena arena, FaceLayers layers) {
-        MemorySegment out = arena.allocate(64, 8);
-        out.set(ADDR, 8, arena.allocateFrom(I32, layers.authored));
-        out.set(ADDR, 16, arena.allocateFrom(I32, layers.layers));
-        out.set(I32, 36, layers.authored.length);
-        MemorySegment.copy(layers.sides, 0, out, I32, 40, 6);
+        MemorySegment out = mbs_layers.allocate(arena);
+        mbs_layers.set_authored(out, arena.allocateFrom(I32, layers.authored));
+        mbs_layers.set_authored_layers(out, arena.allocateFrom(I32, layers.layers));
+        mbs_layers.set_authored_count(out, layers.authored.length);
+        for (int i = 0; i < layers.sides.length; i++) mbs_layers.set_sides(out, i, layers.sides[i]);
         return out;
     }
 
@@ -517,21 +469,27 @@ public final class BlockStamps {
         return s == null ? MemorySegment.NULL : arena.allocateFrom(s);
     }
 
-    private int call(MethodHandle handle, int stamp) {
+    @FunctionalInterface
+    private interface OfStamp {
+        int call(MemorySegment set, int stamp);
+    }
+
+    @FunctionalInterface
+    private interface OfTwo {
+        int call(MemorySegment set, int a, int b);
+    }
+
+    private int call(OfStamp function, int stamp) {
         try {
-            return check((int) handle.invokeExact(set, stamp));
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
+            return check(function.call(set, stamp));
         } finally {
             Reference.reachabilityFence(this);
         }
     }
 
-    private int call(MethodHandle handle, int a, int b) {
+    private int call(OfTwo function, int a, int b) {
         try {
-            return check((int) handle.invokeExact(set, a, b));
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
+            return check(function.call(set, a, b));
         } finally {
             Reference.reachabilityFence(this);
         }
@@ -544,10 +502,6 @@ public final class BlockStamps {
     }
 
     static String lastError() {
-        try {
-            return NativeApi.text((MemorySegment) LAST_ERROR.invokeExact());
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        return NativeApi.text(StampAbi.mbs_last_error());
     }
 }

@@ -1,17 +1,15 @@
 package com.openmason.engine.assets;
 
-import com.openmason.engine.cenda.CendaKernels;
+import com.openmason.engine.abi.AssetsAbi;
+import com.openmason.engine.abi.AssetsAbi.mas_event;
+import com.openmason.engine.abi.AssetsAbi.mas_job;
+import com.openmason.engine.abi.AssetsAbi.mas_stats;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.lang.foreign.AddressLayout;
 import java.lang.foreign.Arena;
-import java.lang.foreign.FunctionDescriptor;
-import java.lang.foreign.Linker;
 import java.lang.foreign.MemorySegment;
-import java.lang.foreign.SymbolLookup;
 import java.lang.foreign.ValueLayout;
-import java.lang.invoke.MethodHandle;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
@@ -46,15 +44,16 @@ public final class AssetRegistry implements AutoCloseable {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(AssetRegistry.class);
 
-    /** Must equal {@code MAS_ABI_VERSION} in assets.h (build-kernels.sh greps this spelling). */
-    static final int EXPECTED_ABI = 1;
-
-    static final int ERR_CLOSED = -4;
-    static final int TYPE_FINISH = 1;
-    static final int STATE_LOADED = 2, STATE_READY = 3, STATE_FAILED = 4;
-    static final int USE_CURRENT = 0, USE_STAGED = 1, RUN_JOB = 2, NO_VALUE = 3;
-    static final int EVENT_NONE = 0, EVENT_READY = 1, EVENT_FAILED = 2, EVENT_FINISH = 3, EVENT_COMMIT = 4,
-        EVENT_RELOADED = 5, EVENT_RETIRE = 6, EVENT_DISPOSE = 7;
+    static final int ERR_CLOSED = AssetsAbi.MAS_ERR_CLOSED;
+    static final int TYPE_FINISH = AssetsAbi.MAS_TYPE_FINISH;
+    static final int STATE_LOADED = AssetsAbi.MAS_STATE_LOADED, STATE_READY = AssetsAbi.MAS_STATE_READY,
+        STATE_FAILED = AssetsAbi.MAS_STATE_FAILED;
+    static final int USE_CURRENT = AssetsAbi.MAS_USE_CURRENT, USE_STAGED = AssetsAbi.MAS_USE_STAGED,
+        RUN_JOB = AssetsAbi.MAS_RUN_JOB, NO_VALUE = AssetsAbi.MAS_NO_VALUE;
+    static final int EVENT_NONE = AssetsAbi.MAS_EVENT_NONE, EVENT_READY = AssetsAbi.MAS_EVENT_READY,
+        EVENT_FAILED = AssetsAbi.MAS_EVENT_FAILED, EVENT_FINISH = AssetsAbi.MAS_EVENT_FINISH,
+        EVENT_COMMIT = AssetsAbi.MAS_EVENT_COMMIT, EVENT_RELOADED = AssetsAbi.MAS_EVENT_RELOADED,
+        EVENT_RETIRE = AssetsAbi.MAS_EVENT_RETIRE, EVENT_DISPOSE = AssetsAbi.MAS_EVENT_DISPOSE;
 
     /** What happened to a file ({@link #changed}). */
     public enum Change { MODIFIED, CREATED, DELETED }
@@ -66,77 +65,40 @@ public final class AssetRegistry implements AutoCloseable {
         void reloaded(String id, T old, T now);
     }
 
+    /**
+     * A host in C++ that shares this registry ({@code mason/host/assets.hpp}, "Two hosts, one registry"): it has types and
+     * values of its own, which assets of either side may depend on and which are reloaded together. This side runs the loop and
+     * hands over what is about the other's types.
+     */
+    public interface OtherHost {
+        /** Load the asset of this {@code mas_job}, on this thread. */
+        void run(MemorySegment job);
+
+        /** Do what this {@code mas_event} asks for, on the owner thread. */
+        void handle(MemorySegment event);
+
+        /** The registry ends: nothing loads any more, and it is freed right after this. The last chance to give back its assets. */
+        default void close() {
+        }
+    }
+
+    /**
+     * An asset of the {@link OtherHost} that a load requires ({@link AssetLoad#require(int, String)}).
+     *
+     * @param staged whether the load is to use the value it was just loaded with, which has not landed yet
+     */
+    public record Required(long asset, boolean staged) {
+    }
+
     /** Counters for debug displays. {@code reloads} = rounds landed, {@code reloaded} = assets they replaced. */
     public record Stats(int assets, int ready, int failed, int loading, int watchedFiles, long reloads,
                         long reloaded) {
     }
 
     private static final ValueLayout.OfInt I32 = ValueLayout.JAVA_INT;
-    private static final ValueLayout.OfLong I64 = ValueLayout.JAVA_LONG;
-    private static final AddressLayout ADDR = ValueLayout.ADDRESS;
-    private static final long JOB_BYTES = 16, EVENT_BYTES = 24, STATS_BYTES = 40;
+    private static final long JOB_BYTES = mas_job.BYTES, EVENT_BYTES = mas_event.BYTES, STATS_BYTES = mas_stats.BYTES;
 
-    private static final String FAILURE;
-    private static final MethodHandle LAST_ERROR, CREATE, SHUTDOWN, DESTROY, TYPE_ADD, ACQUIRE, RELEASE, STATE, WAIT,
-        ERROR, JOB_NEXT, CLAIM, JOB_FILE, JOB_LIST, JOB_DEPEND, JOB_RESOLVE, JOB_END, NEXT_EVENT, FINISH_END, WATCH,
-        CHANGED, RELOAD, GET_STATS;
-
-    static {
-        String failure = null;
-        SymbolLookup lookup = null;
-        try {
-            Path lib = CendaKernels.libraryPath().orElse(null);
-            if (lib == null) {
-                failure = "Open Mason native library not found (searched -Dcenda.kernels.path, CENDA_KERNELS_PATH, the "
-                    + "build folders and the copy packaged in engine-core); build it with openmason-engine/cenda/build-kernels.sh";
-            } else {
-                lookup = SymbolLookup.libraryLookup(lib, Arena.global());
-                int have = (int) Linker.nativeLinker().downcallHandle(
-                    lookup.find("mas_abi_version").orElseThrow(
-                        () -> new IllegalStateException("library has no asset registry (mas_abi_version missing)")),
-                    FunctionDescriptor.of(I32)).invokeExact();
-                if (have != EXPECTED_ABI) {
-                    failure = "Mason asset registry at " + lib + " has ABI " + have + " (expected " + EXPECTED_ABI
-                        + "); rebuild with openmason-engine/cenda/build-kernels.sh";
-                    lookup = null;
-                }
-            }
-        } catch (Throwable t) {
-            failure = "Mason asset registry failed to load: " + t;
-            lookup = null;
-        }
-        FAILURE = failure;
-        LAST_ERROR = handle(lookup, "mas_last_error", FunctionDescriptor.of(ADDR));
-        CREATE = handle(lookup, "mas_create", FunctionDescriptor.of(ADDR));
-        SHUTDOWN = handle(lookup, "mas_shutdown", FunctionDescriptor.ofVoid(ADDR));
-        DESTROY = handle(lookup, "mas_destroy", FunctionDescriptor.ofVoid(ADDR));
-        TYPE_ADD = handle(lookup, "mas_type_add", FunctionDescriptor.of(I32, ADDR, ADDR, I32));
-        ACQUIRE = handle(lookup, "mas_acquire", FunctionDescriptor.of(I64, ADDR, I32, ADDR));
-        RELEASE = handle(lookup, "mas_release", FunctionDescriptor.of(I32, ADDR, I64));
-        STATE = handle(lookup, "mas_state", FunctionDescriptor.of(I32, ADDR, I64));
-        WAIT = handle(lookup, "mas_wait", FunctionDescriptor.of(I32, ADDR, I64, I32));
-        ERROR = handle(lookup, "mas_error", FunctionDescriptor.of(I32, ADDR, I64, ADDR, I32));
-        JOB_NEXT = handle(lookup, "mas_job_next", FunctionDescriptor.of(I32, ADDR, I32, ADDR));
-        CLAIM = handle(lookup, "mas_claim", FunctionDescriptor.of(I32, ADDR, I64, ADDR));
-        JOB_FILE = handle(lookup, "mas_job_file", FunctionDescriptor.of(I32, ADDR, I64, ADDR));
-        JOB_LIST = handle(lookup, "mas_job_list", FunctionDescriptor.of(I32, ADDR, I64, ADDR, ADDR));
-        JOB_DEPEND = handle(lookup, "mas_job_depend", FunctionDescriptor.of(I64, ADDR, I64, I32, ADDR));
-        JOB_RESOLVE = handle(lookup, "mas_job_resolve", FunctionDescriptor.of(I32, ADDR, I64, I64, ADDR));
-        JOB_END = handle(lookup, "mas_job_end", FunctionDescriptor.of(I32, ADDR, I64, ADDR));
-        NEXT_EVENT = handle(lookup, "mas_next_event", FunctionDescriptor.of(I32, ADDR, ADDR));
-        FINISH_END = handle(lookup, "mas_finish_end", FunctionDescriptor.of(I32, ADDR, I64, ADDR));
-        WATCH = handle(lookup, "mas_watch", FunctionDescriptor.of(I32, ADDR, ADDR, ADDR, I32));
-        CHANGED = handle(lookup, "mas_changed", FunctionDescriptor.of(I32, ADDR, ADDR, I32));
-        RELOAD = handle(lookup, "mas_reload", FunctionDescriptor.of(I32, ADDR, I64));
-        GET_STATS = handle(lookup, "mas_get_stats", FunctionDescriptor.of(I32, ADDR, ADDR));
-        if (FAILURE != null) LOGGER.error(FAILURE);
-    }
-
-    private static MethodHandle handle(SymbolLookup lookup, String name, FunctionDescriptor fd) {
-        if (lookup == null) return null;
-        return lookup.find(name).map(symbol -> Linker.nativeLinker().downcallHandle(symbol, fd))
-            .orElseThrow(() -> new IllegalStateException("asset registry symbol missing: " + name));
-    }
+    private static final String FAILURE = AssetsAbi.API.failure();
 
     /** One asset's Java side. {@code value} is set before the native side calls it ready. */
     static final class Entry {
@@ -181,6 +143,7 @@ public final class AssetRegistry implements AutoCloseable {
     /** The load this thread is inside of. */
     private final ThreadLocal<Entry> loading = new ThreadLocal<>();
     private volatile Thread owner;
+    private volatile OtherHost other;
     private boolean updating;
 
     /**
@@ -191,11 +154,7 @@ public final class AssetRegistry implements AutoCloseable {
     public AssetRegistry(AssetSource source, int workers) {
         this.source = Objects.requireNonNull(source, "source");
         if (FAILURE != null) throw new IllegalStateException(FAILURE);
-        try {
-            ptr = (MemorySegment) CREATE.invokeExact();
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        ptr = AssetsAbi.mas_create();
         if (ptr.equals(MemorySegment.NULL)) throw new IllegalStateException("mas_create: " + lastError());
         for (int i = 0; i < workers; i++) {
             Thread t = new Thread(this::work, "asset-loader-" + (i + 1));
@@ -219,6 +178,58 @@ public final class AssetRegistry implements AutoCloseable {
         return source;
     }
 
+    // ── another host ────────────────────────────────────────────────────────
+
+    /** The native registry ({@code mas_registry*}), for a host in C++ to share, until its {@link OtherHost#close}. */
+    public MemorySegment handle() {
+        return ptr;
+    }
+
+    /** From now on {@code host} gets what is about its types. Before the first of its assets is asked for. */
+    public void share(OtherHost host) {
+        if (other != null) throw new IllegalStateException("the asset registry has another host already");
+        other = Objects.requireNonNull(host, "host");
+    }
+
+    /** Loads the asset of a {@code mas_job} on this thread, if its type is one of this side's: the other host asks when it needs it. */
+    public boolean run(MemorySegment job) {
+        MemorySegment j = job.reinterpret(JOB_BYTES);
+        Entry e = entry(mas_job.get_asset(j), mas_job.get_type(j));
+        if (e == null) return false;
+        run(e);
+        return true;
+    }
+
+    /** Runs a job this thread took, whoever's it is. */
+    private void pass(MemorySegment job) {
+        if (run(job)) return;
+        OtherHost host = other;
+        if (host != null) {
+            host.run(job);
+        } else {
+            long asset = mas_job.get_asset(job);
+            call(a -> AssetsAbi.mas_job_end(ptr, asset, text(a, "no host of the registry has this type of asset")));
+        }
+    }
+
+    Required require(Entry e, int type, String id) throws AssetException {
+        long dep;
+        try {
+            dep = call(a -> AssetsAbi.mas_job_depend(ptr, e.number, type, a.allocateFrom(id)));
+        } catch (IllegalStateException refused) { // a cycle
+            throw new AssetException(refused.getMessage(), refused);
+        }
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment job = arena.allocate(JOB_BYTES, 8);
+            while (true) {
+                int use = (int) call(a -> AssetsAbi.mas_job_resolve(ptr, e.number, dep, job));
+                if (use == USE_CURRENT || use == USE_STAGED) return new Required(dep, use == USE_STAGED);
+                if (use != RUN_JOB) throw new AssetException("'" + id + "' failed to load: " + error(dep), null);
+                pass(job);
+            }
+        }
+    }
+
     // ── types and assets ────────────────────────────────────────────────────
 
     /** A type of asset without a finish step, whose values are left to the garbage collector. */
@@ -236,7 +247,7 @@ public final class AssetRegistry implements AutoCloseable {
     public <T> AssetType<T> type(String name, AssetType.Loader<T> loader, AssetType.Finisher<T> finisher,
                                  Consumer<T> disposer) {
         Objects.requireNonNull(loader, "loader");
-        int number = (int) call(a -> (int) TYPE_ADD.invokeExact(ptr, a.allocateFrom(name),
+        int number = (int) call(a -> AssetsAbi.mas_type_add(ptr, a.allocateFrom(name),
             finisher != null ? TYPE_FINISH : 0));
         AssetType<T> type = new AssetType<>(this, number, name, loader, finisher, disposer);
         types.add(type);
@@ -245,7 +256,7 @@ public final class AssetRegistry implements AutoCloseable {
 
     /** A reference to asset {@code id}, which begins to load in the background if it is new. Close it when done. */
     public <T> Asset<T> acquire(AssetType<T> type, String id) {
-        return new Asset<>(this, entry(type, id, a -> (long) ACQUIRE.invokeExact(ptr, type.number, a.allocateFrom(id))));
+        return new Asset<>(this, entry(type, id, a -> AssetsAbi.mas_acquire(ptr, type.number, a.allocateFrom(id))));
     }
 
     /** Runs {@code listener} for every asset of {@code type} that was reloaded; listeners run in the order added. */
@@ -269,11 +280,22 @@ public final class AssetRegistry implements AutoCloseable {
         }
     }
 
-    private Entry entry(long number) {
+    /** The entry of an asset by number, which may be new here: another host asked for it. Null when its type is another host's. */
+    @SuppressWarnings("unchecked")
+    private Entry entry(long number, int type) {
         Entry e = entries.get(number);
         if (e != null) return e;
         synchronized (entries) { // its creator is between the native call and the map
-            return entries.get(number);
+            e = entries.get(number);
+            if (e != null) return e;
+            for (AssetType<?> t : types) {
+                if (t.number != type) continue;
+                String id = text((to, capacity) -> AssetsAbi.mas_id(ptr, number, to, capacity));
+                Entry made = new Entry(number, (AssetType<Object>) t, id == null ? "" : id);
+                entries.put(number, made);
+                return made;
+            }
+            return null;
         }
     }
 
@@ -285,7 +307,7 @@ public final class AssetRegistry implements AutoCloseable {
     }
 
     private int state(Entry e) {
-        return (int) call(a -> (int) STATE.invokeExact(ptr, e.number));
+        return (int) call(a -> AssetsAbi.mas_state(ptr, e.number));
     }
 
     Object await(Entry e) {
@@ -295,7 +317,7 @@ public final class AssetRegistry implements AutoCloseable {
                     + " from the load instead of waiting for it: the two could wait for each other");
             }
             if (claim(e)) continue;
-            int state = (int) call(a -> (int) WAIT.invokeExact(ptr, e.number, -1));
+            int state = (int) call(a -> AssetsAbi.mas_wait(ptr, e.number, -1));
             if (state == STATE_FAILED) {
                 throw new IllegalStateException(e + " failed to load: " + error(e), e.failure);
             }
@@ -318,21 +340,35 @@ public final class AssetRegistry implements AutoCloseable {
     }
 
     String error(Entry e) {
+        return error(e.number);
+    }
+
+    private String error(long asset) {
+        return text((to, capacity) -> AssetsAbi.mas_error(ptr, asset, to, capacity));
+    }
+
+    @FunctionalInterface
+    private interface TextCall {
+        int run(MemorySegment to, int capacity);
+    }
+
+    /** What the call writes; null when that is nothing. */
+    private String text(TextCall call) {
         return withArena(a -> {
-            int length = (int) check((int) ERROR.invokeExact(ptr, e.number, MemorySegment.NULL, 0));
+            int length = (int) check(call.run(MemorySegment.NULL, 0));
             if (length == 0) return null;
             MemorySegment text = a.allocate(length + 1L);
-            check((int) ERROR.invokeExact(ptr, e.number, text, length + 1));
+            check(call.run(text, length + 1));
             return text.getString(0);
         });
     }
 
     void reload(Entry e) {
-        call(a -> (int) RELOAD.invokeExact(ptr, e.number));
+        call(a -> AssetsAbi.mas_reload(ptr, e.number));
     }
 
     void release(Entry e) {
-        if (!closed) call(a -> (int) RELEASE.invokeExact(ptr, e.number));
+        if (!closed) call(a -> AssetsAbi.mas_release(ptr, e.number));
     }
 
     // ── loading ─────────────────────────────────────────────────────────────
@@ -340,7 +376,7 @@ public final class AssetRegistry implements AutoCloseable {
     private void work() {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment job = arena.allocate(JOB_BYTES, 8);
-            while (nextJob(job, -1)) run(entry(job.get(I64, 0)));
+            while (nextJob(job, -1)) pass(job);
         }
     }
 
@@ -349,10 +385,8 @@ public final class AssetRegistry implements AutoCloseable {
         lifetime.readLock().lock();
         try {
             if (closed) return false;
-            int got = (int) JOB_NEXT.invokeExact(ptr, timeoutMillis, job);
+            int got = AssetsAbi.mas_job_next(ptr, timeoutMillis, job);
             return got != ERR_CLOSED && check(got) == 1;
-        } catch (Throwable t) {
-            throw rethrow(t);
         } finally {
             lifetime.readLock().unlock();
         }
@@ -360,7 +394,7 @@ public final class AssetRegistry implements AutoCloseable {
 
     /** Loads {@code e} on this thread if its load has not begun. */
     private boolean claim(Entry e) {
-        boolean mine = call(a -> (int) CLAIM.invokeExact(ptr, e.number, a.allocate(JOB_BYTES, 8))) == 1;
+        boolean mine = call(a -> AssetsAbi.mas_claim(ptr, e.number, a.allocate(JOB_BYTES, 8))) == 1;
         if (mine) run(e);
         return mine;
     }
@@ -392,7 +426,7 @@ public final class AssetRegistry implements AutoCloseable {
         }
         String reason = error;
         try {
-            call(a -> (int) JOB_END.invokeExact(ptr, e.number, text(a, reason)));
+            call(a -> AssetsAbi.mas_job_end(ptr, e.number, text(a, reason)));
         } catch (IllegalStateException ex) {
             if (!closed) throw ex; // closed while it loaded: nobody waits for it
         }
@@ -403,15 +437,15 @@ public final class AssetRegistry implements AutoCloseable {
     }
 
     void dependOnFile(Entry e, String path) {
-        call(a -> (int) JOB_FILE.invokeExact(ptr, e.number, a.allocateFrom(path)));
+        call(a -> AssetsAbi.mas_job_file(ptr, e.number, a.allocateFrom(path)));
     }
 
     void dependOnListing(Entry e, String folder, String suffix) {
-        call(a -> (int) JOB_LIST.invokeExact(ptr, e.number, a.allocateFrom(folder), a.allocateFrom(suffix)));
+        call(a -> AssetsAbi.mas_job_list(ptr, e.number, a.allocateFrom(folder), a.allocateFrom(suffix)));
     }
 
     Entry depend(Entry e, AssetType<?> type, String id) {
-        return entry(type, id, a -> (long) JOB_DEPEND.invokeExact(ptr, e.number, type.number, a.allocateFrom(id)));
+        return entry(type, id, a -> AssetsAbi.mas_job_depend(ptr, e.number, type.number, a.allocateFrom(id)));
     }
 
     @SuppressWarnings("unchecked")
@@ -423,7 +457,7 @@ public final class AssetRegistry implements AutoCloseable {
             throw new AssetException(refused.getMessage(), refused);
         }
         while (true) {
-            int use = (int) call(a -> (int) JOB_RESOLVE.invokeExact(ptr, e.number, dep.number,
+            int use = (int) call(a -> AssetsAbi.mas_job_resolve(ptr, e.number, dep.number,
                 a.allocate(JOB_BYTES, 8)));
             switch (use) {
                 case RUN_JOB -> run(dep);
@@ -456,16 +490,21 @@ public final class AssetRegistry implements AutoCloseable {
             MemorySegment event = arena.allocate(EVENT_BYTES, 8);
             boolean more = false;
             while (more || System.nanoTime() - start < budgetNanos) {
-                int kind = (int) call(a -> (int) NEXT_EVENT.invokeExact(ptr, event));
+                int kind = (int) call(a -> AssetsAbi.mas_next_event(ptr, event));
                 if (kind == EVENT_NONE) {
                     if (workers.isEmpty() && nextJob(event, 0)) {
-                        run(entry(event.get(I64, 0)));
+                        pass(event); // as large as a job
                         continue;
                     }
                     return;
                 }
-                more = event.get(I32, 20) != 0;
-                handle(kind, entry(event.get(I64, 8)));
+                more = mas_event.get_more(event) != 0;
+                Entry e = entry(mas_event.get_asset(event), mas_event.get_type(event));
+                if (e != null) {
+                    handle(kind, e);
+                } else if (other != null) {
+                    other.handle(event);
+                }
             }
         } finally {
             updating = false;
@@ -526,7 +565,7 @@ public final class AssetRegistry implements AutoCloseable {
             LOGGER.error("Asset {} could not be finished", e, ex);
         }
         String reason = error;
-        call(a -> (int) FINISH_END.invokeExact(ptr, e.number, text(a, reason)));
+        call(a -> AssetsAbi.mas_finish_end(ptr, e.number, text(a, reason)));
     }
 
     private static void dispose(Entry e, Object value) {
@@ -549,21 +588,21 @@ public final class AssetRegistry implements AutoCloseable {
      * @throws IllegalStateException when the folder does not exist
      */
     public void watch(Path folder, String prefix, int intervalMillis) {
-        call(a -> (int) WATCH.invokeExact(ptr, a.allocateFrom(folder.toAbsolutePath().toString()),
+        call(a -> AssetsAbi.mas_watch(ptr, a.allocateFrom(folder.toAbsolutePath().toString()),
             a.allocateFrom(prefix), intervalMillis));
     }
 
     /** Reports a changed file from another source than {@link #watch}; returns how many assets will reload. */
     public int changed(String path, Change change) {
-        return (int) call(a -> (int) CHANGED.invokeExact(ptr, a.allocateFrom(path), change.ordinal()));
+        return (int) call(a -> AssetsAbi.mas_changed(ptr, a.allocateFrom(path), change.ordinal()));
     }
 
     public Stats stats() {
         return withArena(a -> {
             MemorySegment s = a.allocate(STATS_BYTES, 8);
-            check((int) GET_STATS.invokeExact(ptr, s));
-            return new Stats(s.get(I32, 0), s.get(I32, 4), s.get(I32, 8), s.get(I32, 12), s.get(I32, 16),
-                s.get(I64, 24), s.get(I64, 32));
+            check(AssetsAbi.mas_get_stats(ptr, s));
+            return new Stats(mas_stats.get_assets(s), mas_stats.get_ready(s), mas_stats.get_failed(s), mas_stats.get_loading(s), mas_stats.get_watched(s),
+                mas_stats.get_reloads(s), mas_stats.get_reloaded(s));
         });
     }
 
@@ -572,7 +611,7 @@ public final class AssetRegistry implements AutoCloseable {
     public void close() {
         if (closed) return;
         try {
-            SHUTDOWN.invokeExact(ptr);
+            AssetsAbi.mas_shutdown(ptr);
             for (Thread w : workers) w.join();
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
@@ -585,10 +624,9 @@ public final class AssetRegistry implements AutoCloseable {
         lifetime.writeLock().lock();
         try {
             if (closed) return;
+            if (other != null) other.close();
             closed = true;
-            DESTROY.invokeExact(ptr);
-        } catch (Throwable t) {
-            throw rethrow(t);
+            AssetsAbi.mas_destroy(ptr);
         } finally {
             lifetime.writeLock().unlock();
         }
@@ -603,12 +641,12 @@ public final class AssetRegistry implements AutoCloseable {
 
     @FunctionalInterface
     private interface Call {
-        long run(Arena arena) throws Throwable;
+        long run(Arena arena);
     }
 
     @FunctionalInterface
     private interface Read<R> {
-        R run(Arena arena) throws Throwable;
+        R run(Arena arena);
     }
 
     private long call(Call call) {
@@ -620,8 +658,6 @@ public final class AssetRegistry implements AutoCloseable {
         try (Arena arena = Arena.ofConfined()) {
             if (closed) throw new IllegalStateException("the asset registry is closed");
             return body.run(arena);
-        } catch (Throwable t) {
-            throw rethrow(t);
         } finally {
             lifetime.readLock().unlock();
         }
@@ -637,11 +673,7 @@ public final class AssetRegistry implements AutoCloseable {
     }
 
     private static String lastError() {
-        try {
-            return ((MemorySegment) LAST_ERROR.invokeExact()).reinterpret(Long.MAX_VALUE).getString(0);
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        return (AssetsAbi.mas_last_error()).reinterpret(Long.MAX_VALUE).getString(0);
     }
 
     private static RuntimeException rethrow(Throwable t) {

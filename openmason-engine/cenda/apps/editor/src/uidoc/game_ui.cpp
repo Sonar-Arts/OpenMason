@@ -49,7 +49,23 @@ Widget widget_in(const ui::Value& v) {
 
 }  // namespace
 
-GameUi::GameUi(const Contributions& known, const GameTargets& targets) {
+GameWidgets GameWidgets::of(const Contributions& known) {
+    GameWidgets out;
+    for (const UiHost* h : known.ui_hosts.all()) {
+        if (h->widgets.empty()) continue;
+        const ui::Value v = json_in(h->files->read(h->widgets).value_or(""), h->widgets);
+        const auto* list = in(v, "widgets").array();
+        for (const ui::Value& w : list ? *list : ui::Array{}) {
+            out.widgets.push_back(widget_in(w));
+            if (in(w, "drawsProvider").is_true()) out.provider_widgets.push_back(out.widgets.back().type);
+        }
+        const auto* aliases = in(v, "aliases").object();
+        for (const auto& [name, type] : aliases ? *aliases : ui::Object{}) if (type.string()) out.aliases.emplace(name, *type.string());
+    }
+    return out;
+}
+
+GameUi::GameUi(const Contributions& known, const GameTargets& targets) : widgets_(GameWidgets::of(known)) {
     const GameTarget* active = targets.active();
     if (active) {
         game_.name = active->name;
@@ -64,16 +80,6 @@ GameUi::GameUi(const Contributions& known, const GameTargets& targets) {
         const auto resource = [&targets, game](std::string_view path) { return targets.read(*game, path.starts_with('/') ? path.substr(1) : path); };
         auto font = h->font.empty() ? std::nullopt : resource(h->font);
         if (!font && !h->font.empty()) log_warning("UI host {}: the game has no {}", h->id, h->font);
-        if (!h->widgets.empty()) {
-            const ui::Value v = json_in(h->files->read(h->widgets).value_or(""), h->widgets);
-            const auto* list = in(v, "widgets").array();
-            for (const ui::Value& w : list ? *list : ui::Array{}) {
-                widgets_.push_back(widget_in(w));
-                if (in(w, "drawsProvider").is_true()) provider_widgets_.push_back(widgets_.back().type);
-            }
-            const auto* aliases = in(v, "aliases").object();
-            for (const auto& [name, type] : aliases ? *aliases : ui::Object{}) if (type.string()) aliases_.emplace(name, *type.string());
-        }
         if (!h->looks.empty()) {
             try {
                 painters->all.push_back(std::make_shared<Looks>(h->files->read(h->looks).value_or(""), h->looks,
@@ -146,7 +152,7 @@ HostLook GameUi::look() const {
         if (kind == Kind::provider) return painters->own && painters->own->paint(d.surface, task);
         return std::ranges::any_of(painters->all, [&](const auto& looks) { return looks->paint(d.surface, task); });
     };
-    return {typeface_, provider_widgets_, draw};
+    return {typeface_, widgets_.provider_widgets, draw};
 }
 
 const std::shared_ptr<const GameUi>& GameUis::now() {

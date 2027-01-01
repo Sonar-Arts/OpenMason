@@ -24,8 +24,11 @@ float gradientNoise(vec2 p) {
     return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715))));
 }
 
-vec3 nearerSide(vec3 centre, vec3 a, vec3 b) {
-    // a = the neighbour on the negative side, b = on the positive side; returns a forward difference
+vec3 nearerSide(vec3 centre, vec3 a, vec3 b, int at, int size) {
+    // a = the neighbour on the negative side, b = on the positive side; returns a forward difference. At the
+    // screen's edge only one of them exists.
+    if (at <= 0) return b - centre;
+    if (at >= size - 1) return centre - a;
     return abs(b.z - centre.z) < abs(centre.z - a.z) ? b - centre : centre - a;
 }
 
@@ -37,8 +40,8 @@ void main() {
         fragColor = vec4(1.0, distance, 0.0, 1.0);
         return;
     }
-    vec3 dx = nearerSide(centre, aoViewPosition(p - ivec2(1, 0)), aoViewPosition(p + ivec2(1, 0)));
-    vec3 dy = nearerSide(centre, aoViewPosition(p - ivec2(0, 1)), aoViewPosition(p + ivec2(0, 1)));
+    vec3 dx = nearerSide(centre, aoViewPosition(p - ivec2(1, 0)), aoViewPosition(p + ivec2(1, 0)), p.x, fullSize.x);
+    vec3 dy = nearerSide(centre, aoViewPosition(p - ivec2(0, 1)), aoViewPosition(p + ivec2(0, 1)), p.y, fullSize.y);
     vec3 normal = normalize(cross(dx, dy));
     if (dot(normal, centre) > 0.0) normal = -normal;  // face the eye
 

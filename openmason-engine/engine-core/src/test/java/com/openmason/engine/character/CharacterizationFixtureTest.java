@@ -1,31 +1,24 @@
 package com.openmason.engine.character;
 
+import com.openmason.engine.testing.ModelInCode;
 import com.openmason.engine.character.CharacterDefinition.AutoMapResult;
 import com.openmason.engine.character.CharacterDefinition.Issue;
 import com.openmason.engine.character.CharacterDefinition.IssueCode;
 import com.openmason.engine.character.CharacterDefinition.Severity;
-import com.openmason.engine.format.omo.OMOFormat;
-import com.openmason.engine.format.omo.OMOReader;
 import com.openmason.engine.rig.Rig;
 import com.openmason.engine.rig.RigJoint;
-import com.openmason.engine.rig.RigModel;
-import org.joml.Vector3f;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.stream.Collectors;
-import java.util.zip.ZipEntry;
-import java.util.zip.ZipInputStream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -52,22 +45,7 @@ class CharacterizationFixtureTest {
 
     /** The rig of an SBE's base model (model.omo), bones and parts. */
     private static Rig rigOf(String sbe) throws IOException {
-        byte[] omo = null;
-        try (ZipInputStream in = new ZipInputStream(Files.newInputStream(MOBS.resolve(sbe)))) {
-            ZipEntry e;
-            while ((e = in.getNextEntry()) != null) {
-                if (e.getName().equals("model.omo")) omo = in.readAllBytes();
-            }
-        }
-        assertTrue(omo != null, sbe + " has no model.omo");
-        OMOReader.ReadResult read = new OMOReader().read(new ByteArrayInputStream(omo));
-        List<RigModel.PartSpec> parts = new ArrayList<>();
-        for (OMOFormat.PartEntry p : read.parts()) {
-            parts.add(new RigModel.PartSpec(p.id(), p.name(), p.parentId(), p.vertexCount() > 0,
-                new Vector3f(p.originX(), p.originY(), p.originZ()), new Vector3f(p.posX(), p.posY(), p.posZ()),
-                new Vector3f(p.rotX(), p.rotY(), p.rotZ()), new Vector3f(p.scaleX(), p.scaleY(), p.scaleZ())));
-        }
-        return RigModel.build(parts, read.bones(), null, null, null).rig();
+        return ModelInCode.model(MOBS.resolve(sbe)).rig();
     }
 
     /** Role -> joint NAME (ids are UUIDs). */

@@ -1,5 +1,11 @@
 package com.openmason.engine.entity;
 
+import com.openmason.engine.abi.EntityAbi;
+import com.openmason.engine.abi.EntityAbi.ce_body;
+import com.openmason.engine.abi.EntityAbi.ce_clip_state;
+import com.openmason.engine.abi.EntityAbi.ce_filter;
+import com.openmason.engine.abi.EntityAbi.ce_type_desc;
+
 import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
 import java.lang.ref.Cleaner;
@@ -14,7 +20,6 @@ import static com.openmason.engine.entity.CendaEntities.I32;
 import static com.openmason.engine.entity.CendaEntities.I64;
 import static com.openmason.engine.entity.CendaEntities.RAY_HIT_BYTES;
 import static com.openmason.engine.entity.CendaEntities.TYPE_DESC_BYTES;
-import static com.openmason.engine.entity.CendaEntities.rethrow;
 
 /**
  * One native entity world ({@code ce_world}, OpenMason #114): handles, the deferred spawn/despawn
@@ -41,26 +46,25 @@ import static com.openmason.engine.entity.CendaEntities.rethrow;
 public final class EntityWorld implements AutoCloseable {
 
     /** {@code ce_state} values. */
-    public static final int STATE_NONE = 0;
-    public static final int STATE_PENDING = 1;
-    public static final int STATE_LIVE = 2;
-    public static final int STATE_REMOVING = 3;
-    public static final int STATE_RETIRED = 4;
+    public static final int STATE_NONE = EntityAbi.CE_STATE_NONE;
+    public static final int STATE_PENDING = EntityAbi.CE_STATE_PENDING;
+    public static final int STATE_LIVE = EntityAbi.CE_STATE_LIVE;
+    public static final int STATE_REMOVING = EntityAbi.CE_STATE_REMOVING;
+    public static final int STATE_RETIRED = EntityAbi.CE_STATE_RETIRED;
 
     /** Type ids are 0 .. MAX_TYPES-1. */
-    public static final int MAX_TYPES = 4096;
+    public static final int MAX_TYPES = EntityAbi.CE_MAX_TYPES;
 
-    private static final int COUNT_LIVE = 0;
-    private static final int COUNT_PENDING = 1;
-    private static final int COUNT_REMOVING = 2;
+    private static final int COUNT_LIVE = EntityAbi.CE_COUNT_LIVE;
+    private static final int COUNT_PENDING = EntityAbi.CE_COUNT_PENDING;
+    private static final int COUNT_REMOVING = EntityAbi.CE_COUNT_REMOVING;
 
     private static final int KIND_SPAWNS = 0;
     private static final int KIND_DESPAWNS = 1;
     private static final int KIND_BOX = 0;
     private static final int KIND_AABB = 1;
 
-    private static final int HIT_MODEL = 1; // ce_body.hit_shape: model bounds (0 = the body box)
-    private static final long HIT_FIELDS = 56; // offset of hit_shape; the rest follows it
+    private static final int HIT_MODEL = EntityAbi.CE_HIT_MODEL; // ce_body.hit_shape: model bounds (0 = the body box)
     private static final long SCRATCH_BYTES = 128;
 
     /** {@link #modelHitBox}'s ce_body and, after it, the double[6] it answers with; per thread. */
@@ -104,15 +108,11 @@ public final class EntityWorld implements AutoCloseable {
         if (!CendaEntities.isAvailable()) {
             throw new IllegalStateException("Cenda entity model unavailable: " + CendaEntities.unavailableReason());
         }
-        try {
-            MemorySegment w = (MemorySegment) CendaEntities.WORLD_CREATE.invokeExact(cellSize);
-            if (w.equals(MemorySegment.NULL)) {
-                throw new IllegalStateException("ce_world_create failed: " + CendaEntities.lastError());
-            }
-            return new EntityWorld(w);
-        } catch (Throwable t) {
-            throw rethrow(t);
+        MemorySegment w = EntityAbi.ce_world_create(cellSize);
+        if (w.equals(MemorySegment.NULL)) {
+            throw new IllegalStateException("ce_world_create failed: " + CendaEntities.lastError());
         }
+        return new EntityWorld(w);
     }
 
     /** The dense slot index a handle names (0-based); stable while the entity is in the world. */
@@ -124,7 +124,7 @@ public final class EntityWorld implements AutoCloseable {
         @Override
         public void run() {
             try {
-                CendaEntities.WORLD_DESTROY.invokeExact(world);
+                EntityAbi.ce_world_destroy(world);
             } catch (Throwable ignored) {
                 // nothing to do: the process is releasing the world
             }
@@ -158,13 +158,9 @@ public final class EntityWorld implements AutoCloseable {
      * Owner thread.
      */
     public void setOrigin(long ox, long oy, long oz) {
-        try {
-            int rc = (int) CendaEntities.SET_ORIGIN.invokeExact(w(), ox, oy, oz);
-            if (rc != 0) {
-                throw new IllegalStateException("ce_set_origin: " + CendaEntities.lastError());
-            }
-        } catch (Throwable t) {
-            throw rethrow(t);
+        int rc = EntityAbi.ce_set_origin(w(), ox, oy, oz);
+        if (rc != 0) {
+            throw new IllegalStateException("ce_set_origin: " + CendaEntities.lastError());
         }
         originX = ox;
         originY = oy;
@@ -192,35 +188,29 @@ public final class EntityWorld implements AutoCloseable {
     public void defineType(int typeId, EntityTypeDesc desc) {
         try (Arena call = Arena.ofConfined()) {
             MemorySegment d = scratch;
-            d.set(F32, 0, desc.width());
-            d.set(F32, 4, desc.height());
-            d.set(F32, 8, desc.length());
-            d.set(F32, 12, desc.legHeight());
-            d.set(I32, 16, desc.flags());
+            ce_type_desc.set_width(d, desc.width());
+            ce_type_desc.set_height(d, desc.height());
+            ce_type_desc.set_length(d, desc.length());
+            ce_type_desc.set_leg_height(d, desc.legHeight());
+            ce_type_desc.set_flags(d, desc.flags());
             MemorySegment model = desc.modelId() == null ? MemorySegment.NULL : call.allocateFrom(desc.modelId());
-            int rc = (int) CendaEntities.TYPE_DEFINE.invokeExact(w(), typeId, d, model);
+            int rc = EntityAbi.ce_type_define(w(), typeId, d, model);
             if (rc != 0) {
                 throw new IllegalArgumentException("ce_type_define(" + typeId + "): " + CendaEntities.lastError());
             }
-        } catch (Throwable t) {
-            throw rethrow(t);
         }
     }
 
     /** The type's descriptor, or null when it is not defined. */
     public EntityTypeDesc type(int typeId) {
-        try {
-            int ok = (int) CendaEntities.TYPE_GET.invokeExact(w(), typeId, scratch);
-            if (ok == 0) {
-                return null;
-            }
-            MemorySegment id = (MemorySegment) CendaEntities.TYPE_MODEL_ID.invokeExact(w(), typeId);
-            String modelId = id.equals(MemorySegment.NULL) ? null : id.reinterpret(Integer.MAX_VALUE).getString(0);
-            return new EntityTypeDesc(scratch.get(F32, 0), scratch.get(F32, 4), scratch.get(F32, 8),
-                scratch.get(F32, 12), scratch.get(I32, 16), modelId);
-        } catch (Throwable t) {
-            throw rethrow(t);
+        int ok = EntityAbi.ce_type_get(w(), typeId, scratch);
+        if (ok == 0) {
+            return null;
         }
+        MemorySegment id = EntityAbi.ce_type_model_id(w(), typeId);
+        String modelId = id.equals(MemorySegment.NULL) ? null : id.reinterpret(Integer.MAX_VALUE).getString(0);
+        return new EntityTypeDesc(ce_type_desc.get_width(scratch), ce_type_desc.get_height(scratch), ce_type_desc.get_length(scratch),
+            ce_type_desc.get_leg_height(scratch), ce_type_desc.get_flags(scratch), modelId);
     }
 
     // ---- lifecycle -----------------------------------------------------------------------------
@@ -235,9 +225,7 @@ public final class EntityWorld implements AutoCloseable {
             if (world == null) {
                 return 0L;
             }
-            return (long) CendaEntities.SPAWN.invokeExact(world, typeId, flags, x, y, z, yaw);
-        } catch (Throwable t) {
-            throw rethrow(t);
+            return EntityAbi.ce_spawn(world, typeId, flags, x, y, z, yaw);
         } finally {
             lifetime.readLock().unlock();
         }
@@ -253,9 +241,7 @@ public final class EntityWorld implements AutoCloseable {
             if (world == null) {
                 return false;
             }
-            return (int) CendaEntities.DESPAWN.invokeExact(world, handle) == 1;
-        } catch (Throwable t) {
-            throw rethrow(t);
+            return EntityAbi.ce_despawn(world, handle) == 1;
         } finally {
             lifetime.readLock().unlock();
         }
@@ -275,39 +261,27 @@ public final class EntityWorld implements AutoCloseable {
 
     private void drain(int kind, HandleList out) {
         int cap = (int) (handles.byteSize() / 8);
-        try {
-            while (true) {
-                int n = kind == KIND_SPAWNS
-                    ? (int) CendaEntities.COMMIT_SPAWNS.invokeExact(w(), handles, cap)
-                    : (int) CendaEntities.COMMIT_DESPAWNS.invokeExact(w(), handles, cap);
-                if (n < 0) {
-                    throw new IllegalStateException(CendaEntities.lastError());
-                }
-                out.append(handles, n);
-                if (n < cap) {
-                    return;
-                }
+        while (true) {
+            int n = kind == KIND_SPAWNS
+                ? EntityAbi.ce_commit_spawns(w(), handles, cap)
+                : EntityAbi.ce_commit_despawns(w(), handles, cap);
+            if (n < 0) {
+                throw new IllegalStateException(CendaEntities.lastError());
             }
-        } catch (Throwable t) {
-            throw rethrow(t);
+            out.append(handles, n);
+            if (n < cap) {
+                return;
+            }
         }
     }
 
     public int state(long handle) {
-        try {
-            return (int) CendaEntities.STATE.invokeExact(w(), handle);
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        return EntityAbi.ce_state(w(), handle);
     }
 
     /** The entity's type id, or -1 when the handle is stale. */
     public int typeOf(long handle) {
-        try {
-            return (int) CendaEntities.TYPE_OF.invokeExact(w(), handle);
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        return EntityAbi.ce_type_of(w(), handle);
     }
 
     /** Entities in the world (live + removing). */
@@ -324,26 +298,18 @@ public final class EntityWorld implements AutoCloseable {
     }
 
     private int count(int which) {
-        try {
-            return (int) CendaEntities.COUNT.invokeExact(w(), which);
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        return EntityAbi.ce_count(w(), which);
     }
 
     /** The entities in the world in live order, into {@code out} (cleared first). */
     public void live(HandleList out) {
-        try {
-            int total = (int) CendaEntities.LIVE.invokeExact(w(), handles, (int) (handles.byteSize() / 8));
-            if (total > handles.byteSize() / 8) {
-                growHandles(total);
-                total = (int) CendaEntities.LIVE.invokeExact(w(), handles, (int) (handles.byteSize() / 8));
-            }
-            out.clear();
-            out.append(handles, total);
-        } catch (Throwable t) {
-            throw rethrow(t);
+        int total = EntityAbi.ce_live(w(), handles, (int) (handles.byteSize() / 8));
+        if (total > handles.byteSize() / 8) {
+            growHandles(total);
+            total = EntityAbi.ce_live(w(), handles, (int) (handles.byteSize() / 8));
         }
+        out.clear();
+        out.append(handles, total);
     }
 
     /**
@@ -359,14 +325,12 @@ public final class EntityWorld implements AutoCloseable {
             int cap = 64;
             while (true) {
                 MemorySegment buf = call.allocate(I64, cap);
-                int total = (int) CendaEntities.PENDING.invokeExact(world, buf, cap);
+                int total = EntityAbi.ce_pending(world, buf, cap);
                 if (total <= cap) {
                     return buf.asSlice(0, total * 8L).toArray(I64);
                 }
                 cap = total + 16; // more were queued meanwhile: try again with room to spare
             }
-        } catch (Throwable t) {
-            throw rethrow(t);
         } finally {
             lifetime.readLock().unlock();
         }
@@ -390,19 +354,17 @@ public final class EntityWorld implements AutoCloseable {
         MemorySegment b = bodies;
         // ce_body (112 bytes): handle; double x, y, z; float yaw, width, height, length, leg; uint32
         // flags, hit_shape; float hit_yaw, hit_min[3], hit_max[3], hit_scale[3], hit_lift; reserved[2].
-        b.set(I64, base, handle);
-        b.set(F64, base + 8, x);
-        b.set(F64, base + 16, y);
-        b.set(F64, base + 24, z);
-        b.set(F32, base + 32, yaw);
-        b.set(F32, base + 36, width);
-        b.set(F32, base + 40, height);
-        b.set(F32, base + 44, length);
-        b.set(F32, base + 48, legHeight);
-        b.set(I32, base + 52, flags);
-        for (long at = HIT_FIELDS; at < BODY_BYTES; at += 8) {
-            b.set(I64, base + at, 0L); // hit_shape CE_HIT_BODY: the body box
-        }
+        ce_body.set_handle(b, base, handle);
+        ce_body.set_x(b, base, x);
+        ce_body.set_y(b, base, y);
+        ce_body.set_z(b, base, z);
+        ce_body.set_yaw(b, base, yaw);
+        ce_body.set_width(b, base, width);
+        ce_body.set_height(b, base, height);
+        ce_body.set_length(b, base, length);
+        ce_body.set_leg_height(b, base, legHeight);
+        ce_body.set_flags(b, base, flags);
+        b.asSlice(base + ce_body.hit_shape, BODY_BYTES - ce_body.hit_shape).fill((byte) 0); // CE_HIT_BODY: the body box
     }
 
     /**
@@ -418,18 +380,18 @@ public final class EntityWorld implements AutoCloseable {
     private static void writeHitModel(MemorySegment b, long base, float minX, float minY, float minZ,
                                       float maxX, float maxY, float maxZ, float scaleX, float scaleY, float scaleZ,
                                       float yaw, float lift) {
-        b.set(I32, base + HIT_FIELDS, HIT_MODEL);
-        b.set(F32, base + 60, yaw);
-        b.set(F32, base + 64, minX);
-        b.set(F32, base + 68, minY);
-        b.set(F32, base + 72, minZ);
-        b.set(F32, base + 76, maxX);
-        b.set(F32, base + 80, maxY);
-        b.set(F32, base + 84, maxZ);
-        b.set(F32, base + 88, scaleX);
-        b.set(F32, base + 92, scaleY);
-        b.set(F32, base + 96, scaleZ);
-        b.set(F32, base + 100, lift);
+        ce_body.set_hit_shape(b, base, HIT_MODEL);
+        ce_body.set_hit_yaw(b, base, yaw);
+        ce_body.set_hit_min(b, base, 0, minX);
+        ce_body.set_hit_min(b, base, 1, minY);
+        ce_body.set_hit_min(b, base, 2, minZ);
+        ce_body.set_hit_max(b, base, 0, maxX);
+        ce_body.set_hit_max(b, base, 1, maxY);
+        ce_body.set_hit_max(b, base, 2, maxZ);
+        ce_body.set_hit_scale(b, base, 0, scaleX);
+        ce_body.set_hit_scale(b, base, 1, scaleY);
+        ce_body.set_hit_scale(b, base, 2, scaleZ);
+        ce_body.set_hit_lift(b, base, lift);
     }
 
     /**
@@ -445,45 +407,33 @@ public final class EntityWorld implements AutoCloseable {
             throw new IllegalStateException("Cenda entity model unavailable: " + CendaEntities.unavailableReason());
         }
         MemorySegment b = HIT_BOX_BODY.get(); // legs and lift stay 0
-        try {
-            b.set(F64, 8, x);
-            b.set(F64, 16, feetY);
-            b.set(F64, 24, z);
-            writeHitModel(b, 0, minX, minY, minZ, maxX, maxY, maxZ, scaleX, scaleY, scaleZ, yaw, 0f);
-            MemorySegment box = b.asSlice(BODY_BYTES);
-            int rc = (int) CendaEntities.HIT_BOX.invokeExact(b, box);
-            if (rc != 0) {
-                throw new IllegalStateException("ce_hit_box: " + CendaEntities.lastError());
-            }
-            double[] out = new double[6];
-            MemorySegment.copy(box, F64, 0, out, 0, 6);
-            return out;
-        } catch (Throwable t) {
-            throw rethrow(t);
+        ce_body.set_x(b, x);
+        ce_body.set_y(b, feetY);
+        ce_body.set_z(b, z);
+        writeHitModel(b, 0, minX, minY, minZ, maxX, maxY, maxZ, scaleX, scaleY, scaleZ, yaw, 0f);
+        MemorySegment box = b.asSlice(BODY_BYTES);
+        int rc = EntityAbi.ce_hit_box(b, box);
+        if (rc != 0) {
+            throw new IllegalStateException("ce_hit_box: " + CendaEntities.lastError());
         }
+        double[] out = new double[6];
+        MemorySegment.copy(box, F64, 0, out, 0, 6);
+        return out;
     }
 
     /** The entity's hit box as last pushed (frame coordinates) into {@code out6}, min then max; false when absent. */
     public boolean hitBoxOf(long handle, double[] out6) {
-        try {
-            if ((int) CendaEntities.BODY_GET.invokeExact(w(), handle, scratch) == 0
-                || (int) CendaEntities.HIT_BOX.invokeExact(scratch, ray) != 0) {
-                return false;
-            }
-            MemorySegment.copy(ray, F64, 0, out6, 0, 6);
-            return true;
-        } catch (Throwable t) {
-            throw rethrow(t);
+        if (EntityAbi.ce_body_get(w(), handle, scratch) == 0
+            || EntityAbi.ce_hit_box(scratch, ray) != 0) {
+            return false;
         }
+        MemorySegment.copy(ray, F64, 0, out6, 0, 6);
+        return true;
     }
 
     /** Pushes bodies 0..count-1 written with {@link #body}; returns how many named an entity. */
     public int syncBodies(int count) {
-        try {
-            return (int) CendaEntities.SYNC_BODIES.invokeExact(w(), bodies, count);
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        return EntityAbi.ce_sync_bodies(w(), bodies, count);
     }
 
     /**
@@ -491,31 +441,25 @@ public final class EntityWorld implements AutoCloseable {
      * absent.
      */
     public boolean bodyOf(long handle, double[] out8) {
-        try {
-            MemorySegment b = scratch;
-            if ((int) CendaEntities.BODY_GET.invokeExact(w(), handle, b) == 0) {
-                return false;
-            }
-            out8[0] = b.get(F64, 8);
-            out8[1] = b.get(F64, 16);
-            out8[2] = b.get(F64, 24);
-            for (int i = 0; i < 5; i++) {
-                out8[3 + i] = b.get(F32, 32 + 4L * i);
-            }
-            return true;
-        } catch (Throwable t) {
-            throw rethrow(t);
+        MemorySegment b = scratch;
+        if (EntityAbi.ce_body_get(w(), handle, b) == 0) {
+            return false;
         }
+        out8[0] = ce_body.get_x(b);
+        out8[1] = ce_body.get_y(b);
+        out8[2] = ce_body.get_z(b);
+        out8[3] = ce_body.get_yaw(b);
+        out8[4] = ce_body.get_width(b);
+        out8[5] = ce_body.get_height(b);
+        out8[6] = ce_body.get_length(b);
+        out8[7] = ce_body.get_leg_height(b);
+        return true;
     }
 
     /** The entity's body flags, or 0 when absent. */
     public int bodyFlags(long handle) {
-        try {
-            MemorySegment b = scratch;
-            return (int) CendaEntities.BODY_GET.invokeExact(w(), handle, b) == 0 ? 0 : b.get(I32, 52);
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        MemorySegment b = scratch;
+        return EntityAbi.ce_body_get(w(), handle, b) == 0 ? 0 : ce_body.get_flags(b);
     }
 
     // ---- queries -------------------------------------------------------------------------------
@@ -524,30 +468,26 @@ public final class EntityWorld implements AutoCloseable {
         if (f == null) {
             return MemorySegment.NULL;
         }
-        filter.set(I32, 0, f.typeId());
-        filter.set(I32, 4, f.requireFlags());
-        filter.set(I32, 8, f.excludeFlags());
-        filter.set(I32, 12, 0);
-        filter.set(I64, 16, f.exclude());
+        ce_filter.set_type_id(filter, f.typeId());
+        ce_filter.set_require_flags(filter, f.requireFlags());
+        ce_filter.set_exclude_flags(filter, f.excludeFlags());
+        ce_filter.set_reserved(filter, 0);
+        ce_filter.set_exclude(filter, f.exclude());
         return filter;
     }
 
     /** Entities whose position is within {@code r} of (x, y, z), in live order, into {@code out}. */
     public void queryRadius(double x, double y, double z, double r, EntityFilter f, HandleList out) {
-        try {
-            MemorySegment fs = filter(f);
-            int cap = (int) (handles.byteSize() / 8);
-            int total = (int) CendaEntities.QUERY_RADIUS.invokeExact(w(), x, y, z, r, fs, handles, cap);
-            if (total > cap) {
-                growHandles(total);
-                cap = (int) (handles.byteSize() / 8);
-                total = (int) CendaEntities.QUERY_RADIUS.invokeExact(w(), x, y, z, r, fs, handles, cap);
-            }
-            out.clear();
-            out.append(handles, total);
-        } catch (Throwable t) {
-            throw rethrow(t);
+        MemorySegment fs = filter(f);
+        int cap = (int) (handles.byteSize() / 8);
+        int total = EntityAbi.ce_query_radius(w(), x, y, z, r, fs, handles, cap);
+        if (total > cap) {
+            growHandles(total);
+            cap = (int) (handles.byteSize() / 8);
+            total = EntityAbi.ce_query_radius(w(), x, y, z, r, fs, handles, cap);
         }
+        out.clear();
+        out.append(handles, total);
     }
 
     /**
@@ -555,11 +495,7 @@ public final class EntityWorld implements AutoCloseable {
      * Ties go to the entity that entered the world first.
      */
     public long queryNearest(double x, double y, double z, double maxR, EntityFilter f) {
-        try {
-            return (long) CendaEntities.QUERY_NEAREST.invokeExact(w(), x, y, z, maxR, filter(f), MemorySegment.NULL);
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        return EntityAbi.ce_query_nearest(w(), x, y, z, maxR, filter(f), MemorySegment.NULL);
     }
 
     /**
@@ -579,51 +515,43 @@ public final class EntityWorld implements AutoCloseable {
 
     private void boxQuery(int kind, double minX, double minY, double minZ, double maxX, double maxY, double maxZ,
                           EntityFilter f, HandleList out) {
-        try {
-            MemorySegment box = scratch;
-            box.set(F64, 0, minX);
-            box.set(F64, 8, minY);
-            box.set(F64, 16, minZ);
-            box.set(F64, 24, maxX);
-            box.set(F64, 32, maxY);
-            box.set(F64, 40, maxZ);
-            MemorySegment fs = filter(f);
-            int cap = (int) (handles.byteSize() / 8);
-            int total = invokeBox(kind, box, fs, cap);
-            if (total > cap) {
-                growHandles(total);
-                cap = (int) (handles.byteSize() / 8);
-                total = invokeBox(kind, box, fs, cap);
-            }
-            out.clear();
-            out.append(handles, total);
-        } catch (Throwable t) {
-            throw rethrow(t);
+        MemorySegment box = scratch;
+        box.set(F64, 0, minX);
+        box.set(F64, 8, minY);
+        box.set(F64, 16, minZ);
+        box.set(F64, 24, maxX);
+        box.set(F64, 32, maxY);
+        box.set(F64, 40, maxZ);
+        MemorySegment fs = filter(f);
+        int cap = (int) (handles.byteSize() / 8);
+        int total = invokeBox(kind, box, fs, cap);
+        if (total > cap) {
+            growHandles(total);
+            cap = (int) (handles.byteSize() / 8);
+            total = invokeBox(kind, box, fs, cap);
         }
+        out.clear();
+        out.append(handles, total);
     }
 
-    private int invokeBox(int kind, MemorySegment box, MemorySegment fs, int cap) throws Throwable {
+    private int invokeBox(int kind, MemorySegment box, MemorySegment fs, int cap) {
         return kind == KIND_BOX
-            ? (int) CendaEntities.QUERY_BOX.invokeExact(w(), box, fs, handles, cap)
-            : (int) CendaEntities.QUERY_AABB.invokeExact(w(), box, fs, handles, cap);
+            ? EntityAbi.ce_query_box(w(), box, fs, handles, cap)
+            : EntityAbi.ce_query_aabb(w(), box, fs, handles, cap);
     }
 
     /** Every entity in the world matching the filter, live order, into {@code out}. */
     public void queryAll(EntityFilter f, HandleList out) {
-        try {
-            MemorySegment fs = filter(f);
-            int cap = (int) (handles.byteSize() / 8);
-            int total = (int) CendaEntities.QUERY_ALL.invokeExact(w(), fs, handles, cap);
-            if (total > cap) {
-                growHandles(total);
-                cap = (int) (handles.byteSize() / 8);
-                total = (int) CendaEntities.QUERY_ALL.invokeExact(w(), fs, handles, cap);
-            }
-            out.clear();
-            out.append(handles, total);
-        } catch (Throwable t) {
-            throw rethrow(t);
+        MemorySegment fs = filter(f);
+        int cap = (int) (handles.byteSize() / 8);
+        int total = EntityAbi.ce_query_all(w(), fs, handles, cap);
+        if (total > cap) {
+            growHandles(total);
+            cap = (int) (handles.byteSize() / 8);
+            total = EntityAbi.ce_query_all(w(), fs, handles, cap);
         }
+        out.clear();
+        out.append(handles, total);
     }
 
     /**
@@ -633,26 +561,22 @@ public final class EntityWorld implements AutoCloseable {
      */
     public void queryRay(double ox, double oy, double oz, double dx, double dy, double dz, float maxT,
                          double margin, EntityFilter f, RayHits out) {
-        try {
-            ray.set(F64, 0, ox);
-            ray.set(F64, 8, oy);
-            ray.set(F64, 16, oz);
-            ray.set(F64, 24, dx);
-            ray.set(F64, 32, dy);
-            ray.set(F64, 40, dz);
-            MemorySegment direction = ray.asSlice(24);
-            MemorySegment fs = filter(f);
-            int cap = (int) (rayHits.byteSize() / RAY_HIT_BYTES);
-            int total = (int) CendaEntities.QUERY_RAY.invokeExact(w(), ray, direction, maxT, margin, fs, rayHits, cap);
-            if (total > cap) {
-                cap = Math.max(cap * 2, total);
-                rayHits = arena.allocate(RAY_HIT_BYTES * cap, 8);
-                total = (int) CendaEntities.QUERY_RAY.invokeExact(w(), ray, direction, maxT, margin, fs, rayHits, cap);
-            }
-            out.set(rayHits, total);
-        } catch (Throwable t) {
-            throw rethrow(t);
+        ray.set(F64, 0, ox);
+        ray.set(F64, 8, oy);
+        ray.set(F64, 16, oz);
+        ray.set(F64, 24, dx);
+        ray.set(F64, 32, dy);
+        ray.set(F64, 40, dz);
+        MemorySegment direction = ray.asSlice(24);
+        MemorySegment fs = filter(f);
+        int cap = (int) (rayHits.byteSize() / RAY_HIT_BYTES);
+        int total = EntityAbi.ce_query_ray(w(), ray, direction, maxT, margin, fs, rayHits, cap);
+        if (total > cap) {
+            cap = Math.max(cap * 2, total);
+            rayHits = arena.allocate(RAY_HIT_BYTES * cap, 8);
+            total = EntityAbi.ce_query_ray(w(), ray, direction, maxT, margin, fs, rayHits, cap);
         }
+        out.set(rayHits, total);
     }
 
     private void growHandles(int atLeast) {
@@ -664,56 +588,36 @@ public final class EntityWorld implements AutoCloseable {
 
     /** Plays {@code clip} (restarting the state clock when it differs); false when the handle is stale. */
     public boolean clipSet(long handle, int clip, int flags) {
-        try {
-            return (int) CendaEntities.CLIP_SET.invokeExact(w(), handle, clip, flags) == 0;
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        return EntityAbi.ce_clip_set(w(), handle, clip, flags) == 0;
     }
 
     /** Advances the continuous clock by {@code dtTotal} and the state clock by {@code dtState}. */
     public boolean clipAdvance(long handle, float dtTotal, float dtState) {
-        try {
-            return (int) CendaEntities.CLIP_ADVANCE.invokeExact(w(), handle, dtTotal, dtState) == 0;
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        return EntityAbi.ce_clip_advance(w(), handle, dtTotal, dtState) == 0;
     }
 
     /** The time to sample the entity's clip at, or NaN when the handle is stale. */
     public float clipTime(long handle) {
-        try {
-            return (float) CendaEntities.CLIP_TIME.invokeExact(w(), handle);
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        return EntityAbi.ce_clip_time(w(), handle);
     }
 
     /** The entity's clip clock, or null when the handle is stale. */
     public ClipState clip(long handle) {
-        try {
-            MemorySegment c = scratch;
-            if ((int) CendaEntities.CLIP_GET.invokeExact(w(), handle, c) != 0) {
-                return null;
-            }
-            return new ClipState(c.get(I32, 0), c.get(I32, 4), c.get(F32, 8), c.get(F32, 12));
-        } catch (Throwable t) {
-            throw rethrow(t);
+        MemorySegment c = scratch;
+        if (EntityAbi.ce_clip_get(w(), handle, c) != 0) {
+            return null;
         }
+        return new ClipState(ce_clip_state.get_clip(c), ce_clip_state.get_flags(c), ce_clip_state.get_state_time(c), ce_clip_state.get_total_time(c));
     }
 
     /** Overwrites the entity's clip clock; false when the handle is stale. */
     public boolean clipPut(long handle, ClipState state) {
-        try {
-            MemorySegment c = scratch;
-            c.set(I32, 0, state.clip());
-            c.set(I32, 4, state.flags());
-            c.set(F32, 8, state.stateTime());
-            c.set(F32, 12, state.totalTime());
-            return (int) CendaEntities.CLIP_PUT.invokeExact(w(), handle, c) == 0;
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+        MemorySegment c = scratch;
+        ce_clip_state.set_clip(c, state.clip());
+        ce_clip_state.set_flags(c, state.flags());
+        ce_clip_state.set_state_time(c, state.stateTime());
+        ce_clip_state.set_total_time(c, state.totalTime());
+        return EntityAbi.ce_clip_put(w(), handle, c) == 0;
     }
 
     static {

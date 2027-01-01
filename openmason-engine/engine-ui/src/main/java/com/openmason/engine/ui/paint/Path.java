@@ -1,5 +1,7 @@
 package com.openmason.engine.ui.paint;
 
+import com.openmason.engine.ui.abi.PaintAbi;
+
 import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
 import java.util.Arrays;
@@ -15,8 +17,7 @@ public final class Path extends NativeObject {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment v = Mp.copy(arena, Arrays.copyOf(verbs, verbCount));
             MemorySegment p = arena.allocateFrom(Mp.F32, Arrays.copyOf(points, pointFloats));
-            return new Path(Mp.object(
-                () -> (MemorySegment) Mp.PATH_CREATE.invokeExact(v, verbCount, p, pointFloats)));
+            return new Path(PaintAbi.mp_path_create(v, verbCount, p, pointFloats));
         }
     }
 }

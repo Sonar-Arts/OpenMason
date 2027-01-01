@@ -1,18 +1,16 @@
 package com.openmason.engine.rendering.particles;
 
+import com.openmason.engine.abi.ParticlesAbi;
+import com.openmason.engine.abi.ParticlesAbi.mfx_renderer_info;
 import com.openmason.engine.rendering.compute.ComputeKernel;
-import com.openmason.engine.rendering.particles.wire.ParticleApi;
 
 import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
 import java.lang.foreign.ValueLayout;
 
-import static com.openmason.engine.rendering.particles.wire.ParticleApi.I32;
-import static com.openmason.engine.rendering.particles.wire.ParticleApi.I64;
-
 /**
- * The GPU's side of a {@link ParticleRenderer}: it simulates the system's {@link ParticleEffect.Simulation#GPU GPU
- * effects} in compute kernels and draws them with the CPU's particles, sorted together where that shows (OM #100; the
+ * The GPU's side of a {@link ParticleRenderer}: it simulates the system's GPU
+ * effects in compute kernels and draws them with the CPU's particles, sorted together where that shows (OM #100; the
  * engine's {@code gpu_backend.hpp} says how). {@link ParticleRenderer#gpu()} has it once a system running GPU effects was
  * prepared; requires OpenGL 4.3 ({@link #isSupported()}).
  *
@@ -24,9 +22,6 @@ import static com.openmason.engine.rendering.particles.wire.ParticleApi.I64;
  * <p>Random numbers differ from the CPU backend, so the two match statistically. Render thread only.
  */
 public final class ParticleGpuBackend {
-
-    // mfx_renderer_info
-    private static final int GPU_BYTES = 24, ALIVE = 48, VISIBLE = 52, POOLS = 56, SPAWNS_DROPPED = 64;
 
     private final ParticleRenderer renderer;
     private final ParticleSystem system;
@@ -83,11 +78,7 @@ public final class ParticleGpuBackend {
     }
 
     private void volume(int x0, int y0, int z0, int sx, int sy, int sz, MemorySegment heights) {
-        try {
-            ParticleApi.check((int) ParticleApi.RENDERER_VOLUME.invokeExact(renderer.open(), x0, y0, z0, sx, sy, sz, heights));
-        } catch (Throwable t) {
-            throw ParticleApi.rethrow(t);
-        }
+        ParticleApi.check(ParticlesAbi.mfx_renderer_volume(renderer.open(), x0, y0, z0, sx, sy, sz, heights));
     }
 
     /**
@@ -111,36 +102,23 @@ public final class ParticleGpuBackend {
     }
 
     private void ground(double x0, double z0, float cell, int width, int depth, MemorySegment heights) {
-        try {
-            ParticleApi.check((int) ParticleApi.RENDERER_GROUND.invokeExact(renderer.open(), x0, z0, cell, width, depth,
-                    heights));
-        } catch (Throwable t) {
-            throw ParticleApi.rethrow(t);
-        }
+        ParticleApi.check(ParticlesAbi.mfx_renderer_ground(renderer.open(), x0, z0, cell, width, depth,
+                heights));
     }
 
     /** Live GPU particles as last read back (a few frames old). */
-    public int lastAlive() { return renderer.info().get(I32, ALIVE); }
+    public int lastAlive() { return mfx_renderer_info.get_gpu_alive(renderer.info()); }
     /** GPU particles that passed culling, as last read back (sorted together, the CPU batch is counted too). */
-    public int lastVisible() { return renderer.info().get(I32, VISIBLE); }
+    public int lastVisible() { return mfx_renderer_info.get_gpu_visible(renderer.info()); }
     /** Spawns the pools refused (no free slot, a full inbox), as last read back. */
-    public long spawnsDroppedTotal() { return renderer.info().get(I64, SPAWNS_DROPPED); }
+    public long spawnsDroppedTotal() { return mfx_renderer_info.get_gpu_spawns_dropped(renderer.info()); }
     /** Effects with a pool of their own. */
-    public int poolCount() { return renderer.info().get(I32, POOLS); }
+    public int poolCount() { return mfx_renderer_info.get_gpu_pools(renderer.info()); }
     /** Bytes of GPU memory held (pools, the merged sort, readbacks, collision data), tracked as {@code PARTICLES}. */
-    public long gpuBytes() { return renderer.info().get(I64, GPU_BYTES); }
-
-    /** The GLSL of one kernel of {@code effect}'s pool (debug views). */
-    public String poolSource(ParticleEffect effect, String kernel) {
-        return system.kernel(effect, kernel);
-    }
+    public long gpuBytes() { return mfx_renderer_info.get_gpu_bytes(renderer.info()); }
 
     /** Event records {@code effect}'s pool may write per frame now (grows after an overflow); 0 without a pool. */
     int eventCapacity(ParticleEffect effect) {
-        try {
-            return (int) ParticleApi.RENDERER_EVENTS.invokeExact(renderer.open(), system.id(effect));
-        } catch (Throwable t) {
-            throw ParticleApi.rethrow(t);
-        }
+        return ParticlesAbi.mfx_renderer_event_capacity(renderer.open(), system.id(effect));
     }
 }

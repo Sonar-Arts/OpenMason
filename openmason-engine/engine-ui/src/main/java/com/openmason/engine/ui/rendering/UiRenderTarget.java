@@ -3,8 +3,7 @@ package com.openmason.engine.ui.rendering;
 import java.util.Objects;
 
 /**
- * Where a Masonry frame is drawn: the render target/context contract shared by the game window,
- * an editor preview FBO and the CPU raster path.
+ * Where a Masonry frame is drawn: the game window or an offscreen framebuffer.
  *
  * <ul>
  *   <li><b>Units.</b> Canvas units are framebuffer pixels: (0, 0) is the top-left of the target
@@ -16,8 +15,7 @@ import java.util.Objects;
  *       {@code (ONE, ONE_MINUS_SRC_ALPHA)}.</li>
  *   <li><b>Origin.</b> How rows are stored. {@link Origin#BOTTOM_LEFT} is GL's natural order
  *       (default framebuffer; sample with V flipped). {@link Origin#TOP_LEFT} stores rows
- *       top-down, exactly like the CPU raster path, so an ImGui image uses UVs (0,0)-(1,1)
- *       for both preview paths.</li>
+ *       top-down, so a sampler uses UVs (0,0)-(1,1).</li>
  *   <li><b>Ownership.</b> The target is described, not owned: whoever created the framebuffer
  *       deletes it, after the renderer stopped using it.</li>
  * </ul>
@@ -56,11 +54,5 @@ public record UiRenderTarget(int framebufferId, int width, int height, float pix
 
     public UiRenderTarget withSize(int newWidth, int newHeight, float newPixelRatio) {
         return new UiRenderTarget(framebufferId, newWidth, newHeight, newPixelRatio, origin, policy);
-    }
-
-    /** True when a Skia surface built for {@code other} can draw this target unchanged. */
-    boolean sameSurface(UiRenderTarget other) {
-        return other != null && framebufferId == other.framebufferId && width == other.width
-                && height == other.height && origin == other.origin;
     }
 }

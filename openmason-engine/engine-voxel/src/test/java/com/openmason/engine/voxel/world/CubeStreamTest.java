@@ -45,8 +45,6 @@ class CubeStreamTest {
     @BeforeEach
     void setUp() {
         assumeTrue(CendaVoxelWorld.isAvailable(), () -> "Cenda voxel world unavailable: " + CendaVoxelWorld.unavailableReason());
-        assumeTrue(CubeStream.isAvailable() && CendaVoxelWorld.TEST_TOY_GENERATOR_CREATE != null,
-            "this Cenda library has no streamer (rebuild it)");
         generator = CubeStream.createTestGenerator(7);
     }
 
@@ -294,7 +292,6 @@ class CubeStreamTest {
 
     @Test
     void remeshCubeHandsOneMeshOutAgain() throws InterruptedException {
-        assumeTrue(CendaVoxelWorld.STREAM_REMESH_CUBE != null, "this Cenda library has no cv_stream_remesh_cube");
         try (CubeWorld world = newWorld()) {
             Seen seen = new Seen();
             try (CubeStream stream = CubeStream.create(world, null, generator, 4,
@@ -320,7 +317,6 @@ class CubeStreamTest {
 
     @Test
     void detailRadiusPicksTheMeshModePerCube() throws InterruptedException {
-        assumeTrue(CendaVoxelWorld.STREAM_SET_DETAIL_RADIUS != null, "this Cenda library has no detail radius");
         try (CubeWorld world = newWorld()) {
             Seen seen = new Seen();
             try (CubeStream stream = CubeStream.create(world, null, generator, 4,
@@ -436,7 +432,6 @@ class CubeStreamTest {
 
     @Test
     void nativeSurfaceFactory() {
-        assumeTrue(CendaVoxelWorld.WORLD_CREATE_WITH_GENERATOR != null, "this Cenda library has no native surface factory");
         try (CubeWorld world = newWorld()) {
             // Never-generated columns answer straight from the generator: the sea and the plateau differ.
             long sea = world.topY(-20 * 32, 0);

@@ -1,8 +1,8 @@
 #include "uidoc/texture_files.hpp"
 
-#include "core/instant.hpp"
 #include "core/log.hpp"
 #include "core/value.hpp"
+#include "omformat/container.hpp"
 #include "omformat/zip_archive.hpp"
 #include "uidoc/images.hpp"
 
@@ -85,43 +85,16 @@ const TextureContainer* container_of(std::string_view file_name, const Container
     return it == known.end() ? nullptr : &*it;
 }
 
-std::optional<std::string> unwrap_texture(const TextureContainer& c, const std::string& file) {
-    const auto content = content_of(c, file);
-    return content ? std::optional(text_of(content->entries[content->texture])) : std::nullopt;
-}
-
 std::optional<std::string> rewrap_texture(const TextureContainer& c, const std::string& file, const std::string& omt) {
     auto content = content_of(c, file);
     if (!content) return std::nullopt;
     set_at(content->fields, c.checksum, author::Bytes(omt).sha256());
-    set_at(content->fields, c.written, instant_now());
+    set_at(content->fields, c.written, cenda::omformat::container::instant_now());
     put_text(content->entries[content->manifest], write_json(content->fields));
     put_text(content->entries[content->texture], omt);
     content->entries[content->texture].precompressed = true;  // it is a ZIP itself
     const std::vector<std::byte> out = cenda::omformat::write_zip(content->entries);
     return std::string(reinterpret_cast<const char*>(out.data()), out.size());
-}
-
-std::string plain_texture(std::string bytes, const Containers& known) {
-    for (const TextureContainer& c : known) {
-        if (auto omt = unwrap_texture(c, bytes)) return std::move(*omt);
-    }
-    return bytes;
-}
-
-std::vector<std::string> extensions_of(const Containers& known) {
-    std::vector<std::string> out;
-    for (const TextureContainer& c : known) out.push_back(c.extension);
-    return out;
-}
-
-author::SizeOf texture_sizes(const Containers& known) {
-    return [known](const std::string& bytes) -> std::optional<author::Size> {
-        for (const TextureContainer& c : known) {
-            if (const auto omt = unwrap_texture(c, bytes)) return author::texture_size(*omt, nullptr);
-        }
-        return std::nullopt;
-    };
 }
 
 fs::path omt_source_for(const fs::path& container, const Containers& known) {

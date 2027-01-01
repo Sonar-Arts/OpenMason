@@ -1,7 +1,8 @@
 package com.openmason.engine.rendering.particles;
 
-import com.openmason.engine.rendering.particles.wire.ParticleApi;
+import com.openmason.engine.abi.ParticlesAbi;
 
+import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
 
 /**
@@ -34,8 +35,6 @@ public record ParticleShaderExtension(String glsl, boolean definesLight, boolean
 
     /** No extension: ambient lighting, the engine fog only. */
     public static final ParticleShaderExtension NONE = new ParticleShaderExtension("", false, false);
-
-    private static final int LIGHT = 1, COLOR = 2;
 
     public ParticleShaderExtension(String glsl, boolean definesLight, boolean definesColor) {
         this.glsl = glsl == null ? "" : glsl;
@@ -73,11 +72,11 @@ public record ParticleShaderExtension(String glsl, boolean definesLight, boolean
      * only those.
      */
     String source(String vertexShader) {
-        return ParticleApi.text(ParticleApi.take(arena -> {
+        ParticleApi.require();
+        try (Arena arena = Arena.ofConfined()) {
             MemorySegment vertex = vertexShader == null ? MemorySegment.NULL : arena.allocateFrom(vertexShader);
-            MemorySegment hooks = arena.allocateFrom(glsl);
-            int flags = (definesLight ? LIGHT : 0) | (definesColor ? COLOR : 0);
-            return (MemorySegment) ParticleApi.VERTEX_SOURCE.invokeExact(vertex, hooks, flags);
-        }));
+            int flags = (definesLight ? ParticlesAbi.MFX_HOOK_LIGHT : 0) | (definesColor ? ParticlesAbi.MFX_HOOK_COLOR : 0);
+            return ParticleApi.text(ParticleApi.take(ParticlesAbi.mfx_vertex_source(vertex, arena.allocateFrom(glsl), flags)));
+        }
     }
 }

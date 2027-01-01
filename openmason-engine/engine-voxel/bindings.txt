@@ -1,0 +1,8 @@
+# What Bindgen makes of the voxel headers of the engine's library (openmason-engine/bindgen/Bindgen.java, OpenMason #222).
+package com.openmason.engine.voxel.abi
+include ../cenda/native/kernels/include
+
+header cenda/voxel_world.h mason/terrain.h mason/stamp.h mason/tile_array.h mason/shadow.h
+
+# Short calls that take no lock and call nothing back; the collector waits for them.
+critical cv_cube_count cv_world_revision

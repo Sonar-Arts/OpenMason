@@ -7,6 +7,8 @@
 
 #include <functional>
 
+struct mp_gl_frame;
+
 namespace mason::editor {
 
 class UiSurface {
@@ -39,7 +41,7 @@ private:
 
     Path path_;
     std::unique_ptr<uidoc::RasterSurface> raster_;
-    mp_surface* gpu_ = nullptr;  // around `frame_`
+    mp_gl_frame* gpu_ = nullptr;  // on `frame_`
     bool uses_context_ = false;
     unsigned texture_ = 0, frame_ = 0, stencil_ = 0;
     int width_ = 0, height_ = 0, allocated_width_ = 0, allocated_height_ = 0;

@@ -1,15 +1,11 @@
 package com.openmason.engine.loop;
 
+import com.openmason.engine.abi.FixedStepAbi;
+import com.openmason.engine.abi.FixedStepAbi.mfs_step;
 import com.openmason.engine.cenda.NativeApi;
 
 import java.lang.foreign.Arena;
-import java.lang.foreign.FunctionDescriptor;
 import java.lang.foreign.MemorySegment;
-import java.lang.invoke.MethodHandle;
-
-import static java.lang.foreign.ValueLayout.ADDRESS;
-import static java.lang.foreign.ValueLayout.JAVA_INT;
-import static java.lang.foreign.ValueLayout.JAVA_LONG;
 
 /**
  * A simulation at its own rate: time goes in through {@link #advance}, whole ticks come out through {@link #consumeTick}. The binding of
@@ -17,17 +13,9 @@ import static java.lang.foreign.ValueLayout.JAVA_LONG;
  */
 public final class FixedStep {
 
-    /** Must equal {@code MFS_ABI_VERSION} in fixed_step.h (build-kernels.sh greps this spelling). */
-    static final int EXPECTED_ABI = 1;
+    private static final long STEP_BYTES = mfs_step.BYTES;
 
-    private static final long STEP_BYTES = 40;
-
-    private static final NativeApi API = NativeApi.open("Mason fixed step", "mfs_abi_version", EXPECTED_ABI);
-    private static final MethodHandle INIT = API.function("mfs_init", FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_LONG, JAVA_INT));
-    private static final MethodHandle ADVANCE = API.function("mfs_advance", FunctionDescriptor.of(JAVA_LONG, ADDRESS, JAVA_LONG));
-    private static final MethodHandle TAKE = API.function("mfs_take", FunctionDescriptor.of(JAVA_INT, ADDRESS));
-    private static final MethodHandle READY = API.function("mfs_ready", FunctionDescriptor.of(JAVA_INT, ADDRESS));
-    private static final MethodHandle RESTART = API.function("mfs_restart", FunctionDescriptor.ofVoid(ADDRESS, JAVA_LONG));
+    private static final NativeApi API = FixedStepAbi.API;
 
     private final MemorySegment step;
 
@@ -38,47 +26,27 @@ public final class FixedStep {
     public FixedStep(long periodNs, int maxCatchUpTicks) {
         API.require();
         step = Arena.ofAuto().allocate(STEP_BYTES, 8);
-        try {
-            if ((int) INIT.invokeExact(step, periodNs, maxCatchUpTicks) != 0) {
-                throw new IllegalArgumentException("a step of " + periodNs + " ns, " + maxCatchUpTicks + " ticks");
-            }
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
+        if (FixedStepAbi.mfs_init(step, periodNs, maxCatchUpTicks) != 0) {
+            throw new IllegalArgumentException("a step of " + periodNs + " ns, " + maxCatchUpTicks + " ticks");
         }
     }
 
     /** Adds the time since the last call and returns how many ticks were dropped. */
     public long advance(long nowNs) {
-        try {
-            return (long) ADVANCE.invokeExact(step, nowNs);
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        return FixedStepAbi.mfs_advance(step, nowNs);
     }
 
     /** Takes a tick; false when none waits. */
     public boolean consumeTick() {
-        try {
-            return (int) TAKE.invokeExact(step) != 0;
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        return FixedStepAbi.mfs_take(step) != 0;
     }
 
     public boolean hasPendingTick() {
-        try {
-            return (int) READY.invokeExact(step) != 0;
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        return FixedStepAbi.mfs_ready(step) != 0;
     }
 
     /** Nothing waits and the clock starts at {@code nowNs}: after a pause. */
     public void reset(long nowNs) {
-        try {
-            RESTART.invokeExact(step, nowNs);
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
+        FixedStepAbi.mfs_restart(step, nowNs);
     }
 }

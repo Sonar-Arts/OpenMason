@@ -1,0 +1,219 @@
+{
+ "picture.sbo": {
+  "manifest.json": "{\n \"version\": \"1.13\",\n \"objectId\": \"game:thing\",\n \"objectName\": \"Thing\",\n \"objectType\": \"item\",\n \"objectPack\": \"default\",\n \"checksum\": \"2cea274d0bedc39ec4ab6ba9e59ec889e3ed6fb56a1cf088a64d9b383378dc97\",\n \"checksumAlgorithm\": \"SHA-256\",\n \"author\": \"me\",\n \"description\": null,\n \"createdAt\": \"2026-01-01T00:00:00Z\",\n \"textureFile\": \"texture.omt\"\n}",
+  "texture.omt": "picture"
+ },
+ "model.sbo": {
+  "manifest.json": "{\n \"version\": \"1.13\",\n \"objectId\": \"game:thing\",\n \"objectName\": \"Thing\",\n \"objectType\": \"block\",\n \"objectPack\": \"default\",\n \"checksum\": \"9372c470eeadd5ecd9c3c74c2b3cb633f8e2f2fad799250a0f70d652b6b825e4\",\n \"checksumAlgorithm\": \"SHA-256\",\n \"author\": \"me\",\n \"description\": null,\n \"createdAt\": \"2026-01-01T00:00:00Z\",\n \"omoFile\": \"model.omo\",\n \"textureFile\": null,\n \"rendering\": {\n  \"renderLayer\": \" cutout \",\n  \"transparent\": true\n }\n}",
+  "model.omo": "model"
+ },
+ "mesh.sbo": {
+  "manifest.json": "{\n \"version\": \"1.13\",\n \"objectId\": \"game:thing\",\n \"objectName\": \"Thing\",\n \"objectType\": \"item\",\n \"objectPack\": \"default\",\n \"checksum\": \"2cea274d0bedc39ec4ab6ba9e59ec889e3ed6fb56a1cf088a64d9b383378dc97\",\n \"checksumAlgorithm\": \"SHA-256\",\n \"author\": \"me\",\n \"description\": null,\n \"createdAt\": \"2026-01-01T00:00:00Z\",\n \"textureFile\": \"texture.omt\",\n \"meshFile\": \"mesh.omo\",\n \"meshChecksum\": \"d30ca7a7a32bf5772dc5eb2a2e7bd35737eff795ad74f2479b359716b59abdfa\",\n \"defaultState\": \"empty\",\n \"states\": [\n  {\n   \"name\": \"empty\",\n   \"file\": \"states/empty/texture.omt\",\n   \"model\": false,\n   \"checksum\": \"2cea274d0bedc39ec4ab6ba9e59ec889e3ed6fb56a1cf088a64d9b383378dc97\",\n   \"meshFile\": \"states/empty/mesh.omo\",\n   \"meshChecksum\": \"d30ca7a7a32bf5772dc5eb2a2e7bd35737eff795ad74f2479b359716b59abdfa\"\n  },\n  {\n   \"name\": \"water\",\n   \"file\": \"states/water/texture.omt\",\n   \"model\": false,\n   \"checksum\": \"534c51e17770c9b7a5aa186bec09fd9470653e25f39651277bcc2fb1f620acd0\",\n   \"meshFile\": \"states/water/mesh.omo\",\n   \"meshChecksum\": \"d434fce4be557981f0332c4d483ce80bc8eceea6a698d20014f5bb5ba0598278\",\n   \"animation\": null\n  },\n  {\n   \"name\": \"milk\",\n   \"file\": \"states/milk/texture.omt\",\n   \"model\": false,\n   \"checksum\": \"wrong\"\n  }\n ]\n}",
+  "texture.omt": "picture",
+  "mesh.omo": "mesh",
+  "states/water/texture.omt": "wet",
+  "states/water/mesh.omo": "wet mesh",
+  "states/milk/texture.omt": "white"
+ },
+ "clips.sbo": {
+  "manifest.json": "{\n \"version\": \"1.13\",\n \"objectId\": \"game:thing\",\n \"objectName\": \"Thing\",\n \"objectType\": \"block\",\n \"objectPack\": \"default\",\n \"checksum\": \"9372c470eeadd5ecd9c3c74c2b3cb633f8e2f2fad799250a0f70d652b6b825e4\",\n \"checksumAlgorithm\": \"SHA-256\",\n \"author\": \"me\",\n \"description\": null,\n \"createdAt\": \"2026-01-01T00:00:00Z\",\n \"omoFile\": \"model.omo\",\n \"defaultState\": \"Closed\",\n \"states\": [\n  {\n   \"name\": \"Closed\",\n   \"file\": \"states/Closed/model.omo\",\n   \"model\": true,\n   \"checksum\": \"9372c470eeadd5ecd9c3c74c2b3cb633f8e2f2fad799250a0f70d652b6b825e4\",\n   \"animation\": {\n    \"file\": \"states/Closed/clip.omanim\",\n    \"checksum\": \"2a1db49adbe0e8281c0615f68e6829ddf9de3c315b8329481181ac65bea47e3b\",\n    \"clipName\": \"shut\",\n    \"duration\": 0.35,\n    \"fps\": 24,\n    \"loop\": false,\n    \"requiredParts\": [\n     \"a\",\n     null,\n     \"b\",\n     3\n    ]\n   }\n  },\n  {\n   \"name\": \"Open\",\n   \"file\": \"states/Open/model.omo\",\n   \"model\": true,\n   \"checksum\": \"2348f998744212575d85959674f9607ab26f67708a917157472832386337c904\",\n   \"animation\": {\n    \"file\": \"states/Open/clip.omanim\",\n    \"checksum\": \"2da977e917bcbc5ef3b51217c7882607dd49d8afdc04a2f90790f562ef287393\",\n    \"clipName\": null,\n    \"loop\": true\n   }\n  },\n  {\n   \"name\": \"Still\",\n   \"file\": \"states/Still/model.omo\",\n   \"model\": true,\n   \"checksum\": \"94e8566ddfc123edf115fcbb35a16973409d95e05e3deb7dc4a15a7af325a885\"\n  }\n ]\n}",
+  "model.omo": "model",
+  "states/Closed/clip.omanim": "shut",
+  "states/Open/model.omo": "open",
+  "states/Open/clip.omanim": "swing",
+  "states/Still/model.omo": "still"
+ },
+ "clip_usual_name.sbo": {
+  "manifest.json": "{\n \"version\": \"1.13\",\n \"objectId\": \"game:thing\",\n \"objectName\": \"Thing\",\n \"objectType\": \"block\",\n \"objectPack\": \"default\",\n \"checksum\": \"9372c470eeadd5ecd9c3c74c2b3cb633f8e2f2fad799250a0f70d652b6b825e4\",\n \"checksumAlgorithm\": \"SHA-256\",\n \"author\": \"me\",\n \"description\": null,\n \"createdAt\": \"2026-01-01T00:00:00Z\",\n \"omoFile\": \"model.omo\",\n \"defaultState\": \"a\",\n \"states\": [\n  {\n   \"name\": \"a\",\n   \"file\": \"x\",\n   \"model\": true,\n   \"animation\": {\n    \"duration\": \"1.5\"\n   }\n  }\n ]\n}",
+  "model.omo": "model",
+  "states/a/clip.omanim": "c"
+ },
+ "sounds.sbo": {
+  "manifest.json": "{\n \"version\": \"1.13\",\n \"objectId\": \"game:thing\",\n \"objectName\": \"Thing\",\n \"objectType\": \"item\",\n \"objectPack\": \"default\",\n \"checksum\": \"2cea274d0bedc39ec4ab6ba9e59ec889e3ed6fb56a1cf088a64d9b383378dc97\",\n \"checksumAlgorithm\": \"SHA-256\",\n \"author\": \"me\",\n \"description\": null,\n \"createdAt\": \"2026-01-01T00:00:00Z\",\n \"textureFile\": \"texture.omt\",\n \"sounds\": [\n  {\n   \"event\": \"step\",\n   \"file\": null,\n   \"checksum\": null,\n   \"resource\": \"/sounds/a.wav\",\n   \"volume\": 0.7,\n   \"pitchMin\": 0.1,\n   \"pitchMax\": 0.3,\n   \"variation\": true\n  },\n  {\n   \"event\": \"step\",\n   \"resource\": \"/sounds/a.wav\",\n   \"pitchMin\": 1.5\n  },\n  {\n   \"event\": \" \",\n   \"resource\": \"/a.wav\"\n  },\n  {\n   \"event\": \"x\"\n  },\n  {\n   \"event\": \"x\",\n   \"resource\": \"/a\",\n   \"file\": \"b\",\n   \"checksum\": \"\"\n  },\n  {\n   \"event\": \"hit\",\n   \"file\": \"sounds/hit_0.ogg\",\n   \"checksum\": \"1ae3d35454b6ddf204329a7ba8bcbbaf1b1efd8ab1b3df346fc83b0146caaf17\",\n   \"volume\": \"0.25\",\n   \"variation\": false,\n   \"pitchMax\": 0.5\n  },\n  {\n   \"event\": \"x\",\n   \"resource\": \"/a\",\n   \"volume\": 0\n  },\n  {\n   \"event\": \"x\",\n   \"resource\": \"/a\",\n   \"pitchMin\": -1\n  },\n  {\n   \"event\": \"x\",\n   \"file\": \"nowhere.wav\"\n  },\n  7,\n  {\n   \"event\": \"own event\",\n   \"resource\": \"/b.wav\",\n   \"variation\": \"true\",\n   \"bus\": \"feet\"\n  },\n  {\n   \"event\": 3,\n   \"resource\": \"/c.wav\",\n   \"variation\": \"no\"\n  }\n ]\n}",
+  "texture.omt": "picture",
+  "sounds/hit_0.ogg": "bang"
+ },
+ "fx.sbo": {
+  "manifest.json": "{\n \"version\": \"1.13\",\n \"objectId\": \"game:thing\",\n \"objectName\": \"Thing\",\n \"objectType\": \"item\",\n \"objectPack\": \"default\",\n \"checksum\": \"2cea274d0bedc39ec4ab6ba9e59ec889e3ed6fb56a1cf088a64d9b383378dc97\",\n \"checksumAlgorithm\": \"SHA-256\",\n \"author\": \"me\",\n \"description\": null,\n \"createdAt\": \"2026-01-01T00:00:00Z\",\n \"textureFile\": \"texture.omt\",\n \"fx\": [\n  {\n   \"event\": \"break\",\n   \"fx\": \"debris\",\n   \"offset\": [\n    0,\n    0.5,\n    0\n   ],\n   \"tintFromTexture\": true\n  },\n  {\n   \"event\": \"ambient\",\n   \"fx\": \"game:campfire\",\n   \"params\": {\n    \"intensity\": 0.6,\n    \"wind\": [\n     1,\n     0,\n     0.1\n    ],\n    \"tint\": [\n     1,\n     0.5,\n     0.25,\n     1\n    ],\n    \"one\": [\n     2\n    ]\n   }\n  },\n  {\n   \"event\": \"hit\",\n   \"fx\": \"x\",\n   \"offset\": [\n    1\n   ]\n  },\n  {\n   \"event\": \"hit\",\n   \"fx\": \"x\",\n   \"offset\": [\n    1,\n    \"2\",\n    3\n   ]\n  },\n  {\n   \"event\": \"hit\"\n  },\n  {\n   \"event\": \"\",\n   \"fx\": \"x\"\n  },\n  {\n   \"event\": \"hit\",\n   \"fx\": \"x\",\n   \"params\": {\n    \"a\": [\n     1,\n     2\n    ]\n   }\n  },\n  {\n   \"event\": \"hit\",\n   \"fx\": \"x\",\n   \"params\": [\n    1\n   ]\n  },\n  {\n   \"event\": \"hit\",\n   \"fx\": \"x\",\n   \"params\": {\n    \"a\": \"1\"\n   }\n  },\n  {\n   \"event\": \"hit\",\n   \"fx\": \"x\",\n   \"params\": {\n    \"  \": 1\n   }\n  },\n  \"no\",\n  {\n   \"event\": \"hit\",\n   \"fx\": \"last\",\n   \"offset\": null,\n   \"params\": null,\n   \"tintFromTexture\": null,\n   \"when\": \"wet\"\n  }\n ]\n}",
+  "texture.omt": "picture"
+ },
+ "no_sounds_left.sbo": {
+  "manifest.json": "{\n \"version\": \"1.13\",\n \"objectId\": \"game:thing\",\n \"objectName\": \"Thing\",\n \"objectType\": \"item\",\n \"objectPack\": \"default\",\n \"checksum\": \"2cea274d0bedc39ec4ab6ba9e59ec889e3ed6fb56a1cf088a64d9b383378dc97\",\n \"checksumAlgorithm\": \"SHA-256\",\n \"author\": \"me\",\n \"description\": null,\n \"createdAt\": \"2026-01-01T00:00:00Z\",\n \"textureFile\": \"texture.omt\",\n \"sounds\": [\n  {\n   \"event\": \"\"\n  }\n ],\n \"fx\": []\n}",
+  "texture.omt": "picture"
+ },
+ "extensions.sbo": {
+  "manifest.json": "{\"version\":\"1.13\",\"objectId\":\"game:a\",\"objectName\":\"\\u00c4pfel \\\"rot\\\"\",\"objectType\":\"Item\",\"objectPack\":\"p\",\"checksum\":\"2cea274d0bedc39ec4ab6ba9e59ec889e3ed6fb56a1cf088a64d9b383378dc97\",\"author\":\"me\",\"textureFile\":\"texture.omt\",\n \"extensions\" : {\"stonebreak:gameplay\": {\"gameProperties\":{\"numericId\":1007,\"hardness\":0.10,\"solid\":false,\"category\":\"FOOD\"}, \"dictionaries\":[\"#x:y\",\" \"]}, \"other:thing\":{\"z\":[1.50,1e3,-0.0,12345678901,true,null],\"a\":\"\\n\"}},\"mine\":{\"deep\":{\"er\":[]}},\"zero\":null}",
+  "texture.omt": "picture"
+ },
+ "older_fields.sbo": {
+  "manifest.json": "{\n \"version\": \"1.13\",\n \"objectId\": \"game:thing\",\n \"objectName\": \"Thing\",\n \"objectType\": \"item\",\n \"objectPack\": \"default\",\n \"checksum\": \"2cea274d0bedc39ec4ab6ba9e59ec889e3ed6fb56a1cf088a64d9b383378dc97\",\n \"checksumAlgorithm\": \"SHA-256\",\n \"author\": \"me\",\n \"description\": null,\n \"createdAt\": \"2026-01-01T00:00:00Z\",\n \"textureFile\": \"texture.omt\",\n \"gameProperties\": {\n  \"numericId\": 7,\n  \"renderLayer\": \"translucent\",\n  \"transparent\": true,\n  \"hardness\": 2\n },\n \"recipes\": null,\n \"drops\": {\n  \"default\": [\n   {\n    \"objectId\": \"game:b\",\n    \"min\": 1\n   }\n  ]\n },\n \"tool\": {\n  \"toolClass\": \"axe\",\n  \"tier\": 2,\n  \"materials\": [\n   \"wood\"\n  ]\n },\n \"mine\": 1\n}",
+  "texture.omt": "picture"
+ },
+ "older_and_newer.sbo": {
+  "manifest.json": "{\n \"version\": \"1.13\",\n \"objectId\": \"game:thing\",\n \"objectName\": \"Thing\",\n \"objectType\": \"item\",\n \"objectPack\": \"default\",\n \"checksum\": \"2cea274d0bedc39ec4ab6ba9e59ec889e3ed6fb56a1cf088a64d9b383378dc97\",\n \"checksumAlgorithm\": \"SHA-256\",\n \"author\": \"me\",\n \"description\": null,\n \"createdAt\": \"2026-01-01T00:00:00Z\",\n \"textureFile\": \"texture.omt\",\n \"tool\": {\n  \"toolClass\": \"axe\",\n  \"tier\": 2\n },\n \"extensions\": {\n  \"stonebreak:gameplay\": {\n   \"weapon\": {\n    \"group\": \"a\",\n    \"damageType\": \"b\",\n    \"dice\": \"1d4\",\n    \"swingSeconds\": 0.5\n   }\n  }\n }\n}",
+  "texture.omt": "picture"
+ },
+ "empty_extension.sbo": {
+  "manifest.json": "{\n \"version\": \"1.13\",\n \"objectId\": \"game:thing\",\n \"objectName\": \"Thing\",\n \"objectType\": \"item\",\n \"objectPack\": \"default\",\n \"checksum\": \"2cea274d0bedc39ec4ab6ba9e59ec889e3ed6fb56a1cf088a64d9b383378dc97\",\n \"checksumAlgorithm\": \"SHA-256\",\n \"author\": \"me\",\n \"description\": null,\n \"createdAt\": \"2026-01-01T00:00:00Z\",\n \"textureFile\": \"texture.omt\",\n \"tool\": {\n  \"toolClass\": \"axe\",\n  \"tier\": 2\n },\n \"extensions\": {\n  \"stonebreak:gameplay\": null\n }\n}",
+  "texture.omt": "picture"
+ },
+ "wrong_checksum.sbo": {
+  "manifest.json": "{\n \"version\": \"1.13\",\n \"objectId\": \"game:thing\",\n \"objectName\": \"Thing\",\n \"objectType\": \"item\",\n \"objectPack\": \"default\",\n \"checksum\": \"abc\",\n \"checksumAlgorithm\": \"SHA-256\",\n \"author\": \"me\",\n \"description\": null,\n \"createdAt\": \"2026-01-01T00:00:00Z\",\n \"textureFile\": \"texture.omt\"\n}",
+  "texture.omt": "picture"
+ },
+ "upper_checksum.sbo": {
+  "manifest.json": "{\n \"version\": \"1.13\",\n \"objectId\": \"game:thing\",\n \"objectName\": \"Thing\",\n \"objectType\": \"item\",\n \"objectPack\": \"default\",\n \"checksum\": \"2CEA274D0BEDC39EC4AB6BA9E59EC889E3ED6FB56A1CF088A64D9B383378DC97\",\n \"checksumAlgorithm\": \"SHA-256\",\n \"author\": \"me\",\n \"description\": null,\n \"createdAt\": \"2026-01-01T00:00:00Z\",\n \"textureFile\": \"texture.omt\"\n}",
+  "texture.omt": "picture"
+ },
+ "numbers_as_texts.sbo": {
+  "manifest.json": "{\n \"version\": 1.5,\n \"objectId\": \"game:thing\",\n \"objectName\": 12,\n \"objectType\": \"item\",\n \"objectPack\": \"default\",\n \"checksum\": \"2cea274d0bedc39ec4ab6ba9e59ec889e3ed6fb56a1cf088a64d9b383378dc97\",\n \"checksumAlgorithm\": \"SHA-256\",\n \"author\": true,\n \"description\": null,\n \"createdAt\": \"2026-01-01T00:00:00Z\",\n \"textureFile\": \"texture.omt\"\n}",
+  "texture.omt": "picture"
+ },
+ "refused_no_manifest.sbo": {
+  "texture.omt": "picture"
+ },
+ "refused_no_content.sbo": {
+  "manifest.json": "{\n \"version\": \"1.13\",\n \"objectId\": \"game:thing\",\n \"objectName\": \"Thing\",\n \"objectType\": \"item\",\n \"objectPack\": \"default\",\n \"checksum\": \"2cea274d0bedc39ec4ab6ba9e59ec889e3ed6fb56a1cf088a64d9b383378dc97\",\n \"checksumAlgorithm\": \"SHA-256\",\n \"author\": \"me\",\n \"description\": null,\n \"createdAt\": \"2026-01-01T00:00:00Z\",\n \"textureFile\": \"texture.omt\"\n}"
+ },
+ "refused_both.sbo": {
+  "manifest.json": "{\n \"version\": \"1.13\",\n \"objectId\": \"game:thing\",\n \"objectName\": \"Thing\",\n \"objectType\": \"block\",\n \"objectPack\": \"default\",\n \"checksum\": \"9372c470eeadd5ecd9c3c74c2b3cb633f8e2f2fad799250a0f70d652b6b825e4\",\n \"checksumAlgorithm\": \"SHA-256\",\n \"author\": \"me\",\n \"description\": null,\n \"createdAt\": \"2026-01-01T00:00:00Z\",\n \"textureFile\": \"texture.omt\",\n \"omoFile\": \"model.omo\"\n}",
+  "texture.omt": "picture",
+  "model.omo": "model"
+ },
+ "refused_neither.sbo": {
+  "manifest.json": "{\n \"version\": \"1.13\",\n \"objectId\": \"game:thing\",\n \"objectName\": \"Thing\",\n \"objectType\": \"item\",\n \"objectPack\": \"default\",\n \"checksum\": \"2cea274d0bedc39ec4ab6ba9e59ec889e3ed6fb56a1cf088a64d9b383378dc97\",\n \"checksumAlgorithm\": \"SHA-256\",\n \"author\": \"me\",\n \"description\": null,\n \"createdAt\": \"2026-01-01T00:00:00Z\"\n}",
+  "texture.omt": "picture"
+ },
+ "refused_blank.sbo": {
+  "manifest.json": "{\n \"version\": \"1.13\",\n \"objectId\": \"game:thing\",\n \"objectName\": \"Thing\",\n \"objectType\": \"item\",\n \"objectPack\": \"default\",\n \"checksum\": \"2cea274d0bedc39ec4ab6ba9e59ec889e3ed6fb56a1cf088a64d9b383378dc97\",\n \"checksumAlgorithm\": \"SHA-256\",\n \"author\": \"me\",\n \"description\": null,\n \"createdAt\": \"2026-01-01T00:00:00Z\",\n \"omoFile\": \" \"\n}",
+  "model.omo": "model"
+ },
+ "refused_no_default.sbo": {
+  "manifest.json": "{\n \"version\": \"1.13\",\n \"objectId\": \"game:thing\",\n \"objectName\": \"Thing\",\n \"objectType\": \"item\",\n \"objectPack\": \"default\",\n \"checksum\": \"2cea274d0bedc39ec4ab6ba9e59ec889e3ed6fb56a1cf088a64d9b383378dc97\",\n \"checksumAlgorithm\": \"SHA-256\",\n \"author\": \"me\",\n \"description\": null,\n \"createdAt\": \"2026-01-01T00:00:00Z\",\n \"textureFile\": \"texture.omt\",\n \"states\": [\n  {\n   \"name\": \"a\",\n   \"file\": \"x\",\n   \"checksum\": \"\"\n  }\n ]\n}",
+  "texture.omt": "picture"
+ },
+ "refused_unknown_default.sbo": {
+  "manifest.json": "{\n \"version\": \"1.13\",\n \"objectId\": \"game:thing\",\n \"objectName\": \"Thing\",\n \"objectType\": \"item\",\n \"objectPack\": \"default\",\n \"checksum\": \"2cea274d0bedc39ec4ab6ba9e59ec889e3ed6fb56a1cf088a64d9b383378dc97\",\n \"checksumAlgorithm\": \"SHA-256\",\n \"author\": \"me\",\n \"description\": null,\n \"createdAt\": \"2026-01-01T00:00:00Z\",\n \"textureFile\": \"texture.omt\",\n \"defaultState\": \"b\",\n \"states\": [\n  {\n   \"name\": \"a\",\n   \"file\": \"x\",\n   \"checksum\": \"\"\n  }\n ]\n}",
+  "texture.omt": "picture"
+ },
+ "refused_twice.sbo": {
+  "manifest.json": "{\n \"version\": \"1.13\",\n \"objectId\": \"game:thing\",\n \"objectName\": \"Thing\",\n \"objectType\": \"item\",\n \"objectPack\": \"default\",\n \"checksum\": \"2cea274d0bedc39ec4ab6ba9e59ec889e3ed6fb56a1cf088a64d9b383378dc97\",\n \"checksumAlgorithm\": \"SHA-256\",\n \"author\": \"me\",\n \"description\": null,\n \"createdAt\": \"2026-01-01T00:00:00Z\",\n \"textureFile\": \"texture.omt\",\n \"defaultState\": \"a\",\n \"states\": [\n  {\n   \"name\": \"a\",\n   \"file\": \"x\",\n   \"checksum\": \"\"\n  },\n  {\n   \"name\": \"a\",\n   \"file\": \"x\",\n   \"checksum\": \"\"\n  }\n ]\n}",
+  "texture.omt": "picture"
+ },
+ "refused_state_without_entry.sbo": {
+  "manifest.json": "{\n \"version\": \"1.13\",\n \"objectId\": \"game:thing\",\n \"objectName\": \"Thing\",\n \"objectType\": \"item\",\n \"objectPack\": \"default\",\n \"checksum\": \"2cea274d0bedc39ec4ab6ba9e59ec889e3ed6fb56a1cf088a64d9b383378dc97\",\n \"checksumAlgorithm\": \"SHA-256\",\n \"author\": \"me\",\n \"description\": null,\n \"createdAt\": \"2026-01-01T00:00:00Z\",\n \"textureFile\": \"texture.omt\",\n \"defaultState\": \"a\",\n \"states\": [\n  {\n   \"name\": \"a\",\n   \"file\": \"x\",\n   \"checksum\": \"\"\n  },\n  {\n   \"name\": \"b\",\n   \"file\": \"y\",\n   \"checksum\": \"\"\n  }\n ]\n}",
+  "texture.omt": "picture"
+ },
+ "refused_state_of_another_kind.sbo": {
+  "manifest.json": "{\n \"version\": \"1.13\",\n \"objectId\": \"game:thing\",\n \"objectName\": \"Thing\",\n \"objectType\": \"item\",\n \"objectPack\": \"default\",\n \"checksum\": \"2cea274d0bedc39ec4ab6ba9e59ec889e3ed6fb56a1cf088a64d9b383378dc97\",\n \"checksumAlgorithm\": \"SHA-256\",\n \"author\": \"me\",\n \"description\": null,\n \"createdAt\": \"2026-01-01T00:00:00Z\",\n \"textureFile\": \"texture.omt\",\n \"defaultState\": \"a\",\n \"states\": [\n  {\n   \"name\": \"a\",\n   \"file\": \"x\",\n   \"checksum\": \"\",\n   \"model\": true\n  }\n ]\n}",
+  "texture.omt": "picture"
+ },
+ "refused_no_clip.sbo": {
+  "manifest.json": "{\n \"version\": \"1.13\",\n \"objectId\": \"game:thing\",\n \"objectName\": \"Thing\",\n \"objectType\": \"block\",\n \"objectPack\": \"default\",\n \"checksum\": \"9372c470eeadd5ecd9c3c74c2b3cb633f8e2f2fad799250a0f70d652b6b825e4\",\n \"checksumAlgorithm\": \"SHA-256\",\n \"author\": \"me\",\n \"description\": null,\n \"createdAt\": \"2026-01-01T00:00:00Z\",\n \"omoFile\": \"model.omo\",\n \"defaultState\": \"a\",\n \"states\": [\n  {\n   \"name\": \"a\",\n   \"file\": \"x\",\n   \"model\": true,\n   \"checksum\": \"\",\n   \"animation\": {\n    \"file\": \"y\",\n    \"checksum\": \"\"\n   }\n  }\n ]\n}",
+  "model.omo": "model"
+ },
+ "refused_no_mesh.sbo": {
+  "manifest.json": "{\n \"version\": \"1.13\",\n \"objectId\": \"game:thing\",\n \"objectName\": \"Thing\",\n \"objectType\": \"item\",\n \"objectPack\": \"default\",\n \"checksum\": \"2cea274d0bedc39ec4ab6ba9e59ec889e3ed6fb56a1cf088a64d9b383378dc97\",\n \"checksumAlgorithm\": \"SHA-256\",\n \"author\": \"me\",\n \"description\": null,\n \"createdAt\": \"2026-01-01T00:00:00Z\",\n \"textureFile\": \"texture.omt\",\n \"meshFile\": \"mesh.omo\"\n}",
+  "texture.omt": "picture"
+ },
+ "refused_no_sample.sbo": {
+  "manifest.json": "{\n \"version\": \"1.13\",\n \"objectId\": \"game:thing\",\n \"objectName\": \"Thing\",\n \"objectType\": \"item\",\n \"objectPack\": \"default\",\n \"checksum\": \"2cea274d0bedc39ec4ab6ba9e59ec889e3ed6fb56a1cf088a64d9b383378dc97\",\n \"checksumAlgorithm\": \"SHA-256\",\n \"author\": \"me\",\n \"description\": null,\n \"createdAt\": \"2026-01-01T00:00:00Z\",\n \"textureFile\": \"texture.omt\",\n \"sounds\": [\n  {\n   \"event\": \"hit\",\n   \"file\": \"sounds/a.wav\",\n   \"checksum\": \"\"\n  }\n ]\n}",
+  "texture.omt": "picture"
+ },
+ "refused_no_id.sbo": {
+  "manifest.json": "{\n \"version\": \"1.13\",\n \"objectName\": \"Thing\",\n \"objectType\": \"item\",\n \"objectPack\": \"default\",\n \"checksum\": \"2cea274d0bedc39ec4ab6ba9e59ec889e3ed6fb56a1cf088a64d9b383378dc97\",\n \"checksumAlgorithm\": \"SHA-256\",\n \"author\": \"me\",\n \"description\": null,\n \"createdAt\": \"2026-01-01T00:00:00Z\",\n \"textureFile\": \"texture.omt\"\n}",
+  "texture.omt": "picture"
+ },
+ "refused_broken_json.sbo": {
+  "manifest.json": "{\"version\": ",
+  "texture.omt": "picture"
+ },
+ "cow.sbe": {
+  "manifest.json": "{\n \"version\": \"1.7\",\n \"objectId\": \"game:cow\",\n \"objectName\": \"Cow\",\n \"entityType\": \"mob\",\n \"objectPack\": \"default\",\n \"checksum\": \"9372c470eeadd5ecd9c3c74c2b3cb633f8e2f2fad799250a0f70d652b6b825e4\",\n \"checksumAlgorithm\": \"SHA-256\",\n \"author\": \"me\",\n \"description\": \"Moo.\",\n \"createdAt\": \"2026-01-01T00:00:00Z\",\n \"omoFile\": \"model.omo\",\n \"states\": [\n  {\n   \"name\": \"idle\",\n   \"model\": null,\n   \"animation\": {\n    \"file\": \"states/idle/clip.omanim\",\n    \"checksum\": \"4fb62348858c2f6fbd6db27fa4c11edd8559119869d1034e2bd3390fd92b1a04\",\n    \"clipName\": \"Idle\",\n    \"duration\": 2,\n    \"fps\": 30,\n    \"loop\": true,\n    \"requiredParts\": [\n     \"leg\"\n    ]\n   }\n  },\n  {\n   \"name\": \"grazing\",\n   \"model\": {\n    \"file\": \"states/grazing/model.omo\",\n    \"checksum\": \"90038b3e25c48431c63783efbd804d1f373547f7d29d1e7b1f58bbe734cb2502\"\n   },\n   \"animation\": null\n  },\n  {\n   \"name\": \"bare\"\n  }\n ],\n \"variants\": [\n  {\n   \"name\": \"angus\",\n   \"model\": {\n    \"file\": \"variants/angus/model.omo\",\n    \"checksum\": \"c006c7e3ab14d686f63524136f1ec7c5e553d839bc01c851e4dc9de2bdbfc589\"\n   }\n  },\n  {\n   \"name\": \"plain\",\n   \"model\": null\n  }\n ],\n \"character\": {\n  \"file\": \"character.omchar\",\n  \"checksum\": \"d6d31104d1be4c4d10489ef907c229ab0aa157d057975e728406010142f5f79c\"\n },\n \"sounds\": [\n  {\n   \"event\": \"hurt\",\n   \"file\": \"sounds/hurt_0.wav\",\n   \"checksum\": \"47dfae9288abf3d5d2252abfb0bd6ac9662637d646e6df9d5d274bc336e27abc\",\n   \"volume\": 1.0,\n   \"pitchMin\": 0.9,\n   \"pitchMax\": 1.1,\n   \"variation\": true\n  }\n ],\n \"fx\": [\n  {\n   \"event\": \"death\",\n   \"fx\": \"poof\"\n  }\n ],\n \"herd\": {\n  \"size\": 4\n }\n}",
+  "model.omo": "model",
+  "states/idle/clip.omanim": "idle",
+  "states/grazing/model.omo": "bent",
+  "variants/angus/model.omo": "black",
+  "character.omchar": "bones",
+  "sounds/hurt_0.wav": "moo"
+ },
+ "small.sbe": {
+  "manifest.json": "{\n \"version\": \"1.7\",\n \"objectId\": \"game:cow\",\n \"objectName\": \"Cow\",\n \"entityType\": \"mob\",\n \"objectPack\": \"default\",\n \"checksum\": \"9372c470eeadd5ecd9c3c74c2b3cb633f8e2f2fad799250a0f70d652b6b825e4\",\n \"checksumAlgorithm\": \"SHA-256\",\n \"author\": \"me\"\n}",
+  "model.omo": "model"
+ },
+ "other_name.sbe": {
+  "manifest.json": "{\n \"version\": \"1.7\",\n \"objectId\": \"game:cow\",\n \"objectName\": \"Cow\",\n \"entityType\": \"mob\",\n \"objectPack\": \"default\",\n \"checksum\": \"9372c470eeadd5ecd9c3c74c2b3cb633f8e2f2fad799250a0f70d652b6b825e4\",\n \"checksumAlgorithm\": \"SHA-256\",\n \"author\": \"me\",\n \"description\": \"Moo.\",\n \"createdAt\": \"2026-01-01T00:00:00Z\",\n \"omoFile\": \"body.omo\"\n}",
+  "body.omo": "model"
+ },
+ "refused_checksum.sbe": {
+  "manifest.json": "{\n \"version\": \"1.7\",\n \"objectId\": \"game:cow\",\n \"objectName\": \"Cow\",\n \"entityType\": \"mob\",\n \"objectPack\": \"default\",\n \"checksum\": \"abc\",\n \"checksumAlgorithm\": \"SHA-256\",\n \"author\": \"me\",\n \"description\": \"Moo.\",\n \"createdAt\": \"2026-01-01T00:00:00Z\",\n \"omoFile\": \"model.omo\"\n}",
+  "model.omo": "model"
+ },
+ "refused_no_model.sbe": {
+  "manifest.json": "{\n \"version\": \"1.7\",\n \"objectId\": \"game:cow\",\n \"objectName\": \"Cow\",\n \"entityType\": \"mob\",\n \"objectPack\": \"default\",\n \"checksum\": \"9372c470eeadd5ecd9c3c74c2b3cb633f8e2f2fad799250a0f70d652b6b825e4\",\n \"checksumAlgorithm\": \"SHA-256\",\n \"author\": \"me\",\n \"description\": \"Moo.\",\n \"createdAt\": \"2026-01-01T00:00:00Z\",\n \"omoFile\": \"model.omo\"\n}"
+ },
+ "refused_no_clip.sbe": {
+  "manifest.json": "{\n \"version\": \"1.7\",\n \"objectId\": \"game:cow\",\n \"objectName\": \"Cow\",\n \"entityType\": \"mob\",\n \"objectPack\": \"default\",\n \"checksum\": \"9372c470eeadd5ecd9c3c74c2b3cb633f8e2f2fad799250a0f70d652b6b825e4\",\n \"checksumAlgorithm\": \"SHA-256\",\n \"author\": \"me\",\n \"description\": \"Moo.\",\n \"createdAt\": \"2026-01-01T00:00:00Z\",\n \"omoFile\": \"model.omo\",\n \"states\": [\n  {\n   \"name\": \"a\",\n   \"animation\": {\n    \"file\": \"x\",\n    \"checksum\": \"a1fce4363854ff888cff4b8e7875d600c2682390412a8cf79b37d0b11148b0fa\"\n   }\n  }\n ]\n}",
+  "model.omo": "model"
+ },
+ "refused_clip_checksum.sbe": {
+  "manifest.json": "{\n \"version\": \"1.7\",\n \"objectId\": \"game:cow\",\n \"objectName\": \"Cow\",\n \"entityType\": \"mob\",\n \"objectPack\": \"default\",\n \"checksum\": \"9372c470eeadd5ecd9c3c74c2b3cb633f8e2f2fad799250a0f70d652b6b825e4\",\n \"checksumAlgorithm\": \"SHA-256\",\n \"author\": \"me\",\n \"description\": \"Moo.\",\n \"createdAt\": \"2026-01-01T00:00:00Z\",\n \"omoFile\": \"model.omo\",\n \"states\": [\n  {\n   \"name\": \"a\",\n   \"animation\": {\n    \"file\": \"x\",\n    \"checksum\": \"0\"\n   }\n  }\n ]\n}",
+  "model.omo": "model",
+  "x": "y"
+ },
+ "refused_clip_without_file.sbe": {
+  "manifest.json": "{\n \"version\": \"1.7\",\n \"objectId\": \"game:cow\",\n \"objectName\": \"Cow\",\n \"entityType\": \"mob\",\n \"objectPack\": \"default\",\n \"checksum\": \"9372c470eeadd5ecd9c3c74c2b3cb633f8e2f2fad799250a0f70d652b6b825e4\",\n \"checksumAlgorithm\": \"SHA-256\",\n \"author\": \"me\",\n \"description\": \"Moo.\",\n \"createdAt\": \"2026-01-01T00:00:00Z\",\n \"omoFile\": \"model.omo\",\n \"states\": [\n  {\n   \"name\": \"a\",\n   \"animation\": {\n    \"checksum\": \"0\"\n   }\n  }\n ]\n}",
+  "model.omo": "model"
+ },
+ "refused_no_override.sbe": {
+  "manifest.json": "{\n \"version\": \"1.7\",\n \"objectId\": \"game:cow\",\n \"objectName\": \"Cow\",\n \"entityType\": \"mob\",\n \"objectPack\": \"default\",\n \"checksum\": \"9372c470eeadd5ecd9c3c74c2b3cb633f8e2f2fad799250a0f70d652b6b825e4\",\n \"checksumAlgorithm\": \"SHA-256\",\n \"author\": \"me\",\n \"description\": \"Moo.\",\n \"createdAt\": \"2026-01-01T00:00:00Z\",\n \"omoFile\": \"model.omo\",\n \"states\": [\n  {\n   \"name\": \"a\",\n   \"model\": {\n    \"file\": \"x\",\n    \"checksum\": \"a1fce4363854ff888cff4b8e7875d600c2682390412a8cf79b37d0b11148b0fa\"\n   }\n  }\n ]\n}",
+  "model.omo": "model"
+ },
+ "refused_no_variant.sbe": {
+  "manifest.json": "{\n \"version\": \"1.7\",\n \"objectId\": \"game:cow\",\n \"objectName\": \"Cow\",\n \"entityType\": \"mob\",\n \"objectPack\": \"default\",\n \"checksum\": \"9372c470eeadd5ecd9c3c74c2b3cb633f8e2f2fad799250a0f70d652b6b825e4\",\n \"checksumAlgorithm\": \"SHA-256\",\n \"author\": \"me\",\n \"description\": \"Moo.\",\n \"createdAt\": \"2026-01-01T00:00:00Z\",\n \"omoFile\": \"model.omo\",\n \"variants\": [\n  {\n   \"name\": \"a\",\n   \"model\": {\n    \"file\": \"x\",\n    \"checksum\": \"a1fce4363854ff888cff4b8e7875d600c2682390412a8cf79b37d0b11148b0fa\"\n   }\n  }\n ]\n}",
+  "model.omo": "model"
+ },
+ "refused_no_name.sbe": {
+  "manifest.json": "{\n \"version\": \"1.7\",\n \"objectId\": \"game:cow\",\n \"objectName\": \"Cow\",\n \"entityType\": \"mob\",\n \"objectPack\": \"default\",\n \"checksum\": \"9372c470eeadd5ecd9c3c74c2b3cb633f8e2f2fad799250a0f70d652b6b825e4\",\n \"checksumAlgorithm\": \"SHA-256\",\n \"author\": \"me\",\n \"description\": \"Moo.\",\n \"createdAt\": \"2026-01-01T00:00:00Z\",\n \"omoFile\": \"model.omo\",\n \"states\": [\n  {\n   \"model\": null\n  }\n ]\n}",
+  "model.omo": "model"
+ },
+ "refused_no_sample.sbe": {
+  "manifest.json": "{\n \"version\": \"1.7\",\n \"objectId\": \"game:cow\",\n \"objectName\": \"Cow\",\n \"entityType\": \"mob\",\n \"objectPack\": \"default\",\n \"checksum\": \"9372c470eeadd5ecd9c3c74c2b3cb633f8e2f2fad799250a0f70d652b6b825e4\",\n \"checksumAlgorithm\": \"SHA-256\",\n \"author\": \"me\",\n \"description\": \"Moo.\",\n \"createdAt\": \"2026-01-01T00:00:00Z\",\n \"omoFile\": \"model.omo\",\n \"sounds\": [\n  {\n   \"event\": \"a\",\n   \"file\": \"x\",\n   \"checksum\": \"0\"\n  }\n ]\n}",
+  "model.omo": "model"
+ },
+ "refused_sample_checksum.sbe": {
+  "manifest.json": "{\n \"version\": \"1.7\",\n \"objectId\": \"game:cow\",\n \"objectName\": \"Cow\",\n \"entityType\": \"mob\",\n \"objectPack\": \"default\",\n \"checksum\": \"9372c470eeadd5ecd9c3c74c2b3cb633f8e2f2fad799250a0f70d652b6b825e4\",\n \"checksumAlgorithm\": \"SHA-256\",\n \"author\": \"me\",\n \"description\": \"Moo.\",\n \"createdAt\": \"2026-01-01T00:00:00Z\",\n \"omoFile\": \"model.omo\",\n \"sounds\": [\n  {\n   \"event\": \"a\",\n   \"file\": \"x\",\n   \"checksum\": \"0\"\n  }\n ]\n}",
+  "model.omo": "model",
+  "x": "y"
+ },
+ "refused_no_character.sbe": {
+  "manifest.json": "{\n \"version\": \"1.7\",\n \"objectId\": \"game:cow\",\n \"objectName\": \"Cow\",\n \"entityType\": \"mob\",\n \"objectPack\": \"default\",\n \"checksum\": \"9372c470eeadd5ecd9c3c74c2b3cb633f8e2f2fad799250a0f70d652b6b825e4\",\n \"checksumAlgorithm\": \"SHA-256\",\n \"author\": \"me\",\n \"description\": \"Moo.\",\n \"createdAt\": \"2026-01-01T00:00:00Z\",\n \"omoFile\": \"model.omo\",\n \"character\": {\n  \"file\": \"x\",\n  \"checksum\": \"a1fce4363854ff888cff4b8e7875d600c2682390412a8cf79b37d0b11148b0fa\"\n }\n}",
+  "model.omo": "model"
+ },
+ "refused_character_checksum.sbe": {
+  "manifest.json": "{\n \"version\": \"1.7\",\n \"objectId\": \"game:cow\",\n \"objectName\": \"Cow\",\n \"entityType\": \"mob\",\n \"objectPack\": \"default\",\n \"checksum\": \"9372c470eeadd5ecd9c3c74c2b3cb633f8e2f2fad799250a0f70d652b6b825e4\",\n \"checksumAlgorithm\": \"SHA-256\",\n \"author\": \"me\",\n \"description\": \"Moo.\",\n \"createdAt\": \"2026-01-01T00:00:00Z\",\n \"omoFile\": \"model.omo\",\n \"character\": {\n  \"file\": \"x\",\n  \"checksum\": \"0\"\n }\n}",
+  "model.omo": "model",
+  "x": "y"
+ },
+ "refused_no_manifest.sbe": {
+  "model.omo": "model"
+ },
+ "picture.sbt": {
+  "manifest.json": "{\n \"version\": \"1.0\",\n \"textureId\": \"game:tex\",\n \"textureName\": \"Tex\",\n \"textureType\": \"ui\",\n \"texturePack\": \"default\",\n \"checksum\": \"2cea274d0bedc39ec4ab6ba9e59ec889e3ed6fb56a1cf088a64d9b383378dc97\",\n \"checksumAlgorithm\": \"SHA-256\",\n \"author\": \"me\",\n \"description\": \"A picture.\",\n \"createdAt\": \"2026-01-01T00:00:00Z\",\n \"omtFile\": \"texture.omt\"\n}",
+  "texture.omt": "picture"
+ },
+ "without_author.sbt": {
+  "manifest.json": "{\n \"version\": \"1.0\",\n \"textureId\": \"game:tex\",\n \"textureName\": \"Tex\",\n \"textureType\": \"ui\",\n \"texturePack\": \"default\",\n \"checksum\": \"2cea274d0bedc39ec4ab6ba9e59ec889e3ed6fb56a1cf088a64d9b383378dc97\",\n \"checksumAlgorithm\": \"SHA-256\",\n \"description\": \"A picture.\",\n \"createdAt\": \"2026-01-01T00:00:00Z\",\n \"omtFile\": \"texture.omt\"\n}",
+  "texture.omt": "picture"
+ },
+ "wrong_checksum.sbt": {
+  "manifest.json": "{\n \"version\": \"1.0\",\n \"textureId\": \"game:tex\",\n \"textureName\": \"Tex\",\n \"textureType\": \"ui\",\n \"texturePack\": \"default\",\n \"checksum\": \"0\",\n \"checksumAlgorithm\": \"SHA-256\",\n \"author\": \"me\",\n \"description\": \"A picture.\",\n \"createdAt\": \"2026-01-01T00:00:00Z\",\n \"omtFile\": \"texture.omt\"\n}",
+  "texture.omt": "picture"
+ },
+ "refused_no_manifest.sbt": {
+  "texture.omt": "picture"
+ },
+ "refused_no_picture.sbt": {
+  "manifest.json": "{\n \"version\": \"1.0\",\n \"textureId\": \"game:tex\",\n \"textureName\": \"Tex\",\n \"textureType\": \"ui\",\n \"texturePack\": \"default\",\n \"checksum\": \"2cea274d0bedc39ec4ab6ba9e59ec889e3ed6fb56a1cf088a64d9b383378dc97\",\n \"checksumAlgorithm\": \"SHA-256\",\n \"author\": \"me\",\n \"description\": \"A picture.\",\n \"createdAt\": \"2026-01-01T00:00:00Z\",\n \"omtFile\": \"texture.omt\"\n}"
+ }
+}

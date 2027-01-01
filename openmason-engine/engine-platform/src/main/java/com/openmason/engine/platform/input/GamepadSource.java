@@ -1,7 +1,8 @@
 package com.openmason.engine.platform.input;
 
-import com.openmason.engine.cenda.NativeApi;
 import com.openmason.engine.platform.MasonPlatform;
+import com.openmason.engine.platform.abi.PlatformAbi;
+import com.openmason.engine.platform.abi.PlatformAbi.mpl_pads;
 
 import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
@@ -22,13 +23,8 @@ public final class GamepadSource {
     /** Tells {@code sink} which buttons changed since the last poll. */
     public void poll(Sink sink) {
         if (!MasonPlatform.API.available()) return;
-        int changed;
-        try {
-            changed = (int) MasonPlatform.PADS_POLL.invokeExact(pads);
-        } catch (Throwable t) {
-            throw NativeApi.rethrow(t);
-        }
-        int held = pads.get(I32, 0);
+        int changed = PlatformAbi.mpl_pads_poll(pads);
+        int held = mpl_pads.get_held(pads);
         for (; changed != 0; changed &= changed - 1) {
             int button = Integer.numberOfTrailingZeros(changed);
             sink.button(button, (held >>> button & 1) != 0);

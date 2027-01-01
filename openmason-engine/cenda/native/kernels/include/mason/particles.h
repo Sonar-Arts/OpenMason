@@ -8,7 +8,8 @@
  * effects, and simulates its GPU effects. mfx_sprites holds the textures. The model itself - what an effect or a system
  * is made of, .omfx files and their JSON - is libomformat's omformat/omfx.hpp.
  *
- * WIRE. Effects, systems and documents come and go as flat bytes: omformat/omfx_wire.hpp, which C++ hosts encode with.
+ * DOCUMENTS. An FX file goes from its bytes into an mfx_document, and that into systems, worlds and sprites. A host that edits
+ * documents has libomformat's values instead, and hands effects and systems over as flat bytes: omformat/omfx_wire.hpp.
  *
  * SAME SEED, SAME PARTICLES: seed, calls and steps decide every float, on the CPU. GPU effects draw their own random
  * numbers and match them statistically.
@@ -23,8 +24,7 @@
  *  - Calls are per frame or per batch, never per particle: the collider is asked for many cells at once.
  *  - After warm-up a frame allocates nothing.
  *  - Threading: a system, its world and a renderer that draws it belong to one thread at a time; the renderer's is the GL
- *    thread. mfx_last_error is per thread. What reads and writes documents, and mfx_sprites until it is in use, may run
- *    anywhere.
+ *    thread. mfx_last_error is per thread. Documents, and mfx_sprites until it is in use, may be used anywhere.
  *  - int32_t functions return MFX_OK, or a documented non-negative value, or MFX_ERR_*; those that return a pointer NULL.
  *    mfx_last_error then says why.
  *  - An mfx_world goes before its mfx_system, or with it.
@@ -37,7 +37,7 @@
 extern "C" {
 #endif
 
-#define MFX_ABI_VERSION 1
+#define MFX_ABI_VERSION 2
 
 enum {
     MFX_OK = 0,
@@ -66,42 +66,68 @@ void mfx_bytes_free(mfx_bytes* bytes);
 
 /* ---- Documents ---------------------------------------------------------------------------------- */
 
-/* The kinds of value mfx_check knows. */
-enum {
-    MFX_VALUE_RANGE = 0, MFX_VALUE_SIZE_KEY, MFX_VALUE_COLOR_KEY, MFX_VALUE_SUB_EMITTER, MFX_VALUE_ATTRIBUTE, MFX_VALUE_NODE,
-    MFX_VALUE_MODULE, MFX_VALUE_GRAPH, MFX_VALUE_EFFECT, MFX_VALUE_EMITTER, MFX_VALUE_PARAMETER, MFX_VALUE_BINDING,
-    MFX_VALUE_HANDLER, MFX_VALUE_LIGHT_KEY, MFX_VALUE_LIGHT, MFX_VALUE_CUE, MFX_VALUE_SYSTEM, MFX_VALUE_SPRITE,
-    MFX_VALUE_DOCUMENT
-};
+/* An FX system with everything that is in its file. It never changes, so any number of systems and threads may use it; close
+ * it when nothing opens it for more. What was compiled from it stays. */
+typedef struct mfx_document mfx_document;
+/* `file`: an .omfx; or, with `container`, a game's own file around one, which that JSON describes
+ * (omformat/omfx_container.hpp); or a document as one JSON text (omfx.hpp, write_text). */
+mfx_document* mfx_document_open(const uint8_t* file, int64_t size, const char* container);
+/* One of the engine's own systems, or with `alone` one of its effects, playing by itself. */
+mfx_document* mfx_document_preset(const char* name, int32_t alone);
+void mfx_document_close(mfx_document* document);
+/* The document as an .omfx, or in the container described. Sections and files the engine does not know are as they were. */
+mfx_bytes* mfx_document_save(const mfx_document* document, const char* container);
+/* As one JSON text, which mfx_document_open reads: without its pictures, sounds and what the engine does not know. */
+mfx_bytes* mfx_document_text(const mfx_document* document);
 
-/* Whether a value keeps the rules; an effect's graph is compiled for it. Of a document only the names of its files are
- * looked at, not its effects or any contents: writing it checks the rest. */
-int32_t mfx_check(int32_t kind, const uint8_t* wire, int64_t size);
+typedef struct mfx_document_info {
+    const char* id;
+    const char* object_id; /* the game's id for it, from its container; "" without one */
+    const char* author;
+    int32_t effects, emitters, parameters, handlers, cues, sounds;
+    int32_t endless; /* 1 = something in it emits until it is stopped */
+    int32_t gpu;     /* 1 = it has effects for the GPU */
+} mfx_document_info;
+int32_t mfx_document_get(const mfx_document* document, mfx_document_info* out);
 
-/* .omfx version 2: file bytes to a document and back. */
-mfx_bytes* mfx_document_read(const uint8_t* file, int64_t size);
-mfx_bytes* mfx_document_write(const uint8_t* document, int64_t size);
-/* The document's system as JSON text to edit, and the document with an edited one. */
-mfx_bytes* mfx_document_json(const uint8_t* document, int64_t size);
-mfx_bytes* mfx_document_with_json(const uint8_t* document, int64_t size, const char* json, int64_t json_size);
+/* All texts are the document's. NULL or MFX_ERR_ARG for an index that is not there. */
+const char* mfx_document_effect(const mfx_document* document, int32_t index);
+/* The emitter's name, and the index of its effect in `effect`. */
+const char* mfx_document_emitter(const mfx_document* document, int32_t index, int32_t* effect);
+/* The sound a cue plays. */
+const char* mfx_document_cue(const mfx_document* document, int32_t index);
 
-/* .omfx version 1, a library of effects: a list of effects and back. `known`: a list of texts, the names sub-emitters may
- * use that are not in the file (NULL: none). */
-mfx_bytes* mfx_effects_read(const char* json, int64_t json_size, const uint8_t* known, int64_t known_size);
-mfx_bytes* mfx_effects_write(const uint8_t* effects, int64_t size);
-mfx_bytes* mfx_effect_write(const uint8_t* effect, int64_t size);
-mfx_bytes* mfx_graph_read(const char* json, int64_t json_size);
-mfx_bytes* mfx_graph_write(const uint8_t* graph, int64_t size);
+enum { MFX_PARAMETER_NUMBER = 0, MFX_PARAMETER_VECTOR = 1, MFX_PARAMETER_COLOR = 2 };
+typedef struct mfx_parameter {
+    const char* name;
+    float value[4]; /* what it is until it is set; a number is the first, colours are r g b a */
+    int32_t type;
+    int32_t reserved;
+} mfx_parameter;
+int32_t mfx_document_parameter(const mfx_document* document, int32_t index, mfx_parameter* out);
 
-/* A version 1 library as documents (wire::Migration). Asked twice: with `images` NULL it only names what it needs, as a
- * list of effects (after an atlas's frames have become textures); then with `images`, a list of (texture, omfx::Image),
- * and `bursts`, one number an effect. `atlas` may be NULL. */
-mfx_bytes* mfx_migrate(const char* json, int64_t json_size, const char* author, const uint8_t* atlas, int64_t atlas_size,
-                       const uint8_t* images, int64_t images_size, const int32_t* bursts, int32_t burst_count);
+typedef struct mfx_handler {
+    const char* custom;  /* the event a host raises, or NULL: a particle's */
+    const char* forward; /* the event the host hears of, or NULL */
+    const char* sound;   /* or NULL */
+} mfx_handler;
+int32_t mfx_document_handler(const mfx_document* document, int32_t index, mfx_handler* out);
 
-/* A sprite as R G B A bytes, top row first (width * height * 4). */
-mfx_bytes* mfx_sprite_decode(const uint8_t* sprite, int64_t size, int32_t* width, int32_t* height);
+typedef struct mfx_sound {
+    const char* event;
+    const char* file;     /* in the document, or NULL */
+    const char* checksum; /* of that file, or NULL */
+    const char* resource; /* the host's, or NULL */
+    const uint8_t* data;  /* of `file`, or NULL */
+    int64_t size;
+    float volume, pitch_min, pitch_max;
+    int32_t variation;
+} mfx_sound;
+int32_t mfx_document_sound(const mfx_document* document, int32_t index, mfx_sound* out);
 
+/* For C++ hosts that change what is in a document, with libomformat, and play what they have (omformat/omfx_wire.hpp).
+ * Whether an effect keeps the rules and can run: its graph is compiled for it. */
+int32_t mfx_effect_check(const uint8_t* effect, int64_t size);
 /* The engine's own: a list of effects, then a list of documents. */
 mfx_bytes* mfx_presets(void);
 
@@ -120,6 +146,12 @@ mfx_sprites* mfx_sprites_create(int32_t cell);
 void mfx_sprites_destroy(mfx_sprites* sprites);
 /* width * height colours 0xRRGGBBAA, straight alpha, top row first, scaled to the cell. Returns its layer. */
 int32_t mfx_sprites_add(mfx_sprites* sprites, const char* name, int32_t width, int32_t height, const uint32_t* rgba);
+/* Every texture the document's effects show, out of the document; one that is there already keeps its layer. Returns how many
+ * layers there are now. */
+int32_t mfx_sprites_add_document(mfx_sprites* sprites, const mfx_document* document);
+/* What went wrong while documents were added, a line each: pictures no document has or that cannot be read, different ones of the
+ * same name (the first is used). "" for nothing. */
+const char* mfx_sprites_problems(const mfx_sprites* sprites);
 int32_t mfx_sprites_layer(const mfx_sprites* sprites, const char* name); /* -1: not there */
 int32_t mfx_sprites_count(const mfx_sprites* sprites);
 /* Layer after layer: cell * cell * 4 bytes R G B A, premultiplied. */
@@ -136,6 +168,9 @@ void mfx_system_destroy(mfx_system* system);
 
 /* Compiles an effect; returns its id. `targets`: the ids of what its sub-emitters spawn, in their order. */
 int32_t mfx_system_compile(mfx_system* system, const uint8_t* effect, int64_t size, const int32_t* targets, int32_t count);
+/* Compiles the effects of a document, once however often it is asked; returns the id of the first: the others follow it in the
+ * document's order. */
+int32_t mfx_system_compile_document(mfx_system* system, const mfx_document* document);
 /* Puts another effect in the place of `id`, at once and everywhere: live particles, emitters, FX systems, other effects'
  * sub-emitters. What particles rolled at birth stays. A target of -1 is the effect itself. */
 int32_t mfx_system_replace(mfx_system* system, int32_t id, const uint8_t* effect, int64_t size, const int32_t* targets,
@@ -200,13 +235,6 @@ int32_t mfx_system_particles(mfx_system* system, mfx_particles* out);
 /* The column of an attribute component of a graph ("heat", "swirl.x"), or NULL. */
 const float* mfx_system_attribute(const mfx_system* system, const char* name);
 
-/* An effect's programs as text (0 spawn, 1 update, 2 emitter), or NULL when it has none; what is compared for equality.
- * `lane_instructions` and `lane_registers` may be NULL. */
-mfx_bytes* mfx_system_program(const mfx_system* system, int32_t effect, int32_t stage, int32_t* lane_instructions,
-                              int32_t* lane_registers);
-/* The GLSL of a kernel of an effect's GPU pool, or with effect -1 of the shared sort (mason/particle_gpu.h). */
-mfx_bytes* mfx_system_kernel(const mfx_system* system, int32_t effect, const char* kernel);
-
 /* ---- Emitters ----------------------------------------------------------------------------------- */
 
 /* Returns its id, which is never used again. A call for one that is gone changes nothing. */
@@ -233,6 +261,8 @@ void mfx_world_destroy(mfx_world* world);
 
 /* Returns the id to play it by. `effects`: the ids of its emitters' effects, in their order. */
 int32_t mfx_world_compile(mfx_world* world, const uint8_t* fx, int64_t size, const int32_t* effects, int32_t count);
+/* Compiles the document's system and its effects, once however often it is asked. */
+int32_t mfx_world_compile_document(mfx_world* world, const mfx_document* document);
 /* Returns the instance's slot, the host's until mfx_instance_release, or MFX_ERR_FULL. */
 int32_t mfx_world_play(mfx_world* world, int32_t fx, double x, double y, double z);
 int32_t mfx_world_stop_all(mfx_world* world, float fade);
@@ -317,22 +347,6 @@ typedef struct mfx_frame {
     int32_t reserved;
 } mfx_frame;
 
-/* The part without GL: which particles show, in what order, and their records. */
-typedef struct mfx_batch mfx_batch;
-mfx_batch* mfx_batch_create(void);
-void mfx_batch_destroy(mfx_batch* batch);
-int32_t mfx_batch_prepare(mfx_batch* batch, mfx_system* system, const mfx_frame* frame); /* how many show */
-int32_t mfx_batch_pack(const mfx_batch* batch, void* records);
-typedef struct mfx_batch_info {
-    int64_t scratch_bytes;
-    int32_t count;
-    int32_t behind;        /* the first ones, beyond the split plane */
-    int32_t sorted;
-    int32_t reserved;
-    const int32_t* order;  /* the particle of each record */
-} mfx_batch_info;
-int32_t mfx_batch_get(const mfx_batch* batch, mfx_batch_info* out);
-
 /* The vertex shader with a host's functions in it: `hooks` is GLSL that defines particleLight and/or particleColor, the
  * engine's own stand in for the other. `vertex` NULL: only what goes in. */
 enum { MFX_HOOK_LIGHT = 1, MFX_HOOK_COLOR = 2 };
@@ -365,9 +379,6 @@ typedef struct mfx_renderer_info {
     int64_t gpu_spawns_dropped;
 } mfx_renderer_info;
 int32_t mfx_renderer_get(const mfx_renderer* renderer, mfx_renderer_info* out);
-/* The batch of the last prepare, the renderer's own. */
-const mfx_batch* mfx_renderer_batch(const mfx_renderer* renderer);
-
 /* What GPU particles collide with; copied. Both need a renderer that runs GPU effects (MFX_ERR_STATE).
  * A box of cells with the height of each (h * 255), x fastest, then z, then y; outside is air. NULL heights: none. */
 int32_t mfx_renderer_volume(mfx_renderer* renderer, int32_t x, int32_t y, int32_t z, int32_t size_x, int32_t size_y,

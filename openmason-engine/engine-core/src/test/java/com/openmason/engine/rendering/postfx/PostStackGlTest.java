@@ -414,26 +414,8 @@ class PostStackGlTest {
     void ambientOcclusionDarkensACornerAndOnlyCapturedAmbient() {
         final int w = 64, h = 64;
         Matrix4f projection = new Matrix4f().perspective((float) Math.toRadians(70), 1f, 0.1f, 100f);
-        // The scene target: HDR colour + depth, as the pipeline's.
-        int color = glGenTextures();
-        glBindTexture(GL_TEXTURE_2D, color);
-        glTexImage2D(GL_TEXTURE_2D, 0, GL_R11F_G11F_B10F, w, h, 0, GL_RGB, GL_FLOAT, (FloatBuffer) null);
-        filters(GL_LINEAR);
-        int depth = glGenTextures();
-        glBindTexture(GL_TEXTURE_2D, depth);
-        glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH_COMPONENT24, w, h, 0, GL_DEPTH_COMPONENT, GL_UNSIGNED_INT,
-            (ByteBuffer) null);
-        filters(GL_NEAREST);
-        int fbo = glGenFramebuffers();
-        glBindFramebuffer(GL_FRAMEBUFFER, fbo);
-        glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, color, 0);
-        glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D, depth, 0);
-        assertEquals(GL_FRAMEBUFFER_COMPLETE, glCheckFramebufferStatus(GL_FRAMEBUFFER));
-        cleanup.add(() -> {
-            glDeleteFramebuffers(fbo);
-            glDeleteTextures(color);
-            glDeleteTextures(depth);
-        });
+        HdrScene scene = hdrScene(w, h);
+        int color = scene.color(), depth = scene.depth(), fbo = scene.fbo();
 
         PostFxSettings s = CendaRender.postDefaults();
         s.ao = true;
@@ -519,6 +501,52 @@ class PostStackGlTest {
         assertTrue(cornerLoss <= 0.4f + 1e-3f, "never more than the ambient captured: " + cornerLoss);
         assertEquals(0f, loss(before, after, w, pillar[0], pillar[1]), 1e-4f, "the pillar drawn without capture keeps its colour");
         assertNotEquals(0, post.texture(CendaRender.Post.TEXTURE_AO));
+        assertEquals(GL_NO_ERROR, glGetError());
+    }
+
+    /** Level ground has nothing to occlude it: a rounding error of the averages once darkened whole pixel rows. */
+    @Test
+    void ambientOcclusionLeavesOpenGroundExactlyAsItWas() {
+        final int w = 320, h = 240;
+        Matrix4f projection = new Matrix4f().perspective((float) Math.toRadians(70), (float) w / h, 0.1f, 100f);
+        HdrScene scene = hdrScene(w, h);
+        PostFxSettings s = CendaRender.postDefaults();
+        s.ao = true;
+        s.aoStrength = 1f;
+        s.aoPower = 1.5f;
+        post.settings(s);
+        post.ambientAttach(scene.fbo(), w, h);
+        ShaderProgram capture = program(SCENE_VERT, SCENE_FRAG_HEAD
+            + ShaderResourceLoader.load("/shaders/postfx/ambient_out.glsl") + SCENE_FRAG_TAIL);
+        for (String name : new String[] {"projection", "colour", "ambient"}) capture.createUniform(name);
+        int vao = glGenVertexArrays();
+        int vbo = glGenBuffers();
+        cleanup.add(() -> {
+            glDeleteBuffers(vbo);
+            glDeleteVertexArrays(vao);
+        });
+        float[] ground = {-40, 0, 40, 40, 0, 40, 40, 0, -40, -40, 0, 40, 40, 0, -40, -40, 0, -40};
+        for (int pitch = 50; pitch <= 80; pitch += 10) {
+            glBindFramebuffer(GL_FRAMEBUFFER, scene.fbo());
+            glViewport(0, 0, w, h);
+            glClearColor(0f, 0f, 0f, 0f);
+            glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+            post.beginFrame(scene.fbo());
+            glEnable(GL_DEPTH_TEST);
+            post.ambientCapture(scene.fbo(), true);
+            capture.bind();
+            capture.setUniform("projection", new Matrix4f(projection)
+                .mul(new Matrix4f().rotateX((float) Math.toRadians(pitch)).translate(0, -1.63f, 0)));
+            capture.setUniform("colour", new org.joml.Vector3f(0.6f, 0.5f, 0.3f));
+            capture.setUniform("ambient", new org.joml.Vector3f(0.55f, 0.48f, 0.29f)); // low sun: nearly all of it is ambient
+            draw(vao, vbo, ground);
+            post.ambientCapture(scene.fbo(), false);
+            glDisable(GL_DEPTH_TEST);
+            float[] before = readFloats(scene.fbo(), w, h);
+            assertTrue(before[(h / 2 * w + w / 2) * 4] > 0.5f, "the ground is in view");
+            post.ambientOcclusion(scene.color(), scene.depth(), w, h, projection.get(new float[16]), 0);
+            assertArrayEquals(before, readFloats(scene.fbo(), w, h), "looking " + pitch + " degrees down");
+        }
         assertEquals(GL_NO_ERROR, glGetError());
     }
 
@@ -614,6 +642,32 @@ class PostStackGlTest {
         glBindTexture(GL_TEXTURE_2D, 0);
         cleanup.add(() -> glDeleteTextures(texture));
         return texture;
+    }
+
+    private record HdrScene(int color, int depth, int fbo) {}
+
+    /** A scene target as the pipeline's: HDR colour + depth. */
+    private HdrScene hdrScene(int w, int h) {
+        int color = glGenTextures();
+        glBindTexture(GL_TEXTURE_2D, color);
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_R11F_G11F_B10F, w, h, 0, GL_RGB, GL_FLOAT, (FloatBuffer) null);
+        filters(GL_LINEAR);
+        int depth = glGenTextures();
+        glBindTexture(GL_TEXTURE_2D, depth);
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH_COMPONENT24, w, h, 0, GL_DEPTH_COMPONENT, GL_UNSIGNED_INT,
+            (ByteBuffer) null);
+        filters(GL_NEAREST);
+        int fbo = glGenFramebuffers();
+        glBindFramebuffer(GL_FRAMEBUFFER, fbo);
+        glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, color, 0);
+        glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D, depth, 0);
+        assertEquals(GL_FRAMEBUFFER_COMPLETE, glCheckFramebufferStatus(GL_FRAMEBUFFER));
+        cleanup.add(() -> {
+            glDeleteFramebuffers(fbo);
+            glDeleteTextures(color);
+            glDeleteTextures(depth);
+        });
+        return new HdrScene(color, depth, fbo);
     }
 
     /** A depth texture cleared to {@code value}. */

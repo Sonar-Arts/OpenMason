@@ -1,7 +1,10 @@
 package com.openmason.engine.atmosphere;
 
+import com.openmason.engine.abi.AtmosphereAbi.matm_ramp;
+import com.openmason.engine.abi.AtmosphereAbi.matm_sky_settings;
+import com.openmason.engine.abi.AtmosphereAbi.matm_window;
+
 import java.lang.foreign.MemorySegment;
-import java.lang.foreign.ValueLayout;
 
 /**
  * How the sky's light follows the sun and the moon: the Java mirror of {@code matm_sky_settings}
@@ -12,7 +15,7 @@ import java.lang.foreign.ValueLayout;
 public final class SkySettings {
 
     /** {@code sizeof(matm_sky_settings)}. */
-    public static final long BYTES = 1204;
+    public static final long BYTES = matm_sky_settings.BYTES;
 
     /** A soft step ({@code matm_ramp}): 0 at {@code from}, 1 at {@code to}; either may be the larger. */
     public record Ramp(float from, float to) {
@@ -81,66 +84,51 @@ public final class SkySettings {
 
     /** Writes the struct into {@code out} (at least {@link #BYTES}). */
     void writeTo(MemorySegment out) {
-        Writer w = new Writer(out);
-        w.track(ambient);
-        w.track(zenith);
-        w.track(horizon);
-        w.rgb(moonlitZenith);
-        w.rgb(moonlitHorizon);
-        w.put(moonRiseLow, moonRiseHigh);
-        w.track(exposure);
-        w.put(moonlitExposure);
-        w.ramp(daylight);
-        w.ramp(nightAdaptation);
-        w.put(nightAmbient, moonAmbient, nightAmbientDeg);
-        w.rgb(sunColorLow);
-        w.rgb(sunColorGolden);
-        w.rgb(sunColorHigh);
-        w.put(sunGoldenY, sunWhiteY, sunFullY, keySwitchY);
-        w.rgb(moonColor);
-        w.put(moonKey, moonFullY);
-        w.put(goldenSpanDeg, goldenCoverage, eveningCap);
-        w.rgb(afterglow);
-        w.window(afterglowWindow);
-        w.put(shadowRise, shadowMaxDeg);
-        w.window(twilightBand);
-        w.window(painted);
-        w.put(aerosolDusk, aerosolDawn, aerosolFullX);
-        if (w.at != BYTES) throw new IllegalStateException("wrote " + w.at + " of " + BYTES + " bytes");
+        ambient.writeTo(matm_sky_settings.slice_ambient(out, 0));
+        zenith.writeTo(matm_sky_settings.slice_zenith(out, 0));
+        horizon.writeTo(matm_sky_settings.slice_horizon(out, 0));
+        for (int i = 0; i < 3; i++) matm_sky_settings.set_moonlit_zenith(out, i, moonlitZenith[i]);
+        for (int i = 0; i < 3; i++) matm_sky_settings.set_moonlit_horizon(out, i, moonlitHorizon[i]);
+        matm_sky_settings.set_moon_rise_low(out, moonRiseLow);
+        matm_sky_settings.set_moon_rise_high(out, moonRiseHigh);
+        exposure.writeTo(matm_sky_settings.slice_exposure(out, 0));
+        matm_sky_settings.set_moonlit_exposure(out, moonlitExposure);
+        ramp(out, matm_sky_settings.daylight, daylight);
+        ramp(out, matm_sky_settings.night_adaptation, nightAdaptation);
+        matm_sky_settings.set_night_ambient(out, nightAmbient);
+        matm_sky_settings.set_moon_ambient(out, moonAmbient);
+        matm_sky_settings.set_night_ambient_deg(out, nightAmbientDeg);
+        for (int i = 0; i < 3; i++) matm_sky_settings.set_sun_color_low(out, i, sunColorLow[i]);
+        for (int i = 0; i < 3; i++) matm_sky_settings.set_sun_color_golden(out, i, sunColorGolden[i]);
+        for (int i = 0; i < 3; i++) matm_sky_settings.set_sun_color_high(out, i, sunColorHigh[i]);
+        matm_sky_settings.set_sun_golden_y(out, sunGoldenY);
+        matm_sky_settings.set_sun_white_y(out, sunWhiteY);
+        matm_sky_settings.set_sun_full_y(out, sunFullY);
+        matm_sky_settings.set_key_switch_y(out, keySwitchY);
+        for (int i = 0; i < 3; i++) matm_sky_settings.set_moon_color(out, i, moonColor[i]);
+        matm_sky_settings.set_moon_key(out, moonKey);
+        matm_sky_settings.set_moon_full_y(out, moonFullY);
+        matm_sky_settings.set_golden_span_deg(out, goldenSpanDeg);
+        matm_sky_settings.set_golden_coverage(out, goldenCoverage);
+        matm_sky_settings.set_evening_cap(out, eveningCap);
+        for (int i = 0; i < 3; i++) matm_sky_settings.set_afterglow(out, i, afterglow[i]);
+        window(out, matm_sky_settings.afterglow_window, afterglowWindow);
+        matm_sky_settings.set_shadow_rise(out, shadowRise);
+        matm_sky_settings.set_shadow_max_deg(out, shadowMaxDeg);
+        window(out, matm_sky_settings.twilight_band, twilightBand);
+        window(out, matm_sky_settings.painted, painted);
+        matm_sky_settings.set_aerosol_dusk(out, aerosolDusk);
+        matm_sky_settings.set_aerosol_dawn(out, aerosolDawn);
+        matm_sky_settings.set_aerosol_full_x(out, aerosolFullX);
     }
 
-    /** The struct's fields in order. */
-    private static final class Writer {
-        private final MemorySegment out;
-        private long at;
+    private static void ramp(MemorySegment out, long at, Ramp r) {
+        matm_ramp.set_from(out, at, r.from());
+        matm_ramp.set_to(out, at, r.to());
+    }
 
-        Writer(MemorySegment out) {
-            this.out = out;
-        }
-
-        void put(float... values) {
-            for (float v : values) {
-                out.set(ValueLayout.JAVA_FLOAT, at, v);
-                at += 4;
-            }
-        }
-
-        void rgb(float[] color) {
-            put(color[0], color[1], color[2]);
-        }
-
-        void ramp(Ramp r) {
-            put(r.from(), r.to());
-        }
-
-        void window(Window w) {
-            ramp(w.rise());
-            ramp(w.fall());
-        }
-
-        void track(SkyTrack track) {
-            track.writeTo(out.asSlice(at));
-            at += SkyTrack.BYTES;
-        }
+    private static void window(MemorySegment out, long at, Window w) {
+        ramp(out, at + matm_window.rise, w.rise());
+        ramp(out, at + matm_window.fall, w.fall());
     }
 }

@@ -1,6 +1,6 @@
 package com.openmason.engine.ui.runtime.anim;
 
-import com.openmason.engine.format.omui.UiValue;
+import com.openmason.engine.ui.data.UiValue;
 import com.openmason.engine.ui.runtime.UiDocumentInstance;
 import com.openmason.engine.ui.runtime.Wire;
 

@@ -38,6 +38,11 @@ struct Box {
 struct Frustum {
     float planes[24];
     explicit Frustum(const float view_projection[16]);
+    // Lets through whatever lies before the near plane.
+    void open_near() {
+        planes[16] = planes[17] = planes[18] = 0.0F;
+        planes[19] = 1.0F;
+    }
     [[nodiscard]] bool sees(const float origin[3], const float min[3], const float max[3]) const {
         return mcl_box_visible(planes, origin, min, max) != 0;
     }

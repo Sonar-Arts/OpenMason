@@ -6,6 +6,7 @@
 #include "app/window.hpp"
 #include "core/log.hpp"
 #include "script/headless.hpp"
+#include "uidoc/archive_commands.hpp"
 #include "view/gl.hpp"
 #include "view/viewport.hpp"
 
@@ -48,6 +49,9 @@ constexpr const char* kHelp = R"(openmason [file]            an .omp project or 
 
   --script <file.lua|file.json> --out <model.omo>  [--validate] [--timeout <seconds>] [--trace] [--json]
                             runs a script on an empty model and writes that; needs no desktop
+
+  validate | pack | unpack | upgrade | export | import
+                            UI documents (.omui) and exports (.sbui) as files; needs no desktop. One alone says what it takes
 
 Environment: OPENMASON_PLUGINS_DIR (folders to read plugins from),
 OPENMASON_WINDOW_SYSTEM (auto, any, x11, wayland, headless)
@@ -261,7 +265,12 @@ int run(const Options& o) {
 }  // namespace
 
 int main(int argc, char** argv) {
-    if (const std::vector<std::string> given(argv + 1, argv + argc); script::wants_headless(given)) return script::run_headless(given, std::cout, std::cerr);
+    const std::vector<std::string> given(argv + 1, argv + argc);
+    if (uidoc::wants_archives(given)) {
+        const AppPaths paths = AppPaths::of_system();
+        return uidoc::run_archives(given, {PluginHost::plugin_folders(paths.plugins()), paths.plugin_settings()}, std::cout, std::cerr);
+    }
+    if (script::wants_headless(given)) return script::run_headless(given, std::cout, std::cerr);
     Options options;
     try {
         if (!parse(argc, argv, options)) {
