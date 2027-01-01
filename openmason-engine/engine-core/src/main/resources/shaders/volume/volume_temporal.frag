@@ -9,6 +9,10 @@
 // this frame's samples around them allow, and where there is no history (a cut, an uncovered
 // edge) they take those samples' average until their own turn comes.
 //
+// With a quarter of the samples a pixel's own average is noisier, so what a marched one adds is first held inside its
+// neighbours' range and drawn halfway to their average: an edge that one ray in ten hits otherwise leaves specks that
+// outlast many frames.
+//
 // Reprojection is camera-relative, so a render-origin rebase between frames changes nothing: a
 // pixel's point is its ray at the distance the march found its medium at, moved into last
 // frame's camera by the world-space camera delta. History is clamped to the current
@@ -188,10 +192,11 @@ void main() {
 
     // This frame's (noisy) samples around the pixel whose rays ran as far: their bounds, the nearest medium among
     // them (a clear pixel at a cloud's edge may have shown that cloud last frame, so it moves
-    // with it), and for a pixel the march skipped, their tent-weighted average and the
+    // with it), their tent-weighted average, and for a pixel the march skipped the
     // distance of the closest one. `stand` is the sample whose ray came nearest to running as
     // far, for a pixel none of them matches.
-    vec4 lo = fresh ? current : vec4(1e30), hi = fresh ? current : vec4(-1e30);
+    // The bounds leave out the pixel's own sample, until it has been held inside them.
+    vec4 lo = vec4(1e30), hi = vec4(-1e30);
     float nearest = 1e30;
     vec4 sum = vec4(0.0);
     float weight = 0.0, closest = 1e30, closestT = VOL_NO_MEDIUM;
@@ -211,21 +216,25 @@ void main() {
                 if (diff < standDiff) { standDiff = diff; stand = c; standT = d; }
                 continue;
             }
-            lo = min(lo, c);
-            hi = max(hi, c);
-            if (d >= 0.0) nearest = min(nearest, d);
-            if (!fresh) {
-                // Where that sample sits in the buffer.
-                vec2 off = abs(vec2(q * n + uVolInterleave.yz - px));
-                float w = max(0.0, 1.0 - off.x / float(2 * n)) * max(0.0, 1.0 - off.y / float(2 * n));
-                sum += c * w;
-                weight += w;
-                float apart = off.x + off.y;
-                if (apart < closest) { closest = apart; closestT = d; }
+            if (!fresh || q != cell) {
+                lo = min(lo, c);
+                hi = max(hi, c);
             }
+            if (d >= 0.0) nearest = min(nearest, d);
+            // Where that sample sits in the buffer.
+            vec2 off = abs(vec2(q * n + uVolInterleave.yz - px));
+            float w = max(0.0, 1.0 - off.x / float(2 * n)) * max(0.0, 1.0 - off.y / float(2 * n));
+            sum += c * w;
+            weight += w;
+            float apart = off.x + off.y;
+            if (apart < closest) { closest = apart; closestT = d; }
         }
     }
-    if (!fresh) {
+    if (fresh) {
+        if (n > 1 && lo.a <= hi.a) current = mix(clamp(current, lo, hi), sum / weight, 0.5);
+        lo = min(lo, current);
+        hi = max(hi, current);
+    } else {
         if (weight > 0.0) {
             current = sum / weight;
             t = closestT;

@@ -13,7 +13,7 @@
 //  - The first step is dithered per pixel and frame; volume_temporal.frag averages the grain.
 //  - Interleaved, a frame marches one pixel of every 2x2 block of the buffer, in rotation, and
 //    volume_temporal.frag keeps the other three from the reprojected history.
-//  - Quality falls with distance (VOL_QUALITY_*), the boundaries dithered so no ring shows.
+//  - Quality falls with distance (VOL_QUALITY_*), the boundaries dithered step by step so no ring shows.
 //  - Near the eye two extra samples, a short way toward the light and straight up, keep the
 //    fine self-shadowing (lit rims, creases) the light volume's texels are too coarse for.
 //
@@ -51,6 +51,9 @@ uniform int uVolMaxSteps;
 const int VOL_STEP_LIMIT = 512;
 // Steps inside the medium grow as less shows through what is before them, up to 1 / this times.
 const float VOL_DEEPEST_SHARE = 0.35;
+// ...and are this share of their length where most still shows through: what is seen of a medium is its surface, whose
+// thin edges a full step hits or misses by its dither. Only as far as the step budget allows.
+const float VOL_SURFACE_STEP = 0.5;
 const float VOL_NO_MEDIUM = -1.0;
 // Where scene geometry ends the ray before it reaches any medium: not sky, so the temporal
 // pass keeps it out of its history clamp.
@@ -63,23 +66,45 @@ vec3 volWorldAt(vec2 uv, float depth) {
     return p.xyz / p.w;
 }
 
-// Interleaved gradient noise, shifted by the golden ratio every frame, so each pixel's offsets
-// fill [0, 1) evenly over the frames the temporal pass averages.
-float volDitherAt(vec2 frag) {
-    float ign = fract(52.9829189 * fract(dot(frag, vec2(0.06711056, 0.00583715))));
-    return fract(ign + 0.61803399 * float(uVolFrame & 63));
+// Dave Hoskins' sine-free hash: uniform on [0, 1), no visible pattern.
+float volHash(vec2 p) {
+    vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+    p3 += dot(p3, p3.yzx + 33.33);
+    return fract((p3.x + p3.y) * p3.z);
+}
+
+// Blue noise, shifted by the golden ratio every visit: neighbours get unlike offsets, so the temporal pass's clamp sees
+// their whole range, and each pixel's fill [0, 1) evenly over the frames it averages. Laid over the fragments marched
+// together, not the buffer's pixels, or interleaving would thin it out.
+//
+// Not a gradient noise (fract of a plane wave): shifting that by a constant only slides it across the screen, and
+// where the camera moved the picture along with it, history averaged the same offsets over and over and the medium
+// showed stripes.
+float volDither() {
+    vec2 at = floor(gl_FragCoord.xy);
+    float x = volHash(at) - 0.25 * (volHash(at + vec2(1.0, 0.0)) + volHash(at - vec2(1.0, 0.0))
+            + volHash(at + vec2(0.0, 1.0)) + volHash(at - vec2(0.0, 1.0)));
+    // The difference's distribution function (a fit), which makes it uniform again.
+    float x2 = x * x;
+    float even = clamp(0.5 + x * (1.01405 + x2 * (-0.27216 + x2 * (-1.25801 + x2 * 1.07605))), 0.0, 0.999);
+    // The pixels of an interleaved block take a quarter each.
+    return fract(even + 0.61803399 * float(uVolFrame & 63) + dot(vec2(uVolInterleave.yz), vec2(0.5, 0.25)));
 }
 
 // Farthest scene depth over the full-resolution texels under pixel `px`: a pixel straddling a
 // silhouette then marches the sky behind it, and the depth-aware composite keeps that medium
 // off the nearer surface. volume_composite.frag rebuilds it the same way.
+//
+// The loops run to the largest divisor and repeat texels below it: with the uniform as their limit, NVIDIA's driver
+// compiled the whole march again whenever a host changed the divisor, and the frame stood still for seconds.
+const int VOL_DIVISOR_MAX = 4;
 float volSceneDepthFarthest(ivec2 px) {
     ivec2 last = textureSize(uVolSceneDepth, 0) - 1;
     ivec2 p = px * uVolDivisor;
     float depth = 0.0;
-    for (int y = 0; y < uVolDivisor; y++) {
-        for (int x = 0; x < uVolDivisor; x++) {
-            depth = max(depth, texelFetch(uVolSceneDepth, min(p + ivec2(x, y), last), 0).r);
+    for (int y = 0; y < VOL_DIVISOR_MAX; y++) {
+        for (int x = 0; x < VOL_DIVISOR_MAX; x++) {
+            depth = max(depth, texelFetch(uVolSceneDepth, min(p + min(ivec2(x, y), uVolDivisor - 1), last), 0).r);
         }
     }
     return depth;
@@ -171,7 +196,7 @@ void main() {
     float entry = volEntry(ro.y, rd.y);
     bool occluded = entry < VOL_NO_ENTRY && tScene <= entry;
 
-    float rayDither = volDitherAt(vec2(pixel) + 0.5);
+    float rayDither = volDither();
     gVolDither = rayDither;
     VolRay ray = VolRay(ro, rd, across, bend, pixelAngle, rayDither, tScene, tLimit, entry);
     VolHostRay host = volRayBegin(ray);
@@ -183,14 +208,21 @@ void main() {
     // A ray whose crossing needs more steps than the budget has them all stretched to fit, so
     // it never stops short of the far medium.
     int maxSteps = min(uVolMaxSteps, VOL_STEP_LIMIT);
-    float scale = slab ? max(1.0, volStepsNeeded(tNear, tFar) / float(max(maxSteps - 8, 1))) : 1.0;
+    float budget = float(max(maxSteps - 8, 1));
+    float needed = slab ? volStepsNeeded(tNear, tFar) : 0.0;
+    float scale = max(1.0, needed / budget);
+    // Steps it has over, which go into shortening those at the medium's surface.
+    float spare = budget - needed;
     float t = tNear + scale * volStepAt(tNear) * rayDither;
     float localStep = uVolMarch.w;
     // Extra distance the last clear-air stride took beyond a plain step.
     float overshoot = 0.0;
     for (int i = 0; slab && i < maxSteps && t < tFar; i++) {
         float footprint = t * pixelAngle;
-        int quality = volQuality(t, footprint, rayDither);
+        // Drawn anew each step: by one draw for the whole ray, neighbours lay wholly on either side of a boundary, and
+        // where the qualities are lit unlike it was drawn in static.
+        gVolDither = fract(rayDither + 0.61803399 * float(i));
+        int quality = volQuality(t, footprint, gVolDither);
         float ds = scale * volStepAt(t) * (quality == VOL_QUALITY_LOW ? uVolMarch.z : 1.0);
         vec3 p = ro + rd * t;
         p.y += bend * t * t;
@@ -214,6 +246,11 @@ void main() {
             t -= overshoot;
             overshoot = 0.0;
             continue;
+        }
+        if (covered && spare > 0.0) {
+            float share = mix(1.0, VOL_SURFACE_STEP, smoothstep(0.3, 0.8, g.transmittance));
+            ds *= share;
+            spare -= 1.0 - share;
         }
         if (s.extinction > 0.0) {
             // A sample counts for as much as still shows of it: the deeper it lies, the more it may stand for.
