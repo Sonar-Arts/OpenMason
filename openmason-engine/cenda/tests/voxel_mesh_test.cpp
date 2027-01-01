@@ -1025,6 +1025,29 @@ void test_shapes() {
     build();
     CHECK(stamps_of(near_b) == 5 && count_quads(near_b) == 6);
 
+    // 4b. A cutout model whose flush bottom misses a corner (a rounded leaf on the ground): it covers no whole plane,
+    //     but what there is of it lies in the stone's top, so it hides there. Over air it is drawn.
+    {
+        cv_model_quad cut = model_face(1, 1.0f);
+        for (auto& corner : cut.pos) {
+            if (corner[0] > 0.5f && corner[2] > 0.5f) corner[0] = corner[2] = 0.8f;
+        }
+        const cv_model_quad quads[2] = {model_face(0, 1.0f), cut};
+        CHECK(cv_model_define(w, 60, quads, 2) == CV_OK);
+        CHECK((mesh_config(w)->models[60]->fills & 2u) == 0);
+        const cv_shape_row row{60, 0u, 0u};
+        CHECK(cv_shape_define(w, 3, nullptr, 0, nullptr, 0, &row, 1, -1) == CV_OK);
+        CHECK(cv_block_shape_bind(w, LEAVES, -1, 0, 3, 0) == CV_OK);
+        std::fill(ids.begin(), ids.end(), AIR);
+        put(5, 5, 5, LEAVES);
+        build();
+        CHECK(stamps_of(near_b) == 2);
+        put(5, 4, 5, STONE);
+        build();
+        CHECK(stamps_of(near_b) == 1 && count_quads(near_b) == 6);   // the leaf's top; the stone keeps its own top
+        CHECK(cv_block_shape_bind(w, LEAVES, -1, 0, 1, 0) == CV_OK);
+    }
+
     // 5. One-way shape rule with an OPAQUE shaped cube: CUBEMODEL (west, not a cube -> rounded side) shows its east
     //    face against it only near; the stone (east -> flush side) hides its west face in both modes.
     std::fill(ids.begin(), ids.end(), AIR);

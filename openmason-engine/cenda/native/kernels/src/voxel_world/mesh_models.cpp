@@ -9,8 +9,10 @@
 //     table already decides what a side looks like where its neighbour is;
 //  3. one-way shape rule: a neighbour that does not cover the shared plane cannot hide a face whose own
 //     plane is covered by this model (stairs' open sides);
-//  4. a cutout block whose face plane is covered, next to a non-see-through block covering its plane,
-//     is hidden (no coplanar z-fight with the opaque block's own face);
+//  4. a see-through block's quad next to a non-see-through block covering its plane is hidden when the quad lies
+//     in that plane, or the model covers it (no coplanar z-fight with the opaque block's own face, which is always
+//     drawn against a see-through block). Per quad, not per plane: a rounded leaf's bottom has its corners cut
+//     off, so it covers no whole plane but still lies on the ground's top;
 //  5. otherwise MmsFaceCullingService.shouldRenderAgainst: a transparent block (TRANSPARENT/TRANSLUCENT
 //     flag) shows faces against other ids (translucent ones only against see-through other ids); an
 //     opaque one only against see-through neighbours.
@@ -41,7 +43,8 @@ int normal_face(const float* n) {
     return n[0] >= 0.0f ? 4 : 5;
 }
 
-bool model_face_visible(const MeshWork& w, int px, int py, int pz, int f, const Model* self) {
+// Whether a quad of `self` culled by face f is drawn; `flush` = the quad lies in that face's plane.
+bool model_face_visible(const MeshWork& w, int px, int py, int pz, int f, const Model* self, bool flush) {
     const int nx = px + kFaceDx[f], ny = py + kFaceDy[f], nz = pz + kFaceDz[f];
     const uint16_t nid = w.id_at(nx, ny, nz);
     const uint8_t ncls = w.cls[nid];
@@ -57,7 +60,7 @@ bool model_face_visible(const MeshWork& w, int px, int py, int pz, int f, const 
     const uint16_t af = w.flags[aid];
     const bool a_transparent = (af & (CV_BLOCK_TRANSPARENT | CV_BLOCK_TRANSLUCENT)) != 0;
     const bool n_see = (ncls & kClsSee) != 0;
-    if (a_transparent && !n_see && fills_self && fills_nb) return false;
+    if (a_transparent && !n_see && (fills_self || flush) && fills_nb) return false;
     const bool same = nid == aid;
     if (a_transparent) {
         if ((af & CV_BLOCK_TRANSLUCENT) != 0) return n_see && !same;
@@ -96,7 +99,7 @@ void mesh_models(MeshWork& w, GpuMeshBuild& out, float* bmin, float* bmax) {
                 for (size_t qi = 0; qi < m->quads.size(); ++qi) {
                     const cv_model_quad& q = m->quads[qi];
                     const uint8_t cull = m->cull[qi];   // 6 for quads reaching past [-1, 2]^3
-                    if (cull < 6 && !model_face_visible(w, px, py, pz, cull, m)) continue;
+                    if (cull < 6 && !model_face_visible(w, px, py, pz, cull, m, m->flush[qi] != 0)) continue;
                     uint32_t kinds = 0;
                     if (ruled && cull < 6) {
                         uint32_t& k = rule_kinds[cull];

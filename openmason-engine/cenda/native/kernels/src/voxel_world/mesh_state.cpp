@@ -100,18 +100,25 @@ void plane_axes(int face, int* a, int* b) {
     *b = n == 2 ? 1 : 2;
 }
 
-// Whether the quads culled by `face` cover that whole cell boundary plane (16x16 sample centres).
-bool covers_plane(const std::vector<cv_model_quad>& quads, int face) {
+// Whether q lies in the cell boundary plane of its cull_face.
+bool lies_in_plane(const cv_model_quad& q) {
+    const int face = q.cull_face;
+    if (face > 5) return false;
     const int n = face <= 1 ? 1 : (face <= 3 ? 2 : 0);
     const float plane = (face == 0 || face == 3 || face == 4) ? 1.0f : 0.0f;
+    for (const auto& corner : q.pos) {
+        if (std::fabs(corner[n] - plane) > 1e-4f) return false;
+    }
+    return true;
+}
+
+// Whether the quads culled by `face` cover that whole cell boundary plane (16x16 sample centres).
+bool covers_plane(const std::vector<cv_model_quad>& quads, int face) {
     int a = 0, b = 0;
     plane_axes(face, &a, &b);
     std::vector<const cv_model_quad*> on;
     for (const cv_model_quad& q : quads) {
-        if (q.cull_face != face) continue;
-        bool flat = true;
-        for (int c = 0; c < 4; ++c) flat = flat && std::fabs(q.pos[c][n] - plane) <= 1e-4f;
-        if (flat) on.push_back(&q);
+        if (q.cull_face == face && lies_in_plane(q)) on.push_back(&q);
     }
     if (on.empty()) return false;
     for (int i = 0; i < 16; ++i) {
@@ -151,12 +158,14 @@ std::shared_ptr<Model> build_model(std::vector<cv_model_quad> quads) {
     m->top = std::clamp(top, 0.0f, 1.0f);
     // A quad reaching past the neighbour cells ([-1, 2]^3) is never culled: one neighbour cell cannot hide it.
     m->cull.reserve(m->quads.size());
+    m->flush.reserve(m->quads.size());
     for (const cv_model_quad& q : m->quads) {
         bool near = true;
         for (int c = 0; c < 4; ++c) {
             for (int k = 0; k < 3; ++k) near = near && q.pos[c][k] >= -1.0f && q.pos[c][k] <= 2.0f;
         }
         m->cull.push_back(near ? q.cull_face : uint8_t{6});
+        m->flush.push_back(lies_in_plane(q) ? 1 : 0);
     }
     for (int f = 0; f < 6; ++f) {
         if (covers_plane(m->quads, f)) m->fills = static_cast<uint8_t>(m->fills | (1u << f));

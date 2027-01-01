@@ -60,6 +60,7 @@ struct Model {
     std::vector<cv_model_quad> quads;
     std::vector<uint8_t> cull;   // per quad: the face that may cull it (cull_face), 6 when the quad reaches
                                  // past [-1, 2]^3 (one neighbour cell cannot hide it; see voxel_world.h)
+    std::vector<uint8_t> flush;  // per quad: 1 when it lies in the cell plane of its cull_face
     uint8_t fills = 0;        // bit f: the quads culled by face f cover that whole cell plane
     float top = 1.0f;         // highest y of the model (fluid bottom attachment), clamped to [0, 1]
 };
