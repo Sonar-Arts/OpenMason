@@ -29,7 +29,7 @@ layout(location = 0) out vec4 fragColor;
 layout(location = 1) out float volDistance;
 
 uniform sampler2D uVolSceneDepth;   // full resolution
-uniform mat4 uVolInvViewProj;       // render space
+uniform mat4 uVolInvViewProjRel;    // to render space, from the eye
 uniform vec3 uVolCamPos;            // render space
 uniform int uVolFrame;
 uniform int uVolDivisor;            // full-resolution texels per buffer pixel, per axis
@@ -61,8 +61,10 @@ const float VOL_OCCLUDED = -2.0;
 
 // @volume-module
 
-vec3 volWorldAt(vec2 uv, float depth) {
-    vec4 p = uVolInvViewProj * vec4(vec3(uv, depth) * 2.0 - 1.0, 1.0);
+// From the eye to the point seen at uv and depth. Never through its place in the world: high up or far out, that rounds off
+// more than a pixel's height of the ray, and the medium showed level lines.
+vec3 volRayTo(vec2 uv, float depth) {
+    vec4 p = uVolInvViewProjRel * vec4(vec3(uv, depth) * 2.0 - 1.0, 1.0);
     return p.xyz / p.w;
 }
 
@@ -173,7 +175,7 @@ void main() {
     ivec2 pixel = min(ivec2(gl_FragCoord.xy) * uVolInterleave.x + uVolInterleave.yz, ivec2(uVolBufferSize) - 1);
     vec2 uv = (vec2(pixel) + 0.5) / uVolBufferSize;
     vec3 ro = uVolCamPos;
-    vec3 rd = normalize(volWorldAt(uv, 1.0) - ro);
+    vec3 rd = normalize(volRayTo(uv, 1.0));
     // Taken here, in uniform control flow, where derivatives are defined; neighbouring
     // fragments are uVolInterleave.x buffer pixels apart.
     float pixelAngle = max(length(dFdx(rd)), length(dFdy(rd))) / float(uVolInterleave.x);
@@ -183,8 +185,10 @@ void main() {
     // the ray's slope.
     float across = length(rd.xz);
     float tReach = across > 1e-5 ? uVolFade.y / across : 1e9;
-    float tScene = depth < 1.0 ? length(volWorldAt(uv, depth) - ro) : 1e9;
-    float tLimit = min(tReach, tScene);
+    float tScene = depth < 1.0 ? length(volRayTo(uv, depth)) : 1e9;
+    // What lies behind a surface that dissolves into the sky shows for the share of it that is gone.
+    float dissolved = depth < 1.0 ? volDissolved(tScene * across) : 0.0;
+    float tLimit = dissolved > 0.0 ? tReach : min(tReach, tScene);
 
     // Clip to the slab.
     float bend = uVolLightSlab.w * across * across;
@@ -194,7 +198,7 @@ void main() {
     tFar = min(tFar, tLimit);
 
     float entry = volEntry(ro.y, rd.y);
-    bool occluded = entry < VOL_NO_ENTRY && tScene <= entry;
+    bool occluded = entry < VOL_NO_ENTRY && depth < 1.0 && volHides(tScene, across, entry);
 
     float rayDither = volDither();
     gVolDither = rayDither;
@@ -238,7 +242,9 @@ void main() {
 #endif
         VolSite site = volSite(p);
         bool covered;
-        VolSample s = volSample(site, p, footprint, quality, covered);
+        // Detail finer than the steps is hit or missed by the dither, and shows as grain: it is read no finer than they can
+        // tell apart. Only for what they have grown by, so the medium near the eye keeps all it has.
+        VolSample s = volSample(site, p, max(footprint, ds - uVolStep.x), quality, covered);
         // A stride out of clear air landed in the medium: back up to a plain step past the
         // clear sample, or how deep a pixel enters depends on its dither and the grain shows
         // through as light.
@@ -296,7 +302,9 @@ void main() {
             vec3 lit = volShade(ray, host, site, s, p, t, lightDepth, quality);
             // The medium thins out toward the fade distance instead of ending in a wall.
             float fade = 1.0 - smoothstep(uVolFade.x, uVolFade.y, t * across);
-            volGather(g, lit, 1.0 - exp(-s.extinction * fade * min(ds, tFar - t)), t);
+            float span = min(ds, tFar - t);
+            span -= (1.0 - dissolved) * clamp(t + span - tScene, 0.0, span);
+            volGather(g, lit, 1.0 - exp(-s.extinction * fade * span), t);
             if (g.transmittance < uVolMarch.y) break;
         }
         overshoot = covered ? 0.0 : ds * (uVolStep.w - 1.0);

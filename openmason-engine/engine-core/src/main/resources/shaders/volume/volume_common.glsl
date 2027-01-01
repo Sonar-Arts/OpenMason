@@ -38,6 +38,7 @@
 // uVolLightSlab.w * d * d lower at d blocks over the ground. volEntry alone is asked about the seen slab.
 
 #include "/shaders/volume/volume_light.glsl"
+#include "/shaders/volume/volume_reach.glsl"
 
 const int VOL_QUALITY_FULL = 0;     // near the eye
 const int VOL_QUALITY_MEDIUM = 1;   // past uVolLod.x, or wherever a pixel is wide
@@ -61,7 +62,7 @@ struct VolRay {
     float pixelAngle;   // radians one pixel spans: a pixel t blocks away is t * this across
     float dither;       // 0..1, different per pixel and frame
     float tScene;       // distance to the opaque scene (1e9 for sky)
-    float tLimit;       // the nearer of that and the fade distance
+    float tLimit;       // where it ends: there, unless that has begun to dissolve (volume_reach.glsl), or at the fade distance
     float entry;        // volEntry of this ray
 };
 
@@ -72,8 +73,6 @@ struct VolGathered {
     float distanceSum;  // of each sample's distance, weighted by the light it adds
     float opacitySum;
 };
-
-uniform vec2 uVolFade;          // the medium thins out from x to y blocks over the ground
 
 // This ray's dither (0.5 in the bake), for a module that dithers a threshold of its own.
 float gVolDither = 0.5;

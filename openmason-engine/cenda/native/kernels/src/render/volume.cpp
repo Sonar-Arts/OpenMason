@@ -484,12 +484,18 @@ void bake_light(cx_volume* v, const cx_volume_frame& f) {
     v->light_baked = true;
 }
 
-void march_uniforms(cx_volume* v, Program& p, const cx_volume_frame& f, const float inv_view_proj[16]) {
+// volume_reach.glsl's uniforms, which the march, the temporal stage and the composite must all have alike.
+void set_reach_uniforms(Program& p, const cx_volume_frame& f) {
+    p.set2f("uVolFade", f.fade_start, f.fade_end);
+    p.set2f("uVolDissolve", f.dissolve_start, f.dissolve_end);
+}
+
+void march_uniforms(cx_volume* v, Program& p, const cx_volume_frame& f, const float inv_view_proj_rel[16]) {
     const cx_volume_settings& s = v->settings;
     set_light_uniforms(v, p, f.units_3d[0], f.units_3d[1], v->light_baked, f.origin);
-    p.set2f("uVolFade", f.fade_start, f.fade_end);
+    set_reach_uniforms(p, f);
     p.set1i("uVolSceneDepth", f.units_2d[0]);
-    p.setMatrix("uVolInvViewProj", inv_view_proj);
+    p.setMatrix("uVolInvViewProjRel", inv_view_proj_rel);
     p.set3f("uVolCamPos", f.camera[0], f.camera[1], f.camera[2]);
     // A pixel's dither advances once per visit, not once per frame.
     p.set1i("uVolFrame", v->frame / (s.interleave * s.interleave));
@@ -539,6 +545,10 @@ bool valid_frame(const cx_volume* v, const cx_volume_frame& f) {
     }
     if (!std::isfinite(f.curve) || f.curve < 0.0f) {
         set_error("the slab's curve must be finite and not negative");
+        return false;
+    }
+    if (!std::isfinite(f.dissolve_start) || !std::isfinite(f.dissolve_end)) {
+        set_error("the scene's dissolve must be finite");
         return false;
     }
     if (f.light_count < 1 || f.light_count > CX_VOLUME_MAX_LIGHTS) {
@@ -733,10 +743,15 @@ int32_t cx_volume_render(cx_volume* v, const cx_volume_frame* frame) {
     }
     const cx_volume_frame& f = *frame;
     if (!valid_frame(v, f)) return CX_ERR_ARG;
-    float view_proj[16];
-    float inv_view_proj[16];
-    multiply4(f.projection, f.view, view_proj);
-    if (!invert4(view_proj, inv_view_proj)) {
+    // From the eye, not render space's origin: the stages undo it for directions kilometres long, where float would round
+    // off a good part of the eye's own height (volRayTo).
+    float view_rotation[16];
+    std::memcpy(view_rotation, f.view, sizeof(view_rotation));
+    view_rotation[12] = view_rotation[13] = view_rotation[14] = 0.0f;
+    float view_proj_rel[16];
+    float inv_view_proj_rel[16];
+    multiply4(f.projection, view_rotation, view_proj_rel);
+    if (!invert4(view_proj_rel, inv_view_proj_rel)) {
         set_error("the view-projection matrix is singular");
         return CX_ERR_ARG;
     }
@@ -832,7 +847,7 @@ int32_t cx_volume_render(cx_volume* v, const cx_volume_frame* frame) {
             g.glBindFramebuffer(gl::FRAMEBUFFER, v->march_fbo);
             g.glViewport(0, 0, v->march_width, v->march_height);
             g.glUseProgram(march.id);
-            march_uniforms(v, march, f, inv_view_proj);
+            march_uniforms(v, march, f, inv_view_proj_rel);
             v->quad.draw();
             int offset[2];
             interleave_offset(s.interleave, v->frame, offset);
@@ -847,11 +862,6 @@ int32_t cx_volume_render(cx_volume* v, const cx_volume_frame* frame) {
                 camera[k] = static_cast<double>(f.origin[k]) + static_cast<double>(f.camera[k]);
                 delta[k] = static_cast<float>(camera[k] - v->prev_camera[k]);
             }
-            float view_rotation[16];
-            std::memcpy(view_rotation, f.view, sizeof(view_rotation));
-            view_rotation[12] = view_rotation[13] = view_rotation[14] = 0.0f;
-            float view_proj_rel[16];
-            multiply4(f.projection, view_rotation, view_proj_rel);
             int resolved = v->history_index;
             int previous = 1 - resolved;
             g.glBindFramebuffer(gl::FRAMEBUFFER, v->history_fbo[resolved]);
@@ -875,7 +885,7 @@ int32_t cx_volume_render(cx_volume* v, const cx_volume_frame* frame) {
             temporal.set1i("uVolDivisor", s.divisor);
             gl::GLint interleave_at = temporal.at("uVolInterleave");
             if (interleave_at >= 0) g.glUniform3i(interleave_at, s.interleave, offset[0], offset[1]);
-            temporal.setMatrix("uVolInvViewProj", inv_view_proj);
+            temporal.setMatrix("uVolInvViewProjRel", inv_view_proj_rel);
             temporal.set3f("uVolCamPos", f.camera[0], f.camera[1], f.camera[2]);
             temporal.setMatrix("uVolPrevViewProjRel", v->prev_view_proj_rel);
             temporal.set3f("uVolCamDelta", delta[0], delta[1], delta[2]);
@@ -883,6 +893,7 @@ int32_t cx_volume_render(cx_volume* v, const cx_volume_frame* frame) {
             temporal.set2f("uVolTemporal",
                            std::pow(s.history_weight, static_cast<float>(s.interleave)), s.far_distance);
             temporal.set4f("uVolLightSlab", v->slab[0], v->slab[1], v->slab[2], v->slab[3]);
+            set_reach_uniforms(temporal, f);
             v->quad.draw();
             mark_time(v, 3);
             std::memcpy(v->prev_view_proj_rel, view_proj_rel, sizeof(view_proj_rel));
@@ -903,11 +914,12 @@ int32_t cx_volume_render(cx_volume* v, const cx_volume_frame* frame) {
             g.glUseProgram(composite.id);
             composite.set1i("uVolBuffer", f.units_2d[1]);
             composite.set1i("uVolSceneDepth", f.units_2d[0]);
-            composite.setMatrix("uVolInvViewProj", inv_view_proj);
+            composite.setMatrix("uVolInvViewProjRel", inv_view_proj_rel);
             composite.set3f("uVolCamPos", f.camera[0], f.camera[1], f.camera[2]);
             composite.set1i("uVolDivisor", s.divisor);
             composite.set2f("uVolComposite", s.depth_tolerance, s.composite_dither);
             composite.set4f("uVolLightSlab", v->slab[0], v->slab[1], v->slab[2], v->slab[3]);
+            set_reach_uniforms(composite, f);
             v->quad.draw();
             v->drawn = true;
         }

@@ -382,8 +382,64 @@ class VolumePassGlTest {
         assertTrue(skyPixels > 0 && wallPixels > 0, "the edge is in view");
     }
 
+    /**
+     * Far land that has dissolved into the sky cannot be told from it, so neither can the medium before it: a wall of
+     * the sky's own colour leaves no line along its edge, with the eye inside the medium and sliding along. Where it
+     * has only half gone the medium behind it is cut off for the other half.
+     */
+    @Test
+    void landThatHasDissolvedIntoTheSkyLeavesNoOutlineInTheMedium() {
+        float gone = farWallDifference(1010f, 1000f), going = farWallDifference(730f, 1000f), solid = farWallDifference(730f, 0f);
+        assertTrue(gone < 2e-3f, "the edge of land that is gone shows by " + gone);
+        assertTrue(solid > 0.02f, "land that never dissolves hides the medium behind it: " + solid);
+        assertTrue(going > 0.2f * solid && going < 0.6f * solid, "and land half gone about half of it: " + going + " of " + solid);
+    }
+
+    /** The most a wall of the sky's colour {@code distance} blocks off changes the picture. */
+    private float farWallDifference(float distance, float dissolveEnd) {
+        float[][] pictures = new float[2][];
+        VolumeSettings settings = volume.settings();
+        settings.interleave = 2;
+        for (int wall = 0; wall < 2; wall++) {
+            // A new pass's frames are dithered alike.
+            volume.close();
+            volume = CendaRender.createVolume(VolumeSources.sample());
+            volume.settings(settings);
+            setSampleUniforms();
+            ShaderProgram march = ShaderProgram.adopt(volume.marchProgram(0));
+            march.bind();
+            march.setVec3("uVolSamplePuff", new Vector3f(PUFF_SPACING, 0.002f, 1f));
+            glUseProgram(0);
+            VolumeFrame f = frame();
+            f.fadeStart = 980f;
+            f.fadeEnd = 1000f;
+            f.dissolveStart = 100f;
+            f.dissolveEnd = dissolveEnd;
+            float eyeY = SLAB_BOTTOM + 0.4f * (SLAB_TOP - SLAB_BOTTOM);
+            f.flags = VolumeFrame.LIGHT | VolumeFrame.DRAW | VolumeFrame.RESET_HISTORY;
+            for (int i = 0; i < 24; i++) {
+                float x = 2f * i;
+                f.camera.set(x, eyeY, 0f);
+                f.view.identity().translate(-x, -eyeY, 0f);
+                glClearColor(0.5f, 0.5f, 0.5f, 1f);
+                drawWallEdge(f.view, wall == 1 ? distance : -10f, eyeY, 3000f);
+                volume.render(f);
+                f.flags = VolumeFrame.LIGHT | VolumeFrame.DRAW;
+            }
+            pictures[wall] = readColor();
+        }
+        float most = 0f;
+        for (int i = 0; i < pictures[0].length; i++) most = Math.max(most, Math.abs(pictures[0][i] - pictures[1][i]));
+        return most;
+    }
+
     /** Clears to the current clear colour and draws a grey wall at z = -distance over x < 0. */
     private void drawWallEdge(Matrix4f view, float distance, float y) {
+        drawWallEdge(view, distance, y, 100f);
+    }
+
+    /** ... {@code r} blocks wide, and as much up and down. */
+    private void drawWallEdge(Matrix4f view, float distance, float y, float r) {
         glBindFramebuffer(GL_FRAMEBUFFER, fbo);
         glViewport(0, 0, SIZE, SIZE);
         glDisable(GL_BLEND);
@@ -393,7 +449,7 @@ class VolumePassGlTest {
         glDepthFunc(GL_LESS);
         glDepthMask(true);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-        float r = 100f, b = y - r, t = y + r, z = -distance;
+        float b = y - r, t = y + r, z = -distance;
         float[] v = {-r, b, z, 0f, b, z, 0f, t, z, -r, b, z, 0f, t, z, -r, t, z};
         glBindBuffer(GL_ARRAY_BUFFER, vbo);
         glBufferData(GL_ARRAY_BUFFER, v, GL_DYNAMIC_DRAW);
@@ -499,6 +555,30 @@ class VolumePassGlTest {
      * Receivers draw before the pass, so they read last frame's volume: when the render origin steps in between, a
      * point keeps its shadow (it took the one 64 blocks away for a frame, and the whole world blinked).
      */
+    @Test
+    void theMediumLooksTheSameFromAnyHeight() {
+        float[][] pictures = new float[2][];
+        VolumeSettings settings = volume.settings();
+        for (int i = 0; i < 2; i++) {
+            // A new pass's frames are dithered alike.
+            volume.close();
+            volume = CendaRender.createVolume(VolumeSources.sample());
+            volume.settings(settings);
+            setSampleUniforms();
+            float up = i * 65536f;
+            VolumeFrame f = frame();
+            f.camera.set(0f, up, 0f);
+            f.view.translate(0f, -up, 0f);
+            f.slabBottom += up;
+            f.slabTop += up;
+            pictures[i] = settle(f, 1);
+        }
+        double sum = 0;
+        for (int i = 0; i < pictures[0].length; i++) sum += Math.abs(pictures[0][i] - pictures[1][i]);
+        // Directions once went through the eye's place in the world, and rounded off with it: level lines.
+        assertTrue(sum / pictures[0].length < 1e-3, "the picture changes with height by " + sum / pictures[0].length);
+    }
+
     @Test
     void aReaderWhoseOriginSteppedSinceTheBakeSeesTheSameShadows() {
         VolumeFrame f = frame();

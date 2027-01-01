@@ -297,7 +297,7 @@ void test_loading() {
 void test_volume_without_gl() {
     // com.openmason.engine.rendering.volume.{VolumeSettings,VolumeFrame} and CendaRender.createVolume.
     static_assert(sizeof(cx_volume_settings) == 128, "VolumeSettings.BYTES");
-    static_assert(sizeof(cx_volume_frame) == 256, "VolumeFrame.BYTES");
+    static_assert(sizeof(cx_volume_frame) == 264, "VolumeFrame.BYTES");
     static_assert(sizeof(void*) != 8 || sizeof(cx_volume_sources) == 104, "CendaRender.createVolume");
 
     cx_volume_settings s{};

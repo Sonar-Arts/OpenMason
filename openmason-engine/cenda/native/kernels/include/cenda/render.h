@@ -17,7 +17,8 @@
  * cx_post_sources and cx_post_frame grew for them. ABI 7 lets a host that already holds copies
  * of the scene hand them to the passes that shade from one (OpenMason #132, the frame graph's
  * copies: mason/frame.h): cx_water_set_scene, cx_underwater_set_scene, cx_volume_set_scene.
- * ABI 9 curves the volumetrics pass's slab (cx_volume_frame.curve).
+ * ABI 9 curves the volumetrics pass's slab (cx_volume_frame.curve). ABI 10 tells it where the scene dissolves into
+ * the sky (cx_volume_frame.dissolve_start).
  *
  * Contract notes:
  *  - Lives in libcenda_kernels with its OWN handshake (cx_abi_version).
@@ -44,7 +45,7 @@
 extern "C" {
 #endif
 
-#define CX_ABI_VERSION 9
+#define CX_ABI_VERSION 10
 
 enum {
     CX_OK = 0,
@@ -588,6 +589,10 @@ typedef struct cx_volume_frame {
                                * lower where it is d blocks off over the ground, so a layer comes down to the horizon
                                * as over a round world. 0 = level; >= 0. What the medium is, its light volume and its
                                * shadows know nothing of it: they stay level. */
+    float dissolve_start;     /* the scene's own surfaces dissolve into the sky behind them from here, blocks over the
+                               * ground (the far distance of the host's fog) ... */
+    float dissolve_end;       /* ... and are gone here; <= dissolve_start: they never do. The medium behind such a
+                               * surface shows through it as the sky does, or far land would cut its outline into it. */
 } cx_volume_frame;
 
 typedef struct cx_volume cx_volume;

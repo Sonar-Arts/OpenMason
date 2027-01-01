@@ -5,34 +5,38 @@
 //
 // The upsample is depth-aware. A full-resolution pixel whose scene surface is nearer than the
 // first medium gets none at all; any other takes a tent of its 3x3 buffer texels, each weighted
-// by how close the depth it marched to is to this pixel's own. A plain filter spread medium-free
+// by how close what it sees is to what this pixel does (volSeen). A plain filter spread medium-free
 // texels off a silhouette onto the sky beside it, which drew a clear rim around every edge.
 
 uniform vec4 uVolLightSlab;         // bottom, top (render space), 1 / (top - bottom), curve
 const float VOL_NO_ENTRY = 1e6;
 // @volume-entry
 
+#include "/shaders/volume/volume_reach.glsl"
+
 in vec2 vUv;
 out vec4 fragColor;
 
 uniform sampler2D uVolBuffer;
 uniform sampler2D uVolSceneDepth;   // full resolution
-uniform mat4 uVolInvViewProj;       // render space
+uniform mat4 uVolInvViewProjRel;    // to render space, from the eye
 uniform vec3 uVolCamPos;            // render space
 uniform int uVolDivisor;
 uniform vec2 uVolComposite;         // relative distance difference at which a texel's weight falls
                                     // to 1/e; dither strength (1 = one 8-bit step, 0 = none)
 
-// Distance standing in for "no surface" (sky), so differences stay finite.
-const float VOL_SKY_DISTANCE = 1e6;
-
-vec3 volWorldAt(vec2 uv, float depth) {
-    vec4 p = uVolInvViewProj * vec4(vec3(uv, depth) * 2.0 - 1.0, 1.0);
+// From the eye to the point seen at uv and depth. Never through its place in the world: high up or far out, that rounds off
+// more than a pixel's height of the ray, and the medium showed level lines.
+vec3 volRayTo(vec2 uv, float depth) {
+    vec4 p = uVolInvViewProjRel * vec4(vec3(uv, depth) * 2.0 - 1.0, 1.0);
     return p.xyz / p.w;
 }
 
-float volDistanceAt(vec2 uv, float depth) {
-    return depth >= 1.0 ? VOL_SKY_DISTANCE : min(length(volWorldAt(uv, depth) - uVolCamPos), VOL_SKY_DISTANCE);
+// How far the ray at uv sees with the scene at `depth` (volSeen).
+float volSeenAt(vec2 uv, float depth) {
+    vec3 ray = volRayTo(uv, depth);
+    float d = length(ray);
+    return volSeen(depth >= 1.0 ? VOL_SKY_DISTANCE : d, length(ray.xz) / d);
 }
 
 // The depth volume_march.frag stopped buffer texel `px` at.
@@ -58,10 +62,13 @@ float volHash(vec2 p) {
 void main() {
     vec2 fullSize = vec2(textureSize(uVolSceneDepth, 0));
     float depth = texelFetch(uVolSceneDepth, ivec2(vUv * fullSize), 0).r;
-    float d = volDistanceAt(vUv, depth);
-    vec3 rd = normalize(volWorldAt(vUv, 1.0) - uVolCamPos);
+    float d = volSeenAt(vUv, depth);
+    vec3 rd = normalize(volRayTo(vUv, 1.0));
     // In front of every medium: the scene shows unchanged.
-    if (d < min(volEntry(uVolCamPos.y, rd.y), VOL_SKY_DISTANCE)) { fragColor = vec4(0.0, 0.0, 0.0, 1.0); return; }
+    if (depth < 1.0 && volHides(length(volRayTo(vUv, depth)), length(rd.xz), volEntry(uVolCamPos.y, rd.y))) {
+        fragColor = vec4(0.0, 0.0, 0.0, 1.0);
+        return;
+    }
 
     ivec2 bufferSize = textureSize(uVolBuffer, 0);
     vec2 pos = vUv * vec2(bufferSize);
@@ -76,7 +83,7 @@ void main() {
             vec2 texelUv = (vec2(px) + 0.5) / vec2(bufferSize);
             vec2 off = abs(vec2(px) + 0.5 - pos);
             float tent = max(0.0, 1.25 - off.x) * max(0.0, 1.25 - off.y);
-            float diff = abs(volDistanceAt(texelUv, volMarchedDepth(px)) - d) / max(d, 1.0);
+            float diff = abs(volSeenAt(texelUv, volMarchedDepth(px)) - d) / max(d, 1.0);
             vec4 c = texelFetch(uVolBuffer, px, 0);
             float w = tent * exp(-diff / uVolComposite.x);
             sum += c * w;

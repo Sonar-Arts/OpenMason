@@ -13,7 +13,7 @@ import java.lang.foreign.ValueLayout;
 public final class VolumeFrame {
 
     /** {@code sizeof(cx_volume_frame)}. */
-    public static final long BYTES = 256;
+    public static final long BYTES = 264;
     /** {@code CX_VOLUME_MAX_LIGHTS}. */
     public static final int MAX_LIGHTS = 2;
 
@@ -42,6 +42,12 @@ public final class VolumeFrame {
     public float curve;
     /** The medium thins out from {@code fadeStart} blocks over the ground and is gone at {@code fadeEnd}. */
     public float fadeStart, fadeEnd = 1f;
+    /**
+     * The scene's own surfaces dissolve into the sky behind them from {@code dissolveStart} blocks over the ground and
+     * are gone at {@code dissolveEnd}: the medium behind them shows through as the sky does. {@code dissolveEnd <=
+     * dissolveStart}: they never do.
+     */
+    public float dissolveStart, dissolveEnd;
     /** Ray distances where medium and low quality begin. */
     public float lodMedium = 1e9f, lodLow = 1e9f;
     public int lightCount = 1;
@@ -85,7 +91,9 @@ public final class VolumeFrame {
         at += 20;
         for (int i = 0; i < 2; i++) out.set(I32, at + i * 4L, units3d[i]);
         out.set(F32, at + 8, curve);
-        at += 12;
+        out.set(F32, at + 12, dissolveStart);
+        out.set(F32, at + 16, dissolveEnd);
+        at += 20;
         if (at != BYTES) throw new IllegalStateException("cx_volume_frame layout drifted: " + at);
     }
 

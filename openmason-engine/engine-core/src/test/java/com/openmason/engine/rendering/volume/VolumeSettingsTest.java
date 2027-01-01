@@ -96,11 +96,13 @@ class VolumeSettingsTest {
         f.originX = 1L << 40;
         f.lightDirection[1].set(0f, -1f, 0f);
         f.units3d[1] = 44;
+        f.dissolveEnd = 1152f;
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment struct = arena.allocate(VolumeFrame.BYTES, 8);
             f.writeTo(struct);   // throws when the layout drifted
             assertEquals(1L << 40, struct.get(java.lang.foreign.ValueLayout.JAVA_LONG, 0));
-            assertEquals(44, struct.get(java.lang.foreign.ValueLayout.JAVA_INT, VolumeFrame.BYTES - 8));
+            assertEquals(44, struct.get(java.lang.foreign.ValueLayout.JAVA_INT, VolumeFrame.BYTES - 16));
+            assertEquals(1152f, struct.get(java.lang.foreign.ValueLayout.JAVA_FLOAT, VolumeFrame.BYTES - 4));
             assertEquals(-1f, struct.get(java.lang.foreign.ValueLayout.JAVA_FLOAT, 192 + 12 + 4));
         }
     }

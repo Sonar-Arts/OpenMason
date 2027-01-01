@@ -181,7 +181,9 @@ vec3 getTimedSkyColor(vec3 direction) {
     } else {
         float t = smoothstep(-0.3, 0.0, elevation);
         vec3 color = mix(groundColor, horizon, t);
-        return mix(horizon * 0.85, color, edgeFade * 0.7 + 0.3);
+        // Meets the sky above at the horizon, 0.95 of its colour: a step there drew a straight line across the whole view,
+        // seen behind the clouds from above the land's edge.
+        return mix(horizon * (0.65 / 0.7), color, edgeFade * 0.7 + 0.3);
     }
 }
 

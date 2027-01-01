@@ -32,10 +32,28 @@ float volLightWeight(vec2 xz, int cascade) {
     return 1.0 - smoothstep(reach * (1.0 - VOL_LIGHT_EDGE), reach * (1.0 - 0.25 * VOL_LIGHT_EDGE), max(d.x, d.y));
 }
 
+vec3 volLightRead(vec3 uvw, int cascade) {
+    return cascade == 0 ? textureLod(uVolLight0, uvw, 0.0).rgb : textureLod(uVolLight1, uvw, 0.0).rgb;
+}
+
 vec3 volLightTap(vec3 p, int cascade) {
     vec4 g = uVolLightGrid[cascade];
     vec3 uvw = vec3((p.x + g.x) * g.z, (p.z + g.y) * g.z, (p.y - uVolLightSlab.x) * uVolLightSlab.z);
-    return cascade == 0 ? textureLod(uVolLight0, uvw, 0.0).rgb : textureLod(uVolLight1, uvw, 0.0).rgb;
+#ifdef VOL_LIGHT_BAKE
+    return volLightRead(uvw, cascade);      // asked at a layer's very height
+#else
+    // A cubic B-spline up the layers, in two taps. They are many blocks apart, and light mixed straight from one to the
+    // next had a crease at each: level lines across the medium.
+    float layers = float(cascade == 0 ? textureSize(uVolLight0, 0).z : textureSize(uVolLight1, 0).z);
+    float at = uvw.z * layers - 0.5;
+    float f = fract(at), e = 1.0 - f;
+    float w0 = e * e * e / 6.0, w1 = (4.0 - 6.0 * f * f + 3.0 * f * f * f) / 6.0, w3 = f * f * f / 6.0;
+    float low = w0 + w1;
+    float base = floor(at) + 0.5;
+    vec3 below = volLightRead(vec3(uvw.xy, (base - 1.0 + w1 / low) / layers), cascade);
+    vec3 above = volLightRead(vec3(uvw.xy, (base + 1.0 + w3 / (1.0 - low)) / layers), cascade);
+    return mix(above, below, low);
+#endif
 }
 
 // The volume at render-space p, from cascade `first` on. Above or below the slab the nearest

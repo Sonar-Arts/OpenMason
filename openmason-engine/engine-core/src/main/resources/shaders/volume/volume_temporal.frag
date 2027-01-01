@@ -29,11 +29,12 @@ uniform vec4 uVolLightSlab;         // bottom, top (render space), 1 / (top - bo
 const float VOL_NO_ENTRY = 1e6;
 // @volume-entry
 
+#include "/shaders/volume/volume_reach.glsl"
+
 in vec2 vUv;
 layout(location = 0) out vec4 fragColor;
 // r = distance to the medium this pixel shows (VOL_NO_MEDIUM / VOL_OCCLUDED where none),
-// g = how far its ray ran before the scene ended it (VOL_SKY_DISTANCE for sky), 0 where the
-// scene hid every layer.
+// g = how far its ray sees (volSeen), 0 where the scene hid every layer.
 layout(location = 1) out vec2 fragAux;
 
 uniform sampler2D uVolCurrent;          // this frame's march: rgb light, a transmittance
@@ -44,7 +45,7 @@ uniform sampler2D uVolSceneDepth;       // full resolution
 uniform bool uVolHistoryValid;
 uniform int uVolDivisor;                // full-resolution texels per buffer pixel, per axis
 uniform ivec3 uVolInterleave;           // block size; the offset the march visited this frame
-uniform mat4 uVolInvViewProj;           // render space, this frame
+uniform mat4 uVolInvViewProjRel;        // to render space, from the eye, this frame
 uniform vec3 uVolCamPos;                // render space, this frame
 uniform mat4 uVolPrevViewProjRel;       // last frame's projection * view rotation (camera at origin)
 uniform vec3 uVolCamDelta;              // camera world position now minus last frame's
@@ -53,8 +54,6 @@ uniform vec2 uVolTemporal;              // share of a marched pixel that is hist
 
 const float VOL_NO_MEDIUM = -1.0;
 const float VOL_OCCLUDED = -2.0;
-// Distance standing in for "no surface" (sky); a half float holds it.
-const float VOL_SKY_DISTANCE = 6e4;
 // Two rays ran equally far when their lengths differ by less than this share of the shorter.
 // Loose enough for the ground seen at a slant, far tighter than a ridge against the sky.
 const float VOL_SAME_REACH = 0.25;
@@ -67,8 +66,10 @@ bool volOccluded(float d) {
     return d <= VOL_OCCLUDED + 0.5;
 }
 
-vec3 volWorldAt(vec2 uv, float depth) {
-    vec4 p = uVolInvViewProj * vec4(vec3(uv, depth) * 2.0 - 1.0, 1.0);
+// From the eye to the point seen at uv and depth. Never through its place in the world: high up or far out, that rounds off
+// more than a pixel's height of the ray, and the medium showed level lines.
+vec3 volRayTo(vec2 uv, float depth) {
+    vec4 p = uVolInvViewProjRel * vec4(vec3(uv, depth) * 2.0 - 1.0, 1.0);
     return p.xyz / p.w;
 }
 
@@ -85,12 +86,20 @@ float volSceneDepthFarthest(ivec2 px) {
     return depth;
 }
 
-// How far the ray of buffer pixel `px` runs before the scene ends it.
-float volReach(ivec2 px) {
+// The ray of buffer pixel `px`: x = how far off the scene ends it (VOL_SKY_DISTANCE for sky), y = blocks of ground it
+// covers per block.
+vec2 volSceneRay(ivec2 px) {
     float depth = volSceneDepthFarthest(px);
-    if (depth >= 1.0) return VOL_SKY_DISTANCE;
     vec2 uv = (vec2(px) + 0.5) / vec2(textureSize(uVolHistory, 0));
-    return min(length(volWorldAt(uv, depth) - uVolCamPos), VOL_SKY_DISTANCE);
+    vec3 ray = volRayTo(uv, depth);
+    float d = length(ray);
+    return vec2(depth >= 1.0 ? VOL_SKY_DISTANCE : d, length(ray.xz) / d);
+}
+
+// How far the ray of buffer pixel `px` sees.
+float volReach(ivec2 px) {
+    vec2 ray = volSceneRay(px);
+    return volSeen(ray.x, ray.y);
 }
 
 // Bilinear history at uv over only the texels whose rays ran as far as `reach`; a < 0 when none did.
@@ -167,10 +176,10 @@ void main() {
     // Whether the march visited this very pixel this frame.
     bool fresh = n == 1 || px - (px / n) * n == uVolInterleave.yz;
 
-    vec4 far = uVolInvViewProj * vec4(vUv * 2.0 - 1.0, 1.0, 1.0);
-    vec3 rd = normalize(far.xyz / far.w - uVolCamPos);
+    vec3 rd = normalize(volRayTo(vUv, 1.0));
 
-    float reach = volReach(px);
+    vec2 scene = volSceneRay(px);
+    float reach = volSeen(scene.x, scene.y);
     vec4 current = vec4(0.0, 0.0, 0.0, 1.0);
     float t = VOL_NO_MEDIUM;
     bool hidden;
@@ -181,7 +190,7 @@ void main() {
     } else {
         // The march's own test, for a pixel it did not visit.
         float entry = volEntry(uVolCamPos.y, rd.y);
-        hidden = entry < VOL_NO_ENTRY && reach < VOL_SKY_DISTANCE && reach <= entry;
+        hidden = entry < VOL_NO_ENTRY && volHides(scene.x, scene.y, entry);
     }
     // Hidden behind the scene: nothing to accumulate (the composite ignores it).
     if (hidden) {
