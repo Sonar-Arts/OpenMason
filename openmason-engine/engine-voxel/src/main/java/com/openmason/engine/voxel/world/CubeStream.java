@@ -144,7 +144,8 @@ public final class CubeStream implements AutoCloseable {
         }
     }
 
-    private MemorySegment pointer() {
+    /** The native {@code cv_stream}, for a host that ticks it itself: valid until this stream is closed. */
+    public MemorySegment pointer() {
         MemorySegment s = stream;
         if (s == null) throw new IllegalStateException("CubeStream is closed");
         return s;

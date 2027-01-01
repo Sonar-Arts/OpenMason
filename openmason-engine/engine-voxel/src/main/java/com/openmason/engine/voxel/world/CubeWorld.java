@@ -86,6 +86,9 @@ public final class CubeWorld implements AutoCloseable {
     private final long maxY;
     private final int airId;
     private final SurfaceSource source;
+    /** Held so that a generator whose memory goes with this segment stays as long as the world and its stream. */
+    @SuppressWarnings("unused")
+    private final MemorySegment generator;
     private final Arena arena = Arena.ofAuto();   // the upcall stub; alive while this object is reachable
     private final Cleaner.Cleanable cleanable;
     private volatile MemorySegment world;
@@ -96,6 +99,7 @@ public final class CubeWorld implements AutoCloseable {
         this.maxY = maxY;
         this.airId = airId;
         this.source = source;
+        this.generator = generator;
         MemorySegment desc = arena.allocate(CendaVoxelWorld.WORLD_DESC_BYTES, 8);
         cv_world_desc.set_min_y(desc, minY);
         cv_world_desc.set_max_y(desc, maxY);

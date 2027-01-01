@@ -100,7 +100,7 @@ public final class PhysicsWorld implements AutoCloseable {
     private final MemorySegment originOut;
     private long originX, originY, originZ;
 
-    private PhysicsWorld(VoxelPhysicsSource source, int brickShift, int cacheBricks, int unloadedShape) {
+    private PhysicsWorld(VoxelPhysicsSource source, MemorySegment fill, MemorySegment user, int brickShift, int cacheBricks, int unloadedShape) {
         this.source = source;
         int edge = 1 << brickShift;
         this.fillShapes = new short[edge * edge * edge];
@@ -118,10 +118,10 @@ public final class PhysicsWorld implements AutoCloseable {
         this.statsOut = arena.allocate(STATS_BYTES, 8);
         this.originOut = arena.allocate(I64, 3);
 
-        MemorySegment stub = PhysicsAbi.cp_fill_fn.pointer(this::fillUpcall, arena);
+        MemorySegment stub = fill != null ? fill : PhysicsAbi.cp_fill_fn.pointer(this::fillUpcall, arena);
         MemorySegment desc = arena.allocate(DESC_BYTES, 8);
         cp_world_desc.set_fill(desc, stub);
-        cp_world_desc.set_user(desc, MemorySegment.NULL);
+        cp_world_desc.set_user(desc, user);
         cp_world_desc.set_brick_shift(desc, brickShift);
         cp_world_desc.set_cache_bricks(desc, cacheBricks);
         cp_world_desc.set_unloaded_shape(desc, (char) unloadedShape);
@@ -158,7 +158,24 @@ public final class PhysicsWorld implements AutoCloseable {
         if (brickShift < 3 || brickShift > 5) {
             throw new IllegalArgumentException("brickShift must be 3..5, was " + brickShift);
         }
-        return new PhysicsWorld(source, brickShift, cacheBricks, unloadedShape);
+        return new PhysicsWorld(source, null, MemorySegment.NULL, brickShift, cacheBricks, unloadedShape);
+    }
+
+    /**
+     * {@link #create(VoxelPhysicsSource, int, int, int)} with a native source: {@code fill} is a {@code cp_fill_fn} and {@code user} what it is
+     * called with. Both outlive the world.
+     */
+    public static PhysicsWorld create(MemorySegment fill, MemorySegment user, int brickShift, int cacheBricks, int unloadedShape) {
+        if (!CendaPhysics.isAvailable()) {
+            throw new IllegalStateException("Cenda physics unavailable: " + CendaPhysics.unavailableReason());
+        }
+        if (fill == null || fill.equals(MemorySegment.NULL)) {
+            throw new IllegalArgumentException("fill");
+        }
+        if (brickShift < 3 || brickShift > 5) {
+            throw new IllegalArgumentException("brickShift must be 3..5, was " + brickShift);
+        }
+        return new PhysicsWorld(null, fill, user, brickShift, cacheBricks, unloadedShape);
     }
 
     private record Destroy(MemorySegment world) implements Runnable {
