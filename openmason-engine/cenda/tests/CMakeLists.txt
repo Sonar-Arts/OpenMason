@@ -158,7 +158,7 @@ if(CENDA_BUILD_KERNELS)
     # (native/kernels/<Config>/), and the loader's "DLL not found" box then blocks a headless
     # CI runner until ctest's 1500 s default timeout. Put the DLL's folder on the test PATH.
     if(WIN32)
-        set_tests_properties(${_kernel_tests} PROPERTIES
+        set_tests_properties(${_kernel_tests} host_settings host_assets PROPERTIES
                 ENVIRONMENT_MODIFICATION "PATH=path_list_prepend:$<TARGET_FILE_DIR:cenda_kernels>")
     endif()
     # volume_plan (cx_volume_*, #112): links the plan's object file directly (not the shared lib): shader
