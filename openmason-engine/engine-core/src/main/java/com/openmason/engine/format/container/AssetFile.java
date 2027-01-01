@@ -21,6 +21,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
 
 /**
  * A game's file for an object, a texture or an entity ({@link AssetFormat#read}): what it is about, its states and variants, its
@@ -70,7 +71,20 @@ public final class AssetFile {
     }
 
     AssetFile(MemorySegment open) {
-        handle = open.reinterpret(arena, ContainerAbi::mct_close);
+        this(open, ContainerAbi::mct_close);
+    }
+
+    /**
+     * One that a C++ host of the engine has open ({@code mct_file*}).
+     *
+     * @param release called when nothing refers to it or to one of its parts any more, on any thread
+     */
+    public static AssetFile of(MemorySegment file, Runnable release) {
+        return new AssetFile(file, closed -> release.run());
+    }
+
+    private AssetFile(MemorySegment open, Consumer<MemorySegment> close) {
+        handle = open.reinterpret(arena, close);
         try (Arena once = Arena.ofConfined()) {
             MemorySegment info = mct_info.allocate(once);
             check(ContainerAbi.mct_get(handle, info));

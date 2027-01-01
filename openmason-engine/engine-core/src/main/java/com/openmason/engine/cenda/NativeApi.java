@@ -96,11 +96,21 @@ public final class NativeApi {
         return failure == null && lookup.find(name).isPresent();
     }
 
+    /**
+     * Where the function {@code name} is, for a C++ library in this process that needs the engine too: it takes the engine's
+     * functions from the image this address lies in. By a name or a path it could load a second copy.
+     *
+     * @throws IllegalStateException when the API is unavailable or has no such function
+     */
+    public MemorySegment address(String name) {
+        require();
+        return lookup.find(name).orElseThrow(() -> new IllegalStateException(what + " has no " + name));
+    }
+
     /** The function {@code name}; one that throws {@link #failure} when the API is unavailable. */
     public MethodHandle function(String name, FunctionDescriptor descriptor, Linker.Option... options) {
         if (failure != null) return unavailable(descriptor.toMethodType());
-        MemorySegment symbol = lookup.find(name).orElseThrow(() -> new IllegalStateException(what + " has no " + name));
-        return Linker.nativeLinker().downcallHandle(symbol, descriptor, options);
+        return Linker.nativeLinker().downcallHandle(address(name), descriptor, options);
     }
 
     private MethodHandle unavailable(MethodType type) {

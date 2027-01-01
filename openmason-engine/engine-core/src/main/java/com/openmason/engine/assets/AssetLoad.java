@@ -65,4 +65,13 @@ public final class AssetLoad {
     public <D> D require(AssetType<D> type, String id) throws AssetException {
         return registry.require(entry, type, id);
     }
+
+    /**
+     * The same for an asset of the registry's {@linkplain AssetRegistry.OtherHost other host}, which turns the answer into a value.
+     *
+     * @param type the number of its type
+     */
+    public AssetRegistry.Required require(int type, String id) throws AssetException {
+        return registry.require(entry, type, id);
+    }
 }

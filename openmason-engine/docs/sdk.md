@@ -30,7 +30,8 @@ Helpers so far, header only:
 
 - `mason/host/settings.hpp`: settings as typed values with rules, listeners and a file.
 - `mason/host/assets.hpp`: assets by type and id, loaded in the background and reloaded when their files change. Two hosts can share a registry, one of them in
-  another language: their assets may depend on each other and are reloaded together.
+  another language: their assets may depend on each other and are reloaded together. Java's side of that is `AssetRegistry.share(OtherHost)`; a library that Java loads gets the engine from
+  the address `CendaKernels.engineFunction()` gives it, never by name or path, which could load a second copy (Stonebreak's `libstonebreak` does both).
 
 The others are written when a phase of Stonebreak's port needs them (Sonar-Arts/Stonebreak#477): maths, growing buffers and owning handles (2), packets, event loop and
 replication (4a), frame graph, shaders and model drawing (5), UI painting (6).

@@ -104,6 +104,15 @@ public final class CendaKernels {
         return AVAILABLE;
     }
 
+    /**
+     * The address of a function of the engine library, for a game's own C++ library that uses the engine too ({@link NativeApi#address}).
+     *
+     * @throws IllegalStateException when the library is unavailable
+     */
+    public static MemorySegment engineFunction() {
+        return KernelsAbi.API.address("ck_abi_version");
+    }
+
     /** SIMD feature set the native library dispatches to, for diagnostics. */
     public static String simdLevel() {
         return SIMD_LEVEL;
