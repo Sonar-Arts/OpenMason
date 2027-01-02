@@ -276,6 +276,21 @@ void mpl_window_sync(mpl_window* w) {
     read_refresh(*w);  // it may be on another monitor now
 }
 
+void mpl_window_set_fullscreen(mpl_window* w, int32_t fullscreen) {
+    if ((fullscreen != 0) == (mpl_window_fullscreen(w) != 0)) return;
+    auto& [x, y, width, height] = w->before;
+    if (!fullscreen) return glfwSetWindowMonitor(w->glfw, nullptr, x, y, width, height, GLFW_DONT_CARE);
+    GLFWmonitor* const monitor = monitor_of(*w);
+    const GLFWvidmode* const mode = monitor ? glfwGetVideoMode(monitor) : nullptr;
+    if (!mode) return warning("No monitor; the window does not become fullscreen");
+    if (glfwGetPlatform() != GLFW_PLATFORM_WAYLAND) glfwGetWindowPos(w->glfw, &x, &y);
+    glfwGetWindowSize(w->glfw, &width, &height);
+    glfwSetWindowAttrib(w->glfw, GLFW_AUTO_ICONIFY, GLFW_FALSE);
+    glfwSetWindowMonitor(w->glfw, monitor, 0, 0, mode->width, mode->height, mode->refreshRate);
+}
+
+int32_t mpl_window_fullscreen(const mpl_window* w) { return glfwGetWindowMonitor(w->glfw) != nullptr; }
+
 void mpl_window_set_title(mpl_window* w, const char* title) { glfwSetWindowTitle(w->glfw, title); }
 int32_t mpl_window_closing(const mpl_window* w) { return glfwWindowShouldClose(w->glfw); }
 void mpl_window_close(mpl_window* w, int32_t closing) { glfwSetWindowShouldClose(w->glfw, closing); }

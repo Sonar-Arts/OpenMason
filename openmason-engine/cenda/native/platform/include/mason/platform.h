@@ -117,6 +117,10 @@ void mpl_window_size(const mpl_window* w, int32_t* width, int32_t* height); /* t
 /* A desktop may refuse a size, or take its time: mpl_window_sync reads what it really is into the state. */
 void mpl_window_resize(mpl_window* w, int32_t width, int32_t height);
 void mpl_window_sync(mpl_window* w);
+/* Over the whole monitor, which keeps its mode, or back to the size and place it had. Like a resize: the new size comes with the events. Of several
+ * monitors the one most of the window is on; where nobody knows that (Wayland), the fastest. It stays up when it loses the focus. */
+void mpl_window_set_fullscreen(mpl_window* w, int32_t fullscreen);
+int32_t mpl_window_fullscreen(const mpl_window* w);
 void mpl_window_set_title(mpl_window* w, const char* title);
 
 /* Whether it should close. With `ask` its close button only sends MPL_EVENT_CLOSE. */

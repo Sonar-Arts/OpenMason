@@ -177,6 +177,18 @@ bool a_window() {
     mpl_window_sync(w);
     CHECK(s.width == 640 && next() == MPL_EVENT_SIZE && !next());
 
+    // Over the whole monitor and back; asking twice changes nothing.
+    const GLFWvidmode* const mode = glfwGetVideoMode(glfwGetPrimaryMonitor());
+    CHECK(!mpl_window_fullscreen(w));
+    mpl_window_set_fullscreen(w, 1);
+    mpl_window_set_fullscreen(w, 1);
+    mpl_window_sync(w);  // the headless platform sends no event for this one
+    while (next()) {}
+    CHECK(mpl_window_fullscreen(w) && s.width == mode->width && s.window_height == mode->height);
+    mpl_window_set_fullscreen(w, 0);
+    while (next()) {}
+    CHECK(!mpl_window_fullscreen(w) && s.width == 640 && s.window_height == 360);
+
     // Letting go of the mouse drops the moves made while it was hidden.
     mpl_capture(w, 1);
     CHECK(s.captured && glfwGetInputMode(g, GLFW_CURSOR) == GLFW_CURSOR_DISABLED);

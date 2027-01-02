@@ -18,6 +18,7 @@ struct mpl_window {
     GLFWwindow* glfw = nullptr;
     mpl_window_state state{};
     bool asks_to_close = false;
+    int32_t before[4]{};  // x y width height, for the way back from fullscreen
 };
 
 namespace mason::platform {
