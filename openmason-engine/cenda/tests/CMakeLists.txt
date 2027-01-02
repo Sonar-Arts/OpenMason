@@ -54,13 +54,19 @@ if(CENDA_BUILD_KERNELS)
     endforeach()
 
     # The C++ helpers a game gets in the SDK (native/host, #224).
-    foreach(_test host_settings host_assets)
+    foreach(_test host_settings host_assets host_packets host_net host_net_tcp host_replication host_motion)
         add_executable(${_test} ${_test}_test.cpp)
         target_include_directories(${_test} PRIVATE ${CMAKE_SOURCE_DIR}/native/host/include)
         target_link_libraries(${_test} PRIVATE cenda_kernels cenda_warnings)
         add_test(NAME ${_test} COMMAND ${_test})
         set_tests_properties(${_test} PROPERTIES TIMEOUT 60)
     endforeach()
+
+    # host_packets: text that Java repaired.
+    target_compile_definitions(host_packets PRIVATE MASON_HOST_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/host")
+
+    # Over localhost TCP: on a developer's machine, as net below.
+    set_tests_properties(host_net_tcp PROPERTIES LABELS data)
 
     # net (mnt_*, #221): its hostile peers write to plain sockets. Never on CI: networking is tested on a developer's machine (release-data).
     set_tests_properties(net PROPERTIES LABELS data)
@@ -158,7 +164,7 @@ if(CENDA_BUILD_KERNELS)
     # (native/kernels/<Config>/), and the loader's "DLL not found" box then blocks a headless
     # CI runner until ctest's 1500 s default timeout. Put the DLL's folder on the test PATH.
     if(WIN32)
-        set_tests_properties(${_kernel_tests} host_settings host_assets PROPERTIES
+        set_tests_properties(${_kernel_tests} host_settings host_assets host_packets host_net host_net_tcp host_replication host_motion PROPERTIES
                 ENVIRONMENT_MODIFICATION "PATH=path_list_prepend:$<TARGET_FILE_DIR:cenda_kernels>")
     endif()
     # volume_plan (cx_volume_*, #112): links the plan's object file directly (not the shared lib): shader

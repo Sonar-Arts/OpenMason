@@ -32,9 +32,16 @@ Helpers so far, header only:
 - `mason/host/assets.hpp`: assets by type and id, loaded in the background and reloaded when their files change. Two hosts can share a registry, one of them in
   another language: their assets may depend on each other and are reloaded together. Java's side of that is `AssetRegistry.share(OtherHost)`; a library that Java loads gets the engine from
   the address `CendaKernels.engineFunction()` gives it, never by name or path, which could load a second copy (Stonebreak's `libstonebreak` does both).
+- `mason/host/packet_buffer.hpp`, `packets.hpp`: the body of a packet, and the packets of a protocol by number; the same bytes and limits as Java's `PacketBuffer` and
+  `PacketRegistry`. `mason/host/utf8.hpp`: text counted, cut and repaired as Java does it.
+- `mason/host/net.hpp`: a server and a client over TCP and inside the process: connections with what the game attaches to them, broadcasts, batches, limits. What comes in
+  goes to one thread when it asks. Both sides speak what Java's `com.openmason.engine.net` speaks over TCP; inside a process C++ encodes where Java hands over objects.
+- `mason/host/replication.hpp`: what a server tells its players about the world's entities, and the client's copies of them.
+- `mason/host/motion.hpp`: smooth motion between snapshots, and the correction of what a client predicted.
+- `mason/host/fixed_step.hpp`: a simulation at its own rate.
 
-The others are written when a phase of Stonebreak's port needs them (Sonar-Arts/Stonebreak#477): maths, growing buffers and owning handles (2), packets, event loop and
-replication (4a), frame graph, shaders and model drawing (5), UI painting (6).
+The others are written when a phase of Stonebreak's port needs them (Sonar-Arts/Stonebreak#477): maths, growing buffers and owning handles (2), frame graph, shaders and
+model drawing (5), UI painting (6).
 
 **Only one engine in a process.** A library that is loaded into a process which has the engine already (a Java game's, during the port) does not link it: it takes its
 functions from the loaded image. Stonebreak's `native/proofs` shows how a second copy gets in without an error.
